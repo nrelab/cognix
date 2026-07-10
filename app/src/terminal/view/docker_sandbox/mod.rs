@@ -32,7 +32,7 @@ use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::ids::{ServerId, SyncId};
 #[cfg(not(target_family = "wasm"))]
 use crate::terminal::local_tty::docker_sandbox::DOCKER_SANDBOX_HOME_DIR;
-#[cfg(feature = "remote_tty")]
+#[cfg(all(feature = "local_tty", feature = "remote_tty"))]
 use crate::terminal::remote_tty::TerminalManager as RemoteTtyTerminalManager;
 #[cfg(not(target_family = "wasm"))]
 use cognix_cli::agent::Harness;
