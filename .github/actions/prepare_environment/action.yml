@@ -74,6 +74,9 @@ runs:
       env:
         BINSTALL_VERSION: 1.14.4
 
+    - name: Set up vendored Cargo sources
+      uses: ./.github/actions/setup_cargo_vendor
+
     - name: Install dependencies
       shell: bash
       run: |
