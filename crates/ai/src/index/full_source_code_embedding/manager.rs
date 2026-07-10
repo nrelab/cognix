@@ -899,6 +899,14 @@ impl CodebaseIndexManager {
             return;
         }
 
+        if !codebase_index.has_merkle_tree() {
+            // The index is still building or failed to initialize, so there is no
+            // Merkle tree to serialize. The underlying failure was already logged;
+            // keep the periodic schedule so a later successful build gets snapshotted.
+            Self::schedule_next_snapshot_write(repo_path, ctx);
+            return;
+        }
+
         let snapshot_generation_time = Utc::now();
         let serializable_index = match codebase_index.generate_snapshot() {
             Ok(index) => index,

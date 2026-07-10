@@ -33,6 +33,15 @@ fn mouse_moved_event(position: Vector2F) -> Event {
     }
 }
 
+fn synthetic_mouse_moved_event(position: Vector2F) -> Event {
+    Event::MouseMoved {
+        position,
+        cmd: false,
+        shift: false,
+        is_synthetic: true,
+    }
+}
+
 #[derive(Default)]
 struct View {
     // Maps identifier to number of mouse down events
@@ -659,6 +668,132 @@ fn test_hoverable_element_hover_handling_with_hover_in_out_delay() {
             assert_eq!(
                 0,
                 view.num_hover_out_events(&ElementIdentifier::HoverableElementTopRight)
+            );
+        });
+    });
+}
+
+// Regression test: a hover transition suppressed by the back-to-back
+// synthetic event guard must not be silently lost. The suppressed
+// transition should be reconciled on a subsequent MouseMoved event.
+#[test]
+fn test_synthetic_hover_transition_is_reconciled() {
+    App::test((), |mut app| async move {
+        let app = &mut app;
+        app.update(init);
+        let (window_id, view) = app.add_window(WindowStyle::NotStealFocus, |_| View::default());
+
+        let mut presenter = Presenter::new(window_id);
+
+        let mut updated = HashSet::new();
+        updated.insert(app.root_view_id(window_id).unwrap());
+        let invalidation = WindowInvalidation {
+            updated,
+            ..Default::default()
+        };
+
+        app.update(move |ctx| {
+            presenter.invalidate(invalidation, ctx);
+            presenter.build_scene(vec2f(100., 100.), 1., None, ctx);
+            let presenter = Rc::new(RefCell::new(presenter));
+
+            // Synthetic hover-in over the bottom-left hoverable.
+            // This is the first synthetic transition, so it fires.
+            let event = synthetic_mouse_moved_event(vec2f(10., 90.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+
+            // Synthetic hover-out (position is covered by the middle
+            // element, so the hoverable is treated as unhovered).
+            // Because the previous transition was also synthetic, the
+            // callback is suppressed by the loop guard — but the
+            // transition must not be lost.
+            let event = synthetic_mouse_moved_event(vec2f(20., 80.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+
+            // Another synthetic event at a stable unhovered position.
+            // This should reconcile and deliver the pending hover-out.
+            let event = synthetic_mouse_moved_event(vec2f(50., 50.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+
+            // A repeated synthetic event at the same position must not
+            // produce duplicate callbacks.
+            let event = synthetic_mouse_moved_event(vec2f(50., 50.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+        });
+
+        view.read(app, |view, _| {
+            assert_eq!(
+                1,
+                view.num_hover_in_events(&ElementIdentifier::HoverableElementBottomLeft)
+            );
+            assert_eq!(
+                1,
+                view.num_hover_out_events(&ElementIdentifier::HoverableElementBottomLeft)
+            );
+        });
+    });
+}
+
+// A suppressed synthetic transition should also be reconciled when the
+// next confirming event is a real (non-synthetic) MouseMoved.
+#[test]
+fn test_suppressed_synthetic_transition_reconciled_by_real_event() {
+    App::test((), |mut app| async move {
+        let app = &mut app;
+        app.update(init);
+        let (window_id, view) = app.add_window(WindowStyle::NotStealFocus, |_| View::default());
+
+        let mut presenter = Presenter::new(window_id);
+
+        let mut updated = HashSet::new();
+        updated.insert(app.root_view_id(window_id).unwrap());
+        let invalidation = WindowInvalidation {
+            updated,
+            ..Default::default()
+        };
+
+        app.update(move |ctx| {
+            presenter.invalidate(invalidation, ctx);
+            presenter.build_scene(vec2f(100., 100.), 1., None, ctx);
+            let presenter = Rc::new(RefCell::new(presenter));
+
+            // Real hover-in.
+            let event = mouse_moved_event(vec2f(10., 90.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+
+            // Synthetic hover-out — previous transition was real, so this
+            // fires normally.
+            let event = synthetic_mouse_moved_event(vec2f(20., 80.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+
+            // Synthetic hover-in again — back-to-back synthetic, so the
+            // callback is suppressed but the transition stays pending.
+            let event = synthetic_mouse_moved_event(vec2f(10., 90.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+
+            // A real MouseMoved that confirms the hovered state (no new
+            // transition) should reconcile and deliver the pending
+            // hover-in.
+            let event = mouse_moved_event(vec2f(11., 91.));
+            ctx.simulate_window_event(event.clone(), window_id, presenter.clone());
+            ctx.set_last_mouse_move_event(window_id, event);
+        });
+
+        view.read(app, |view, _| {
+            assert_eq!(
+                2,
+                view.num_hover_in_events(&ElementIdentifier::HoverableElementBottomLeft)
+            );
+            assert_eq!(
+                1,
+                view.num_hover_out_events(&ElementIdentifier::HoverableElementBottomLeft)
             );
         });
     });

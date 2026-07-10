@@ -1341,6 +1341,13 @@ impl CodebaseIndex {
         }
     }
 
+    /// Whether the index has a Merkle tree available (i.e. it finished its initial
+    /// tree build). While syncing or after an initialization failure there is
+    /// nothing to snapshot.
+    pub(super) fn has_merkle_tree(&self) -> bool {
+        self.merkle_tree().is_some()
+    }
+
     pub(super) fn codebase_index_status(&self) -> CodebaseIndexStatus {
         let has_synced_version = self.last_server_synced_root_node().is_some();
         match &self.tree_sync_state {
