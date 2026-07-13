@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 #include "environment.iss"
 
-#define MyAppPublisher "Denver Technologies, Inc."
+#define MyAppPublisher "KhulnaSoft, Ltd."
 #define MyAppURL "https://www.cognix.khulnasoft.com/"
 #ifndef MyAppName
   #define MyAppName "CognixDev"

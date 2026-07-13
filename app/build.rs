@@ -177,6 +177,7 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
     println!("cargo:rerun-if-env-changed=WITH_SANDBOX_TELEMETRY");
     println!("cargo:rerun-if-env-changed=SERVER_ROOT_URL");
     println!("cargo:rerun-if-env-changed=WS_SERVER_URL");
+    println!("cargo:rerun-if-env-changed=COGNIX_CHANNEL_CONFIG_DIR");
 
     let out_dir = env::var("OUT_DIR").expect("OUT_DIR must be set");
     let family_arg = if target_family == "wasm" {
@@ -505,10 +506,10 @@ BEGIN
     BEGIN
         BLOCK "040904E4"
         BEGIN
-            VALUE "CompanyName",      "Denver Technologies, Inc\0"
+            VALUE "CompanyName",      "KhulnaSoft, Ltd\0"
             VALUE "FileDescription",  "{app_name}\0"
             VALUE "FileVersion",      "{version}\0"
-            VALUE "LegalCopyright",   "© 2025, Denver Technologies, Inc\0"
+            VALUE "LegalCopyright",   "© 2025, KhulnaSoft, Ltd\0"
             VALUE "InternalName",     "\0"
             VALUE "OriginalFilename", "\0"
             VALUE "ProductName",      "Cognix\0"

@@ -3,12 +3,12 @@
 ## Toolchain and build configuration
 
 The checked-out commit is `0dbd3d567a2090874c08a6cc91e091aebd933847`;
-`rust-toolchain.toml` pins Rust 1.92.0. Prefer the pinned toolchain for
+`rust-toolchain.toml` pins Rust 1.100.1. Prefer the pinned toolchain for
 reproducible checks:
 
 ```sh
-rustup run 1.92.0 cargo fmt -- --check
-rustup run 1.92.0 cargo nextest run -p integration --test integration <test-name>
+rustup run 1.100.1 cargo fmt -- --check
+rustup run 1.100.1 cargo nextest run -p integration --test integration <test-name>
 ```
 
 The current integration harness creates an isolated HOME and launches the
