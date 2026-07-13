@@ -15,7 +15,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: nrelab/oz-for-oss/.github/workflows/respond-to-triaged-issue-comment.yml@main
+    uses: nrelab/cognix-for-oss/.github/workflows/respond-to-triaged-issue-comment.yml@main
     secrets:
       OZ_MGMT_GHA_APP_ID: ${{ secrets.OZ_MGMT_GHA_APP_ID }}
       OZ_MGMT_GHA_PRIVATE_KEY: ${{ secrets.OZ_MGMT_GHA_PRIVATE_KEY }}

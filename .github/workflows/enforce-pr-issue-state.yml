@@ -29,7 +29,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    uses: nrelab/oz-for-oss/.github/workflows/enforce-pr-issue-state.yml@main
+    uses: nrelab/cognix-for-oss/.github/workflows/enforce-pr-issue-state.yml@main
     with:
       pr_number: ${{ inputs.pr_number }}
       requester: ${{ inputs.requester }}
