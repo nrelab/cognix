@@ -1,7 +1,7 @@
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors};
-use cognixui::prelude::Align;
-use cognixui::{
+use cognixui_core::prelude::Align;
+use cognixui_core::{
     elements::{
         Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
         FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,

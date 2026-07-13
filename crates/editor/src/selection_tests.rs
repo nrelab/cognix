@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use cognix_core::features::FeatureFlag;
-use cognixui::{App, ModelAsRef, units::IntoPixels};
+use cognixui_core::{App, ModelAsRef, units::IntoPixels};
 use serde_yaml::Value;
 use sum_tree::SumTree;
 use vec1::vec1;
@@ -21,8 +21,8 @@ use crate::{
     },
     selection::SelectionMode,
 };
-use cognixui::assets::asset_cache::AssetSource;
-use cognixui::text::word_boundaries::WordBoundariesPolicy;
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::text::word_boundaries::WordBoundariesPolicy;
 use string_offset::CharOffset;
 
 use super::{SelectionModel, TextDirection, TextUnit};
@@ -37,7 +37,9 @@ impl SelectionModel {
     }
 }
 
-fn selection_model_with_rendered_mermaid(app: &mut App) -> cognixui::ModelHandle<SelectionModel> {
+fn selection_model_with_rendered_mermaid(
+    app: &mut App,
+) -> cognixui_core::ModelHandle<SelectionModel> {
     app.add_model(|ctx| {
         let buffer = ctx.add_model(|_| Buffer::new(Box::new(|_, _| IndentBehavior::Ignore)));
         let buffer_selection = ctx.add_model(|_| BufferSelectionModel::new(buffer.clone()));

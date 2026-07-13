@@ -1,6 +1,6 @@
 use crate::{LogFileWriter, SimpleLogger};
-use cognixui::r#async::executor::Background;
-use cognixui::{Entity, SingletonEntity};
+use cognixui_core::r#async::executor::Background;
+use cognixui_core::{Entity, SingletonEntity};
 use std::collections::{HashMap, HashSet};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};

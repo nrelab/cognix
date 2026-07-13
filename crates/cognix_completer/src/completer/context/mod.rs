@@ -12,7 +12,7 @@ use anyhow::Result;
 use async_trait::async_trait;
 use cognix_core::command::ExitCode;
 use cognix_util::path::{EscapeChar, ShellFamily};
-use cognixui::platform::OperatingSystem;
+use cognixui_core::platform::OperatingSystem;
 use smol_str::SmolStr;
 use typed_path::{TypedPath, TypedPathBuf};
 

@@ -6,8 +6,8 @@ use crate::{OnboardingIntention, AI_FEATURES};
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, Icon};
-use cognixui::prelude::Align;
-use cognixui::{
+use cognixui_core::prelude::Align;
+use cognixui_core::{
     elements::{
         Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
         CrossAxisAlignment, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,

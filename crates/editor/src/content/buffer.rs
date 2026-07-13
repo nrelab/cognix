@@ -50,9 +50,9 @@ use crate::{
     multiline::{self, AnyMultilineString, LF, MultilineString},
     render::model::{EmbeddedItem, RenderedSelection, RenderedSelectionBias, RenderedSelectionSet},
 };
-use cognixui::{AppContext, Entity, ModelContext};
-use cognixui::{EntityId, ModelHandle, elements::ListIndentLevel};
-use cognixui::{
+use cognixui_core::{AppContext, Entity, ModelContext};
+use cognixui_core::{EntityId, ModelHandle, elements::ListIndentLevel};
+use cognixui_core::{
     fonts::Weight,
     text::{TextBuffer, char_slice, point::Point},
 };

@@ -6,8 +6,8 @@ use crate::OnboardingIntention;
 
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
-use cognixui::prelude::Align;
-use cognixui::{
+use cognixui_core::prelude::Align;
+use cognixui_core::{
     elements::{
         ClippedScrollStateHandle, Container, CrossAxisAlignment, Flex, FormattedTextElement,
         MainAxisSize, MouseStateHandle, ParentElement,

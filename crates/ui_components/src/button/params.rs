@@ -2,7 +2,7 @@ use std::borrow::Cow;
 
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{fonts, keymap::Keystroke, prelude::stack};
+use cognixui_core::{fonts, keymap::Keystroke, prelude::stack};
 
 use crate::{keyboard_shortcut, tooltip};
 

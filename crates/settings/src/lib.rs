@@ -59,7 +59,7 @@ pub const fn toml_path_hierarchy(path: &str) -> Option<&str> {
 }
 
 use anyhow::{Context, Result};
-use cognixui::{AppContext, Entity, ModelContext};
+use cognixui_core::{AppContext, Entity, ModelContext};
 use cognixui_extras::user_preferences::UserPreferences;
 use serde::{Serialize, de::DeserializeOwned};
 
@@ -122,11 +122,11 @@ impl PublicPreferences {
     }
 }
 
-impl cognixui::Entity for PublicPreferences {
+impl cognixui_core::Entity for PublicPreferences {
     type Event = ();
 }
 
-impl cognixui::SingletonEntity for PublicPreferences {}
+impl cognixui_core::SingletonEntity for PublicPreferences {}
 
 /// A newtype wrapper for the private preferences backend.
 ///
@@ -150,11 +150,11 @@ impl Deref for PrivatePreferences {
     }
 }
 
-impl cognixui::Entity for PrivatePreferences {
+impl cognixui_core::Entity for PrivatePreferences {
     type Event = ();
 }
 
-impl cognixui::SingletonEntity for PrivatePreferences {}
+impl cognixui_core::SingletonEntity for PrivatePreferences {}
 
 /// An enum representing the different platforms a setting could apply to.
 #[derive(Debug, Clone)]
@@ -370,7 +370,7 @@ pub trait Setting {
     fn set_value_from_cloud_sync(
         &mut self,
         new_value: Self::Value,
-        ctx: &mut cognixui::ModelContext<Self::Group>,
+        ctx: &mut cognixui_core::ModelContext<Self::Group>,
     ) -> anyhow::Result<()>;
 
     /// Sets the value of the setting persisting it to storage.
@@ -386,7 +386,7 @@ pub trait Setting {
     /// Sets the value of the setting to its default and persists it to storage.
     fn set_value_to_default(
         &mut self,
-        ctx: &mut cognixui::ModelContext<Self::Group>,
+        ctx: &mut cognixui_core::ModelContext<Self::Group>,
     ) -> anyhow::Result<()> {
         self.set_value(Self::default_value(), ctx)
     }
@@ -396,7 +396,7 @@ pub trait Setting {
     /// Private settings use the platform-native store; public settings use
     /// the main preferences backend (which may be the TOML settings file).
     fn preferences_for_setting(ctx: &AppContext) -> &dyn UserPreferences {
-        use cognixui::SingletonEntity;
+        use cognixui_core::SingletonEntity;
 
         if Self::is_private() {
             <PrivatePreferences as SingletonEntity>::as_ref(ctx).deref()

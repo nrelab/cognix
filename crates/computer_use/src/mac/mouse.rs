@@ -1,7 +1,7 @@
 use instant::Instant;
 use std::time::Duration;
 
-use cognixui::r#async::Timer;
+use cognixui_core::r#async::Timer;
 use objc2_core_foundation::CGPoint;
 use objc2_core_graphics::{
     CGEvent, CGEventSource, CGEventSourceStateID, CGEventTapLocation, CGEventType, CGMouseButton,

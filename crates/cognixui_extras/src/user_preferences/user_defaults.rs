@@ -5,6 +5,19 @@
 use cocoa::base::{id, nil};
 use objc::{class, msg_send, rc::StrongPtr, sel, sel_impl};
 
+/// # Safety
+///
+/// This code is only unsafe since it requires interfacing with platform code.
+unsafe fn nsstring_as_str<'a>(
+    nsstring: *const objc::runtime::Object,
+) -> Result<&'a str, std::str::Utf8Error> {
+    const UTF8_ENCODING: usize = 4;
+
+    let cstr: *const std::os::raw::c_char = msg_send![nsstring, UTF8String];
+    let len: usize = msg_send![nsstring, lengthOfBytesUsingEncoding: UTF8_ENCODING];
+    std::str::from_utf8(std::slice::from_raw_parts(cstr as *const u8, len))
+}
+
 /// A user preferences store backed by macOS user defaults (`NSUserDefaults`).
 pub struct UserDefaultsPreferencesStorage {
     /// A strong reference to the `NSUserDefaults` backing store.
@@ -63,9 +76,7 @@ impl super::UserPreferences for UserDefaultsPreferencesStorage {
             let key = util::make_nsstring(key);
             let value: id = msg_send![*self.user_defaults, stringForKey: *key];
             if value != nil {
-                Ok(Some(
-                    cognixui::platform::mac::utils::nsstring_as_str(value)?.to_owned(),
-                ))
+                Ok(Some(nsstring_as_str(value)?.to_owned()))
             } else {
                 Ok(None)
             }

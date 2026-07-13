@@ -6,4 +6,4 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
-cognixui.workspace = true
+cognixui_core.workspace = true

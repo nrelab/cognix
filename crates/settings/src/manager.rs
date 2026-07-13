@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::ops::Deref;
 
 use anyhow::{Result, anyhow};
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use cognixui_core::{AppContext, Entity, ModelContext, SingletonEntity};
 use cognixui_extras::user_preferences::UserPreferences;
 
 use super::PrivatePreferences;

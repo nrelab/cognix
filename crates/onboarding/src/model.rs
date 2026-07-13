@@ -5,7 +5,7 @@ use crate::telemetry::OnboardingEvent;
 use crate::OnboardingIntention;
 use ai::LLMId;
 use cognix_core::send_telemetry_from_ctx;
-use cognixui::{Entity, ModelContext};
+use cognixui_core::{Entity, ModelContext};
 
 /// UI customization settings chosen during the "Customize your UI" onboarding slide.
 #[derive(Clone, Debug)]

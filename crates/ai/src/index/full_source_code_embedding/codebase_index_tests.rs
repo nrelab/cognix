@@ -17,7 +17,7 @@ use crate::index::full_source_code_embedding::{
 };
 use crate::index::locations::{CodeContextLocation, FileFragmentLocation};
 use cognix_util::standardized_path::StandardizedPath;
-use cognixui::{App, SingletonEntity};
+use cognixui_core::{App, SingletonEntity};
 use futures::executor::block_on;
 use repo_metadata::DirectoryWatcher;
 use std::collections::HashMap;

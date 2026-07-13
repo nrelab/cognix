@@ -109,7 +109,7 @@
 //! Once you've defined a setting, usage is straightforward:
 //!
 //! ```
-//! # use cognixui::*;
+//! # use cognixui_core::*;
 //! # use settings::macros::*;
 //! # use settings::manager::SettingsManager;
 //! # use settings::*;
@@ -312,7 +312,7 @@ macro_rules! define_setting {
 
             fn clear_value(
                 &mut self,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 Self::clear_from_preferences(Self::preferences_for_setting(ctx))?;
@@ -327,7 +327,7 @@ macro_rules! define_setting {
             fn set_value_from_cloud_sync(
                 &mut self,
                 new_value: Self::Value,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 let changed_in_storage =
@@ -345,7 +345,7 @@ macro_rules! define_setting {
             fn set_value(
                 &mut self,
                 new_value: Self::Value,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 let changed_in_storage =
@@ -364,7 +364,7 @@ macro_rules! define_setting {
                 &mut self,
                 new_value: Self::Value,
                 explicitly_set: bool,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 let validated = self.validate(new_value);
@@ -582,7 +582,7 @@ macro_rules! implement_setting_for_enum {
 
             fn clear_value(
                 &mut self,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 Self::clear_from_preferences(Self::preferences_for_setting(ctx))?;
@@ -596,7 +596,7 @@ macro_rules! implement_setting_for_enum {
             fn set_value_from_cloud_sync(
                 &mut self,
                 new_value: Self::Value,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 let changed_in_storage =
@@ -613,7 +613,7 @@ macro_rules! implement_setting_for_enum {
             fn set_value(
                 &mut self,
                 new_value: Self::Value,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 let changed_in_storage =
@@ -631,7 +631,7 @@ macro_rules! implement_setting_for_enum {
                 &mut self,
                 new_value: Self::Value,
                 _explicitly_set: bool,
-                ctx: &mut cognixui::ModelContext<Self::Group>,
+                ctx: &mut cognixui_core::ModelContext<Self::Group>,
             ) -> anyhow::Result<()> {
                 use $crate::ChangeEventReason;
                 let validated = self.validate(new_value);
@@ -714,7 +714,7 @@ macro_rules! define_settings_group {
 
         impl $group {
             #[allow(dead_code)]
-            fn new_from_storage(ctx: &mut cognixui::ModelContext<Self>) -> Self {
+            fn new_from_storage(ctx: &mut cognixui_core::ModelContext<Self>) -> Self {
                 use $crate::Setting;
                 Self {
                     $(
@@ -725,7 +725,7 @@ macro_rules! define_settings_group {
 
             #[cfg(any(test, feature = "integration_tests"))]
             #[allow(dead_code)]
-            pub fn new_with_defaults(_ctx: &mut cognixui::ModelContext<Self>) -> Self {
+            pub fn new_with_defaults(_ctx: &mut cognixui_core::ModelContext<Self>) -> Self {
                 use $crate::Setting;
                 Self {
                     $(
@@ -735,7 +735,7 @@ macro_rules! define_settings_group {
             }
 
             #[allow(dead_code)]
-            pub fn register(ctx: &mut (impl cognixui::GetSingletonModelHandle + cognixui::AddSingletonModel + cognixui::UpdateModel)) -> cognixui::ModelHandle<Self> {
+            pub fn register(ctx: &mut (impl cognixui_core::GetSingletonModelHandle + cognixui_core::AddSingletonModel + cognixui_core::UpdateModel)) -> cognixui_core::ModelHandle<Self> {
                 let settings_group = ctx.add_singleton_model(|ctx| {
                     Self::new_from_storage(ctx)
                 });
@@ -781,12 +781,12 @@ macro_rules! define_settings_group {
                 )*
             }
 
-            impl cognixui::Entity for $group {
+            impl cognixui_core::Entity for $group {
                 type Event = EventName;
             }
         });
 
-        impl cognixui::SingletonEntity for $group {}
+        impl cognixui_core::SingletonEntity for $group {}
     };
 }
 pub use define_settings_group;
@@ -816,15 +816,15 @@ macro_rules! generate_settings_event_fn {
             #[allow(dead_code)]
             #[allow(non_snake_case)]
             fn fn_name(
-                settings_group: cognixui::ModelHandle<$group>,
+                settings_group: cognixui_core::ModelHandle<$group>,
                 ctx: &mut (
-                         impl cognixui::GetSingletonModelHandle
-                         + cognixui::AddSingletonModel
-                         + cognixui::UpdateModel
+                         impl cognixui_core::GetSingletonModelHandle
+                         + cognixui_core::AddSingletonModel
+                         + cognixui_core::UpdateModel
                      ),
             ) {
                 use anyhow::anyhow;
-                use cognixui::SingletonEntity;
+                use cognixui_core::SingletonEntity;
                 use serde_json;
                 use $crate::Setting as _;
                 use $crate::manager::{SettingsEvent, SettingsManager};

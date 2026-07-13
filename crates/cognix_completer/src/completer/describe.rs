@@ -1,4 +1,4 @@
-use cognixui::platform::OperatingSystem;
+use cognixui_core::platform::OperatingSystem;
 use itertools::Itertools;
 use string_offset::ByteOffset;
 

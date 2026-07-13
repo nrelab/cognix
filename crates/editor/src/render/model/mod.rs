@@ -15,7 +15,7 @@ use cognix_core::{
     channel::ChannelState,
     ui::{Icon, theme::Fill as ThemeFill},
 };
-use cognixui::{
+use cognixui_core::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle,
     assets::asset_cache::AssetSource,
     color::ColorU,
@@ -68,7 +68,7 @@ use crate::{
     editor::EmbeddedItemModel,
     render::model::debug::Describe,
 };
-use cognixui::elements::ListIndentLevel;
+use cognixui_core::elements::ListIndentLevel;
 use string_offset::{CharOffset, impl_offset};
 
 use super::{
@@ -664,7 +664,7 @@ impl LineCount {
 }
 
 /// A character offset within a [`TextFrame`]. These offsets count characters in the Rust string
-/// passed to [`cognixui::text_layout::LayoutCache::layout_text()`].
+/// passed to [`cognixui_core::text_layout::LayoutCache::layout_text()`].
 ///
 /// Frame offsets often, but not always, correspond to glyph indices and caret positions. However,
 /// they do not line up 1:1 if a glyph or grapheme contains multiple characters
@@ -4305,7 +4305,7 @@ impl<'a> Positioned<'a, Paragraph> {
                 vec2f(underline_width, UNDERLINE_THICKNESS),
             );
 
-            let dash = cognixui::scene::Dash {
+            let dash = cognixui_core::scene::Dash {
                 dash_length: DASHED_UNDERLINE_DASH_LENGTH,
                 gap_length: DASHED_UNDERLINE_GAP_LENGTH,
                 force_consistent_gap_length: true,
@@ -4314,7 +4314,7 @@ impl<'a> Positioned<'a, Paragraph> {
                 .scene
                 .draw_rect_without_hit_recording(underline_rect)
                 .with_border(
-                    cognixui::scene::Border::bottom(UNDERLINE_THICKNESS)
+                    cognixui_core::scene::Border::bottom(UNDERLINE_THICKNESS)
                         .with_dashed_border(dash)
                         .with_border_color(color),
                 );

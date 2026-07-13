@@ -1,5 +1,5 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
+use cognixui_core::{
     elements::Empty,
     keymap::{macros::*, FixedBinding, Keystroke},
     AppContext, Element, Entity, EventContext, ModelHandle, SingletonEntity, TypedActionView, View,

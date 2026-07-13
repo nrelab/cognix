@@ -12,8 +12,8 @@ use rubato::{
 };
 use thiserror::Error;
 
-use cognixui::event::KeyState;
-use cognixui::{Entity, ModelContext, SingletonEntity, platform::MicrophoneAccessState};
+use cognixui_core::event::KeyState;
+use cognixui_core::{Entity, ModelContext, SingletonEntity, platform::MicrophoneAccessState};
 
 const DEFAULT_CHUNK_SIZE: u32 = 512;
 // We only support mono for now.
@@ -217,7 +217,7 @@ impl VoiceInput {
                         .collect();
 
                     // This is blocking, but we aren't on the main thread.
-                    let _ = cognixui::r#async::block_on(audio_frame_tx.send(mono_samples));
+                    let _ = cognixui_core::r#async::block_on(audio_frame_tx.send(mono_samples));
                 },
                 |err| {
                     log::error!("Error in voice input stream: {err}");

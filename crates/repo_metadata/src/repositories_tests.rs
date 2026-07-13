@@ -3,7 +3,7 @@ use std::fs;
 use crate::repositories::{stub_git_repository, RepoDetectionSource};
 use crate::{repositories::DetectedRepositories, watcher::DirectoryWatcher};
 use cognix_util::standardized_path::StandardizedPath;
-use cognixui::App;
+use cognixui_core::App;
 use virtual_fs::{Stub, VirtualFS};
 
 #[test]

@@ -11,7 +11,7 @@ use std::{
 use parking_lot::Mutex;
 
 use arborium::tree_sitter::{InputEdit, Parser, Tree};
-use cognixui::{color::ColorU, AppContext, Entity, ModelContext, WeakModelHandle};
+use cognixui_core::{color::ColorU, AppContext, Entity, ModelContext, WeakModelHandle};
 use futures::stream::AbortHandle;
 use queries::{
     highlight_query::HighlightQuery,
@@ -29,7 +29,7 @@ use cognix_editor::{
     },
     decoration::DecorationLayer,
 };
-use cognixui::text::point::Point;
+use cognixui_core::text::point::Point;
 
 const MAX_SYNTAX_TREES: usize = 3;
 

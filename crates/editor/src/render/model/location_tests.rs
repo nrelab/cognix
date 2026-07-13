@@ -15,10 +15,10 @@ use pathfinder_color::ColorU;
 use std::{cell::Cell, sync::Arc};
 use string_offset::CharOffset;
 
-use cognixui::assets::asset_cache::AssetSource;
-use cognixui::fonts::FamilyId;
-use cognixui::text_layout::{CaretPosition, TextFrame};
-use cognixui::units::IntoPixels;
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::fonts::FamilyId;
+use cognixui_core::text_layout::{CaretPosition, TextFrame};
+use cognixui_core::units::IntoPixels;
 use sum_tree::SumTree;
 
 fn test_table_layout() -> LaidOutTable {

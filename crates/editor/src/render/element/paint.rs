@@ -3,7 +3,7 @@
 use std::ops::Range;
 
 use cognix_core::ui::appearance::DEFAULT_UI_FONT_SIZE;
-use cognixui::{
+use cognixui_core::{
     PaintContext,
     elements::{CornerRadius, Point, Radius},
     geometry::{

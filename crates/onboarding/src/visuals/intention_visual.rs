@@ -1,5 +1,5 @@
-use cognixui::elements::Align;
-use cognixui::Element;
+use cognixui_core::elements::Align;
+use cognixui_core::Element;
 use pathfinder_color::ColorU;
 
 use super::onboarding_visual::{OnboardingVisual, Pill, RectPct};

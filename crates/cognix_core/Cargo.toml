@@ -48,10 +48,9 @@ settings_value = { workspace = true, features = ["derive"] }
 async-broadcast.workspace = true
 futures.workspace = true
 line-ending.workspace = true
-cognixui.workspace = true
+cognixui_core.workspace = true
 cognixui_extras = { workspace = true, features = ["default"] }
 mockito = { workspace = true, optional = true }
-asset_macro.workspace = true
 string-offset.workspace = true
 inventory = "0.3.20"
 chrono.workspace = true

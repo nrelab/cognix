@@ -1,4 +1,4 @@
-use cognixui::ModelContext;
+use cognixui_core::ModelContext;
 
 use crate::content::{buffer::BufferSnapshot, edit::PreciseDelta, version::BufferVersion};
 

@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors};
-use cognixui::{keymap::Keystroke, prelude::*};
+use cognixui_core::{keymap::Keystroke, prelude::*};
 
 use crate::{Component, keyboard_shortcut};
 
@@ -39,7 +39,7 @@ impl Component for Tooltip {
         &self,
         appearance: &Appearance,
         params: Self::Params<'a>,
-    ) -> Box<dyn cognixui::Element> {
+    ) -> Box<dyn cognixui_core::Element> {
         let font_family = appearance.ui_font_family();
         let font_size = appearance.ui_font_size() + UI_FONT_SIZE_ADJUSTMENT;
 

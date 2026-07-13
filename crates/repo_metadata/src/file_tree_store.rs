@@ -3,7 +3,7 @@ mod file_tree_state;
 use crate::file_tree_store::file_tree_state::FileTreeMapStore;
 use crate::{BuildTreeError, Entry, FileId, FileMetadata, Repository};
 use cognix_util::standardized_path::StandardizedPath;
-use cognixui::ModelHandle;
+use cognixui_core::ModelHandle;
 use ignore::gitignore::Gitignore;
 use std::sync::Arc;
 
@@ -229,7 +229,10 @@ impl FileTreeEntry {
                     if let Some(parent) = self.find_parent_directory(&dir.path) {
                         self.insert_child_state(&parent, state);
                     } else {
-                        log::warn!("Could not find parent directory for node during incremental update: {:?}", dir.path);
+                        log::warn!(
+                            "Could not find parent directory for node during incremental update: {:?}",
+                            dir.path
+                        );
                     }
                 }
                 RepoNodeMetadata::File(file) => {
@@ -247,7 +250,10 @@ impl FileTreeEntry {
                         if let Some(parent) = self.find_parent_directory(&file.path) {
                             self.insert_child_state(&parent, state);
                         } else {
-                            log::warn!("Could not find parent directory for node during incremental update: {:?}", file.path);
+                            log::warn!(
+                                "Could not find parent directory for node during incremental update: {:?}",
+                                file.path
+                            );
                         }
                     }
                 }

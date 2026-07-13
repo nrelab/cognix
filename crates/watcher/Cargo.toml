@@ -8,7 +8,7 @@ license.workspace = true
 
 [dependencies]
 async-channel.workspace = true
-cognixui.workspace = true
+cognixui_core.workspace = true
 log.workspace = true
 anyhow.workspace = true
 notify-debouncer-full.workspace = true

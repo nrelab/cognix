@@ -332,7 +332,7 @@ fn sentry_log_filter(md: &log::Metadata) -> sentry_log::LogFilter {
         }
 
         // Filter out the "redraw_frame" logging from breadcrumbs.
-        "cognixui::core::redraw_frame" => sentry_log::LogFilter::Ignore,
+        "cognixui_core::core::redraw_frame" => sentry_log::LogFilter::Ignore,
 
         // Filter out logs from the crash-reporting implementation, in case it logs
         // anything in the process of forwarding logs to Sentry.

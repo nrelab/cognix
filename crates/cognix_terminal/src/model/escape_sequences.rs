@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use cognixui::keymap::Keystroke;
-use cognixui::platform::OperatingSystem;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::OperatingSystem;
 use lazy_static::lazy_static;
 
 use super::{

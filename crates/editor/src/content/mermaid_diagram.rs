@@ -4,7 +4,7 @@ use std::{
 };
 
 use bytes::Bytes;
-use cognixui::{
+use cognixui_core::{
     AppContext, SingletonEntity,
     assets::asset_cache::{AssetCache, AssetSource, AssetState, AsyncAssetId, AsyncAssetType},
     image_cache::ImageType,

@@ -1,5 +1,5 @@
 use crate::vim::{Direction, FindCharDestination, FindCharMotion};
-use cognixui::text::TextBuffer;
+use cognixui_core::text::TextBuffer;
 
 /// Find the destination column for Vim's f/F/t/T motions on a single line.
 ///

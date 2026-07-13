@@ -1,7 +1,7 @@
 use std::ops::Range;
 
 use cognix_core::ui::theme::Fill;
-use cognixui::{Entity, ModelContext, ModelHandle, r#async::SpawnedFutureHandle};
+use cognixui_core::{Entity, ModelContext, ModelHandle, r#async::SpawnedFutureHandle};
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use pathfinder_color::ColorU;
@@ -276,7 +276,7 @@ impl Searcher {
     #[cfg(test)]
     pub fn search_finished(
         &self,
-        ctx: &mut cognixui::AppContext,
+        ctx: &mut cognixui_core::AppContext,
     ) -> impl std::future::Future<Output = ()> + use<> {
         let maybe_search = self
             .search_handle

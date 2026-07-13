@@ -1,4 +1,4 @@
-use cognixui::{
+use cognixui_core::{
     assets::asset_cache::AssetSource,
     elements::{
         Align, CacheOption, Clipped, ConstrainedBox, Container, CrossAxisAlignment, Empty,

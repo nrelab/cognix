@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
-use cognixui::text::point::Point;
-use cognixui::{AppContext, ModelContext, ModelHandle};
+use cognixui_core::text::point::Point;
+use cognixui_core::{AppContext, ModelContext, ModelHandle};
 use html5ever::serialize;
 use html5ever::{
     QualName,
@@ -18,7 +18,7 @@ use std::fmt::Write;
 use std::iter;
 use std::{io, ops::Range};
 
-use cognixui::elements::{ListIndentLevel, ListNumbering};
+use cognixui_core::elements::{ListIndentLevel, ListNumbering};
 use string_offset::CharOffset;
 
 use crate::content::anchor::AnchorSide;

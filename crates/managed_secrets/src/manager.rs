@@ -4,7 +4,7 @@ use vec1::vec1;
 
 use cognix_core::features::FeatureFlag;
 use cognix_graphql::managed_secrets::ManagedSecret;
-use cognixui::{Entity, SingletonEntity};
+use cognixui_core::{Entity, SingletonEntity};
 
 use crate::{
     ManagedSecretValue,

@@ -5,7 +5,7 @@ use cognix_editor::content::{
     buffer::{Buffer, ToBufferByteOffset, ToBufferCharOffset},
     text::Bytes,
 };
-use cognixui::color::ColorU;
+use cognixui_core::color::ColorU;
 use rangemap::RangeMap;
 use streaming_iterator::StreamingIterator;
 use string_offset::{ByteOffset, CharOffset};

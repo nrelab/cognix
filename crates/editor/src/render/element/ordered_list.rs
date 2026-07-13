@@ -8,8 +8,8 @@ use crate::{
         model::{BlockItem, RenderState, viewport::ViewportItem},
     },
 };
-use cognixui::elements::ListIndentLevel;
-use cognixui::{geometry::vector::vec2f, text_layout::TextFrame};
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::{geometry::vector::vec2f, text_layout::TextFrame};
 
 use super::{
     RenderableBlock,
@@ -44,8 +44,8 @@ impl RenderableBlock for RenderableOrderedListItem {
     fn layout(
         &mut self,
         model: &RenderState,
-        ctx: &mut cognixui::LayoutContext,
-        app: &cognixui::AppContext,
+        ctx: &mut cognixui_core::LayoutContext,
+        app: &cognixui_core::AppContext,
     ) {
         let text_layout = TextLayout::from_layout_context(ctx, app, model);
         let block_style = BufferBlockStyle::OrderedList {
@@ -75,7 +75,12 @@ impl RenderableBlock for RenderableOrderedListItem {
             });
     }
 
-    fn paint(&mut self, model: &RenderState, ctx: &mut RenderContext, _app: &cognixui::AppContext) {
+    fn paint(
+        &mut self,
+        model: &RenderState,
+        ctx: &mut RenderContext,
+        _app: &cognixui_core::AppContext,
+    ) {
         let content = model.content();
         let paragraph = extract_block!(self.viewport_item, content, (block, BlockItem::OrderedList{ paragraph: inner, ..}) => block.ordered_list(inner));
 

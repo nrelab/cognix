@@ -6,8 +6,8 @@ use crate::OnboardingIntention;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, Icon};
-use cognixui::prelude::Align;
-use cognixui::{
+use cognixui_core::prelude::Align;
+use cognixui_core::{
     elements::{
         Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
         CrossAxisAlignment, DropShadow, Flex, FormattedTextElement, Hoverable, MainAxisAlignment,
@@ -162,7 +162,7 @@ impl FreeUserNoAiSlide {
         &self,
         appearance: &Appearance,
         text: String,
-        text_color: cognixui::color::ColorU,
+        text_color: cognixui_core::color::ColorU,
         border_color: Fill,
     ) -> Box<dyn Element> {
         let label = appearance
@@ -415,15 +415,15 @@ impl FreeUserNoAiSlide {
                     .with_main_axis_alignment(MainAxisAlignment::Center)
                     .with_cross_axis_alignment(CrossAxisAlignment::Center)
                     .with_child(
-                        cognixui::elements::Text::new_inline(
+                        cognixui_core::elements::Text::new_inline(
                             "Subscribe",
                             appearance.ui_font_family(),
                             14.,
                         )
                         .with_color(fg_color)
-                        .with_style(cognixui::fonts::Properties {
+                        .with_style(cognixui_core::fonts::Properties {
                             weight: Weight::Semibold,
-                            style: cognixui::fonts::Style::Normal,
+                            style: cognixui_core::fonts::Style::Normal,
                         })
                         .with_selectable(false)
                         .finish(),

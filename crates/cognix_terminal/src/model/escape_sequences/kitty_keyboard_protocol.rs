@@ -1,6 +1,6 @@
-use cognixui::keymap::Keystroke;
-use cognixui::platform::keyboard::KeyCode;
-use cognixui::platform::OperatingSystem;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::keyboard::KeyCode;
+use cognixui_core::platform::OperatingSystem;
 
 use super::{ModeProvider, TermMode};
 

@@ -7,7 +7,7 @@ use crate::proto::{
 };
 use crate::protocol;
 use cognix_core::SessionId;
-use cognixui::r#async::executor;
+use cognixui_core::r#async::executor;
 
 use super::*;
 

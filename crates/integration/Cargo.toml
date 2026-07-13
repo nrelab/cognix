@@ -44,7 +44,7 @@ cognix_core.workspace = true
 cognix-command-signatures.workspace = true
 cognix_multi_agent_api.workspace = true
 cognix-workflows.workspace = true
-cognixui.workspace = true
+cognixui_core.workspace = true
 cognixui_extras = { workspace = true, features = [
     "user_preferences-file",
 ] }

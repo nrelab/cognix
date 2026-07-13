@@ -2,7 +2,7 @@ use std::{collections::HashMap, ops::Range};
 
 use arborium::tree_sitter::{Node, Query, QueryCursor, Tree};
 use cognix_editor::content::buffer::Buffer;
-use cognixui::text::point::Point;
+use cognixui_core::text::point::Point;
 use streaming_iterator::StreamingIterator;
 
 use super::highlight_query::TextBuffer;

@@ -6,9 +6,9 @@ use std::fmt::{Display, Formatter};
 use std::sync::OnceLock;
 
 #[cfg(target_family = "wasm")]
-use cognixui::platform::wasm;
+use cognixui_core::platform::wasm;
 #[cfg(target_family = "wasm")]
-use cognixui::platform::OperatingSystem;
+use cognixui_core::platform::OperatingSystem;
 
 static OS_INFO: OnceLock<Result<OperatingSystemInfo, OperatingSystemInfoError>> = OnceLock::new();
 

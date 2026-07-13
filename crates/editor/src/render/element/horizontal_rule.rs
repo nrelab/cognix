@@ -1,4 +1,4 @@
-use cognixui::{
+use cognixui_core::{
     elements::{CornerRadius, Radius},
     geometry::{
         rect::RectF,
@@ -77,12 +77,17 @@ impl RenderableBlock for HorizontalRule {
     fn layout(
         &mut self,
         _model: &RenderState,
-        _ctx: &mut cognixui::LayoutContext,
-        _app: &cognixui::AppContext,
+        _ctx: &mut cognixui_core::LayoutContext,
+        _app: &cognixui_core::AppContext,
     ) {
     }
 
-    fn paint(&mut self, model: &RenderState, ctx: &mut RenderContext, _app: &cognixui::AppContext) {
+    fn paint(
+        &mut self,
+        model: &RenderState,
+        ctx: &mut RenderContext,
+        _app: &cognixui_core::AppContext,
+    ) {
         let content = model.content();
         let horizontal_rule = extract_block!(self.viewport_item, content, (block, BlockItem::HorizontalRule(rule)) => block.horizontal_rule(rule));
 

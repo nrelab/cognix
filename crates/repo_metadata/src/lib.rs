@@ -11,7 +11,7 @@ use cognix_util::standardized_path::StandardizedPath;
 use thiserror::Error;
 
 #[cfg(not(target_family = "wasm"))]
-use cognixui::SingletonEntity;
+use cognixui_core::SingletonEntity;
 
 /// Errors that can occur when working with repository metadata.
 #[derive(Error, Debug)]
@@ -54,7 +54,7 @@ pub use repository::Repository;
 pub use watcher::{DirectoryWatcher, RepositoryUpdate, TargetFile};
 
 #[cfg(not(target_family = "wasm"))]
-pub fn is_in_repo(path: &str, app: &cognixui::AppContext) -> bool {
+pub fn is_in_repo(path: &str, app: &cognixui_core::AppContext) -> bool {
     use crate::repositories::DetectedRepositories;
 
     DetectedRepositories::as_ref(app)
@@ -63,7 +63,7 @@ pub fn is_in_repo(path: &str, app: &cognixui::AppContext) -> bool {
 }
 
 #[cfg(target_family = "wasm")]
-pub fn is_in_repo(_path: &str, _app: &cognixui::AppContext) -> bool {
+pub fn is_in_repo(_path: &str, _app: &cognixui_core::AppContext) -> bool {
     false
 }
 pub use file_tree_store::FileTreeEntry;

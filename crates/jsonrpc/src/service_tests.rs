@@ -2,7 +2,7 @@
 mod service_tests {
     use crate::{JsonRpcService, Transport};
     use async_trait::async_trait;
-    use cognixui::r#async::executor::Background;
+    use cognixui_core::r#async::executor::Background;
     use std::sync::Arc;
     use std::sync::Mutex;
 

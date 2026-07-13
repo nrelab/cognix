@@ -1,6 +1,6 @@
 //! Hit-testing implementation for the rendering model.
 
-use cognixui::units::{IntoPixels, Pixels};
+use cognixui_core::units::{IntoPixels, Pixels};
 use num_traits::SaturatingSub;
 use sum_tree::SeekBias;
 

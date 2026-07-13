@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use cognix_core::ui::{Icon, appearance::Appearance};
-use cognixui::{
+use cognixui_core::{
     assets::asset_cache::AssetSource,
     elements::{CacheOption, Dismiss, DispatchEventResult, EventHandler, Image, Shrinkable},
     keymap::Keystroke,

@@ -190,7 +190,7 @@ impl Entry {
                             ) {
                                 Ok(entry) => Some(entry),
                                 Err(BuildTreeError::ExceededMaxFileLimit) => {
-                                    return Err(BuildTreeError::ExceededMaxFileLimit)
+                                    return Err(BuildTreeError::ExceededMaxFileLimit);
                                 }
                                 Err(_) => None,
                             }

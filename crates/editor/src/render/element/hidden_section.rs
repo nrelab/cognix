@@ -5,8 +5,8 @@ use super::super::model::{RenderState, viewport::ViewportItem};
 use super::{RenderContext, RenderableBlock};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
-use cognixui::elements::{CrossAxisAlignment, Empty, Flex, ParentElement};
-use cognixui::{
+use cognixui_core::elements::{CrossAxisAlignment, Empty, Flex, ParentElement};
+use cognixui_core::{
     AfterLayoutContext, AppContext, Element, LayoutContext, SingletonEntity, SizeConstraint,
     elements::Container, geometry::vector::vec2f,
 };
@@ -71,8 +71,8 @@ impl RenderableBlock for RenderableHiddenSection {
     fn dispatch_event(
         &mut self,
         _model: &RenderState,
-        event: &cognixui::event::DispatchedEvent,
-        ctx: &mut cognixui::EventContext,
+        event: &cognixui_core::event::DispatchedEvent,
+        ctx: &mut cognixui_core::EventContext,
         app: &AppContext,
     ) -> bool {
         self.element.dispatch_event(event, ctx, app)

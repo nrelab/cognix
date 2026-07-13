@@ -1,4 +1,4 @@
-use cognixui::{
+use cognixui_core::{
     SizeConstraint,
     geometry::{
         rect::RectF,

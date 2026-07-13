@@ -1,6 +1,6 @@
 use std::{collections::HashMap, sync::Arc};
 
-use cognixui::r#async::executor::Background;
+use cognixui_core::r#async::executor::Background;
 use futures::{channel::oneshot, future::FutureExt, io::BufReader, AsyncRead, AsyncWrite};
 
 use crate::{platform::client::connect_client, protocol::Request};

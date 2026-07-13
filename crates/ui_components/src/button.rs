@@ -5,7 +5,7 @@ use cognix_core::ui::{
     appearance::Appearance,
     color::{ContrastingColor as _, contrast::MinimumAllowedContrast},
 };
-use cognixui::{
+use cognixui_core::{
     elements::{MouseState, MouseStateHandle},
     prelude::*,
 };

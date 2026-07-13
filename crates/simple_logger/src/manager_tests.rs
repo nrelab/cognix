@@ -6,7 +6,7 @@ use std::{
     },
 };
 
-use cognixui::r#async::executor::Background;
+use cognixui_core::r#async::executor::Background;
 
 use super::LogManager;
 

@@ -4,8 +4,8 @@ use crate::{
     extract_block,
     render::model::{BlockItem, RenderState, RichTextStyles, bounds, viewport::ViewportItem},
 };
-use cognixui::elements::ListIndentLevel;
-use cognixui::{
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::{
     AppContext, Element, SizeConstraint, WeakViewHandle,
     elements::{
         Align, Border, ConstrainedBox, Container, CornerRadius, Hoverable, Icon, MouseStateHandle,
@@ -112,8 +112,8 @@ impl RenderableBlock for RenderableTaskList {
     fn layout(
         &mut self,
         model: &RenderState,
-        ctx: &mut cognixui::LayoutContext,
-        app: &cognixui::AppContext,
+        ctx: &mut cognixui_core::LayoutContext,
+        app: &cognixui_core::AppContext,
     ) {
         self.task_list_icon.layout(
             SizeConstraint::strict(vec2f(self.icon_size, self.icon_size)),
@@ -142,7 +142,12 @@ impl RenderableBlock for RenderableTaskList {
             })
     }
 
-    fn paint(&mut self, model: &RenderState, ctx: &mut RenderContext, app: &cognixui::AppContext) {
+    fn paint(
+        &mut self,
+        model: &RenderState,
+        ctx: &mut RenderContext,
+        app: &cognixui_core::AppContext,
+    ) {
         let content = model.content();
         let task_list = extract_block!(self.viewport_item, content, (block, BlockItem::TaskList{ paragraph: inner, ..}) => block.task_list(inner));
         let text_styling = &model.styles().base_text;
@@ -174,8 +179,8 @@ impl RenderableBlock for RenderableTaskList {
     fn dispatch_event(
         &mut self,
         _model: &crate::render::model::RenderState,
-        event: &cognixui::event::DispatchedEvent,
-        ctx: &mut cognixui::EventContext,
+        event: &cognixui_core::event::DispatchedEvent,
+        ctx: &mut cognixui_core::EventContext,
         app: &AppContext,
     ) -> bool {
         self.task_list_icon.dispatch_event(event, ctx, app)

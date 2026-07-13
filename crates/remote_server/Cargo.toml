@@ -21,7 +21,7 @@ thiserror.workspace = true
 uuid.workspace = true
 cognix_core.workspace = true
 cognix_util.workspace = true
-cognixui.workspace = true
+cognixui_core.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 async-process.workspace = true

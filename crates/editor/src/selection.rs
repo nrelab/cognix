@@ -1,4 +1,4 @@
-use cognixui::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, units::Pixels};
+use cognixui_core::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, units::Pixels};
 use num_traits::SaturatingSub;
 use std::ops::Range;
 use vec1::Vec1;
@@ -15,7 +15,7 @@ use crate::{
     },
     render::model::{RenderState, SoftWrapPoint},
 };
-use cognixui::text::{TextBuffer, point::Point, word_boundaries::WordBoundariesPolicy};
+use cognixui_core::text::{TextBuffer, point::Point, word_boundaries::WordBoundariesPolicy};
 use string_offset::CharOffset;
 
 #[cfg(test)]

@@ -8,7 +8,7 @@ pub mod tooltip;
 pub use keyboard_shortcut::KeyboardShortcut;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::Element;
+use cognixui_core::Element;
 
 /// A reusable UI component that can be rendered with configurable parameters.
 ///
@@ -32,7 +32,7 @@ use cognixui::Element;
 /// ```rust
 /// use ui_components::{Component, Options, button};
 /// use cognix_core::ui::appearance::Appearance;
-/// use cognixui::prelude::*;
+/// use cognixui_core::prelude::*;
 ///
 /// // Store component as a field in your view.
 /// struct MyView {
@@ -40,7 +40,7 @@ use cognixui::Element;
 /// }
 ///
 /// impl MyView {
-///     fn render_button(&self, appearance: &Appearance) -> Box<dyn cognixui::Element> {
+///     fn render_button(&self, appearance: &Appearance) -> Box<dyn cognixui_core::Element> {
 ///         self.my_button.render(
 ///             appearance,
 ///             button::Params {
@@ -63,7 +63,7 @@ use cognixui::Element;
 /// ```rust
 /// use ui_components::Component;
 /// use cognix_core::ui::appearance::Appearance;
-/// use cognixui::prelude::*;
+/// use cognixui_core::prelude::*;
 ///
 /// // 1. Define the component struct with any persistent state.
 /// #[derive(Default)]
@@ -233,7 +233,7 @@ pub trait Options {
 /// ```rust
 /// use ui_components::{Renderable, Options};
 /// use cognix_core::ui::appearance::Appearance;
-/// use cognixui::prelude::*;
+/// use cognixui_core::prelude::*;
 ///
 /// pub struct SwitchOptions<'a> {
 ///     pub disabled: bool,
@@ -283,8 +283,8 @@ where
 /// A function that handles mouse events.
 pub type MouseEventHandler = Box<
     dyn FnMut(
-        &mut cognixui::EventContext,
-        &cognixui::AppContext,
+        &mut cognixui_core::EventContext,
+        &cognixui_core::AppContext,
         pathfinder_geometry::vector::Vector2F,
     ),
 >;

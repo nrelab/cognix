@@ -1,5 +1,5 @@
 use anyhow::Result;
-use cognixui::{Entity, ModelContext, SingletonEntity};
+use cognixui_core::{Entity, ModelContext, SingletonEntity};
 #[cfg(feature = "local_fs")]
 use repo_metadata::repositories::RepoDetectionSource;
 use std::collections::HashMap;

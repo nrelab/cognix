@@ -33,7 +33,7 @@ thiserror.workspace = true
 cognix_cli.workspace = true
 cognix_core.workspace = true
 cognix_js = { workspace = true, optional = true }
-cognixui.workspace = true
+cognixui_core.workspace = true
 cognix_util.workspace = true
 typed-path.workspace = true
 

@@ -1,11 +1,11 @@
 use anyhow::{anyhow, Result};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::{AnsiColor, AnsiColors, CognixTheme, Details, Fill, TerminalColors};
-use cognixui::color::ColorU;
-use cognixui::elements::{Rect, Stack};
-use cognixui::fonts::{Cache, FamilyId, Weight};
-use cognixui::platform;
-use cognixui::{prelude::*, AddWindowOptions, AssetProvider, ModelContext};
+use cognixui_core::color::ColorU;
+use cognixui_core::elements::{Rect, Stack};
+use cognixui_core::fonts::{Cache, FamilyId, Weight};
+use cognixui_core::platform;
+use cognixui_core::{prelude::*, AddWindowOptions, AssetProvider, ModelContext};
 use onboarding::components::onboarding_callout::{
     Button as CalloutButton, OnboardingCallout, Options as CalloutOptions, Params as CalloutParams,
     StepStatus,
@@ -29,8 +29,11 @@ impl AssetProvider for Assets {
 }
 
 fn main() -> platform::app::TerminationResult {
-    let app_builder =
-        platform::AppBuilder::new(platform::AppCallbacks::default(), Box::new(ASSETS), None);
+    let app_builder = cognixui::platform::AppBuilder::new(
+        platform::AppCallbacks::default(),
+        Box::new(ASSETS),
+        None,
+    );
 
     app_builder.run(move |ctx| {
         let font_name = if cfg!(target_os = "macos") {

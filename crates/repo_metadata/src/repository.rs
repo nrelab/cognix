@@ -8,10 +8,10 @@ use std::time::Duration;
 use std::path::Path;
 
 use cognix_util::standardized_path::StandardizedPath;
-use cognixui::r#async::{BoxFuture, SpawnedFutureHandle};
+use cognixui_core::r#async::{BoxFuture, SpawnedFutureHandle};
 #[cfg(feature = "local_fs")]
-use cognixui::SingletonEntity;
-use cognixui::{Entity, ModelContext, ModelHandle};
+use cognixui_core::SingletonEntity;
+use cognixui_core::{Entity, ModelContext, ModelHandle};
 use futures::future::ready;
 #[cfg(feature = "local_fs")]
 use ignore::gitignore::Gitignore;
@@ -459,7 +459,7 @@ where
                                 let st = state.lock().unwrap();
                                 st.version
                             };
-                            cognixui::r#async::Timer::after(wait).await;
+                            cognixui_core::r#async::Timer::after(wait).await;
 
                             // If version unchanged, we're quiet; flush pending and exit loop.
                             let maybe_merged = {

@@ -8,7 +8,7 @@ use std::{
 
 use crate::transport::Transport;
 use anyhow::{anyhow, Result};
-use cognixui::r#async::executor::Background;
+use cognixui_core::r#async::executor::Background;
 use futures::{channel::oneshot, lock::Mutex as AsyncMutex};
 use serde::{Deserialize, Serialize};
 use serde_json::{value::RawValue, Value};

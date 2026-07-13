@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use cognixui::{AppContext, Entity, ModelHandle};
+use cognixui_core::{AppContext, Entity, ModelHandle};
 use itertools::Itertools;
 use string_offset::CharOffset;
 use vec1::{Vec1, vec1};
@@ -309,7 +309,7 @@ impl BufferSelectionModel {
     }
 
     /// Validate the buffer content with this selection model's anchors.
-    pub fn validate_buffer(&self, ctx: &impl cognixui::ModelAsRef) {
+    pub fn validate_buffer(&self, ctx: &impl cognixui_core::ModelAsRef) {
         self.buffer.as_ref(ctx).validate(&self.anchors);
     }
 

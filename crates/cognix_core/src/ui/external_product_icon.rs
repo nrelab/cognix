@@ -1,5 +1,5 @@
 use crate::ui::theme::Fill;
-use cognixui::elements::Icon as CognixUiIcon;
+use cognixui_core::elements::Icon as CognixUiIcon;
 
 pub enum ExternalProductIcon {
     Heroku,

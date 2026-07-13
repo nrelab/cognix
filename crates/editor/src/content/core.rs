@@ -18,7 +18,7 @@ use crate::content::{
         StyleSummary,
     },
 };
-use cognixui::elements::ListIndentLevel;
+use cognixui_core::elements::ListIndentLevel;
 use enum_iterator::all;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use std::ops::Range;

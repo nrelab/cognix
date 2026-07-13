@@ -17,7 +17,7 @@ use crate::ui::color::contrast::relative_luminance;
 
 use self::color::CustomDetails;
 
-use cognixui::{assets::asset_cache::AssetSource, color::ColorU, geometry::vector::vec2f};
+use cognixui_core::{assets::asset_cache::AssetSource, color::ColorU, geometry::vector::vec2f};
 use dirs::home_dir;
 use serde::{Deserialize, Serialize};
 
@@ -439,17 +439,17 @@ impl ContrastingColor for Fill {
     }
 }
 
-impl From<Fill> for cognixui::elements::Fill {
+impl From<Fill> for cognixui_core::elements::Fill {
     fn from(theme: Fill) -> Self {
         match theme {
-            Fill::Solid(c) => cognixui::elements::Fill::Solid(c),
-            Fill::HorizontalGradient(g) => cognixui::elements::Fill::Gradient {
+            Fill::Solid(c) => cognixui_core::elements::Fill::Solid(c),
+            Fill::HorizontalGradient(g) => cognixui_core::elements::Fill::Gradient {
                 start: vec2f(0.0, 0.0),
                 end: vec2f(1.0, 0.0),
                 start_color: g.left,
                 end_color: g.right,
             },
-            Fill::VerticalGradient(g) => cognixui::elements::Fill::Gradient {
+            Fill::VerticalGradient(g) => cognixui_core::elements::Fill::Gradient {
                 start: vec2f(0.0, 0.0),
                 end: vec2f(0.0, 1.0),
                 start_color: g.top,

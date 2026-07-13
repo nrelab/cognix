@@ -18,9 +18,9 @@ use weight::CustomWeight;
 /// Trait for an "action" that can be dispatched via a hyperlink click handler.
 /// This purposefully shadows the `Action` trait from `cognixui`.
 ///
-/// Since `cognixui` depends on this crate, we can't depend on the `cognixui::Action` trait directly.
+/// Since `cognixui` depends on this crate, we can't depend on the `cognixui_core::Action` trait directly.
 /// Instead, we create a new trait with a blanket implementation that implicitly results
-/// in any `cognixui::Action` implementing this `Action`.
+/// in any `cognixui_core::Action` implementing this `Action`.
 pub trait Action: Any + Debug + Send + Sync {
     fn as_any(&self) -> &dyn Any;
 }

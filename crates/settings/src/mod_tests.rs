@@ -1,4 +1,4 @@
-use cognixui::SingletonEntity;
+use cognixui_core::SingletonEntity;
 
 use crate::manager::SettingsManager;
 use crate::{Setting, SupportedPlatforms, SyncToCloud};
@@ -63,7 +63,7 @@ pub fn init_and_register_user_preferences(ctx: &mut AppContext) {
 
 #[test]
 fn test_is_setting_syncable_on_current_platform() {
-    cognixui::App::test((), |mut app| async move {
+    cognixui_core::App::test((), |mut app| async move {
         app.update(init_and_register_user_preferences);
         app.add_singleton_model(|_| SettingsManager::default());
 
@@ -155,7 +155,7 @@ fn test_is_setting_syncable_on_current_platform() {
 }
 
 mod reload_all_public_settings_tests {
-    use cognixui::SingletonEntity;
+    use cognixui_core::SingletonEntity;
 
     use crate::manager::SettingsManager;
     use crate::{Setting, SupportedPlatforms, SyncToCloud};
@@ -197,7 +197,7 @@ mod reload_all_public_settings_tests {
     /// in the preferences backend.
     #[test]
     fn test_loads_present_keys() {
-        cognixui::App::test((), |mut app| async move {
+        cognixui_core::App::test((), |mut app| async move {
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
             ReloadTestSettings::register(&mut app);
@@ -231,7 +231,7 @@ mod reload_all_public_settings_tests {
     /// reload (the key-deletion scenario).
     #[test]
     fn test_resets_absent_keys_to_defaults() {
-        cognixui::App::test((), |mut app| async move {
+        cognixui_core::App::test((), |mut app| async move {
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
             ReloadTestSettings::register(&mut app);
@@ -272,7 +272,7 @@ mod reload_all_public_settings_tests {
     /// This is the property that prevents the infinite watcher loop.
     #[test]
     fn test_absent_keys_are_not_written_back() {
-        cognixui::App::test((), |mut app| async move {
+        cognixui_core::App::test((), |mut app| async move {
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
             ReloadTestSettings::register(&mut app);
@@ -313,7 +313,7 @@ mod reload_all_public_settings_tests {
     /// of settings that fail to deserialize (invalid value in file).
     #[test]
     fn test_reload_returns_failed_keys_for_invalid_values() {
-        cognixui::App::test((), |mut app| async move {
+        cognixui_core::App::test((), |mut app| async move {
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
             ReloadTestSettings::register(&mut app);
@@ -354,7 +354,7 @@ mod reload_all_public_settings_tests {
     /// when all values are valid.
     #[test]
     fn test_reload_returns_empty_vec_on_success() {
-        cognixui::App::test((), |mut app| async move {
+        cognixui_core::App::test((), |mut app| async move {
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
             ReloadTestSettings::register(&mut app);
@@ -384,7 +384,7 @@ mod reload_all_public_settings_tests {
     /// values without modifying in-memory state.
     #[test]
     fn test_validate_detects_invalid_values() {
-        cognixui::App::test((), |mut app| async move {
+        cognixui_core::App::test((), |mut app| async move {
             crate::set_settings_file_enabled(true);
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
@@ -423,7 +423,7 @@ mod reload_all_public_settings_tests {
     /// stored values are valid.
     #[test]
     fn test_validate_returns_empty_when_all_valid() {
-        cognixui::App::test((), |mut app| async move {
+        cognixui_core::App::test((), |mut app| async move {
             crate::set_settings_file_enabled(true);
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());

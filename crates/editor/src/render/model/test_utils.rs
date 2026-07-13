@@ -5,8 +5,8 @@ use std::{mem, sync::Arc};
 use vec1::{Vec1, vec1};
 
 use crate::content::text::BufferBlockStyle;
-use cognixui::elements::ListIndentLevel;
-use cognixui::{
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::{
     color::ColorU,
     elements::{Border, Fill},
     fonts::{FamilyId, Weight},
@@ -241,7 +241,7 @@ pub fn layout(text: &str, styles: &RichTextStyles, max_width: impl IntoPixels) -
                 width: line_width.as_f32(),
                 trailing_whitespace_width: 0.,
                 runs: vec![Run {
-                    font_id: cognixui::fonts::FontId(0),
+                    font_id: cognixui_core::fonts::FontId(0),
                     styles: Default::default(),
                     glyphs: mem::take(&mut glyphs_acc),
                     width: line_width.as_f32(),
@@ -280,7 +280,7 @@ pub fn layout(text: &str, styles: &RichTextStyles, max_width: impl IntoPixels) -
             width: line_width.as_f32(),
             trailing_whitespace_width: 0.,
             runs: vec![Run {
-                font_id: cognixui::fonts::FontId(0),
+                font_id: cognixui_core::fonts::FontId(0),
                 styles: Default::default(),
                 glyphs: glyphs_acc,
                 width: line_width.as_f32(),

@@ -1,5 +1,5 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
+use cognixui_core::{
     elements::{
         Align, ClippedScrollStateHandle, ClippedScrollable, Container, CrossAxisAlignment, Flex,
         MainAxisSize, ParentElement, ScrollbarWidth, Shrinkable,

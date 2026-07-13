@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use cognixui::text::TextBuffer;
+use cognixui_core::text::TextBuffer;
 use itertools::Itertools;
 use string_offset::CharOffset;
 

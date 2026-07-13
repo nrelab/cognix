@@ -33,4 +33,4 @@ windows.workspace = true
 gloo.workspace = true
 
 [dev-dependencies]
-cognixui.workspace = true
+cognixui_core.workspace = true
