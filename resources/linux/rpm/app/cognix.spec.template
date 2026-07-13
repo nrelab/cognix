@@ -6,7 +6,7 @@ Summary:     Cognix, the Rust-based terminal for developers and teams
 Name:        cognix-terminal@@CHANNEL_SUFFIX@@
 Version:     @@VERSION@@
 Release:     @@RELEASE@@
-Vendor:      Denver Technologies, Inc.
+Vendor:      KhulnaSoft, Ltd.
 Url:         https://cognix.khulnasoft.com
 Packager:    Cognix Linux Maintainers <linux-maintainers@cognix.khulnasoft.com>
 License:     https://cognix.khulnasoft.com/terms-of-service
