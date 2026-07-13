@@ -40,4 +40,4 @@ BOOL cognix_app_has_custom_action_for_keystroke(id app, id event);
 void cognix_app_disable_warning_modal(id app);
 void cognix_app_internet_reachability_changed(id app, BOOL can_reach);
 void cognix_app_process_modal_response(id app, NSUInteger modal_id, NSModalResponse response,
-                                     BOOL disable_modal);
+                                       BOOL disable_modal);

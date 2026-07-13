@@ -17,7 +17,7 @@
 static const void *kCognixWindowDelegateAssocKey = &kCognixWindowDelegateAssocKey;
 
 NSWindowStyleMask cognixWindowMask = NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable |
-                                   NSWindowStyleMaskResizable | NSWindowStyleMaskTitled;
+                                     NSWindowStyleMaskResizable | NSWindowStyleMaskTitled;
 
 // The default macOS titlebar height (in points).
 static const CGFloat DEFAULT_TITLEBAR_HEIGHT = 28.0;
@@ -282,7 +282,8 @@ static NSLayoutConstraint *configure_titlebar_height(NSWindow *window, CGFloat h
 }
 
 // Initializes an NSWindow that conforms to our window protocol.
-void init_cognix_nswindow(NSWindow<CognixWindowProtocol> *window, bool testMode, bool hideTitleBar) {
+void init_cognix_nswindow(NSWindow<CognixWindowProtocol> *window, bool testMode,
+                          bool hideTitleBar) {
     window.testMode = testMode;
     window.hideTitleBar = hideTitleBar;
 
@@ -435,7 +436,8 @@ void init_cognix_nswindow(NSWindow<CognixWindowProtocol> *window, bool testMode,
         NSApplication *application = [NSApplication sharedApplication];
 
         // If we are recording a keystroke for an EditableBinding.
-        BOOL keyBindingsDisabled = cognix_app_are_key_bindings_disabled_for_window(application, self);
+        BOOL keyBindingsDisabled =
+            cognix_app_are_key_bindings_disabled_for_window(application, self);
         // If Cognix has assigned a binding for this keystroke.
         BOOL keystrokeIsAssigned = cognix_app_has_binding_for_keystroke(application, event);
 
@@ -490,10 +492,10 @@ void init_cognix_nswindow(NSWindow<CognixWindowProtocol> *window, bool testMode,
 
 // Note this returns a retained object ("create" rule).
 + (CognixWindow *)createWithContentRect:(NSRect)contentRect
-                          metalDevice:(id)metalDevice
-                       hidingTitleBar:(BOOL)hideTitleBar
-           backgroundBlurRadiusPixels:(uint8)backgoundBlurRadiusPixels
-                         withTestMode:(BOOL)testMode {
+                            metalDevice:(id)metalDevice
+                         hidingTitleBar:(BOOL)hideTitleBar
+             backgroundBlurRadiusPixels:(uint8)backgoundBlurRadiusPixels
+                           withTestMode:(BOOL)testMode {
     NSWindowStyleMask mask = cognixWindowMask;
 
     if (hideTitleBar) {
@@ -501,9 +503,9 @@ void init_cognix_nswindow(NSWindow<CognixWindowProtocol> *window, bool testMode,
     }
 
     CognixWindow *window_result = [[CognixWindow alloc] initWithContentRect:contentRect
-                                                              styleMask:mask
-                                                                backing:NSBackingStoreBuffered
-                                                                  defer:NO];
+                                                                  styleMask:mask
+                                                                    backing:NSBackingStoreBuffered
+                                                                      defer:NO];
     init_cognix_nswindow(window_result, testMode, hideTitleBar);
 
     return window_result;
@@ -654,10 +656,10 @@ void init_cognix_nswindow(NSWindow<CognixWindowProtocol> *window, bool testMode,
 
 // Note this returns a retained object ("create" rule).
 + (CognixPanel *)createWithContentRect:(NSRect)contentRect
-                         metalDevice:(id)metalDevice
-                      hidingTitleBar:(BOOL)hideTitleBar
-          backgroundBlurRadiusPixels:(uint8)backgoundBlurRadiusPixels
-                        withTestMode:(BOOL)testMode {
+                           metalDevice:(id)metalDevice
+                        hidingTitleBar:(BOOL)hideTitleBar
+            backgroundBlurRadiusPixels:(uint8)backgoundBlurRadiusPixels
+                          withTestMode:(BOOL)testMode {
     NSWindowStyleMask mask = cognixWindowMask | NSWindowStyleMaskNonactivatingPanel;
 
     if (hideTitleBar) {
@@ -665,9 +667,9 @@ void init_cognix_nswindow(NSWindow<CognixWindowProtocol> *window, bool testMode,
     }
 
     CognixPanel *window_result = [[CognixPanel alloc] initWithContentRect:contentRect
-                                                            styleMask:mask
-                                                              backing:NSBackingStoreBuffered
-                                                                defer:NO];
+                                                                styleMask:mask
+                                                                  backing:NSBackingStoreBuffered
+                                                                    defer:NO];
     init_cognix_nswindow(window_result, testMode, hideTitleBar);
 
     return window_result;
@@ -704,7 +706,7 @@ static void attach_cognix_window_delegate(NSWindow *window) {
 
 // \return a new, retained CognixPanel with the given content rect.
 id create_cognix_nspanel(NSRect contentRect, id metalDevice, BOOL hideTitleBar,
-                       uint8 backgroundBlurRadiusPixels, BOOL testMode) {
+                         uint8 backgroundBlurRadiusPixels, BOOL testMode) {
     NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
 
     if (testMode) {
@@ -714,15 +716,15 @@ id create_cognix_nspanel(NSRect contentRect, id metalDevice, BOOL hideTitleBar,
     }
 
     CognixPanel *window = [CognixPanel createWithContentRect:contentRect
-                                             metalDevice:metalDevice
-                                          hidingTitleBar:hideTitleBar
-                              backgroundBlurRadiusPixels:backgroundBlurRadiusPixels
-                                            withTestMode:testMode];
+                                                 metalDevice:metalDevice
+                                              hidingTitleBar:hideTitleBar
+                                  backgroundBlurRadiusPixels:backgroundBlurRadiusPixels
+                                                withTestMode:testMode];
 
     CognixHostView *hostView = [[[CognixHostView alloc] initWithFrame:contentRect
-                                                      metalDevice:metalDevice
-                                               enableTitlebarDrag:NO
-                                                         testMode:testMode] autorelease];
+                                                          metalDevice:metalDevice
+                                                   enableTitlebarDrag:NO
+                                                             testMode:testMode] autorelease];
 
     attach_cognix_window_delegate(window);
 
@@ -735,7 +737,7 @@ id create_cognix_nspanel(NSRect contentRect, id metalDevice, BOOL hideTitleBar,
 
 // \return a new, retained CognixWindow with the given content rect.
 id create_cognix_nswindow(NSRect contentRect, id metalDevice, BOOL hideTitleBar,
-                        uint8 backgroundBlurRadiusPixels, BOOL testMode) {
+                          uint8 backgroundBlurRadiusPixels, BOOL testMode) {
     NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
 
     if (testMode) {
@@ -745,15 +747,15 @@ id create_cognix_nswindow(NSRect contentRect, id metalDevice, BOOL hideTitleBar,
     }
 
     CognixWindow *window = [CognixWindow createWithContentRect:contentRect
-                                               metalDevice:metalDevice
-                                            hidingTitleBar:hideTitleBar
-                                backgroundBlurRadiusPixels:backgroundBlurRadiusPixels
-                                              withTestMode:testMode];
+                                                   metalDevice:metalDevice
+                                                hidingTitleBar:hideTitleBar
+                                    backgroundBlurRadiusPixels:backgroundBlurRadiusPixels
+                                                  withTestMode:testMode];
 
     CognixHostView *hostView = [[[CognixHostView alloc] initWithFrame:contentRect
-                                                      metalDevice:metalDevice
-                                               enableTitlebarDrag:YES
-                                                         testMode:testMode] autorelease];
+                                                          metalDevice:metalDevice
+                                                   enableTitlebarDrag:YES
+                                                             testMode:testMode] autorelease];
 
     attach_cognix_window_delegate(window);
 
@@ -765,7 +767,8 @@ id create_cognix_nswindow(NSRect contentRect, id metalDevice, BOOL hideTitleBar,
 }
 
 BOOL is_cognix_window(id window) {
-    return [window isKindOfClass:[CognixWindow class]] || [window isKindOfClass:[CognixPanel class]];
+    return
+        [window isKindOfClass:[CognixWindow class]] || [window isKindOfClass:[CognixPanel class]];
 }
 
 // Returns the front-most window in the app's window list, or null if there are

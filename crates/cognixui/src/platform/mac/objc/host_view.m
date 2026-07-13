@@ -266,9 +266,9 @@ void cognix_marked_text_cleared(CognixHostView *);
 }
 
 - (CognixHostView *)initWithFrame:(NSRect)frame
-                    metalDevice:(id)device
-             enableTitlebarDrag:(BOOL)enableTitlebarDrag
-                       testMode:(BOOL)testModeFlag {
+                      metalDevice:(id)device
+               enableTitlebarDrag:(BOOL)enableTitlebarDrag
+                         testMode:(BOOL)testModeFlag {
     NSAssert(testModeFlag || device, @"Nil metal device not in test mode");
     [super initWithFrame:frame];
 
