@@ -213,7 +213,9 @@ fn map_conversation_status(
     conversation: &AIConversation,
 ) -> (AgentTaskState, Option<TaskStatusUpdate>) {
     match conversation.status() {
-        ConversationStatus::InProgress => (AgentTaskState::InProgress, None),
+        ConversationStatus::InProgress | ConversationStatus::WaitingForEvents => {
+            (AgentTaskState::InProgress, None)
+        }
         ConversationStatus::Success => (AgentTaskState::Succeeded, None),
         ConversationStatus::Error => {
             // Extract the specific RenderableAIError from the last exchange to

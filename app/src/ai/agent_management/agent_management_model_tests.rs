@@ -2,7 +2,7 @@ use cognix_core::features::FeatureFlag;
 use cognixui::{App, EntityId, ModelHandle};
 
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
-use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
 use crate::ai::artifacts::Artifact;
 use crate::ai::blocklist::BlocklistAIHistoryEvent;
 use crate::terminal::cli_agent_sessions::CLIAgentSessionsModel;
@@ -208,4 +208,48 @@ fn separate_conversations_have_independent_pending_artifacts() {
             assert!(matches!(&b[0], Artifact::Plan { title: Some(t), .. } if t == "Plan B"));
         });
     });
+}
+
+// --- QUALITY-780 §6: should_trigger_notification exhaustive behavior ---
+//
+// These are pure-function tests on the `ConversationStatus` predicate; they
+// do not require any app setup. They lock in the contract documented in
+// PRODUCT.md (16), (19), (20):
+// - Terminal-error and blocked states always surface to the user.
+// - In-progress, waiting-for-events, and user-cancelled states do not.
+// - The orchestrator's own terminal status is decided locally; descendant
+//   state is *not* consulted (no parameter to consult) — the predicate
+//   takes only `&self` (PRODUCT.md (20)).
+
+#[test]
+fn should_trigger_notification_returns_true_for_success() {
+    assert!(ConversationStatus::Success.should_trigger_notification());
+}
+
+#[test]
+fn should_trigger_notification_returns_true_for_blocked() {
+    assert!(ConversationStatus::Blocked {
+        blocked_action: "approve diff".to_owned(),
+    }
+    .should_trigger_notification());
+}
+
+#[test]
+fn should_trigger_notification_returns_true_for_error() {
+    assert!(ConversationStatus::Error.should_trigger_notification());
+}
+
+#[test]
+fn should_trigger_notification_returns_false_for_in_progress() {
+    assert!(!ConversationStatus::InProgress.should_trigger_notification());
+}
+
+#[test]
+fn should_trigger_notification_returns_false_for_waiting_for_events() {
+    assert!(!ConversationStatus::WaitingForEvents.should_trigger_notification());
+}
+
+#[test]
+fn should_trigger_notification_returns_false_for_cancelled() {
+    assert!(!ConversationStatus::Cancelled.should_trigger_notification());
 }
