@@ -223,6 +223,18 @@ pub struct AIConversation {
     /// these conversations — the remote worker's own client handles status
     /// reporting. TaskStatusSyncModel skips status updates for these.
     is_remote_child: bool,
+
+    /// The `tool_call_id` of the unresolved `WaitForEvents` tool call that
+    /// triggered the current waiting state. Only meaningful when `status`
+    /// is `WaitingForEvents`; cleared back to `None` when the wait is
+    /// resolved by a matching `Cancel` or `WaitForEventsResult` (see
+    /// `specs/QUALITY-780/TECH.md` §8). **Not persisted**: on restart a
+    /// `WaitingForEvents` conversation hydrates with this field `None`,
+    /// and `apply_client_actions` reconstructs the unresolved id by
+    /// scanning the restored transcript when the matching resume signal
+    /// arrives. See the comment on
+    /// `AgentConversationData.waiting_for_events` for the rationale.
+    waiting_for_events_tool_call_id: Option<String>,
 }
 
 pub(crate) fn artifact_from_fork_proto(
@@ -272,6 +284,7 @@ impl AIConversation {
             agent_name: None,
             parent_conversation_id: None,
             is_remote_child: false,
+            waiting_for_events_tool_call_id: None,
         }
     }
 
@@ -339,6 +352,21 @@ impl AIConversation {
         let todo_lists = derive_todo_lists_from_root_task(&root_task);
         let root_task_id = root_task.id().clone();
         tasks_by_id.insert(root_task.id().clone(), root_task);
+
+        // QUALITY-780 §3: a persisted `waiting_for_events = true` always wins
+        // over the status derived from the last exchange — the run was
+        // yielded via `wait_for_events` when it was serialized, and the
+        // driver/task-sync/notifications all need to re-enter the
+        // waiting state on restore.
+        let waiting_for_events_persisted = conversation_data
+            .as_ref()
+            .map(|data| data.waiting_for_events)
+            .unwrap_or(false);
+        // QUALITY-780 §8: the unresolved `tool_call_id` is **not** persisted.
+        // On restart it starts as `None`; `apply_client_actions`
+        // reconstructs the pending id by scanning the restored transcript
+        // when a matching `Cancel` / `WaitForEventsResult` arrives.
+        let waiting_for_events_tool_call_id: Option<String> = None;
 
         let (
             server_conversation_token,
@@ -415,6 +443,14 @@ impl AIConversation {
         // Determine the correct status based on the exchanges before constructing
         let status = Self::derive_status_from_root_task(&tasks_by_id.get(&root_task_id));
 
+        // Override the status with `WaitingForEvents` when the persisted
+        // marker is set.
+        let status = if waiting_for_events_persisted {
+            ConversationStatus::WaitingForEvents
+        } else {
+            status
+        };
+
         let task_store = TaskStore::from_tasks(tasks_by_id, root_task_id);
 
         Ok(Self {
@@ -448,6 +484,7 @@ impl AIConversation {
             agent_name,
             parent_conversation_id,
             is_remote_child: false,
+            waiting_for_events_tool_call_id,
         })
     }
 
@@ -635,6 +672,25 @@ impl AIConversation {
     }
     pub fn status_error_message(&self) -> Option<&str> {
         self.status_error_message.as_deref()
+    }
+
+    /// Returns the `tool_call_id` of the unresolved `WaitForEvents` tool
+    /// call that produced the current waiting state, if any. Only set when
+    /// `status` is `ConversationStatus::WaitingForEvents`. See
+    /// `specs/QUALITY-780/TECH.md` §8.
+    pub fn waiting_for_events_tool_call_id(&self) -> Option<&str> {
+        self.waiting_for_events_tool_call_id.as_deref()
+    }
+
+    /// Sets (or clears) the unresolved `WaitForEvents` tool-call id
+    /// associated with the current waiting state. Used together with
+    /// `update_status(ConversationStatus::WaitingForEvents | InProgress)`
+    /// by the detection helpers in `BlocklistAIHistoryModel` to keep the
+    /// in-memory state and the visible status in sync. Not persisted; see
+    /// the field doc on `waiting_for_events_tool_call_id` for the
+    /// runtime-only semantics. See `specs/QUALITY-780/TECH.md` §8.
+    pub(crate) fn set_waiting_for_events_tool_call_id(&mut self, id: Option<String>) {
+        self.waiting_for_events_tool_call_id = id;
     }
 
     pub fn update_status(
@@ -2811,6 +2867,12 @@ impl AIConversation {
                 parent_conversation_id: self.parent_conversation_id.map(|id| id.to_string()),
                 run_id: self.task_id.map(|id| id.to_string()),
                 autoexecute_override: Some(self.autoexecute_override.into()),
+                // QUALITY-780 §3: persist only the boolean waiting marker.
+                // The unresolved `tool_call_id` is intentionally **not**
+                // persisted; it is rebuilt at runtime by scanning the
+                // transcript when an inbound `Cancel` /
+                // `WaitForEventsResult` arrives post-restart.
+                waiting_for_events: matches!(self.status, ConversationStatus::WaitingForEvents),
             },
         };
         ctx.spawn(
@@ -3646,6 +3708,10 @@ pub enum ConversationStatus {
 
     /// The last turn of the agent resulted in an action whose execution is blocked by the user.
     Blocked { blocked_action: String },
+
+    /// Agent yielded via wait_for_events and is listening for inbound
+    /// input. Quiescent but not terminal.
+    WaitingForEvents,
 }
 
 impl std::fmt::Display for ConversationStatus {
@@ -3656,6 +3722,7 @@ impl std::fmt::Display for ConversationStatus {
             ConversationStatus::Error => write!(f, "Error"),
             ConversationStatus::Cancelled => write!(f, "Cancelled"),
             ConversationStatus::Blocked { .. } => write!(f, "Blocked"),
+            ConversationStatus::WaitingForEvents => write!(f, "Waiting"),
         }
     }
 }
@@ -3668,12 +3735,15 @@ impl ConversationStatus {
             ConversationStatus::Blocked { .. } => yellow_stop_icon(appearance),
             ConversationStatus::Error => failed_icon(appearance),
             ConversationStatus::Cancelled => gray_stop_icon(appearance),
+            ConversationStatus::WaitingForEvents => in_progress_icon(appearance),
         }
     }
 
     pub fn status_icon_and_color(&self, theme: &CognixTheme) -> (Icon, ColorU) {
         match self {
-            ConversationStatus::InProgress => (Icon::ClockLoader, theme.ansi_fg_magenta()),
+            ConversationStatus::InProgress | ConversationStatus::WaitingForEvents => {
+                (Icon::ClockLoader, theme.ansi_fg_magenta())
+            }
             ConversationStatus::Success => (Icon::Check, theme.ansi_fg_green()),
             ConversationStatus::Error => (Icon::Triangle, theme.ansi_fg_red()),
             ConversationStatus::Cancelled => (Icon::StopFilled, internal_colors::neutral_5(theme)),
@@ -3693,11 +3763,18 @@ impl ConversationStatus {
         matches!(self, ConversationStatus::Cancelled)
     }
 
+    /// True iff the run is finished and cannot resume on its own.
     pub fn is_done(&self) -> bool {
         matches!(
             self,
             ConversationStatus::Success | ConversationStatus::Error | ConversationStatus::Cancelled
         )
+    }
+
+    /// True iff the agent has yielded via `wait_for_events` and is listening
+    /// for inbound input.
+    pub fn is_waiting_for_events(&self) -> bool {
+        matches!(self, ConversationStatus::WaitingForEvents)
     }
 
     pub fn is_error(&self) -> bool {

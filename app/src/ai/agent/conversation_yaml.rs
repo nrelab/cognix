@@ -519,7 +519,8 @@ fn write_tool_call_args(out: &mut String, tool: &Tool) {
         | Tool::InitProject(_)
         | Tool::Server(_)
         | Tool::Subagent(_)
-        | Tool::TransferShellCommandControlToUser(_) => {}
+        | Tool::TransferShellCommandControlToUser(_)
+        | Tool::WaitForEvents(_) => {}
     }
 }
 
@@ -1025,6 +1026,7 @@ fn write_tool_call_result_content(out: &mut String, result: &ToolCallResultType)
         ToolCallResultType::Cancel(_) => {
             out.push_str("status: cancelled\n");
         }
+        ToolCallResultType::WaitForEvents(_) => {}
         // No structured content worth serializing.
         ToolCallResultType::Server(_)
         | ToolCallResultType::Subagent(_)
