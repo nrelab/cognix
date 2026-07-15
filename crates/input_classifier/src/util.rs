@@ -101,13 +101,8 @@ pub async fn is_likely_shell_command(
     // Classify as shell if:
     // 1) We hit significant threshold of likely shell command tokens.
     // 2) When there are fewer than 3 tokens, the first token is a valid top-level command.
-    if likely_command_token_count >= (total_token_count as f32 * command_threshold) as usize
+    likely_command_token_count >= (total_token_count as f32 * command_threshold) as usize
         || (word_tokens_count < 3 && is_first_token_command)
-    {
-        return true;
-    }
-
-    false
 }
 
 /// Returns true if the first token is a command that is installed on the system.

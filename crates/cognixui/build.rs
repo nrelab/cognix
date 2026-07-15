@@ -2,6 +2,7 @@
 // _not_ within the Cognix binary (where it could cause a terminal to temporarily flash on
 // Windows).
 #![allow(clippy::disallowed_types)]
+#![allow(semicolon_in_expressions_from_non_local_macros)]
 
 use std::{env, path::PathBuf, process::Command};
 

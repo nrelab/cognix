@@ -61,7 +61,7 @@ impl SimpleLogger {
             {
                 Ok(log_file) => log_file,
                 Err(e) => {
-                    log::warn!("Could not open file for logging: {:?}. {:?}", &log_path, e);
+                    log::warn!("Could not open file for logging: {:?}. {:?}", log_path, e);
                     return;
                 }
             };
