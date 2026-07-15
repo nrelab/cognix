@@ -20,7 +20,7 @@ use cognix::{
     },
     workspace::WorkspaceAction,
 };
-use cognixui::{
+use cognixui_core::{
     async_assert,
     integration::{AssertionCallback, TestStep},
     App, WindowId,

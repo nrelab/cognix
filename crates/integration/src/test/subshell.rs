@@ -17,10 +17,10 @@ use cognix::{
     },
     terminal::cognixify::settings::AddedSubshellCommands,
 };
-use cognixui::integration::{AssertionOutcome, TestStep};
-use cognixui::windowing::state::ApplicationStage;
-use cognixui::windowing::WindowManager;
-use cognixui::{async_assert, UpdateModel};
+use cognixui_core::integration::{AssertionOutcome, TestStep};
+use cognixui_core::windowing::state::ApplicationStage;
+use cognixui_core::windowing::WindowManager;
+use cognixui_core::{async_assert, UpdateModel};
 use settings::Setting as _;
 
 use crate::util::skip_if_powershell_core_2303;

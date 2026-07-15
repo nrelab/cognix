@@ -1,8 +1,8 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use cognixui::event::{Event, ModifiersState};
-use cognixui::integration::{TestStep, ARTIFACTS_DIR_ENV_VAR};
+use cognixui_core::event::{Event, ModifiersState};
+use cognixui_core::integration::{TestStep, ARTIFACTS_DIR_ENV_VAR};
 use pathfinder_geometry::vector::vec2f;
 
 use crate::Builder;

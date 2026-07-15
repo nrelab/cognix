@@ -70,7 +70,7 @@ pub use workspace::*;
 use std::{borrow::Cow, collections::HashMap, path::PathBuf, rc::Rc, time::Duration};
 
 use anyhow::{anyhow, Result};
-use cognixui::{
+use cognixui_core::{
     async_assert, async_assert_eq,
     integration::{AssertionOutcome, StepData, TestStep},
     keymap::{Keystroke, Trigger},
@@ -88,7 +88,7 @@ use cognix::{
     terminal::find::TerminalFindModel, util::bindings::CustomAction, AgentModeEntrypoint,
 };
 
-use cognixui::units::Lines;
+use cognixui_core::units::Lines;
 use sysinfo::{Pid, ProcessesToUpdate, System};
 use version_compare::Cmp;
 
@@ -241,9 +241,9 @@ use cognix::{
     },
     workspace::{Workspace, NEW_SESSION_MENU_BUTTON_POSITION_ID, NEW_TAB_BUTTON_POSITION_ID},
 };
-use cognixui::event::KeyState;
-use cognixui::keymap::PerPlatformKeystroke;
-use cognixui::platform::keyboard::KeyCode;
+use cognixui_core::event::KeyState;
+use cognixui_core::keymap::PerPlatformKeystroke;
+use cognixui_core::platform::keyboard::KeyCode;
 
 const ADD_NEXT_OCCURRENCE_KEYBINDING: &str = "ctrl-g";
 

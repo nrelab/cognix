@@ -7,7 +7,7 @@ use cognix::integration_testing::{
     },
     view_getters::ai_assistant_panel_view,
 };
-use cognixui::async_assert;
+use cognixui_core::async_assert;
 
 use super::new_builder;
 

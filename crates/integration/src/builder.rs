@@ -1,7 +1,7 @@
 use crate::util::{set_zsh_histfile_location, write_rc_files_for_test, ShellRcType};
-use cognixui::integration::{self, PersistedDataMap, TestStep};
-use cognixui::integration::{TestDriver, TestSetupUtils};
-use cognixui::{App, WindowId};
+use cognixui_core::integration::{self, PersistedDataMap, TestStep};
+use cognixui_core::integration::{TestDriver, TestSetupUtils};
+use cognixui_core::{App, WindowId};
 use cognixui_extras::user_preferences::file_backed::FileBackedUserPreferences;
 use cognixui_extras::user_preferences::UserPreferences;
 use std::collections::HashMap;
