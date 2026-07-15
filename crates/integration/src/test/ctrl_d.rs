@@ -15,7 +15,7 @@ use cognix::{
     terminal::{model::bootstrap::BootstrapStage, shell::ShellType, TerminalView},
     workspace::Workspace,
 };
-use cognixui::integration::TestStep;
+use cognixui_core::integration::TestStep;
 
 use super::{new_builder, Builder};
 use crate::util::write_all_rc_files_for_test;
