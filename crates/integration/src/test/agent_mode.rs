@@ -20,7 +20,9 @@ use cognix::{
     settings::SelectionSettings,
 };
 use cognix_multi_agent_api as api;
-use cognixui::{async_assert, integration::TestStep, text::SelectionType, Event, SingletonEntity};
+use cognixui_core::{
+    async_assert, integration::TestStep, text::SelectionType, Event, SingletonEntity,
+};
 use lazy_static::lazy_static;
 use pathfinder_geometry::vector::{vec2f, Vector2F};
 use settings::ToggleableSetting;

@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use cognixui::integration::{AssertionOutcome, TestStep};
+use cognixui_core::integration::{AssertionOutcome, TestStep};
 
 use crate::Builder;
 

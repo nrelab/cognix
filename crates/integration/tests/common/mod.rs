@@ -1,4 +1,4 @@
-use cognixui::integration::RERUN_EXIT_CODE;
+use cognixui_core::integration::RERUN_EXIT_CODE;
 use command::blocking::Command;
 use std::env;
 use std::process::Stdio;

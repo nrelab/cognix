@@ -9,10 +9,10 @@ use cognix::integration_testing::{
     },
     view_getters::single_terminal_view_for_tab,
 };
-use cognixui::event::{KeyEventDetails, KeyState};
-use cognixui::keymap::Keystroke;
-use cognixui::platform::keyboard::KeyCode;
-use cognixui::{async_assert, integration::TestStep, Event};
+use cognixui_core::event::{KeyEventDetails, KeyState};
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::keyboard::KeyCode;
+use cognixui_core::{async_assert, integration::TestStep, Event};
 
 use crate::Builder;
 
@@ -50,7 +50,10 @@ fn wait_for_protocol_enabled() -> TestStep {
 fn assert_output_contains(
     expected: &'static str,
     description: &'static str,
-) -> impl FnMut(&mut cognixui::App, cognixui::WindowId) -> cognixui::integration::AssertionOutcome {
+) -> impl FnMut(
+    &mut cognixui_core::App,
+    cognixui_core::WindowId,
+) -> cognixui_core::integration::AssertionOutcome {
     move |app, window_id| {
         let terminal_view = single_terminal_view_for_tab(app, window_id, 0);
         terminal_view.read(app, |view, _ctx| {
