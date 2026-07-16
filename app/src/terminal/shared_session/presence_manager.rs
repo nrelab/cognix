@@ -549,7 +549,9 @@ impl PresenceManager {
 
         let Some(participant) = participant else {
             if self.id != update.participant_id {
-                log::warn!("Received shared session participant presence update for participant that doesn't exist");
+                log::warn!(
+                    "Received shared session participant presence update for participant that doesn't exist"
+                );
             }
             return;
         };
@@ -570,7 +572,9 @@ impl PresenceManager {
             self.role = Some(role);
         } else {
             let Some(participant) = self.present_viewers.get_mut(participant_id) else {
-                log::warn!("Received shared session participant role update for participant that doesn't exist");
+                log::warn!(
+                    "Received shared session participant role update for participant that doesn't exist"
+                );
                 return;
             };
             participant.role = Some(role);
@@ -651,11 +655,8 @@ impl PresenceManager {
     /// Refreshes the block ID to participants selected cache to be consistent with the current participant data stored.
     fn refresh_block_id_to_participants_selected(&mut self) {
         self.block_id_to_participants_selected.clear();
-        let participants = if self.sharer.is_some() {
-            Either::Left(
-                iter::once(self.sharer.as_ref().expect("sharer should exist"))
-                    .chain(self.present_viewers.values()),
-            )
+        let participants = if let Some(sharer) = self.sharer.as_ref() {
+            Either::Left(iter::once(sharer).chain(self.present_viewers.values()))
         } else {
             Either::Right(self.present_viewers.values())
         };

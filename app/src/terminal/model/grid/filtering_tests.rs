@@ -1,3 +1,4 @@
+#![allow(clippy::single_range_in_vec_init)]
 use cognix_terminal::model::grid::cell::Flags;
 
 use crate::{

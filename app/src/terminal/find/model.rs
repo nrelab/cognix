@@ -228,7 +228,7 @@ impl TerminalFindModel {
                 self.alt_screen_find_run = Some(run.cleared());
             }
         } else if let Some(run) = self.block_list_find_run.take() {
-            for (_, rich_content_view) in self.rich_content_views.iter() {
+            for rich_content_view in self.rich_content_views.values() {
                 rich_content_view.clear_matches(ctx);
             }
             self.block_list_find_run = Some(run.cleared());

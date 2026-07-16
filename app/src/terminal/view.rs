@@ -3381,10 +3381,10 @@ impl TerminalView {
                     );
                     ctx.notify();
                 }
-                TerminalSettingsChangedEvent::AltScreenPadding { .. } => {
-                    if me.model.lock().is_alt_screen_active() {
-                        me.refresh_size(ctx);
-                    }
+                TerminalSettingsChangedEvent::AltScreenPadding { .. }
+                    if me.model.lock().is_alt_screen_active() =>
+                {
+                    me.refresh_size(ctx);
                 }
                 _ => {}
             },
@@ -9869,14 +9869,9 @@ impl TerminalView {
             return false;
         };
 
-        if remote_session_regex_list
+        remote_session_regex_list
             .iter()
             .any(|regex| regex.is_match(alias))
-        {
-            return true;
-        }
-
-        false
     }
 
     // Abort any pending prompt or code suggestions, which may now be irrelevant.
@@ -11670,14 +11665,14 @@ impl TerminalView {
             }
             CLIAgentSessionsModelEvent::Ended {
                 terminal_view_id, ..
-            } if *terminal_view_id == self.view_id => {
-                if FeatureFlag::TrimTrailingBlankLines.is_enabled() {
-                    self.model
-                        .lock()
-                        .block_list_mut()
-                        .active_block_mut()
-                        .set_trim_trailing_blank_rows(false);
-                }
+            } if *terminal_view_id == self.view_id
+                && FeatureFlag::TrimTrailingBlankLines.is_enabled() =>
+            {
+                self.model
+                    .lock()
+                    .block_list_mut()
+                    .active_block_mut()
+                    .set_trim_trailing_blank_rows(false);
             }
             _ => {}
         }
@@ -13419,7 +13414,7 @@ impl TerminalView {
             correct_command(
                 command,
                 &session_metadata,
-                DEFAULT_IGNORED_RULES_FOR_COMMAND_CORRECTIONS.into_iter(),
+                *DEFAULT_IGNORED_RULES_FOR_COMMAND_CORRECTIONS,
             )
         }
     }
