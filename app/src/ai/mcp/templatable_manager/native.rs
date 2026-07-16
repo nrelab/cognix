@@ -1712,6 +1712,7 @@ type ReqwestHttpTransport = rmcp::transport::StreamableHttpClientTransport<reqwe
 type ReqwestSseTransport = rmcp::transport::SseClientTransport<reqwest::Client>;
 
 /// Spawns a new MCP server from a given [`TransportType`].
+#[allow(clippy::result_large_err)]
 async fn spawn_server(
     server_name: String,
     description: Option<String>,
@@ -1962,6 +1963,7 @@ enum Transport {
 /// This sends a "preflight" InitializeRequest to the server to determine whether the
 /// server supports the HTTP transport (or needs to use the SSE transport), and if
 /// authentication is required.
+#[allow(clippy::result_large_err)]
 async fn determine_transport(
     server_name: String,
     url: &str,
@@ -2024,6 +2026,7 @@ async fn determine_transport(
 }
 
 /// Sends an InitializeRequest to the server, and returns the HTTP status code from the response.
+#[allow(clippy::result_large_err)]
 async fn send_initialize_request(
     url: &str,
     headers: &std::collections::HashMap<String, String>,

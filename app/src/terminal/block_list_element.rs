@@ -1098,16 +1098,18 @@ impl BlockListElement {
             .finish(),
         );
 
-        let snackbar_toggle_icon;
-        let rounded_corners;
-        if self.snackbar_header_state.show_snackbar {
+        let (snackbar_toggle_icon, rounded_corners) = if self.snackbar_header_state.show_snackbar {
             // Snackbar expanded. Show collapse button attached to bottom of snackbar.
-            snackbar_toggle_icon = UIIcon::Icon::ChevronUp;
-            rounded_corners = CornerRadius::with_top(Radius::Pixels(8.));
+            (
+                UIIcon::Icon::ChevronUp,
+                CornerRadius::with_top(Radius::Pixels(8.)),
+            )
         } else {
             // Snackbar collapsed. Show expand button attached to top of blocklist.
-            snackbar_toggle_icon = UIIcon::Icon::ChevronDown;
-            rounded_corners = CornerRadius::with_bottom(Radius::Pixels(8.));
+            (
+                UIIcon::Icon::ChevronDown,
+                CornerRadius::with_bottom(Radius::Pixels(8.)),
+            )
         };
         let icon = Container::new(
             ConstrainedBox::new(Icon::new(snackbar_toggle_icon.into(), icon_color).finish())
@@ -1936,9 +1938,7 @@ impl BlockListElement {
         ctx: &mut EventContext,
         app: &AppContext,
     ) -> bool {
-        if self.is_terminal_selecting && self.bounds.is_some() {
-            let bounds = self.bounds.unwrap();
-
+        if let Some(bounds) = self.bounds.filter(|_| self.is_terminal_selecting) {
             let snackbar_height = self
                 .snackbar_header_state()
                 .header_rect()
@@ -3569,7 +3569,8 @@ impl Element for BlockListElement {
 
                     let total_lines = grid_storage_lines + flat_storage_lines;
                     let total_bytes = grid_storage_bytes + flat_storage_bytes;
-                    let text = format!("\
+                    let text = format!(
+                        "\
                             Lines: {total_lines} (grid: {grid_storage_lines}, flat: {flat_storage_lines}); \
                             Size: {:#.1} (grid: {:#.1}, flat: {:#.1})\
                         ",
@@ -3977,7 +3978,9 @@ impl Element for BlockListElement {
                                     - SPACE_BETWEEN_SELECTED_BLOCK_AVATARS,
                             );
                         } else {
-                            log::warn!("Should show avatar for shared session participant at selected block but avatar element was not found")
+                            log::warn!(
+                                "Should show avatar for shared session participant at selected block but avatar element was not found"
+                            )
                         }
                     }
 
@@ -4617,21 +4620,17 @@ impl Element for BlockListElement {
                 selected_range,
             } => self.set_marked_text(marked_text, selected_range, ctx),
             Event::ClearMarkedText => self.clear_marked_text(ctx),
-            Event::ModifierKeyChanged { key_code, state } => {
-                if self.is_terminal_focused {
-                    let is_press = matches!(state, KeyState::Pressed);
-                    if let Some(escape_sequence) = maybe_kitty_keyboard_escape_sequence(
-                        self.model.lock().deref(),
-                        key_code,
-                        is_press,
-                    ) {
-                        ctx.dispatch_typed_action(TerminalAction::ControlSequence(escape_sequence));
-                        return true;
-                    }
-                    self.maybe_handle_voice_toggle(key_code, state, ctx)
-                } else {
-                    false
+            Event::ModifierKeyChanged { key_code, state } if self.is_terminal_focused => {
+                let is_press = matches!(state, KeyState::Pressed);
+                if let Some(escape_sequence) = maybe_kitty_keyboard_escape_sequence(
+                    self.model.lock().deref(),
+                    key_code,
+                    is_press,
+                ) {
+                    ctx.dispatch_typed_action(TerminalAction::ControlSequence(escape_sequence));
+                    return true;
                 }
+                self.maybe_handle_voice_toggle(key_code, state, ctx)
             }
             _ => false,
         };

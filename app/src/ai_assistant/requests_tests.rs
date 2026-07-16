@@ -181,7 +181,7 @@ fn ai_request_shows_failure_when_backend_response_times_out() {
         let server_thread = std::thread::spawn(move || {
             let mut saw_request_limit_info = false;
             let mut saw_generate_dialogue = false;
-            let accept_deadline = std::time::Instant::now() + Duration::from_secs(3);
+            let accept_deadline = instant::Instant::now() + Duration::from_secs(3);
 
             while !saw_request_limit_info || !saw_generate_dialogue {
                 let (mut stream, _) = loop {
@@ -189,7 +189,7 @@ fn ai_request_shows_failure_when_backend_response_times_out() {
                         Ok((stream, address)) => break (stream, address),
                         Err(error)
                             if error.kind() == std::io::ErrorKind::WouldBlock
-                                && std::time::Instant::now() < accept_deadline =>
+                                && instant::Instant::now() < accept_deadline =>
                         {
                             std::thread::sleep(Duration::from_millis(10));
                         }

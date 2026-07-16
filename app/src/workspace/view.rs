@@ -11489,13 +11489,7 @@ impl Workspace {
             .map(|(terminal_view_id, _)| terminal_view_id);
 
         // An empty prompt should not be provided as a query for the new forked conversation.
-        let initial_prompt = initial_prompt.and_then(|prompt| {
-            if prompt.trim().is_empty() {
-                None
-            } else {
-                Some(prompt)
-            }
-        });
+        let initial_prompt = initial_prompt.filter(|prompt| !prompt.trim().is_empty());
 
         // Load the conversation data asynchronously
         let future = history_model
@@ -22153,7 +22147,7 @@ impl View for Workspace {
 
         // Render the new session dropdown menu. This is outside the tab bar visibility
         // gate because it can also be opened from the vertical tabs panel.
-        if self.show_new_session_dropdown_menu.is_some() {
+        if let Some(new_session_menu_position) = self.show_new_session_dropdown_menu {
             let is_vertical = FeatureFlag::VerticalTabs.is_enabled()
                 && *TabSettings::as_ref(app).use_vertical_tabs
                 && self.vertical_tabs_panel_open;
@@ -22174,7 +22168,6 @@ impl View for Workspace {
                 // TODO(CORE-2300): In the new version of the shell selector, this is not a
                 // context menu but a dropdown. Since it is quite wide, we need to reposition
                 // it so it does not render outside the bounds of the window.
-                let new_session_menu_position = self.show_new_session_dropdown_menu.unwrap();
                 let bounds = if FeatureFlag::ShellSelector.is_enabled() {
                     ParentOffsetBounds::WindowByPosition
                 } else {

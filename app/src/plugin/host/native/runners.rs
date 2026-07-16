@@ -105,7 +105,7 @@ impl PluginRunners {
             ) else {
                 log::error!(
                     "Failed to instantiate PluginRunner for plugin {:?}.",
-                    &plugin_ref
+                    plugin_ref
                 );
                 return;
             };

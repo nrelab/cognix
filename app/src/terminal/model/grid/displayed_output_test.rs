@@ -1,3 +1,4 @@
+#![allow(clippy::single_range_in_vec_init)]
 use super::*;
 use bimap::BiMap;
 use itertools::Itertools;
