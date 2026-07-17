@@ -6,13 +6,12 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
-cfg-if.workspace = true
 futures.workspace = true
-log.workspace = true
 pin-project.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 itertools.workspace = true
+log.workspace = true
 parking_lot.workspace = true
 windows = { workspace = true, features = [
     "Win32_System_Power",

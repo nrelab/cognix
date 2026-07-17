@@ -11,7 +11,7 @@ license.workspace = true
 async-recursion.workspace = true
 async-trait.workspace = true
 anyhow.workspace = true
-bincode.workspace = true
+bincode = { workspace = true, optional = true }
 cfg-if.workspace = true
 clap.workspace = true
 derive-new = "0.5.8"
@@ -26,7 +26,6 @@ log.workspace = true
 memo-map.workspace = true
 regex.workspace = true
 serde.workspace = true
-shellexpand.workspace = true
 smol_str.workspace = true
 string-offset.workspace = true
 thiserror.workspace = true
@@ -57,6 +56,6 @@ cognix_completer = { path = ".", features = ["test-util"] }
 [features]
 # Enables the completions-on-js implementation of the completion engine.
 # Note that this feature is only compatible with non-wasm targets.
-v2 = ["dep:cognix_js", "dep:rquickjs"]
+v2 = ["dep:bincode", "dep:cognix_js", "dep:rquickjs"]
 # Enables utilities for testing.
 test-util = ["cognix_js?/test-util"]

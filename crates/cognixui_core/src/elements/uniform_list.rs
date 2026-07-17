@@ -263,10 +263,12 @@ where
         ctx: &mut EventContext,
         app: &AppContext,
     ) -> bool {
-        if self.items.iter_mut().fold(false, |was_handled, child| {
+        let mut was_handled = false;
+        for child in self.items.iter_mut() {
             let current_handled = child.dispatch_event(event, ctx, app);
-            was_handled || current_handled
-        }) {
+            was_handled |= current_handled;
+        }
+        if was_handled {
             return true;
         }
 
