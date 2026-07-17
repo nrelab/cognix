@@ -20,7 +20,6 @@ test-util = []
 
 [dependencies]
 anyhow = "1.0"
-async-broadcast.workspace = true
 async-channel.workspace = true
 async-executor = "1.4.1"
 async-task.workspace = true
@@ -36,7 +35,6 @@ dirs.workspace = true
 enum-iterator.workspace = true
 float-cmp.workspace = true
 futures = "0.3"
-futures-lite.workspace = true
 futures-util = { version = "0.3", default-features = false }
 image.workspace = true
 minimp4 = { workspace = true, optional = true }
@@ -64,7 +62,6 @@ rstar = "0.12.2"
 rustc-hash.workspace = true
 serde = { version = "1.0", features = ["derive", "rc"] }
 serde_json.workspace = true
-similar.workspace = true
 smallvec.workspace = true
 string-offset.workspace = true
 strum.workspace = true
@@ -98,6 +95,7 @@ tokio = { workspace = true, features = ["rt-multi-thread"] }
 arboard = { workspace = true, features = ["image-data"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
+futures-lite.workspace = true
 gloo.workspace = true
 wasm-bindgen-futures.workspace = true
 woothee = "0.13.0"
