@@ -110,11 +110,11 @@ This is a Rust-based terminal emulator with a custom UI framework called **Cogni
 - Use `cargo nextest` for parallel test execution
 - Integration tests use custom framework in `integration/`
 - Tests should be run via presubmit script before submitting
-- Unit tests should be placed in separate files using the naming convention `${filename}_tests.rs` or `mod_test.rs`
+- Unit tests should be placed in separate files using the naming convention `${filename}_tests.rs` or `mod_tests.rs`
 - Test files should be included at the end of their corresponding module with:
   ```rust
   #[cfg(test)]
-  #[path = "filename_tests.rs"]  // or "mod_test.rs"
+  #[path = "filename_tests.rs"]  // or "mod_tests.rs"
   mod tests;
   ```
 
