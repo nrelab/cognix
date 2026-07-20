@@ -59,7 +59,7 @@ impl Editor {
 /// in [CloudModel], should be stored here. This includes logic such as object trashed status, the object current editor,
 /// and object location.
 ///
-/// Any API added to this model should be unit tested in model_test.rs
+/// Any API added to this model should be unit tested in model_tests.rs
 pub struct CloudViewModel {
     folder_timestamp_cache: FolderTimestampCache,
 }

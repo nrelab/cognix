@@ -81,7 +81,7 @@ fn test_serialize_persisted_user() {
 }
 
 /// Test serializing and deserializing persisted user data.
-/// See cognixui_extras::secure_storage::linux_test.rs for Linux-specific tests.
+/// See cognixui_extras::secure_storage::linux_tests.rs for Linux-specific tests.
 #[cfg(target_os = "windows")]
 #[cfg_attr(windows, ignore = "passes locally but not in CI on Windows")]
 #[test]
