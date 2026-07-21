@@ -514,17 +514,34 @@ diesel::joinable!(team_members -> teams (team_id));
 diesel::joinable!(team_settings -> teams (team_id));
 diesel::joinable!(workspace_language_server -> workspace_metadata (workspace_id));
 
+diesel::allow_tables_to_appear_in_same_query!(agent_conversations, agent_tasks,);
 diesel::allow_tables_to_appear_in_same_query!(
+    ai_document_panes,
+    ai_memory_panes,
     ambient_agent_panes,
     app,
+    code_review_panes,
+    env_var_collection_panes,
+    mcp_server_panes,
+    notebook_panes,
     pane_branches,
     pane_leaves,
     pane_nodes,
     panels,
+    settings_panes,
     tabs,
+    terminal_panes,
+    welcome_panes,
     windows,
+    workflow_panes,
 );
 diesel::allow_tables_to_appear_in_same_query!(code_pane_tabs, code_panes,);
 diesel::allow_tables_to_appear_in_same_query!(object_metadata, object_permissions,);
-diesel::allow_tables_to_appear_in_same_query!(team_members, team_settings, teams,);
+diesel::allow_tables_to_appear_in_same_query!(
+    team_members,
+    team_settings,
+    teams,
+    workspace_teams,
+    workspaces,
+);
 diesel::allow_tables_to_appear_in_same_query!(workspace_language_server, workspace_metadata,);
