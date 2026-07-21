@@ -20,7 +20,13 @@ Param(
     [String]$Channel = '',
 
     [Parameter(Mandatory = $false)]
-    [String]$CargoProfile = ''
+    [String]$CargoProfile = '',
+
+    [Parameter(Mandatory = $false)]
+    [String]$Features = '',
+
+    [Parameter(Mandatory = $false)]
+    [String]$Target = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -167,7 +173,17 @@ if ($env:SKIP_SETTINGS_SCHEMA -ne '1') {
     if ($CargoProfile) {
         $SchemaCmd += @('--profile', $CargoProfile)
     }
-    $SchemaCmd += @('--manifest-path', (Join-Path $RepoRoot 'Cargo.toml'), '--bin', 'generate_settings_schema', '--')
+    if ($Target) {
+        $SchemaCmd += @('--target', $Target)
+    }
+    # Use the app package manifest (not the virtual workspace root) so that
+    # --features unambiguously applies to the cognix package and produces the
+    # same build fingerprints as the main bundle build.
+    $SchemaCmd += @('--manifest-path', (Join-Path $RepoRoot 'app\Cargo.toml'), '--bin', 'generate_settings_schema')
+    if ($Features) {
+        $SchemaCmd += @('--features', $Features)
+    }
+    $SchemaCmd += @('--')
     if ($Channel) {
         $SchemaCmd += @('--channel', $Channel)
     }
