@@ -119,7 +119,7 @@ jobs:
         run: |
           # Use a larger (16 core, 64GB ram) runner on Linux to speed up execution time.
           # https://github.com/nrelab/cognix-internal/settings/actions/runners
-          RUNNER_TYPE='["ubuntu-latest-large"]'
+          RUNNER_TYPE='["ubuntu-latest"]'
           echo "value=$RUNNER_TYPE" >> $GITHUB_OUTPUT
 
   tests:
@@ -151,13 +151,13 @@ jobs:
             name: "Linux"
             # Use a larger (16 core, 64GB ram) runner on Linux to speed up execution time.
             # https://github.com/nrelab/cognix-internal/settings/actions/runners
-            runner: ubuntu-latest-large
+            runner: ubuntu-latest
             # We don't (yet) have any self-hosted Linux runners.
             is_self_hosted: false
 
           - os: "windows"
             name: "Windows"
-            runner: windows-latest-large
+            runner: windows-latest
             # We don't (yet) have any self-hosted Windows runners.
             is_self_hosted: false
     runs-on: ${{ matrix.runner }}
@@ -511,7 +511,7 @@ jobs:
     # Temporarily disabled while reconsidering the approach.
     if: false
     timeout-minutes: 25
-    runs-on: ubuntu-latest-large
+    runs-on: ubuntu-latest
     needs: params
     concurrency:
       # The dedicated VM uses a fixed binary path, so serialize remote-server
@@ -638,14 +638,14 @@ jobs:
             name: "Linux"
             # Use a larger (16 core, 64GB ram) runner on Linux to speed up execution time.
             # https://github.com/nrelab/cognix-internal/settings/actions/runners
-            runner: ubuntu-latest-large
+            runner: ubuntu-latest
             # We don't (yet) have any self-hosted Linux runners.
             is_self_hosted: false
             null_device: "/dev/null"
 
           - os: "windows"
             name: "Windows"
-            runner: windows-latest-large
+            runner: windows-latest
             # We don't (yet) have any self-hosted Windows runners.
             is_self_hosted: false
             null_device: "NUL"
@@ -830,14 +830,14 @@ jobs:
             name: "Linux"
             # Use a larger (16 core, 64GB ram) runner on Linux to speed up execution time.
             # https://github.com/nrelab/cognix-internal/settings/actions/runners
-            runner: ubuntu-latest-large
+            runner: ubuntu-latest
             # We don't (yet) have any self-hosted Linux runners.
             is_self_hosted: false
             null_device: "/dev/null"
 
           - os: "windows"
             name: "Windows"
-            runner: windows-latest-large
+            runner: windows-latest
             # We don't (yet) have any self-hosted Windows runners.
             is_self_hosted: false
             null_device: "NUL"
@@ -881,7 +881,7 @@ jobs:
     name: Verify compilation with eval features
     timeout-minutes: 25
     # Match the platform used by agent-mode-evals CI.
-    runs-on: ubuntu-latest-large
+    runs-on: ubuntu-latest
     needs: params
     if: ${{ needs.params.outputs.needs-build == 'true' }}
     steps:
