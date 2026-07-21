@@ -60,9 +60,9 @@ Phased, evidence-gated plan. Each item lists bottleneck → baseline → change 
 
 - `release-lto-debug_assertions` is the dev-channel profile; enabling `incremental = true` there could speed repeated local package builds at cost of disk (~tens of GB target dir already 66 GB). Benchmark disk vs time before adopting.
 
-### P3-3 sccache / CI cache audit
+### P3-3 sccache / CI cache audit — MOSTLY RESOLVED (already good)
 
-- Inspect `ci.yml` + `populate_build_cache.yml`: cache keys should include rustc version, target triple, profile, and feature hash; sccache helps dep crates but NOT the final LTO link of `cognix` bins (the dominant cost). Expect modest CI gains; document expected ceiling.
+CI already uses Namespace cache volumes with **per-job cache tags** (`tests`, `lints`, `release-check` get separate volumes — avoids the last-writer-wins thrash), `populate_build_cache.yml` re-warms on `Cargo.lock`/`Cargo.toml`/`config`/`rust-toolchain` changes + weekday cron, and `cargo nextest run --timings` diagnostics exist (`script/macos/report_ci_cache_stats`). Remaining gaps: no sccache (would only dedupe dep crates — the dominant `cognix` ThinLTO link is uncacheable anyway), and no `cargo build --timings` artifact upload for non-macOS jobs. Low expected ROI; deprioritize.
 
 ## Validation Gates (every change)
 

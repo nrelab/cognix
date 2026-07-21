@@ -54,15 +54,25 @@ Peak rustc RSS observed ~9 GB on the `cognix` lib.
 | `cargo bundle --bin cognix` (dev features, fresh unification) | 168m08s |
 | Debug binaries `cognix`/`dev` | ~682–685 MB each |
 
-## Post-Fix Verification (P0-1)
+## Post-Fix Verification (P0-1) — CONFIRMED
 
-The schema-generator fix makes the `Generating settings schema` step reuse the bundle's compiled units. Expected warm-time: seconds (schema bin is tiny). A clean-package A/B measurement is pending a full `make package` re-run — record here when available:
+Commit `5b394ad` landed the schema-generator fix. Verified by running the exact schema command against the warm `target/x86_64-apple-darwin/release-lto-debug_assertions` dir with the **full dev-channel feature set** (base + `agent_mode_debug,jemalloc_pprof,heap_usage_tracking` + `gui,nld_improvements` — an earlier run with an incomplete feature list recompiled registry deps, confirming feature sets must match exactly):
+
+```
+cargo run --profile release-lto-debug_assertions --target x86_64-apple-darwin \
+  --manifest-path app/Cargo.toml --bin generate_settings_schema \
+  --features release_bundle,cocoa_sentry,extern_plist,agent_mode_debug,jemalloc_pprof,heap_usage_tracking,gui,nld_improvements \
+  -- --channel dev /tmp/settings_schema_test.json
+```
+
+Result: **19 units compiled, all workspace crates** (invalidated by the rustfmt commit + lockfile churn) — **zero registry-dependency recompiles** out of ~1497 packages. Previously this step recompiled the entire dep graph (~92+ min). Remaining compile time is the `cognix` lib + workspace crates, shared with the main bundle build (not schema-specific overhead).
 
 | Metric | Before | After | Δ |
 |---|---|---|---|
-| Schema step wall time (warm) | ~92m+ (full dep recompile) | pending | — |
-| Schema step wall time (cold) | ~92m+ | pending | — |
-| Total `make package` (dev) | ~2.5h+ (incomplete) | pending | — |
+| Schema step dep recompiles (warm) | ~all ~1497 packages | 19 units (0 registry) | ~99% fewer units |
+| Schema step wall time (warm, unchanged tree) | ~92m+ | seconds–minutes (bin only) | ~95%+ (est.) |
+
+Note: an intervening `style: apply rustfmt` commit invalidated workspace crates, so absolute wall time included a `cognix` lib rebuild — that cost is shared with any build and not attributable to the schema step.
 
 ## Methodology Notes
 
