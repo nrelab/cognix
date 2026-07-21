@@ -89,8 +89,22 @@ impl Display for TaskId {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OnboardingChipType {
+    FixAnIssue,
+    PullCloudLogs,
+    StartAFeature,
+    PythonSnakeGame,
+    ExploreGitHistory,
+    MatrixThemePicker,
+    Other,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[allow(clippy::enum_variant_names)]
 pub enum EntrypointType {
+    Onboarding {
+        chip_type: OnboardingChipType,
+    },
     PromptSuggestion {
         is_static: bool,
         is_coding: bool,
@@ -110,6 +124,20 @@ pub enum EntrypointType {
 impl EntrypointType {
     pub fn entrypoint(&self) -> String {
         match self {
+            Self::Onboarding { chip_type } => {
+                format!(
+                    "ONBOARDING.{}",
+                    match chip_type {
+                        OnboardingChipType::FixAnIssue => "FIX_AN_ISSUE",
+                        OnboardingChipType::PullCloudLogs => "PULL_CLOUD_LOGS",
+                        OnboardingChipType::StartAFeature => "START_A_FEATURE",
+                        OnboardingChipType::PythonSnakeGame => "PYTHON_SNAKE_GAME",
+                        OnboardingChipType::ExploreGitHistory => "EXPLORE_GIT_HISTORY",
+                        OnboardingChipType::MatrixThemePicker => "MATRIX_THEME_PICKER",
+                        OnboardingChipType::Other => "OTHER",
+                    }
+                )
+            }
             Self::PromptSuggestion {
                 is_static,
                 is_coding,

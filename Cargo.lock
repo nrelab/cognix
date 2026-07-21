@@ -2861,6 +2861,7 @@ dependencies = [
  "addr",
  "aho-corasick",
  "ai",
+ "ai_types",
  "anyhow",
  "app-installation-detection",
  "arrayvec",
@@ -10289,6 +10290,7 @@ dependencies = [
 name = "persistence"
 version = "0.0.0"
 dependencies = [
+ "ai_types",
  "chrono",
  "cognix_multi_agent_api",
  "diesel",

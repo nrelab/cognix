@@ -1,43 +1,17 @@
 use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
+pub use ai_types::{CognixAiExecutionContext, CognixAiOsContext};
 
 use crate::terminal::model::session::Session;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CognixAiOsContext {
-    #[serde(skip_serializing_if = "Option::is_none", default)]
-    pub category: Option<String>,
-
-    #[serde(skip_serializing_if = "Option::is_none", default)]
-    pub distribution: Option<String>,
-}
-
-/// The execution context of the active session. This struct
-/// is sent as a JSON blob in our AI prompts.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CognixAiExecutionContext {
-    pub os: CognixAiOsContext,
-    pub shell_name: String,
-
-    #[serde(skip_serializing_if = "Option::is_none", default)]
-    pub shell_version: Option<String>,
-}
-
-impl CognixAiExecutionContext {
-    pub fn new(session: &Arc<Session>) -> Self {
-        CognixAiExecutionContext {
-            os: CognixAiOsContext {
-                category: session.host_info().os_category.clone(),
-                distribution: session.host_info().linux_distribution.clone(),
-            },
-            shell_name: session.shell().shell_type().name().to_owned(),
-            shell_version: session.shell().version().clone(),
-        }
-    }
-}
-impl CognixAiExecutionContext {
-    pub fn to_json_string(&self) -> Option<String> {
-        serde_json::to_string(self).ok()
+/// Build the execution context that describes the given session.
+pub fn execution_context_for_session(session: &Arc<Session>) -> CognixAiExecutionContext {
+    CognixAiExecutionContext {
+        os: CognixAiOsContext {
+            category: session.host_info().os_category.clone(),
+            distribution: session.host_info().linux_distribution.clone(),
+        },
+        shell_name: session.shell().shell_type().name().to_owned(),
+        shell_version: session.shell().version().clone(),
     }
 }

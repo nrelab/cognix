@@ -16,7 +16,6 @@ use lazy_static::lazy_static;
 use markdown_parser::weight::CustomWeight;
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use regex::Regex;
-use serde::{Deserialize, Serialize};
 
 use crate::ai::blocklist::{
     ai_brand_color, BlocklistAIActionEvent, BlocklistAIActionModel, BlocklistAIHistoryEvent,
@@ -29,6 +28,8 @@ use crate::terminal::shell::ShellType;
 use crate::terminal::{History, TerminalView};
 use crate::ui_components::icons as UIIcon;
 use crate::user_config::themes_dir;
+
+pub use ai_types::OnboardingChipType;
 
 const ONBOARDING_BOX_WIDTH: f32 = 210.;
 const ONBOARDING_BOX_HEIGHT: f32 = 140.;
@@ -51,17 +52,6 @@ pub struct OnboardingAgenticSuggestionsBlock {
     agent_suggestions: Vec<(AgenticSuggestionsContent, MouseStateHandle)>,
     block_completed: bool,
     terminal_view: WeakViewHandle<TerminalView>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum OnboardingChipType {
-    FixAnIssue,
-    PullCloudLogs,
-    StartAFeature,
-    PythonSnakeGame,
-    ExploreGitHistory,
-    MatrixThemePicker,
-    Other,
 }
 
 #[derive(Clone)]

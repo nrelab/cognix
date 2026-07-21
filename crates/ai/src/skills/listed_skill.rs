@@ -1,6 +1,7 @@
-use ai::skills::{ParsedSkill, SkillProvider, SkillReference, SkillScope};
 use cognix_core::ui::icons::Icon;
 use serde::{Deserialize, Serialize};
+
+use super::{ParsedSkill, SkillProvider, SkillReference, SkillScope};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Hash)]
 pub struct SkillDescriptor {
