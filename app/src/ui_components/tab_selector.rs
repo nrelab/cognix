@@ -1,14 +1,10 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::{
-        Border, Container, CrossAxisAlignment, Element, Empty, Fill, Flex, MouseStateHandle,
-        ParentElement,
-    },
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
+use cognixui::elements::{
+    Border, Container, CrossAxisAlignment, Element, Empty, Fill, Flex, MouseStateHandle,
+    ParentElement,
 };
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 
 use crate::ui_components::blended_colors;
 

@@ -1,10 +1,12 @@
+use std::borrow::Cow;
+
 use anyhow::{anyhow, Result};
 use pathfinder_geometry::vector::vec2f;
-use std::borrow::Cow;
 pub mod root_view;
 
 extern crate cognixui;
-use cognixui::{platform, platform::WindowBounds, AssetProvider};
+use cognixui::platform::WindowBounds;
+use cognixui::{platform, AssetProvider};
 use rust_embed::RustEmbed;
 
 #[derive(Clone, Copy, RustEmbed)]

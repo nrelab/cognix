@@ -2,16 +2,13 @@
 //!
 //! This crate provides utilities for managing repository metadata, including file trees,
 //! gitignore processing, and filesystem watching capabilities.s
-use std::{
-    borrow::Borrow,
-    path::{Path, PathBuf},
-};
+use std::borrow::Borrow;
+use std::path::{Path, PathBuf};
 
 use cognix_util::standardized_path::StandardizedPath;
-use thiserror::Error;
-
 #[cfg(not(target_family = "wasm"))]
 use cognixui_core::SingletonEntity;
+use thiserror::Error;
 
 /// Errors that can occur when working with repository metadata.
 #[derive(Error, Debug)]
@@ -46,10 +43,8 @@ pub use entry::{
     gitignores_for_directory, matches_gitignores, path_passes_filters, should_ignore_git_path,
     BuildTreeError, DirectoryEntry, Entry, FileId, FileMetadata,
 };
-
 // Re-export the local model's event under its original name for backward compatibility.
 pub use local_model::RepositoryMetadataEvent;
-
 pub use repository::Repository;
 pub use watcher::{DirectoryWatcher, RepositoryUpdate, TargetFile};
 
@@ -67,11 +62,9 @@ pub fn is_in_repo(_path: &str, _app: &cognixui_core::AppContext) -> bool {
     false
 }
 pub use file_tree_store::FileTreeEntry;
-
-pub use local_model::{LocalRepoMetadataModel, RepoContent};
-
 // New types.
 pub use file_tree_update::RepoMetadataUpdate;
+pub use local_model::{LocalRepoMetadataModel, RepoContent};
 pub use remote_model::RemoteRepoMetadataModel;
 pub use repository_identifier::{RemoteRepositoryIdentifier, RepositoryIdentifier};
 pub use wrapper_model::{RepoMetadataEvent, RepoMetadataModel};

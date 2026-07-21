@@ -1,14 +1,14 @@
+#[cfg(not(test))]
+use std::env::var_os;
+
+use anyhow::Context;
 use cognixui::keymap::Keystroke;
 #[cfg(not(test))]
 use cognixui::keymap::Trigger;
 use cognixui::AppContext;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
-#[cfg(not(test))]
-use std::env::var_os;
 use vec1::{vec1, Vec1};
-
-use anyhow::Context;
 
 /// Environment variable to disable saving keybindings to file (used in integration tests)
 pub const DISABLE_SAVE_ENV_VAR: &str = "COGNIX_TEST_DISABLE_KEYBINDING_SAVE";

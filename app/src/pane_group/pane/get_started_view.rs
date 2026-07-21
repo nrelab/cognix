@@ -1,37 +1,31 @@
-use cognix_core::ui::{self, appearance::Appearance, color::blend::Blend as _};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::blend::Blend as _;
+use cognix_core::ui::{self};
+use cognixui::elements::{
+    Align, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Icon,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement as _, Radius,
+};
+use cognixui::keymap::EditableBinding;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        Align, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Icon,
-        MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement as _, Radius,
-    },
-    keymap::EditableBinding,
-    platform::Cursor,
-    ui_components::{
-        button::{ButtonVariant, TextAndIcon, TextAndIconAlignment},
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle,
 };
 use pathfinder_geometry::vector::vec2f;
 
-use crate::{
-    coding_entrypoints::{
-        clone_repo_view::{CloneRepoEvent, CloneRepoView},
-        create_project_view::{CreateProjectEvent, CreateProjectView},
-        project_buttons::{ProjectButtons, ProjectButtonsEvent},
-    },
-    pane_group::{
-        focus_state::PaneFocusHandle, pane::view, BackingView, PaneConfiguration, PaneEvent,
-    },
-    send_telemetry_from_ctx,
-    terminal::TerminalView,
-    util::bindings::{keybinding_name_to_display_string, BindingGroup, CustomAction},
-    view_components::DismissibleToast,
-    workspace::ToastStack,
-    workspace::{Workspace, WorkspaceAction},
-    TelemetryEvent,
-};
+use crate::coding_entrypoints::clone_repo_view::{CloneRepoEvent, CloneRepoView};
+use crate::coding_entrypoints::create_project_view::{CreateProjectEvent, CreateProjectView};
+use crate::coding_entrypoints::project_buttons::{ProjectButtons, ProjectButtonsEvent};
+use crate::pane_group::focus_state::PaneFocusHandle;
+use crate::pane_group::pane::view;
+use crate::pane_group::{BackingView, PaneConfiguration, PaneEvent};
+use crate::terminal::TerminalView;
+use crate::util::bindings::{keybinding_name_to_display_string, BindingGroup, CustomAction};
+use crate::view_components::DismissibleToast;
+use crate::workspace::{ToastStack, Workspace, WorkspaceAction};
+use crate::{send_telemetry_from_ctx, TelemetryEvent};
 
 pub fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

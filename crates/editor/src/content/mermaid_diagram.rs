@@ -1,21 +1,17 @@
-use std::{
-    hash::{DefaultHasher, Hash, Hasher},
-    sync::Arc,
-};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::Arc;
 
 use bytes::Bytes;
-use cognixui_core::{
-    AppContext, SingletonEntity,
-    assets::asset_cache::{AssetCache, AssetSource, AssetState, AsyncAssetId, AsyncAssetType},
-    image_cache::ImageType,
-    units::{IntoPixels, Pixels},
+use cognixui_core::assets::asset_cache::{
+    AssetCache, AssetSource, AssetState, AsyncAssetId, AsyncAssetType,
 };
+use cognixui_core::image_cache::ImageType;
+use cognixui_core::units::{IntoPixels, Pixels};
+use cognixui_core::{AppContext, SingletonEntity};
 use mermaid_to_svg::MermaidTheme;
 
-use crate::render::{
-    layout::TextLayout,
-    model::{BlockSpacing, ImageBlockConfig},
-};
+use crate::render::layout::TextLayout;
+use crate::render::model::{BlockSpacing, ImageBlockConfig};
 
 const DEFAULT_MERMAID_HEIGHT_LINE_MULTIPLIER: f32 = 10.0;
 

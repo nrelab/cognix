@@ -1,50 +1,49 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-use cognix_core::{features::FeatureFlag, settings::Setting};
+use cognix_core::features::FeatureFlag;
+use cognix_core::settings::Setting;
+use cognixui::color::ColorU;
+use cognixui::elements::{
+    self, Align, Border, Clipped, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
+    Container, CornerRadius, CrossAxisAlignment, DropShadow, Flex, Highlight, Icon,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Rect, Shrinkable,
+    Stack, Text,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::geometry::vector::Vector2F;
+use cognixui::keymap::Keystroke;
+use cognixui::presenter::ChildView;
+use cognixui::text_layout::{ClipConfig, TextStyle};
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        self, Align, Border, Clipped, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
-        Container, CornerRadius, CrossAxisAlignment, DropShadow, Flex, Highlight, Icon,
-        MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Rect, Shrinkable,
-        Stack, Text,
-    },
-    fonts::{Properties, Weight},
-    geometry::vector::Vector2F,
-    presenter::ChildView,
-    text_layout::ClipConfig,
-    ui_components::button::ButtonVariant,
     AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-
 use string_offset::CharOffset;
 
+use super::command_parser::{
+    compute_workflow_display_data, WorkflowArgumentIndex, WorkflowDisplayData,
+};
+use super::workflow::Argument;
+use super::workflow_view::env_var_selector::{EnvVarSelector, EnvVarSelectorEvent};
+use super::{AIWorkflowOrigin, CloudWorkflow};
+use crate::ai::blocklist::ai_brand_color;
+use crate::appearance::Appearance;
+use crate::cloud_object::model::actions::{ObjectActionType, ObjectActions};
+use crate::cloud_object::CloudObjectMetadataExt;
+use crate::server::ids::SyncId;
+use crate::settings::InputModeSettings;
+use crate::terminal::block_list_viewport::InputMode;
+use crate::terminal::input::InputAction;
+use crate::terminal::view::TerminalAction;
+use crate::ui_components::buttons::icon_button;
+use crate::ui_components::icons;
 use crate::util::color::coloru_with_opacity;
+use crate::view_components::FilterableDropdownOrientation;
 use crate::workflows::WorkflowType;
-use crate::{
-    ai::blocklist::ai_brand_color, server::ids::SyncId, settings::InputModeSettings,
-    terminal::block_list_viewport::InputMode, ui_components::icons,
-    view_components::FilterableDropdownOrientation, workspace::WorkspaceAction,
-};
-use crate::{
-    appearance::Appearance,
-    cloud_object::{model::actions::ObjectActions, CloudObjectMetadataExt},
-};
-use crate::{cloud_object::model::actions::ObjectActionType, terminal::view::TerminalAction};
-use crate::{terminal::input::InputAction, ui_components::buttons::icon_button};
-
-use cognixui::color::ColorU;
-use cognixui::keymap::Keystroke;
-use cognixui::text_layout::TextStyle;
-use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-
-use super::{
-    command_parser::{compute_workflow_display_data, WorkflowArgumentIndex, WorkflowDisplayData},
-    workflow::Argument,
-    workflow_view::env_var_selector::{EnvVarSelector, EnvVarSelectorEvent},
-    AIWorkflowOrigin, CloudWorkflow,
-};
+use crate::workspace::WorkspaceAction;
 
 const INFO_BOX_PADDING: f32 = 20.;
 const ARGUMENT_PADDING: f32 = 10.;

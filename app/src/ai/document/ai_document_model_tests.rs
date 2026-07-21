@@ -1,7 +1,8 @@
+use std::ops::Range;
+
 use ai::diff_validation::DiffDelta;
 use chrono::Local;
 use cognixui::App;
-use std::ops::Range;
 
 use super::*;
 use crate::ai::agent::conversation::AIConversationId;

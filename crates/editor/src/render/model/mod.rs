@@ -1,83 +1,66 @@
 use core::slice;
-use std::{
-    any::Any,
-    cell::{Cell, Ref, RefCell},
-    collections::HashMap,
-    fmt, mem,
-    ops::{Add, AddAssign, Range, Sub, SubAssign},
-    sync::Arc,
-};
+use std::any::Any;
+use std::cell::{Cell, Ref, RefCell};
+use std::collections::HashMap;
+use std::ops::{Add, AddAssign, Range, Sub, SubAssign};
+use std::sync::Arc;
+use std::{fmt, mem};
 
-use parking_lot::Mutex;
-use rangemap::RangeSet;
-
-use cognix_core::{
-    channel::ChannelState,
-    ui::{Icon, theme::Fill as ThemeFill},
+use cognix_core::channel::ChannelState;
+use cognix_core::ui::Icon;
+use cognix_core::ui::theme::Fill as ThemeFill;
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::color::ColorU;
+use cognixui_core::elements::{
+    Border, Fill, ListIndentLevel, ListNumbering, Margin, MouseStateHandle, Padding, ScrollData,
 };
-use cognixui_core::{
-    AppContext, Entity, EntityId, ModelContext, ModelHandle,
-    assets::asset_cache::AssetSource,
-    color::ColorU,
-    elements::{Border, Fill, ListNumbering, Margin, MouseStateHandle, Padding, ScrollData},
-    fonts::{FamilyId, Properties, Weight},
-    geometry::{
-        rect::RectF,
-        vector::{Vector2F, vec2f},
-    },
-    platform::LineStyle,
-    text_layout::CaretPosition,
-    text_layout::{LayoutCache, Line, TextFrame},
-    text_selection_utils::{
-        NewlineTickParams, calculate_tick_width, create_newline_tick_rect,
-        selection_crosses_newline_offset_based,
-    },
-    units::{IntoPixels, Pixels},
+use cognixui_core::fonts::{FamilyId, Properties, Weight};
+use cognixui_core::geometry::rect::RectF;
+use cognixui_core::geometry::vector::{Vector2F, vec2f};
+use cognixui_core::platform::LineStyle;
+use cognixui_core::text_layout::{CaretPosition, LayoutCache, Line, TextFrame};
+use cognixui_core::text_selection_utils::{
+    NewlineTickParams, calculate_tick_width, create_newline_tick_rect,
+    selection_crosses_newline_offset_based,
 };
+use cognixui_core::units::{IntoPixels, Pixels};
+use cognixui_core::{AppContext, Entity, EntityId, ModelContext, ModelHandle};
 use float_cmp::ApproxEq;
 use itertools::Itertools;
 use markdown_parser::TableAlignment;
 use num_traits::SaturatingSub;
 use ordered_float::OrderedFloat;
+use parking_lot::Mutex;
+use rangemap::RangeSet;
 use serde::{Deserialize, Serialize};
 use serde_yaml::Mapping;
+use string_offset::{CharOffset, impl_offset};
 use sum_tree::{SeekBias, SumTree};
 use vec1::Vec1;
 use vim::vim::{MotionType, VimMode};
 
+use self::location::WrapDirection;
 pub use self::location::{HitTestOptions, Location};
 pub use self::offset_map::{OffsetMap, SelectableTextRun};
 pub use self::positioned::Positioned;
-use self::{
-    location::WrapDirection,
-    saved_positions::SavedPositions,
-    viewport::{ScrollPositionSnapshot, SizeInfo},
+use self::positioned::PositionedCursor;
+use self::saved_positions::SavedPositions;
+use self::viewport::{
+    ScrollPositionSnapshot, SizeInfo, ViewportItem, ViewportIterator, ViewportState,
 };
-use self::{
-    positioned::PositionedCursor,
-    viewport::{ViewportItem, ViewportIterator, ViewportState},
+use super::BLOCK_FOOTER_HEIGHT;
+use super::element::broken_embedding::RenderableBrokenEmbedding;
+use super::element::{CursorData, RenderContext, RenderableBlock};
+use super::layout::{TextLayout, line_height};
+use crate::content::edit::{
+    EditDelta, LaidOutRenderDelta, ParsedUrl, TemporaryBlock, layout_temporary_blocks,
 };
-use crate::{
-    content::{
-        edit::{EditDelta, LaidOutRenderDelta, ParsedUrl, TemporaryBlock, layout_temporary_blocks},
-        hidden_lines_model::HiddenLinesModel,
-        markdown::MarkdownStyle,
-        text::{BlockHeaderSize, BufferBlockStyle, CodeBlockType, FormattedTable},
-        version::BufferVersion,
-    },
-    editor::EmbeddedItemModel,
-    render::model::debug::Describe,
-};
-use cognixui_core::elements::ListIndentLevel;
-use string_offset::{CharOffset, impl_offset};
-
-use super::{
-    BLOCK_FOOTER_HEIGHT,
-    element::{RenderableBlock, broken_embedding::RenderableBrokenEmbedding},
-    layout::{TextLayout, line_height},
-};
-
-use super::element::{CursorData, RenderContext};
+use crate::content::hidden_lines_model::HiddenLinesModel;
+use crate::content::markdown::MarkdownStyle;
+use crate::content::text::{BlockHeaderSize, BufferBlockStyle, CodeBlockType, FormattedTable};
+use crate::content::version::BufferVersion;
+use crate::editor::EmbeddedItemModel;
+use crate::render::model::debug::Describe;
 
 pub mod bounds;
 pub(crate) mod debug;

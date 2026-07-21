@@ -1,20 +1,14 @@
-use crate::{
-    content::text::BufferBlockStyle,
-    extract_block,
-    render::model::{BlockItem, RenderState, RichTextStyles, bounds, viewport::ViewportItem},
-};
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::{
-    Element, SizeConstraint,
-    elements::{Border, CornerRadius, Radius, Rect},
-    geometry::vector::vec2f,
-};
+use cognixui_core::elements::{Border, CornerRadius, ListIndentLevel, Radius, Rect};
+use cognixui_core::geometry::vector::vec2f;
+use cognixui_core::{Element, SizeConstraint};
 
-use super::{
-    RenderableBlock,
-    paint::RenderContext,
-    placeholder::{self, BlockPlaceholder},
-};
+use super::RenderableBlock;
+use super::paint::RenderContext;
+use super::placeholder::{self, BlockPlaceholder};
+use crate::content::text::BufferBlockStyle;
+use crate::extract_block;
+use crate::render::model::viewport::ViewportItem;
+use crate::render::model::{BlockItem, RenderState, RichTextStyles, bounds};
 
 // Minimum size constraint for the bullet point. If the size is smaller than the constraint,
 // the svg won't render.

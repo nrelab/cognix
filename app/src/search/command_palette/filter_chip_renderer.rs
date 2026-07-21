@@ -1,9 +1,3 @@
-use crate::appearance::Appearance;
-use crate::drive::cloud_object_styling::cognix_drive_icon_color;
-use crate::drive::DriveObjectType;
-use crate::search::FilterChipRenderer as CommonFilterChipRenderer;
-use crate::search::QueryFilter;
-use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
 use cognixui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable, Icon,
     MouseStateHandle, ParentElement, Radius, Text,
@@ -11,6 +5,12 @@ use cognixui::elements::{
 use cognixui::platform::Cursor;
 use cognixui::{Element, EventContext};
 use pathfinder_color::ColorU;
+
+use crate::appearance::Appearance;
+use crate::drive::cloud_object_styling::cognix_drive_icon_color;
+use crate::drive::DriveObjectType;
+use crate::search::{FilterChipRenderer as CommonFilterChipRenderer, QueryFilter};
+use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
 
 /// Trait to render filter chips for the command palette.
 pub trait FilterChipRenderer: crate::search::FilterChipRenderer {
@@ -148,8 +148,9 @@ impl FilterChipRenderer for QueryFilter {
 }
 
 mod styles {
-    use crate::themes::theme::{Blend, CognixTheme, Fill};
     use cognixui::elements::{Border, MouseState};
+
+    use crate::themes::theme::{Blend, CognixTheme, Fill};
 
     /// Size of the border when the query filter is hovered.
     const HOVERED_BORDER_SIZE: f32 = 2.;

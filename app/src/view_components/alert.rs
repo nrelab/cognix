@@ -1,15 +1,14 @@
 use cognix_core::ui::theme::color::internal_colors;
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Icon,
-        MainAxisSize, ParentElement, Radius, Shrinkable,
-    },
-    ui_components::components::{UiComponent, UiComponentStyles},
-    Element,
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Icon, MainAxisSize,
+    ParentElement, Radius, Shrinkable,
 };
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::Element;
 use pathfinder_color::ColorU;
 
-use crate::{appearance::Appearance, themes::theme::Fill};
+use crate::appearance::Appearance;
+use crate::themes::theme::Fill;
 
 const ALERT_CORNER_RADIUS: f32 = 4.;
 const ALERT_VERTICAL_PADDING: f32 = 8.;

@@ -1,10 +1,10 @@
+use cognixui::units::Pixels;
+use cognixui::{AppContext, SingletonEntity};
 use serde::{Deserialize, Serialize};
+use settings::macros::define_settings_group;
+use settings::{RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
 
 use crate::settings::{AISettings, InputSettings, TerminalSpacing};
-use cognixui::{units::Pixels, AppContext, SingletonEntity};
-use settings::{
-    macros::define_settings_group, RespectUserSyncSetting, SupportedPlatforms, SyncToCloud,
-};
 
 #[derive(
     Clone,

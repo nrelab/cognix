@@ -9,14 +9,16 @@ pub mod windows;
 
 #[cfg(target_os = "linux")]
 mod linux_only {
-    pub(super) use crate::workspace::TOTAL_TAB_BAR_HEIGHT;
+    pub(super) use std::sync::Arc;
+
     pub(super) use cognixui::elements::{
         Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, Flex, Hoverable, Icon,
         OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Rect, Stack,
     };
     pub(super) use pathfinder_color::ColorU;
     pub(super) use pathfinder_geometry::vector::vec2f;
-    pub(super) use std::sync::Arc;
+
+    pub(super) use crate::workspace::TOTAL_TAB_BAR_HEIGHT;
 }
 
 #[cfg(target_os = "linux")]
@@ -24,7 +26,6 @@ use linux_only::*;
 
 #[cfg(target_os = "windows")]
 mod windows_only {
-    pub(super) use crate::ui_components::icons::Icon as IconComponent;
     pub(super) use cognix_core::ui::theme;
     pub(super) use cognixui::elements::{
         Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, Hoverable,
@@ -32,6 +33,8 @@ mod windows_only {
     };
     pub(super) use pathfinder_color::ColorU;
     pub(super) use pathfinder_geometry::vector::vec2f;
+
+    pub(super) use crate::ui_components::icons::Icon as IconComponent;
     pub(super) const WINDOWS_BRIGHT_RED: ColorU = ColorU {
         r: 232,
         g: 17,
@@ -43,16 +46,15 @@ mod windows_only {
     pub(super) const WINDOWS_BUTTON_PADDING_HORIZONTAL: f32 = 12.;
 }
 
-#[cfg(target_os = "windows")]
-use windows_only::*;
-
 #[cfg(not(target_os = "windows"))]
 use cognixui::elements::Empty;
-
-use crate::themes::theme::CognixTheme;
 use cognixui::elements::MouseStateHandle;
 use cognixui::platform::FullscreenState;
 use cognixui::{AppContext, Element, WindowId};
+#[cfg(target_os = "windows")]
+use windows_only::*;
+
+use crate::themes::theme::CognixTheme;
 
 #[cfg(any(target_os = "windows", target_os = "linux"))]
 const BUTTON_ICON_SIZE: f32 = 22.;

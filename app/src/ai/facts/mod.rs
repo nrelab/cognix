@@ -1,19 +1,20 @@
-use crate::ai::agent::SuggestedLoggingId;
-use crate::drive::items::{ai_fact::CognixDriveAIFact, CognixDriveItem};
-use crate::server::{ids::SyncId, sync_queue::QueueItem};
-use crate::{
-    cloud_object::{
-        model::{
-            generic_string_model::{GenericStringModel, GenericStringObjectId, StringModel},
-            json_model::{JsonModel, JsonSerializer},
-        },
-        GenericCloudObject, GenericStringObjectFormat, GenericStringObjectUniqueKey,
-        JsonObjectType, Revision, ServerCloudObject,
-    },
-    drive::CloudObjectTypeAndId,
-};
 use cognix_core::ui::appearance::Appearance;
 use serde::{Deserialize, Serialize};
+
+use crate::ai::agent::SuggestedLoggingId;
+use crate::cloud_object::model::generic_string_model::{
+    GenericStringModel, GenericStringObjectId, StringModel,
+};
+use crate::cloud_object::model::json_model::{JsonModel, JsonSerializer};
+use crate::cloud_object::{
+    GenericCloudObject, GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType,
+    Revision, ServerCloudObject,
+};
+use crate::drive::items::ai_fact::CognixDriveAIFact;
+use crate::drive::items::CognixDriveItem;
+use crate::drive::CloudObjectTypeAndId;
+use crate::server::ids::SyncId;
+use crate::server::sync_queue::QueueItem;
 
 pub mod manager;
 pub mod view;

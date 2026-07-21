@@ -1,7 +1,9 @@
-use super::*;
+use std::path::Path;
+
 #[cfg(feature = "local_fs")]
 use settings::Setting as _;
-use std::path::Path;
+
+use super::*;
 
 #[test]
 fn test_binary_files_not_openable() {

@@ -1,25 +1,21 @@
-use std::{sync::Arc, time::Duration};
-
-use instant::Instant;
+use std::sync::Arc;
+use std::time::Duration;
 
 use cognix_core::ui::appearance::Appearance;
 use cognixui::keymap::Keystroke;
-use cognixui::AppContext;
-use cognixui::{
-    r#async::SpawnedFutureHandle, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity,
-};
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use instant::Instant;
 use parking_lot::FairMutex;
 
+use super::{DismissalStrategy, EphemeralMessage, EphemeralMessageModel};
+use crate::ai::agent::conversation::AIConversationId;
 use crate::terminal::input::message_bar::{Message, MessageItem};
 use crate::terminal::input::slash_commands::SlashCommandTrigger;
+use crate::terminal::view::ambient_agent::AmbientAgentViewModel;
+use crate::terminal::TerminalModel;
 use crate::util::bindings::keybinding_name_to_keystroke;
-use crate::{
-    ai::agent::conversation::AIConversationId,
-    terminal::{view::ambient_agent::AmbientAgentViewModel, TerminalModel},
-    BlocklistAIHistoryModel,
-};
-
-use super::{DismissalStrategy, EphemeralMessage, EphemeralMessageModel};
+use crate::BlocklistAIHistoryModel;
 
 /// Error returned when entering the agent view fails.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]

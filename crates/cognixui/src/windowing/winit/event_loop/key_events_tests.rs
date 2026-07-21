@@ -1,5 +1,7 @@
+use winit::keyboard::Key::Character;
+use winit::keyboard::SmolStr;
+
 use super::get_input_key;
-use winit::keyboard::{Key::Character, SmolStr};
 
 #[test]
 fn test_get_input_key() {

@@ -5,8 +5,7 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::geometry::vector::Vector2F;
-use cognixui::Element;
-use cognixui::EventContext;
+use cognixui::{Element, EventContext};
 
 use crate::appearance::Appearance;
 use crate::tab_configs::session_config::SessionType;

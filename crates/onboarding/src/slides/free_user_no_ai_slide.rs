@@ -1,28 +1,30 @@
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill;
+use cognix_core::ui::Icon;
+use cognixui_core::elements::{
+    Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    DropShadow, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,
+    MouseStateHandle, ParentElement, Radius, SizeConstraintCondition, SizeConstraintSwitch,
+};
+use cognixui_core::fonts::Weight;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::Cursor;
+use cognixui_core::prelude::Align;
+use cognixui_core::text_layout::TextAlignment;
+use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
+use cognixui_core::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
+    ViewContext,
+};
+use ui_components::{button, Component as _, Options as _};
+
 use super::OnboardingSlide;
 use crate::model::OnboardingStateModel;
 use crate::slides::{bottom_nav, layout, slide_content};
 use crate::telemetry::OnboardingEvent;
 use crate::OnboardingIntention;
-use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::theme::Fill;
-use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, Icon};
-use cognixui_core::prelude::Align;
-use cognixui_core::{
-    elements::{
-        Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
-        CrossAxisAlignment, DropShadow, Flex, FormattedTextElement, Hoverable, MainAxisAlignment,
-        MainAxisSize, MouseStateHandle, ParentElement, Radius, SizeConstraintCondition,
-        SizeConstraintSwitch,
-    },
-    fonts::Weight,
-    keymap::Keystroke,
-    platform::Cursor,
-    text_layout::TextAlignment,
-    ui_components::components::{UiComponent as _, UiComponentStyles},
-    AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
-    ViewContext,
-};
-use ui_components::{button, Component as _, Options as _};
 
 const SUBSCRIBE_ITEMS: &[&str] = &[
     "1,500 credits per month",

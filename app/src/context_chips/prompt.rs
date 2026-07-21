@@ -1,16 +1,14 @@
-use crate::{
-    settings::{
-        AISettings, AISettingsChangedEvent, CognixPromptSeparator, InputSettings,
-        InputSettingsChangedEvent,
-    },
-    terminal::session_settings::{SessionSettings, SessionSettingsChangedEvent},
-};
-
-pub use super::ContextChipKind;
 use cognixui::{Entity, GetSingletonModelHandle, ModelContext, SingletonEntity, UpdateModel};
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use settings::Setting as _;
+
+pub use super::ContextChipKind;
+use crate::settings::{
+    AISettings, AISettingsChangedEvent, CognixPromptSeparator, InputSettings,
+    InputSettingsChangedEvent,
+};
+use crate::terminal::session_settings::{SessionSettings, SessionSettingsChangedEvent};
 
 #[cfg(test)]
 #[path = "prompt_tests.rs"]

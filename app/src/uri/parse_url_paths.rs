@@ -1,7 +1,8 @@
+use url::Url;
+
 use crate::cloud_object::extract_server_id_and_object_type_from_cognix_drive_link;
 use crate::drive::OpenCognixDriveObjectArgs;
 use crate::ChannelState;
-use url::Url;
 
 #[derive(PartialEq, Debug)]
 pub enum CognixWebLink {

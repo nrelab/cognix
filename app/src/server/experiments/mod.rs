@@ -11,14 +11,15 @@
 //! See [here](https://www.notion.so/cognixdev/Server-side-experiments-dynamic-feature-enablement-c0fb9aed695d4178a19b8830e3269094)
 //! for a full guide on the server-side experiment framework.
 
-use crate::features::FeatureFlag;
-use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::workspaces::workspace::CustomerType;
 use cognixui::AppContext;
 #[cfg(not(test))]
 use cognixui::SingletonEntity as _;
 #[cfg(test)]
 use cognixui::SingletonEntity;
+
+use crate::features::FeatureFlag;
+use crate::workspaces::user_workspaces::UserWorkspaces;
+use crate::workspaces::workspace::CustomerType;
 
 mod convert;
 mod model;

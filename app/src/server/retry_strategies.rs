@@ -1,5 +1,6 @@
-use cognixui::RetryOption;
 use std::time::Duration;
+
+use cognixui::RetryOption;
 
 use crate::server::server_api::auth::NotLoggedInError;
 use crate::server::server_api::presigned_upload::HttpStatusError;

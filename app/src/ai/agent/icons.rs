@@ -1,6 +1,8 @@
-use cognix_core::ui::{appearance::Appearance, theme::AnsiColorIdentifier};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::AnsiColorIdentifier;
 
-use crate::ui_components::{blended_colors, icons::Icon};
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
 
 pub fn todo_list_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(

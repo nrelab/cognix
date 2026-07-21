@@ -3,7 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use chrono::NaiveDateTime;
-use cognix_multi_agent_api::{self as api, response_event::stream_finished};
+use cognix_multi_agent_api::response_event::stream_finished;
+use cognix_multi_agent_api::{self as api};
 use diesel::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize};
 

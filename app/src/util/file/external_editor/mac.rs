@@ -1,15 +1,15 @@
 #![allow(deprecated)]
 
-use instant::Instant;
+use std::fmt::Write;
+use std::path::Path;
 use std::slice;
-use std::{fmt::Write, path::Path};
 
-use cocoa::{
-    base::{id, nil},
-    foundation::{NSAutoreleasePool, NSString},
-};
-use cognixui::{platform::mac::make_nsstring, ApplicationBundleInfo};
+use cocoa::base::{id, nil};
+use cocoa::foundation::{NSAutoreleasePool, NSString};
+use cognixui::platform::mac::make_nsstring;
+use cognixui::ApplicationBundleInfo;
 use command::r#async::Command;
+use instant::Instant;
 
 use super::*;
 

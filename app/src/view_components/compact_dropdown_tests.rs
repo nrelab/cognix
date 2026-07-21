@@ -1,9 +1,10 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{platform::WindowStyle, App, View};
-
-use crate::{menu::MenuVariant, ui_components::icons::Icon};
+use cognixui::platform::WindowStyle;
+use cognixui::{App, View};
 
 use super::{CompactDropdown, CompactDropdownItem};
+use crate::menu::MenuVariant;
+use crate::ui_components::icons::Icon;
 
 #[derive(Debug, Clone)]
 struct TestAction;

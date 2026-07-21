@@ -1,11 +1,12 @@
-use crate::file_tree_store::FileTreeEntry;
-use crate::file_tree_store::{FileTreeDirectoryEntryState, FileTreeEntryState};
-use crate::{BuildTreeError, DirectoryEntry, Entry};
-use cognix_util::standardized_path::StandardizedPath;
-use ignore::gitignore::Gitignore;
 use std::collections::{HashMap, HashSet};
 use std::iter;
 use std::sync::Arc;
+
+use cognix_util::standardized_path::StandardizedPath;
+use ignore::gitignore::Gitignore;
+
+use crate::file_tree_store::{FileTreeDirectoryEntryState, FileTreeEntry, FileTreeEntryState};
+use crate::{BuildTreeError, DirectoryEntry, Entry};
 
 #[derive(Debug, Clone)]
 pub(super) struct FileTreeMapStore {

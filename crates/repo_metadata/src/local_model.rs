@@ -4,10 +4,8 @@
 //! This module provides a singleton model that manages repository metadata across
 //! all repositories tracked by Cognix.
 
-use std::{
-    collections::HashMap,
-    path::{Path, PathBuf},
-};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 use cognix_core::{safe_warn, send_telemetry_from_ctx};
 use cognixui_core::ModelHandle;
@@ -19,16 +17,14 @@ pub enum RepoContent<'a> {
     Directory(&'a FileTreeDirectoryEntryState),
 }
 
+use std::sync::Arc;
+
 use cognix_util::standardized_path::StandardizedPath;
 
-use crate::{
-    entry::{BuildTreeError, Entry, FileId, IgnoredPathStrategy},
-    gitignores_for_directory, matches_gitignores,
-    repository::Repository,
-    telemetry::RepoMetadataTelemetryEvent,
-    RepoMetadataError,
-};
-use std::sync::Arc;
+use crate::entry::{BuildTreeError, Entry, FileId, IgnoredPathStrategy};
+use crate::repository::Repository;
+use crate::telemetry::RepoMetadataTelemetryEvent;
+use crate::{gitignores_for_directory, matches_gitignores, RepoMetadataError};
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {
         use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
@@ -41,6 +37,9 @@ cfg_if::cfg_if! {
     }
 }
 
+use cognixui_core::ModelContext;
+use ignore::gitignore::Gitignore;
+
 use crate::file_tree_store::{
     FileTreeDirectoryEntryState, FileTreeEntry, FileTreeEntryState, FileTreeFileMetadata,
     FileTreeState,
@@ -49,8 +48,6 @@ use crate::file_tree_update::{
     flatten_entry_metadata, DirectoryNodeMetadata, FileNodeMetadata, FileTreeEntryUpdate,
     RepoMetadataUpdate, RepoNodeMetadata,
 };
-use cognixui_core::ModelContext;
-use ignore::gitignore::Gitignore;
 
 /// Maximum depth to traverse when building file trees
 const MAX_TREE_DEPTH: usize = 200;

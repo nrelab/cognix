@@ -1,4 +1,5 @@
-use cognix_core::{features::FeatureFlag, settings::Setting};
+use cognix_core::features::FeatureFlag;
+use cognix_core::settings::Setting;
 use cognix_util::path::ShellFamily;
 use serde::{Deserialize, Serialize};
 

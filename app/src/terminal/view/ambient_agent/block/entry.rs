@@ -1,31 +1,27 @@
 use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::{appearance::Appearance, Icon};
-use cognixui::prelude::Empty;
-use cognixui::AppContext;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::Icon;
+use cognixui::elements::{
+    ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisSize, MouseStateHandle,
+    ParentElement, Shrinkable, Text,
+};
+use cognixui::fonts::Properties;
+use cognixui::platform::Cursor;
+use cognixui::prelude::{CornerRadius, Empty, Radius};
+use cognixui::text_layout::ClipConfig;
 use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisSize,
-        MouseStateHandle, ParentElement, Shrinkable, Text,
-    },
-    fonts::Properties,
-    platform::Cursor,
-    prelude::{CornerRadius, Radius},
-    text_layout::ClipConfig,
-    Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
-    WeakModelHandle,
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle, WeakModelHandle,
 };
 use settings::Setting;
 
-use crate::ai::blocklist::agent_view::{render_block_container, AgentViewEntryOrigin};
-use crate::terminal::view::ambient_agent::AmbientAgentViewModel;
-use crate::{
-    pane_group::pane::{PaneConfiguration, PaneConfigurationEvent, PaneStack},
-    terminal::{BlockListSettings, TerminalManager, TerminalView},
-    ui_components::blended_colors,
-};
-
 use super::super::{AmbientAgentViewModelEvent, Status};
 use crate::ai::ambient_agents::telemetry::{CloudAgentTelemetryEvent, CloudModeEntryPoint};
+use crate::ai::blocklist::agent_view::{render_block_container, AgentViewEntryOrigin};
+use crate::pane_group::pane::{PaneConfiguration, PaneConfigurationEvent, PaneStack};
+use crate::terminal::view::ambient_agent::AmbientAgentViewModel;
+use crate::terminal::{BlockListSettings, TerminalManager, TerminalView};
+use crate::ui_components::blended_colors;
 
 /// Icon size for the status indicator
 const STATUS_ICON_SIZE: f32 = 16.;

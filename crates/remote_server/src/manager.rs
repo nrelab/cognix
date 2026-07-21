@@ -3,19 +3,19 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-#[cfg(not(target_family = "wasm"))]
-use crate::client::ClientEvent;
-use crate::client::RemoteServerClient;
-use crate::setup::RemotePlatform;
-use crate::setup::RemoteServerSetupState;
-#[cfg(not(target_family = "wasm"))]
-use crate::transport::Connection;
-use crate::transport::RemoteTransport;
-use crate::HostId;
 use cognix_core::SessionId;
 use cognixui_core::{Entity, ModelContext, ModelSpawner, SingletonEntity};
 use repo_metadata::RepoMetadataUpdate;
 use serde::Serialize;
+
+#[cfg(not(target_family = "wasm"))]
+use crate::client::ClientEvent;
+use crate::client::RemoteServerClient;
+use crate::setup::{RemotePlatform, RemoteServerSetupState};
+#[cfg(not(target_family = "wasm"))]
+use crate::transport::Connection;
+use crate::transport::RemoteTransport;
+use crate::HostId;
 
 /// Which phase of the remote server connection flow failed.
 #[derive(Clone, Copy, Debug, Serialize)]

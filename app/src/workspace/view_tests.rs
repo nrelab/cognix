@@ -1,9 +1,37 @@
+use std::collections::HashMap;
+
+use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
+use ai::project_context::model::ProjectContextModel;
+use cognix_editor::editor::NavigationKey;
+use cognix_session::common::SessionId;
+use cognix_session::sharer::SessionSourceType;
+use cognixui::platform::WindowStyle;
+use cognixui::{AddSingletonModel, App, ViewHandle};
+use pane_group::{NotebookPane, PaneState, SplitPaneState, TerminalPaneId};
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
+#[cfg(feature = "local_fs")]
+use repo_metadata::CanonicalizedPath;
+#[cfg(feature = "local_fs")]
+use repo_metadata::RepoMetadataModel;
+#[cfg(feature = "local_fs")]
+use tempfile::TempDir;
+use terminal::shared_session::permissions_manager::SessionPermissionsManager;
+use terminal::view::ActiveSessionState;
+use watcher::HomeDirectoryWatcher;
+
 use super::*;
+use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
+use crate::ai::agent_conversations_model::AgentConversationsModel;
+use crate::ai::ambient_agents::github_auth_notifier::GitHubAuthNotifier;
 use crate::ai::blocklist::{BlocklistAIHistoryModel, BlocklistAIPermissions};
 use crate::ai::document::ai_document_model::AIDocumentModel;
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
 use crate::ai::facts::manager::AIFactManager;
 use crate::ai::llms::LLMPreferences;
+use crate::ai::mcp::gallery::MCPGalleryManager;
+use crate::ai::mcp::templatable_manager::TemplatableMCPServerManager;
+use crate::ai::mcp::{FileBasedMCPManager, FileMCPWatcher};
 use crate::ai::outline::RepoOutlines;
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::ai::restored_conversations::RestoredAgentConversations;
@@ -11,6 +39,7 @@ use crate::ai::skills::SkillManager;
 use crate::ai::AIRequestUsageModel;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::model::view::CloudViewModel;
+use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::context_chips::prompt::Prompt;
 use crate::editor::Event;
 use crate::gpu_state::GPUState;
@@ -19,71 +48,40 @@ use crate::notebooks::editor::keys::NotebookKeybindings;
 use crate::notebooks::notebook::NotebookView;
 use crate::pane_group::{Direction, PaneGroupAction, PaneId};
 use crate::pricing::PricingInfoModel;
-use crate::suggestions::ignored_suggestions_model::IgnoredSuggestionsModel;
-#[cfg(feature = "local_fs")]
-use crate::user_config::tab_configs_dir;
-use cognix_session::sharer::SessionSourceType;
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::watcher::DirectoryWatcher;
-#[cfg(feature = "local_fs")]
-use repo_metadata::CanonicalizedPath;
-#[cfg(feature = "local_fs")]
-use repo_metadata::RepoMetadataModel;
-use std::collections::HashMap;
-#[cfg(feature = "local_fs")]
-use tempfile::TempDir;
-use watcher::HomeDirectoryWatcher;
-
-use crate::server::cloud_objects::{listener::Listener, update_manager::UpdateManager};
+use crate::resource_center::Tip;
+use crate::server::cloud_objects::listener::Listener;
+use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::experiments::ServerExperiments;
 use crate::server::server_api::ServerApiProvider;
 use crate::server::sync_queue::SyncQueue;
-
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
+use crate::settings::cloud_preferences_syncer::CloudPreferencesSyncer;
 use crate::settings::PrivacySettings;
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
 use crate::settings_view::DisplayCount;
+use crate::suggestions::ignored_suggestions_model::IgnoredSuggestionsModel;
 use crate::system::SystemStats;
 use crate::tab_configs::tab_config::{TabConfigPaneNode, TabConfigPaneType};
+use crate::terminal::cli_agent_sessions::CLIAgentSessionsModel;
 use crate::terminal::history::History;
 use crate::terminal::keys::TerminalKeybindings;
+use crate::terminal::local_tty::spawner::PtySpawner;
+use crate::terminal::shared_session::{SharedSessionScrollbackType, SharedSessionStatus};
+use crate::test_util::assert_eventually;
+use crate::test_util::settings::initialize_settings_for_tests;
+use crate::undo_close::UndoCloseSettings;
+#[cfg(feature = "local_fs")]
+use crate::user_config::tab_configs_dir;
 #[cfg(windows)]
 use crate::util::traffic_lights::windows::RendererState;
+use crate::workflows::local_workflows::LocalWorkflows;
 use crate::workspaces::team_tester::TeamTesterStatus;
 use crate::workspaces::update_manager::TeamUpdateManager;
 use crate::workspaces::user_profiles::UserProfiles;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-
-use crate::terminal::local_tty::spawner::PtySpawner;
-use crate::terminal::shared_session::{SharedSessionScrollbackType, SharedSessionStatus};
-
-use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
-use crate::ai::agent_conversations_model::AgentConversationsModel;
-use crate::ai::ambient_agents::github_auth_notifier::GitHubAuthNotifier;
-use crate::ai::mcp::{
-    gallery::MCPGalleryManager, templatable_manager::TemplatableMCPServerManager,
-    FileBasedMCPManager, FileMCPWatcher,
+use crate::{
+    experiments, workspace, AgentNotificationsModel, GlobalResourceHandlesProvider, ObjectActions,
 };
-use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
-use crate::resource_center::Tip;
-use crate::terminal::cli_agent_sessions::CLIAgentSessionsModel;
-use crate::test_util::assert_eventually;
-use crate::test_util::settings::initialize_settings_for_tests;
-use crate::undo_close::UndoCloseSettings;
-use crate::workflows::local_workflows::LocalWorkflows;
-use crate::{experiments, workspace, GlobalResourceHandlesProvider};
-use crate::{AgentNotificationsModel, ObjectActions};
-
-use crate::settings::cloud_preferences_syncer::CloudPreferencesSyncer;
-use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
-use ai::project_context::model::ProjectContextModel;
-use cognix_editor::editor::NavigationKey;
-use cognix_session::common::SessionId;
-use cognixui::AddSingletonModel;
-use cognixui::{platform::WindowStyle, App, ViewHandle};
-use pane_group::{NotebookPane, PaneState, SplitPaneState, TerminalPaneId};
-use terminal::shared_session::permissions_manager::SessionPermissionsManager;
-use terminal::view::ActiveSessionState;
 
 fn initialize_app(app: &mut App) {
     initialize_settings_for_tests(app);

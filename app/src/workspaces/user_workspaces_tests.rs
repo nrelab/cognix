@@ -1,3 +1,11 @@
+use std::time::Duration;
+
+use cognixui::{AddSingletonModel, App};
+use cognixui_extras::user_preferences;
+use mockall::Sequence;
+use settings::{PrivatePreferences, PublicPreferences};
+
+use super::*;
 use crate::ai::llms::LLMModelHost;
 use crate::auth::AuthManager;
 use crate::cloud_object::model::persistence::CloudModel;
@@ -21,14 +29,6 @@ use crate::workspaces::workspace::{
     AdminEnablementSetting, CodebaseContextSettings, HostEnablementSetting, LlmHostSettings,
     Workspace,
 };
-
-use cognixui::{AddSingletonModel, App};
-use cognixui_extras::user_preferences;
-use mockall::Sequence;
-use settings::{PrivatePreferences, PublicPreferences};
-use std::time::Duration;
-
-use super::*;
 
 #[derive(Default)]
 struct CachedResources {

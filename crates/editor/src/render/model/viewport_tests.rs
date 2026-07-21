@@ -1,18 +1,12 @@
+use cognixui_core::SizeConstraint;
+use cognixui_core::geometry::vector::vec2f;
+use cognixui_core::units::{IntoPixels, Pixels};
 use itertools::Itertools;
 use sum_tree::SumTree;
 
-use cognixui_core::{
-    SizeConstraint,
-    geometry::vector::vec2f,
-    units::{IntoPixels, Pixels},
-};
-
-use crate::render::model::{
-    RenderState,
-    test_utils::{TEST_STYLES, mock_paragraph},
-};
-
 use super::ViewportState;
+use crate::render::model::RenderState;
+use crate::render::model::test_utils::{TEST_STYLES, mock_paragraph};
 
 #[test]
 fn test_viewport_offsets() {

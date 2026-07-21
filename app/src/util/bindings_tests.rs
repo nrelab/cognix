@@ -1,10 +1,9 @@
+use cognixui::keymap::{EditableBinding, Keystroke, Trigger};
 use cognixui::platform::OperatingSystem;
-use cognixui::{
-    keymap::{EditableBinding, Keystroke, Trigger},
-    App,
-};
+use cognixui::App;
 
-use crate::{util::bindings::keybinding_name_to_display_string, workspace::WorkspaceAction};
+use crate::util::bindings::keybinding_name_to_display_string;
+use crate::workspace::WorkspaceAction;
 
 #[test]
 fn test_keybinding_name_to_display_string() {

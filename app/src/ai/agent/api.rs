@@ -3,40 +3,36 @@ mod convert_from;
 mod convert_to;
 mod r#impl;
 
-pub use ai::agent::convert::ConvertToAPITypeError;
-use ai::api_keys::ApiKeyManager;
-pub use convert_from::{
-    user_inputs_from_messages, ConversionParams, ConvertAPIMessageToClientOutputMessage,
-    MaybeAIAgentOutputMessage, MessageToAIAgentOutputMessageError,
-};
-
-pub use r#impl::generate_multi_agent_output;
-
-use cognix_core::channel::ChannelState;
-use cognix_core::execution_mode::AppExecutionMode;
-use cognix_core::features::FeatureFlag;
-use futures_lite::Stream;
-use serde::Serialize;
 use std::path::Path;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::ambient_agents::AmbientAgentTaskId;
-use crate::{
-    ai::{blocklist::SessionContext, llms::LLMId},
-    server::server_api::AIApiError,
+pub use ai::agent::convert::ConvertToAPITypeError;
+use ai::api_keys::ApiKeyManager;
+use cognix_core::channel::ChannelState;
+use cognix_core::execution_mode::AppExecutionMode;
+use cognix_core::features::FeatureFlag;
+use cognix_core::user_preferences::GetUserPreferences;
+use cognixui::{AppContext, EntityId, SingletonEntity as _};
+pub use convert_from::{
+    user_inputs_from_messages, ConversionParams, ConvertAPIMessageToClientOutputMessage,
+    MaybeAIAgentOutputMessage, MessageToAIAgentOutputMessageError,
 };
+use futures_lite::Stream;
+pub use r#impl::generate_multi_agent_output;
+use serde::Serialize;
 
 use super::{AIAgentInput, MCPContext, MCPServer, RequestMetadata, Suggestions};
-use crate::ai::blocklist::{BlocklistAIPermissions, RequestInput};
+use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::ambient_agents::AmbientAgentTaskId;
+use crate::ai::blocklist::{BlocklistAIPermissions, RequestInput, SessionContext};
+use crate::ai::llms::LLMId;
 use crate::ai::mcp::templatable_manager::TemplatableMCPServerInfo;
 use crate::ai::mcp::TemplatableMCPServerManager;
+use crate::server::server_api::AIApiError;
 use crate::settings::AISettings;
 use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use cognix_core::user_preferences::GetUserPreferences;
-use cognixui::{AppContext, EntityId, SingletonEntity as _};
 
 /// Unique, server-generated conversation-scoped token to be roundtripped to the API when sending
 /// requests that follow-up within a given conversation.

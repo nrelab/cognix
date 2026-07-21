@@ -1,6 +1,8 @@
-use super::*;
 use std::path::PathBuf;
+
 use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
+
+use super::*;
 
 /// A scratch subkey under HKCU that tests create/destroy to avoid touching
 /// the real `Software\Microsoft\Windows\CurrentVersion\Run` hive.

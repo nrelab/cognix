@@ -1,16 +1,12 @@
-use cognixui::elements::ZIndex;
+use cognixui::elements::{ScrollData, ScrollableElement, ZIndex};
 use cognixui::event::ModifiersState;
 use cognixui::units::{IntoLines, IntoPixels, Pixels};
-use cognixui::ModelHandle;
-use cognixui::{
-    elements::{ScrollData, ScrollableElement},
-    AppContext, Element, EventContext, SizeConstraint,
-};
+use cognixui::{AppContext, Element, EventContext, ModelHandle, SizeConstraint};
 use pathfinder_geometry::vector::{vec2f, Vector2F};
 
+use super::block_list_element::BlockListMenuSource;
+use super::view::TerminalAction;
 use crate::terminal::input::inline_menu::InlineMenuPositioner;
-
-use super::{block_list_element::BlockListMenuSource, view::TerminalAction};
 
 /// An element that renders the input, block_list and "gap" created after a
 /// clear or ctrl-l when in waterfall input mode.

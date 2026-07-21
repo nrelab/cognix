@@ -1,42 +1,35 @@
 use std::collections::HashMap;
 
+use cognix_core::ui::color::coloru_with_opacity;
+use cognix_core::ui::external_product_icon::ExternalProductIcon;
+use cognix_core::ui::icons::Icon;
+use cognixui::elements::{
+    Align, Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
+    Flex, FormattedTextElement, HighlightedHyperlink, Hoverable, MainAxisAlignment,
+    MouseStateHandle, Padding, ParentElement, Radius, Shrinkable, Text,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
+use markdown_parser::parse_markdown;
+
 use crate::ai::mcp::templatable_installation::{VariableType, VariableValue};
+use crate::ai::mcp::{TemplatableMCPServer, TemplatableMCPServerManager, TemplateVariable};
 use crate::appearance::Appearance;
-use crate::editor::Event as EditorEvent;
-use crate::editor::{EditorView, SingleLineEditorOptions};
+use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions};
 use crate::settings_view::mcp_servers::style::{
     INSTALLATION_MODAL_BUTTON_GAP, INSTALLATION_MODAL_BUTTON_PADDING,
     INSTALLATION_MODAL_INPUT_VERTICAL_SPACING, INSTALLATION_MODAL_LABEL_VERTICAL_SPACING,
     INSTALLATION_MODAL_PADDING, INSTALLATION_MODAL_TITLE_VERTICAL_SPACING,
 };
+use crate::ui_components::avatar::{Avatar, AvatarContent};
+use crate::ui_components::blended_colors;
 use crate::view_components::dropdown::{Dropdown, DropdownItem};
-use cognixui::elements::Shrinkable;
-use cognixui::fonts::{Properties, Weight};
-use cognixui::ui_components::button::ButtonVariant;
-use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::{
-    elements::{
-        Align, Border, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex,
-        FormattedTextElement, HighlightedHyperlink, Hoverable, MainAxisAlignment, MouseStateHandle,
-        ParentElement, Text,
-    },
-    platform::Cursor,
-    AppContext, Element, Entity, FocusContext, TypedActionView, View, ViewHandle,
-};
-use cognixui::{SingletonEntity, ViewContext};
-use markdown_parser::parse_markdown;
-
-use crate::ai::mcp::{TemplatableMCPServer, TemplatableMCPServerManager, TemplateVariable};
-
-use crate::ui_components::{
-    avatar::{Avatar, AvatarContent},
-    blended_colors,
-};
-use cognixui::elements::{CornerRadius, Padding, Radius};
-
-use cognix_core::ui::{
-    color::coloru_with_opacity, external_product_icon::ExternalProductIcon, icons::Icon,
-};
 
 pub enum InstallationModalBodyEvent {
     Cancel,

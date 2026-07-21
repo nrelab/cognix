@@ -1,14 +1,11 @@
-use std::sync::{
-    atomic::{AtomicUsize, Ordering},
-    Arc,
-};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 
 use chrono::Utc;
 
+use super::{spawn_task, AmbientAgentEvent, SessionJoinInfo};
 use crate::ai::ambient_agents::{AmbientAgentTask, AmbientAgentTaskState};
 use crate::server::server_api::ai::{MockAIClient, SpawnAgentResponse};
-
-use super::{spawn_task, AmbientAgentEvent, SessionJoinInfo};
 
 fn task_with(
     state: AmbientAgentTaskState,

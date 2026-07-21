@@ -1,29 +1,20 @@
-use cognixui::{
-    elements::{
-        Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, HighlightedHyperlink,
-        MouseStateHandle, ParentElement, Shrinkable,
-    },
-    fonts::Weight,
-    keymap::Keystroke,
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
-    AppContext, Element,
+use cognixui::elements::{
+    Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, HighlightedHyperlink,
+    MouseStateHandle, ParentElement, Shrinkable,
 };
+use cognixui::fonts::Weight;
+use cognixui::keymap::Keystroke;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element};
 use pathfinder_color::ColorU;
 
-use crate::{
-    appearance::Appearance,
-    terminal::{
-        ssh::cognixify::cognixify_description,
-        view::{RememberForCognixification, TerminalAction},
-    },
-    themes::theme::Fill,
-    ui_components::blended_colors,
-};
-
 use super::{render_block_banner, BLOCK_BANNER_DESCRIPTION_MAX_HEIGHT};
+use crate::appearance::Appearance;
+use crate::terminal::ssh::cognixify::cognixify_description;
+use crate::terminal::view::{RememberForCognixification, TerminalAction};
+use crate::themes::theme::Fill;
+use crate::ui_components::blended_colors;
 
 const CLOSE_BUTTON_DIAMETER: f32 = 20.0;
 const STANDARD_PADDING: f32 = 8.0;

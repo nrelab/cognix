@@ -37,12 +37,12 @@ pub mod util;
 pub mod windowing;
 pub mod zoom;
 
-pub use crate::core::*;
 pub use assets::AssetProvider;
 pub use clipboard::Clipboard;
 pub use elements::Element;
 pub use event::Event;
 pub use pathfinder_color as color;
+use pathfinder_color::ColorU;
 pub use pathfinder_geometry as geometry;
 pub use presenter::{
     AfterLayoutContext, EventContext, LayoutContext, PaintContext, Presenter, SizeConstraint,
@@ -50,7 +50,7 @@ pub use presenter::{
 pub use scene::{ClipBounds, Scene};
 pub use zoom::ZoomFactor;
 
-use pathfinder_color::ColorU;
+pub use crate::core::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Gradient {

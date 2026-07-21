@@ -3,7 +3,8 @@
 //! This module contains user-specific settings for cloud agent features,
 //! such as remembering the last selected environment.
 
-use settings::{macros::define_settings_group, SupportedPlatforms, SyncToCloud};
+use settings::macros::define_settings_group;
+use settings::{SupportedPlatforms, SyncToCloud};
 
 use crate::server::ids::SyncId;
 

@@ -1,25 +1,24 @@
 use std::borrow::Cow;
 
 use chrono::{DateTime, Local};
-use cognix_core::{channel::ChannelState, ui::appearance::Appearance};
+use cognix_core::channel::ChannelState;
+use cognix_core::ui::appearance::Appearance;
 use cognix_session::common::SessionId;
-use cognixui::{
-    color::ColorU,
-    ui_components::components::{UiComponent, UiComponentStyles},
-    AppContext, SingletonEntity, WeakViewHandle,
-};
+use cognixui::color::ColorU;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, SingletonEntity, WeakViewHandle};
 
-use crate::{
-    ai::{agent::conversation::AIConversationId, blocklist::BlocklistAIHistoryModel},
-    cloud_object::model::persistence::CloudModel,
-    server::{ids::ServerId, server_api::object::GuestIdentifier},
-    terminal::{shared_session::join_link, TerminalView},
-    ui_components::{
-        avatar::{Avatar, AvatarContent},
-        icons::Icon,
-    },
-    workspaces::{user_profiles::UserProfiles, user_workspaces::UserWorkspaces},
-};
+use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::blocklist::BlocklistAIHistoryModel;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::server::ids::ServerId;
+use crate::server::server_api::object::GuestIdentifier;
+use crate::terminal::shared_session::join_link;
+use crate::terminal::TerminalView;
+use crate::ui_components::avatar::{Avatar, AvatarContent};
+use crate::ui_components::icons::Icon;
+use crate::workspaces::user_profiles::UserProfiles;
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 pub mod dialog;
 mod style;

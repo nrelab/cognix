@@ -1,5 +1,6 @@
 use cognix_core::safe_info;
-use cognixui_core::{keymap::Keystroke, Entity, ModelContext, ModelHandle, ViewContext};
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::{Entity, ModelContext, ModelHandle, ViewContext};
 
 use crate::register::{valid_register_name, BLACK_HOLE_REGISTER};
 

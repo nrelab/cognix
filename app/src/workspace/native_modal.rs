@@ -1,20 +1,20 @@
+use cognix_core::ui::theme::Fill;
+use cognixui::elements::{Align, Container, Empty, Flex, MouseStateHandle, ParentElement};
+use cognixui::fonts::Weight;
+use cognixui::keymap::FixedBinding;
+use cognixui::modals::{AlertDialogWithCallbacks, AppModalCallback};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::text::Span;
+use cognixui::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+};
+use settings::Setting as _;
+
 use crate::appearance::Appearance;
 use crate::terminal::general_settings::{GeneralSettings, GeneralSettingsChangedEvent};
 use crate::ui_components::dialog::{dialog_styles, Dialog};
-use cognix_core::ui::theme::Fill;
-use cognixui::elements::{Align, Container, Empty, Flex, ParentElement};
-use cognixui::keymap::FixedBinding;
-use cognixui::modals::{AlertDialogWithCallbacks, AppModalCallback};
-use cognixui::ui_components::components::{Coords, UiComponent};
-use cognixui::{
-    elements::MouseStateHandle,
-    fonts::Weight,
-    platform::Cursor,
-    ui_components::{button::ButtonVariant, components::UiComponentStyles, text::Span},
-    Element, Entity, TypedActionView, View,
-};
-use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext};
-use settings::Setting as _;
 
 pub(super) fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

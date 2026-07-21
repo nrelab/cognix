@@ -1,11 +1,9 @@
-use cognixui::{
-    async_assert, async_assert_eq, integration::AssertionCallback, App, ViewHandle, WindowId,
-};
+use cognix_editor::content::buffer::ToBufferPoint;
+use cognixui::integration::AssertionCallback;
+use cognixui::{async_assert, async_assert_eq, App, ViewHandle, WindowId};
 
 use crate::code::editor::goto_line::view::GoToLineView;
 use crate::code::editor::view::CodeEditorView;
-
-use cognix_editor::content::buffer::ToBufferPoint;
 
 fn file_code_editor_view(app: &App, window_id: WindowId) -> ViewHandle<CodeEditorView> {
     let views = app

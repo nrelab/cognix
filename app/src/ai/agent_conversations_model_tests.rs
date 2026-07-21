@@ -1,26 +1,13 @@
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
 use chrono::{DateTime, Duration, Utc};
+use cognix_cli::agent::Harness;
 use cognix_core::features::FeatureFlag;
 use cognixui::{App, EntityId};
 use instant::Instant;
 use persistence::model::AgentConversationData;
-use std::{
-    collections::HashMap,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc,
-    },
-};
-
-use crate::ai::agent::conversation::{AIConversation, AIConversationId, ConversationStatus};
-use crate::ai::ambient_agents::task::{TaskCreatorInfo, TaskStatusMessage};
-use crate::ai::ambient_agents::AgentConfigSnapshot;
-use crate::ai::ambient_agents::AmbientAgentTaskId;
-use crate::ai::ambient_agents::{AmbientAgentTask, AmbientAgentTaskState};
-use crate::ai::artifacts::Artifact;
-use crate::ai::blocklist::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
-use crate::ai::conversation_navigation::ConversationNavigationData;
-use crate::auth::AuthStateProvider;
-use crate::test_util::ai_agent_tasks::{create_api_task, create_message};
 
 use super::{
     AgentConversationsModel, AgentConversationsModelEvent, AgentManagementFilters,
@@ -28,8 +15,16 @@ use super::{
     EnvironmentFilter, HarnessFilter, OwnerFilter, StatusFilter, TaskFetchState,
     MAX_PERSONAL_TASKS, MAX_TEAM_TASKS,
 };
-use crate::ai::ambient_agents::task::HarnessConfig;
-use cognix_cli::agent::Harness;
+use crate::ai::agent::conversation::{AIConversation, AIConversationId, ConversationStatus};
+use crate::ai::ambient_agents::task::{HarnessConfig, TaskCreatorInfo, TaskStatusMessage};
+use crate::ai::ambient_agents::{
+    AgentConfigSnapshot, AmbientAgentTask, AmbientAgentTaskId, AmbientAgentTaskState,
+};
+use crate::ai::artifacts::Artifact;
+use crate::ai::blocklist::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
+use crate::ai::conversation_navigation::ConversationNavigationData;
+use crate::auth::AuthStateProvider;
+use crate::test_util::ai_agent_tasks::{create_api_task, create_message};
 
 /// Creates a test task with specified creator UID and updated_at time
 fn create_test_task(

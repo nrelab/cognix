@@ -21,9 +21,8 @@ use smol_str::SmolStr;
 use typed_path::{TypedPath, TypedPathBuf, WindowsPath};
 use version_compare::{Cmp, Version};
 
-use crate::model::escape_sequences;
-
 use self::unescape::unescape_quotes;
+use crate::model::escape_sequences;
 
 const ZSH_META: u8 = 0x83;
 

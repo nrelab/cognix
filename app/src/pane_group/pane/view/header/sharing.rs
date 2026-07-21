@@ -3,29 +3,21 @@
 //! This is tightly coupled to the pane header so that different overlays (context menus, the
 //! sharing dialog, and so on) are correctly displayed.
 
-use cognix_core::{features::FeatureFlag, ui::appearance::Appearance};
-use cognixui::{
-    elements::{MouseStateHandle, ParentElement},
-    platform::Cursor,
-    ui_components::components::UiComponent,
-    AppContext, Element, ViewContext, ViewHandle,
-};
-
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
-use cognixui::elements::ConstrainedBox;
-
-use crate::{
-    drive::sharing::{
-        dialog::{SharingDialog, SharingDialogEvent},
-        ContentEditability, ShareableObject,
-    },
-    pane_group::BackingView,
-    server::telemetry::SharingDialogSource,
-    ui_components::buttons::{icon_button, icon_button_with_color},
-    ui_components::icons::Icon,
-};
+use cognixui::elements::{ConstrainedBox, MouseStateHandle, ParentElement};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::components::UiComponent;
+use cognixui::{AppContext, Element, ViewContext, ViewHandle};
 
 use super::{Event, OpenOverlay, PaneHeader, PaneHeaderAction};
+use crate::drive::sharing::dialog::{SharingDialog, SharingDialogEvent};
+use crate::drive::sharing::{ContentEditability, ShareableObject};
+use crate::pane_group::BackingView;
+use crate::server::telemetry::SharingDialogSource;
+use crate::ui_components::buttons::{icon_button, icon_button_with_color};
+use crate::ui_components::icons::Icon;
 
 const UNSHARABLE_CONVERSATION_TOOLTIP: &str =
     "This conversation cannot be shared because it is not \

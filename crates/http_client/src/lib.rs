@@ -7,16 +7,14 @@ use std::{fmt, future};
 use async_compat::{Compat, CompatExt};
 use async_stream::stream;
 use bytes::Bytes;
-use cognix_core::{
-    channel::{Channel, ChannelState},
-    execution_mode,
-    operating_system_info::OperatingSystemInfo,
-    report_error,
-};
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::operating_system_info::OperatingSystemInfo;
+use cognix_core::{execution_mode, report_error};
 use futures::{Stream, StreamExt};
 use http::HeaderValue;
+pub use http::header::AUTHORIZATION;
 use http::header::HeaderName;
-pub use http::{HeaderMap, StatusCode, header::AUTHORIZATION};
+pub use http::{HeaderMap, StatusCode};
 use reqwest::IntoUrl;
 use reqwest_eventsource::RequestBuilderExt;
 use serde::Serialize;

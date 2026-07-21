@@ -1,24 +1,18 @@
 use cognix_core::context_flag::ContextFlag;
-use cognixui::{
-    elements::{Clipped, Container, Flex, MouseStateHandle, ParentElement},
-    fonts::Weight,
-    ui_components::components::{UiComponent, UiComponentStyles},
-    AppContext, Element, SingletonEntity,
-};
+use cognixui::elements::{Clipped, Container, Flex, MouseStateHandle, ParentElement};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, SingletonEntity};
 use itertools::Itertools;
 
-use crate::{
-    appearance::Appearance,
-    cloud_object::{
-        model::actions::{ObjectActionType, ObjectActions},
-        CloudObjectMetadata,
-    },
-    drive::{index::DriveIndexAction, CloudObjectTypeAndId, DriveObjectType},
-    env_vars::{CloudEnvVarCollection, EnvVarValue},
-    themes::theme::Fill,
-};
-
 use super::{CognixDriveItem, CognixDriveItemId};
+use crate::appearance::Appearance;
+use crate::cloud_object::model::actions::{ObjectActionType, ObjectActions};
+use crate::cloud_object::CloudObjectMetadata;
+use crate::drive::index::DriveIndexAction;
+use crate::drive::{CloudObjectTypeAndId, DriveObjectType};
+use crate::env_vars::{CloudEnvVarCollection, EnvVarValue};
+use crate::themes::theme::Fill;
 
 #[derive(Clone)]
 pub struct CognixDriveEnvVarCollection {

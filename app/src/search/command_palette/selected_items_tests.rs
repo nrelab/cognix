@@ -1,6 +1,7 @@
-use super::*;
 use cognixui::keymap::BindingId;
 use itertools::Itertools;
+
+use super::*;
 
 #[test]
 fn test_enqueue_new_item() {

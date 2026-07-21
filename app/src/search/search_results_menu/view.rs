@@ -1,9 +1,6 @@
-use crate::appearance::Appearance;
-use crate::search::mixer::SearchMixer;
-use crate::search::search_bar::{
-    CreateQueryResultRendererFn, SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering,
-};
-use crate::search::QueryFilter;
+use std::marker::PhantomData;
+use std::ops::Range;
+
 use cognixui::elements::{
     ConstrainedBox, Container, Empty, Flex, ParentElement, SavePosition, ScrollStateHandle,
     Scrollable, ScrollableElement, ScrollbarWidth, Text, UniformList, UniformListState,
@@ -14,10 +11,14 @@ use cognixui::{
     ViewHandle, WeakViewHandle,
 };
 use itertools::Itertools;
-use std::marker::PhantomData;
-use std::ops::Range;
 
 use super::styles::{ESTIMATED_RESULT_HEIGHT, MAX_DISPLAYED_RESULT_COUNT};
+use crate::appearance::Appearance;
+use crate::search::mixer::SearchMixer;
+use crate::search::search_bar::{
+    CreateQueryResultRendererFn, SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering,
+};
+use crate::search::QueryFilter;
 
 const HEADER_HORIZONTAL_PADDING: f32 = 16.;
 const HEADER_VERTICAL_PADDING: f32 = 4.;

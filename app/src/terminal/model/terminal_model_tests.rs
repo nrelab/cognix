@@ -1,3 +1,9 @@
+use chrono::{DateTime, Local};
+use cognix_core::command::ExitCode;
+use cognix_terminal::model::ansi::ClearMode;
+use cognixui::text::{str_to_byte_vec, SelectionType};
+use vec1::vec1;
+
 use super::*;
 use crate::terminal::model::ansi::{Handler, Processor};
 use crate::terminal::model::block::BlockId;
@@ -5,12 +11,6 @@ use crate::terminal::model::bootstrap::BootstrapStage;
 use crate::terminal::model::grid::Dimensions as _;
 use crate::terminal::model::index::Side;
 use crate::terminal::model::selection::ExpandedSelectionRange;
-use chrono::{DateTime, Local};
-use cognix_core::command::ExitCode;
-use cognix_terminal::model::ansi::ClearMode;
-use cognixui::text::str_to_byte_vec;
-use cognixui::text::SelectionType;
-use vec1::vec1;
 
 /// Helper function to create a SerializedBlock with default values,
 /// including the new is_local field.

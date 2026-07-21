@@ -1,4 +1,3 @@
-use dirs::home_dir;
 use std::path::{Path, PathBuf};
 #[cfg(not(target_family = "wasm"))]
 use std::{fs, sync::Arc, time::Duration};
@@ -6,6 +5,7 @@ use std::{fs, sync::Arc, time::Duration};
 #[cfg(not(target_family = "wasm"))]
 use cognixui::ModelHandle;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use dirs::home_dir;
 #[cfg(not(target_family = "wasm"))]
 use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
 use repo_metadata::RepositoryUpdate;

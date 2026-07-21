@@ -4,10 +4,8 @@ use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::OperatingSystem;
 use lazy_static::lazy_static;
 
-use super::{
-    mouse::{MouseAction, MouseButton, MouseState},
-    TermMode,
-};
+use super::mouse::{MouseAction, MouseButton, MouseState};
+use super::TermMode;
 
 mod kitty_keyboard_protocol;
 

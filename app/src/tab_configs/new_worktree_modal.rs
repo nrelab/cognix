@@ -1,19 +1,17 @@
 use std::path::PathBuf;
 
+use cognixui::elements::{
+    Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element,
+    Fill as ElementFill, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, Padding,
+    ParentElement, Radius, Shrinkable, Text,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::keymap::FixedBinding;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::checkbox::Checkbox;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element,
-        Fill as ElementFill, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, Padding,
-        ParentElement, Radius, Shrinkable, Text,
-    },
-    fonts::{Properties, Weight},
-    keymap::FixedBinding,
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        checkbox::Checkbox,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
     AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
@@ -29,16 +27,12 @@ pub fn init(app: &mut AppContext) {
 
 use cognix_core::ui::theme::color::internal_colors;
 
-use crate::{
-    ai::persisted_workspace::PersistedWorkspace,
-    appearance::Appearance,
-    editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions},
-    modal::ModalAction,
-    tab_configs::{
-        branch_picker::BranchPicker,
-        repo_picker::{RepoPicker, RepoPickerEvent},
-    },
-};
+use crate::ai::persisted_workspace::PersistedWorkspace;
+use crate::appearance::Appearance;
+use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions};
+use crate::modal::ModalAction;
+use crate::tab_configs::branch_picker::BranchPicker;
+use crate::tab_configs::repo_picker::{RepoPicker, RepoPickerEvent};
 
 /// Gap between sections in the modal body (repo picker, branch picker, checkbox).
 const SECTION_GAP: f32 = 16.;

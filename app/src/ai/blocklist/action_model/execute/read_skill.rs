@@ -1,15 +1,11 @@
+use ai::agent::action_result::{AnyFileContent, FileContext};
+use cognixui::{Entity, ModelContext, SingletonEntity};
+use futures::future::{BoxFuture, FutureExt};
+
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
+use crate::ai::agent::{AIAgentActionType, ReadSkillRequest, ReadSkillResult};
 use crate::ai::skills::{SkillManager, SkillTelemetryEvent};
 use crate::send_telemetry_from_ctx;
-use ai::agent::action_result::AnyFileContent;
-use cognixui::{ModelContext, SingletonEntity};
-
-use crate::ai::agent::AIAgentActionType;
-use crate::ai::agent::ReadSkillRequest;
-use crate::ai::agent::ReadSkillResult;
-use ai::agent::action_result::FileContext;
-use cognixui::Entity;
-use futures::future::{BoxFuture, FutureExt};
 
 pub struct ReadSkillExecutor;
 

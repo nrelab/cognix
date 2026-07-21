@@ -1,12 +1,13 @@
-use crate::{
-    ai::agent::{CurrentHead, DiffBase},
-    code::editor::{line::EditorLineLocation, EditorReviewComment},
-};
+use std::fmt::{Display, Formatter};
+use std::path::PathBuf;
+
 use chrono::{DateTime, Local};
 use cognix_editor::render::model::LineCount;
 use cognix_multi_agent_api::{self as api};
-use std::fmt::{Display, Formatter};
-use std::path::PathBuf;
+
+use crate::ai::agent::{CurrentHead, DiffBase};
+use crate::code::editor::line::EditorLineLocation;
+use crate::code::editor::EditorReviewComment;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum CommentOrigin {

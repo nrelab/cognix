@@ -3,39 +3,36 @@
 //! This module provides a hover card that shows all references to a symbol
 //! as a flat list with file info, line numbers, and syntax-highlighted code snippets.
 
-use std::{collections::HashMap, path::PathBuf};
+use std::collections::HashMap;
+use std::path::PathBuf;
 
-use cognix_core::ui::{
-    appearance::Appearance, icons::Icon as CognixIcon, theme::color::internal_colors,
-};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon as CognixIcon;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_editor::content::buffer::InitialBufferState;
+use cognix_editor::render::element::VerticalExpansionBehavior;
 use cognix_files::FileModel;
+use cognixui::elements::{
+    Border, ChildAnchor, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
+    Container, CornerRadius, CrossAxisAlignment, Fill, Flex, Hoverable, MouseStateHandle,
+    OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, ScrollbarWidth,
+    Shrinkable, Stack, Text,
+};
+use cognixui::keymap::FixedBinding;
+use cognixui::platform::Cursor;
+use cognixui::prelude::Align;
+use cognixui::ui_components::components::UiComponent;
 use cognixui::{
-    elements::{
-        Border, ChildAnchor, ChildView, ClippedScrollStateHandle, ClippedScrollable,
-        ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill, Flex, Hoverable,
-        MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds,
-        Radius, ScrollbarWidth, Shrinkable, Stack, Text,
-    },
-    keymap::FixedBinding,
-    platform::Cursor,
-    prelude::Align,
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use lsp::ReferenceLocation;
 use pathfinder_geometry::vector::Vector2F;
 use string_offset::CharOffset;
 
-use crate::search::result_renderer::ItemHighlightState;
-use cognixui::ui_components::components::UiComponent;
-
-use super::{
-    editor::view::{CodeEditorRenderOptions, CodeEditorView},
-    global_buffer_model::GlobalBufferModel,
-};
+use super::editor::view::{CodeEditorRenderOptions, CodeEditorView};
+use super::global_buffer_model::GlobalBufferModel;
 use crate::editor::InteractionState;
-use cognix_editor::{
-    content::buffer::InitialBufferState, render::element::VerticalExpansionBehavior,
-};
+use crate::search::result_renderer::ItemHighlightState;
 
 /// Maximum height for the find references card.
 pub const FIND_REFERENCES_CARD_MAX_HEIGHT: f32 = 300.;

@@ -1,11 +1,11 @@
-use crate::completer::{CommandExitStatus, CompletionContext, TopLevelCommandCaseSensitivity};
-use crate::parsers::SignatureAtTokenIndex;
+use std::collections::HashMap;
 
+use cognix_command_signatures::{Argument, DynamicCompletionData, IsArgumentOptional, Signature};
 use itertools::Itertools;
 use memo_map::MemoMap;
 
-use cognix_command_signatures::{Argument, DynamicCompletionData, IsArgumentOptional, Signature};
-use std::collections::HashMap;
+use crate::completer::{CommandExitStatus, CompletionContext, TopLevelCommandCaseSensitivity};
+use crate::parsers::SignatureAtTokenIndex;
 
 pub enum SignatureResult<'a> {
     /// Successfully parsed the signature. We are returning the signature at the token to complete on.

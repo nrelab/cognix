@@ -1,11 +1,15 @@
-use super::{
-    AttachedReviewComment, AttachedReviewCommentTarget, CommentId, PendingImportedReviewComment,
-};
-use crate::{code::editor::EditorReviewComment, code_review::diff_state::DiffMode};
+use std::collections::HashMap;
+use std::path::Path;
+
 use cognix_core::features::FeatureFlag;
 use cognix_editor::render::model::LineCount;
 use cognixui::{Entity, ModelContext};
-use std::{collections::HashMap, path::Path};
+
+use super::{
+    AttachedReviewComment, AttachedReviewCommentTarget, CommentId, PendingImportedReviewComment,
+};
+use crate::code::editor::EditorReviewComment;
+use crate::code_review::diff_state::DiffMode;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReviewCommentBatchEvent {

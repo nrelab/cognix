@@ -1,18 +1,16 @@
 use std::path::PathBuf;
 
+use cognixui::elements::{Border, ChildView, Container, Hoverable, MouseStateHandle, Text};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::components::UiComponentStyles;
 use cognixui::{
-    elements::{Border, ChildView, Container, Hoverable, MouseStateHandle, Text},
-    platform::Cursor,
-    ui_components::components::UiComponentStyles,
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
-use crate::{
-    ai::persisted_workspace::{PersistedWorkspace, PersistedWorkspaceEvent},
-    appearance::Appearance,
-    tab_configs::PickerStyle,
-    view_components::{DropdownItem, FilterableDropdown},
-};
+use crate::ai::persisted_workspace::{PersistedWorkspace, PersistedWorkspaceEvent};
+use crate::appearance::Appearance;
+use crate::tab_configs::PickerStyle;
+use crate::view_components::{DropdownItem, FilterableDropdown};
 
 const DEFAULT_DROPDOWN_WIDTH: f32 = 380.;
 

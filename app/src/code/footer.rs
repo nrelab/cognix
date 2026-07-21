@@ -2,40 +2,38 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::{AnsiColorIdentifier, CognixTheme, Fill as ThemeFill};
+use cognix_core::ui::Icon;
+use cognixui::elements::{
+    Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    Dismiss, Empty, Fill, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
+    OffsetPositioning, Padding, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Rect,
+    Shrinkable, Stack,
+};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle, WeakModelHandle,
+};
 use lsp::supported_servers::LSPServerType;
 use lsp::{
     LanguageId, LanguageServerId, LspManagerModel, LspManagerModelEvent, LspServerModel,
     LspState as LspModelState,
 };
-
-use crate::code::lsp_telemetry::{LspControlActionType, LspEnablementSource, LspTelemetryEvent};
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{CognixTheme, Fill as ThemeFill};
-use cognix_core::ui::{appearance::Appearance, Icon};
-use cognixui::elements::{
-    ChildAnchor, ChildView, Dismiss, Empty, Hoverable, MainAxisSize, MouseStateHandle,
-    ParentAnchor, ParentOffsetBounds, Rect, Shrinkable,
-};
-use cognixui::platform::Cursor;
-use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill, Flex,
-        MainAxisAlignment, OffsetPositioning, Padding, ParentElement, Radius, Stack,
-    },
-    AppContext, Element, Entity, ModelHandle, SingletonEntity, View, WeakModelHandle,
-};
-use cognixui::{TypedActionView, ViewContext, ViewHandle};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-
-use cognix_core::ui::theme::AnsiColorIdentifier;
+#[cfg(feature = "local_fs")]
+use repo_metadata::repositories::DetectedRepositories;
 
 #[cfg(feature = "local_fs")]
 use crate::ai::persisted_workspace::PersistedWorkspaceEvent;
 use crate::ai::persisted_workspace::{
     LSPEnablementResultForFile, LspRepoStatus, PersistedWorkspace,
 };
+use crate::code::lsp_telemetry::{LspControlActionType, LspEnablementSource, LspTelemetryEvent};
 use crate::settings::AISettings;
 use crate::ui_components::blended_colors;
 #[cfg(feature = "local_fs")]
@@ -43,8 +41,6 @@ use crate::user_config::is_tab_config_toml;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, NakedTheme, PaneHeaderTheme,
 };
-#[cfg(feature = "local_fs")]
-use repo_metadata::repositories::DetectedRepositories;
 
 const FOOTER_HEIGHT: f32 = 24.;
 /// Margin around the LSP icon container

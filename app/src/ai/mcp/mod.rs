@@ -1,28 +1,8 @@
-#[cfg(not(target_family = "wasm"))]
-use crate::server::datetime_ext::DateTimeExt;
-#[cfg(not(target_family = "wasm"))]
-use chrono::DateTime;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 #[cfg(not(target_family = "wasm"))]
-use crate::persistence::model::MCPEnvironmentVariables;
-use crate::{
-    cloud_object::{
-        model::{
-            generic_string_model::{GenericStringModel, GenericStringObjectId, StringModel},
-            json_model::{JsonModel, JsonSerializer},
-            persistence::CloudModel,
-        },
-        GenericCloudObject, GenericStringObjectFormat, GenericStringObjectUniqueKey,
-        JsonObjectType, Revision, ServerCloudObject,
-    },
-    drive::{
-        items::{mcp_server::CognixDriveMCPServer, CognixDriveItem},
-        CloudObjectTypeAndId,
-    },
-    server::{ids::SyncId, sync_queue::QueueItem},
-};
+use chrono::DateTime;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::Icon;
 #[cfg(not(target_family = "wasm"))]
@@ -30,6 +10,25 @@ use diesel::{QueryDsl, RunQueryDsl, SqliteConnection};
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
+
+use crate::cloud_object::model::generic_string_model::{
+    GenericStringModel, GenericStringObjectId, StringModel,
+};
+use crate::cloud_object::model::json_model::{JsonModel, JsonSerializer};
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::cloud_object::{
+    GenericCloudObject, GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType,
+    Revision, ServerCloudObject,
+};
+use crate::drive::items::mcp_server::CognixDriveMCPServer;
+use crate::drive::items::CognixDriveItem;
+use crate::drive::CloudObjectTypeAndId;
+#[cfg(not(target_family = "wasm"))]
+use crate::persistence::model::MCPEnvironmentVariables;
+#[cfg(not(target_family = "wasm"))]
+use crate::server::datetime_ext::DateTimeExt;
+use crate::server::ids::SyncId;
+use crate::server::sync_queue::QueueItem;
 
 pub mod manager;
 pub mod templatable_manager;
@@ -148,8 +147,7 @@ pub mod gallery;
 use cognixui::{AppContext, SingletonEntity as _};
 pub use gallery::MCPGalleryManager;
 pub mod templatable;
-pub use templatable::JsonTemplate;
-pub use templatable::{TemplatableMCPServer, TemplateVariable};
+pub use templatable::{JsonTemplate, TemplatableMCPServer, TemplateVariable};
 pub mod logs;
 pub mod templatable_installation;
 pub use templatable_installation::TemplatableMCPServerInstallation;

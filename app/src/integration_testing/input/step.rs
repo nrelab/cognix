@@ -1,14 +1,12 @@
 use cognixui::integration::TestStep;
-use cognixui::{windowing::WindowManager, SingletonEntity};
+use cognixui::windowing::WindowManager;
+use cognixui::SingletonEntity;
 use pathfinder_geometry::vector::Vector2F;
 
-use crate::{
-    integration_testing::{
-        step::new_step_with_default_assertions, terminal::assert_context_menu_is_open,
-        view_getters::single_terminal_view,
-    },
-    terminal::view::TerminalAction,
-};
+use crate::integration_testing::step::new_step_with_default_assertions;
+use crate::integration_testing::terminal::assert_context_menu_is_open;
+use crate::integration_testing::view_getters::single_terminal_view;
+use crate::terminal::view::TerminalAction;
 
 pub fn open_input_context_menu() -> TestStep {
     new_step_with_default_assertions("Open input context menu")

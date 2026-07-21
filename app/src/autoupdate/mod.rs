@@ -7,35 +7,33 @@ mod mac;
 #[cfg(windows)]
 mod windows;
 
-use crate::features::FeatureFlag;
-use crate::send_telemetry_sync_from_app_ctx;
-use crate::server::server_api::ServerApi;
-use crate::server::telemetry::TelemetryEvent;
-use crate::workspace::Workspace;
-use crate::{
-    channel::Channel, report_if_error, send_telemetry_from_ctx, server::datetime_ext::DateTimeExt,
-    ChannelState,
-};
-use ::channel_versions::{ParsedVersion, VersionInfo};
-use anyhow::{anyhow, Context as _, Result};
-use chrono::{DateTime, FixedOffset, NaiveDate};
-use cognix_core::execution_mode::AppExecutionMode;
-use cognixui::platform::TerminationMode;
-use cognixui::r#async::Timer;
-use cognixui::windowing::state::ApplicationStage;
-use cognixui::windowing::{self, WindowManager};
-use cognixui::{
-    accessibility::{AccessibilityContent, CognixA11yRole},
-    AppContext,
-};
-use cognixui::{Entity, ModelContext, SingletonEntity, ViewContext};
-use rand::Rng as _;
 use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::Duration;
 
+use ::channel_versions::{ParsedVersion, VersionInfo};
+use anyhow::{anyhow, Context as _, Result};
+use chrono::{DateTime, FixedOffset, NaiveDate};
+use cognix_core::execution_mode::AppExecutionMode;
+use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use cognixui::platform::TerminationMode;
+use cognixui::r#async::Timer;
+use cognixui::windowing::state::ApplicationStage;
+use cognixui::windowing::{self, WindowManager};
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, ViewContext};
+use rand::Rng as _;
+
 pub use self::changelog::get_current_changelog;
 use self::channel_versions::fetch_channel_versions;
+use crate::channel::Channel;
+use crate::features::FeatureFlag;
+use crate::server::datetime_ext::DateTimeExt;
+use crate::server::server_api::ServerApi;
+use crate::server::telemetry::TelemetryEvent;
+use crate::workspace::Workspace;
+use crate::{
+    report_if_error, send_telemetry_from_ctx, send_telemetry_sync_from_app_ctx, ChannelState,
+};
 
 /// A successfully downloaded and unpacked target update.
 #[derive(Clone, Debug)]

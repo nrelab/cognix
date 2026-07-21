@@ -1,20 +1,10 @@
-use crate::editor::Event as EditorEvent;
-use crate::modal::{Modal, ModalViewState};
-use crate::server::server_api::auth::AuthClient;
-use crate::util::truncation::truncate_from_end;
-use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::{
-    appearance::Appearance,
-    editor::{EditorView, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions, TextOptions},
-    view_components::{Dropdown as DropdownView, DropdownItem},
-};
 use chrono::Utc;
 use cognix_core::features::FeatureFlag;
 use cognixui::elements::{
-    Border, ChildView, ConstrainedBox, Container, CornerRadius, Empty, Fill, Flex,
-    MouseStateHandle, ParentElement, Radius, Text,
+    Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
+    Expanded, Fill, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, Padding,
+    ParentElement, Radius, Text,
 };
-use cognixui::elements::{CrossAxisAlignment, Expanded, MainAxisAlignment, MainAxisSize, Padding};
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::segmented_control::{
@@ -24,6 +14,17 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use pathfinder_geometry::vector::vec2f;
+
+use crate::appearance::Appearance;
+use crate::editor::{
+    EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
+    TextOptions,
+};
+use crate::modal::{Modal, ModalViewState};
+use crate::server::server_api::auth::AuthClient;
+use crate::util::truncation::truncate_from_end;
+use crate::view_components::{Dropdown as DropdownView, DropdownItem};
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 const LABEL_FONT_SIZE: f32 = 14.;
 const INPUT_WIDTH: f32 = 428.; // 460px - (2 * 16px) padding

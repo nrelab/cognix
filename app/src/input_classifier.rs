@@ -52,8 +52,9 @@ impl SingletonEntity for InputClassifierModel {}
 #[cfg(feature = "nld_fasttext_model")]
 /// Returns true iff the NLD classifier model is enabled.
 pub fn is_nld_classifier_enabled(ctx: &cognixui::AppContext) -> bool {
+    use cognix_core::channel::ChannelState;
+    use cognix_core::features::FeatureFlag;
     use cognix_core::user_preferences::GetUserPreferences as _;
-    use cognix_core::{channel::ChannelState, features::FeatureFlag};
 
     if ChannelState::channel().is_dogfood() {
         // The `EnableNLDClassifierModel` can be used to force enable / disable

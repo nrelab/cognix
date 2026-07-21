@@ -1,3 +1,5 @@
+use std::cmp::max;
+
 pub use block_list_element::GridType;
 use model::alt_screen::AltScreen;
 use model::blocks::BlockList;
@@ -6,17 +8,14 @@ pub use model::terminal_model::TerminalModel;
 use ordered_float::Float;
 use pathfinder_geometry::vector::vec2f;
 use serde::{Deserialize, Serialize};
-use std::cmp::max;
 mod package_installers;
 pub use cognix_terminal::shell::{self, ShellLaunchData};
 use cognixui::geometry::vector::Vector2F;
 use cognixui::units::{IntoPixels, Lines, Pixels};
-use cognixui::AppContext;
-use cognixui::WindowId;
+use cognixui::{AppContext, WindowId};
 pub(crate) use history::UpArrowHistoryConfig;
-pub use view::Event;
-pub use view::TerminalView;
-pub use {history::History, history::HistoryEntry, history::HistoryEvent, history::ShellHost};
+pub use history::{History, HistoryEntry, HistoryEvent, ShellHost};
+pub use view::{Event, TerminalView};
 mod block_list_settings;
 
 mod alias;
@@ -89,19 +88,17 @@ pub mod cli_agent;
 pub use cli_agent::CLIAgent;
 pub(crate) mod cli_agent_sessions;
 
+pub use block_list_settings::*;
 pub use mock_terminal_manager::MockTerminalManager;
 use model_events::{ModelEvent, ModelEventDispatcher};
-pub use share_block_modal::{ShareBlockModal, ShareBlockModalEvent, ShareBlockType};
-pub use terminal_manager::TerminalManager;
-
-pub use block_list_settings::*;
 pub use secret_regex_updater::CustomSecretRegexUpdater;
+pub use share_block_modal::{ShareBlockModal, ShareBlockModalEvent, ShareBlockType};
+pub use shell_launch_state::ShellLaunchState;
+pub use terminal_manager::TerminalManager;
 pub use view::{
     CANCEL_COMMAND_KEYBINDING, TOGGLE_AUTOEXECUTE_MODE_KEYBINDING,
     TOGGLE_HIDE_CLI_RESPONSES_KEYBINDING, TOGGLE_QUEUE_NEXT_PROMPT_KEYBINDING,
 };
-
-pub use shell_launch_state::ShellLaunchState;
 
 /// Minimum number of visible lines.
 const MIN_ROWS: usize = 1;

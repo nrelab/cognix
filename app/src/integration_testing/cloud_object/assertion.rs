@@ -1,9 +1,9 @@
-use cognixui::{async_assert, integration::AssertionCallback};
+use cognixui::async_assert;
+use cognixui::integration::AssertionCallback;
 
-use crate::{
-    cloud_object::{model::persistence::CloudModel, CloudModelType, GenericCloudObject, Revision},
-    server::ids::{HashableId, ServerId, SyncId, ToServerId},
-};
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::cloud_object::{CloudModelType, GenericCloudObject, Revision};
+use crate::server::ids::{HashableId, ServerId, SyncId, ToServerId};
 
 /// Asserts metadata exists for the object with the given key and that the revision in that
 /// metadata matches the given expected revision.

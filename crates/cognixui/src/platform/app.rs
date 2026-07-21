@@ -1,11 +1,8 @@
-use cognixui_core::{
-    integration::TestDriver,
-    keymap::{CustomTag, Keystroke},
-    r#async::LocalBoxFuture,
-    AppContext, AssetProvider,
-};
-
+use cognixui_core::integration::TestDriver;
+use cognixui_core::keymap::{CustomTag, Keystroke};
 pub use cognixui_core::platform::app::*;
+use cognixui_core::r#async::LocalBoxFuture;
+use cognixui_core::{AppContext, AssetProvider};
 
 use super::AsInnerMut;
 

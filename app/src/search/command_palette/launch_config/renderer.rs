@@ -1,15 +1,11 @@
-use cognixui::{
-    elements::{
-        Align, Border, ConstrainedBox, Container, CornerRadius, Flex, Highlight, ParentElement,
-        Radius, Shrinkable, Text,
-    },
-    fonts::{Properties, Weight},
-    ui_components::{
-        components::{Coords, UiComponent, UiComponentStyles},
-        text::Span,
-    },
-    Element,
+use cognixui::elements::{
+    Align, Border, ConstrainedBox, Container, CornerRadius, Flex, Highlight, ParentElement, Radius,
+    Shrinkable, Text,
 };
+use cognixui::fonts::{Properties, Weight};
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::text::Span;
+use cognixui::Element;
 
 use crate::appearance::Appearance;
 use crate::launch_configs::launch_config::LaunchConfig;

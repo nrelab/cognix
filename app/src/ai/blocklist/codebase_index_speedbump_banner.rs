@@ -1,21 +1,18 @@
 use std::path::PathBuf;
 
+use cognixui::elements::{
+    Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle,
+    ParentElement, Shrinkable,
+};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::Element;
+
 use crate::appearance::Appearance;
 use crate::terminal::view::{InlineBannerId, TerminalAction};
 use crate::ui_components::blended_colors;
 use crate::ui_components::icons::Icon;
-use cognixui::elements::{Align, ConstrainedBox};
-use cognixui::ui_components::button::ButtonVariant;
-use cognixui::ui_components::components::Coords;
-use cognixui::{
-    elements::{
-        Container, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle, ParentElement,
-        Shrinkable,
-    },
-    platform::Cursor,
-    ui_components::components::{UiComponent, UiComponentStyles},
-    Element,
-};
 
 const SPEEDBUMP_HEADER: &str = "Index Codebase?";
 const SPEEDBUMP_TEXT: &str = "Indexing helps agents quickly understand context and provide targeted solutions. Code is never stored on the server.";

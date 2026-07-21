@@ -1,14 +1,5 @@
-use super::ServerApi;
 use anyhow::{anyhow, Result};
 use async_trait::async_trait;
-use cynic::{MutationBuilder, QueryBuilder};
-
-use crate::channel::ChannelState;
-use crate::features::FeatureFlag;
-#[cfg(test)]
-use mockall::automock;
-
-use crate::server::graphql::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::mutations::create_simple_integration::{
     CreateSimpleIntegration, CreateSimpleIntegrationOutput, CreateSimpleIntegrationResult,
     CreateSimpleIntegrationVariables, SimpleIntegrationConfig,
@@ -38,6 +29,14 @@ use cognix_graphql::queries::user_repo_auth_status::{
     RepoInput as UserRepoAuthStatusRepoInput, UserRepoAuthStatus, UserRepoAuthStatusInput,
     UserRepoAuthStatusOutput, UserRepoAuthStatusResult, UserRepoAuthStatusVariables,
 };
+use cynic::{MutationBuilder, QueryBuilder};
+#[cfg(test)]
+use mockall::automock;
+
+use super::ServerApi;
+use crate::channel::ChannelState;
+use crate::features::FeatureFlag;
+use crate::server::graphql::{get_request_context, get_user_facing_error_message};
 
 #[cfg(not(target_family = "wasm"))]
 pub trait IntegrationsClientBounds: Send + Sync {}

@@ -1,14 +1,12 @@
-use cognixui::fonts::FamilyId;
-use cognixui::SingletonEntity as _;
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, Flex, MainAxisAlignment, MainAxisSize, ParentElement,
-        Rect, Shrinkable, Stack, Text, Wrap,
-    },
-    AppContext, Element, Entity, TypedActionView, View, ViewContext,
-};
-
 use cognixui::color::ColorU;
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, Flex, MainAxisAlignment, MainAxisSize, ParentElement, Rect,
+    Shrinkable, Stack, Text, Wrap,
+};
+use cognixui::fonts::FamilyId;
+use cognixui::{
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+};
 
 pub struct RootView {
     font_family: FamilyId,

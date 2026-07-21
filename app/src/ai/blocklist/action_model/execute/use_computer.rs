@@ -1,10 +1,10 @@
 use ai::agent::action_result::AIAgentActionResultType;
 use cognixui::{Entity, ModelContext};
-use futures::{future::BoxFuture, FutureExt};
-
-use crate::ai::agent::{AIAgentActionType, UseComputerResult};
+use futures::future::BoxFuture;
+use futures::FutureExt;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
+use crate::ai::agent::{AIAgentActionType, UseComputerResult};
 
 pub struct UseComputerExecutor;
 

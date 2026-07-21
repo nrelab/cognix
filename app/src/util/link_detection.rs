@@ -1,9 +1,11 @@
-use cognixui::elements::PartialClickableElement;
 use std::collections::HashMap;
 use std::ops::Range;
-use urlocator::{UrlLocation, UrlLocator};
 
+use cognixui::elements::{MouseStateHandle, PartialClickableElement};
 use cognixui::platform::Cursor;
+use cognixui::text::char_slice;
+use cognixui::Action;
+use urlocator::{UrlLocation, UrlLocator};
 
 use crate::ai::agent::{AIAgentActionType, AIAgentOutput, AIAgentTextSection, ReadFilesRequest};
 use crate::ai::blocklist::block::view_impl::output::LinkActionConstructors;
@@ -11,9 +13,6 @@ use crate::ai::blocklist::block::TextLocation;
 use crate::terminal::links::should_directly_open_link;
 use crate::terminal::model::grid::grid_handler::FILE_LINK_SEPARATORS;
 use crate::terminal::ShellLaunchData;
-use cognixui::elements::MouseStateHandle;
-use cognixui::text::char_slice;
-use cognixui::Action;
 
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {

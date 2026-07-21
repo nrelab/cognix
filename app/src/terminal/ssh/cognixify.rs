@@ -1,6 +1,12 @@
 use asset_macro::bundled_asset;
 use cognix_core::ui::theme::CognixTheme;
 use cognixui::assets::asset_cache::{AssetCache, AssetState};
+use cognixui::elements::{
+    Border, Container, CrossAxisAlignment, Flex, HighlightedHyperlink, Hoverable, Icon,
+    MouseStateHandle, ParentElement,
+};
+use cognixui::keymap::FixedBinding;
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use crate::ai::blocklist::inline_action::requested_action::RenderableAction;
@@ -9,13 +15,6 @@ use crate::terminal::cognixify;
 use crate::terminal::cognixify::render::SSH_DOCS_URL;
 use crate::terminal::shell::ShellType;
 use crate::ui_components::icons::Icon as UiIcon;
-use cognixui::elements::{HighlightedHyperlink, Hoverable, Icon, MouseStateHandle};
-use cognixui::keymap::FixedBinding;
-use cognixui::AppContext;
-use cognixui::{
-    elements::{Border, Container, CrossAxisAlignment, Flex, ParentElement},
-    Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
-};
 
 #[derive(Debug, Clone)]
 pub enum SshCognixifyBlockEvent {

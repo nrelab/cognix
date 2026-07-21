@@ -2,20 +2,16 @@ use std::collections::HashMap;
 
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::theme::color::internal_colors;
-use cognixui::elements::Wrap;
-use cognixui::{
-    elements::{
-        Container, CornerRadius, Flex, Hoverable, MouseStateHandle, ParentElement, Radius, Text,
-    },
-    platform::Cursor,
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
+use cognixui::elements::{
+    Container, CornerRadius, Flex, Hoverable, MouseStateHandle, ParentElement, Radius, Text, Wrap,
 };
+use cognixui::platform::Cursor;
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 use lazy_static::lazy_static;
 
 use crate::appearance::Appearance;
 use crate::drive::settings::{CognixDriveSettings, CognixDriveSettingsChangedEvent};
-use crate::search::FilterChipRenderer;
-use crate::search::QueryFilter;
+use crate::search::{FilterChipRenderer, QueryFilter};
 use crate::settings::{AISettings, AISettingsChangedEvent};
 
 lazy_static! {

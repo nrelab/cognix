@@ -1,17 +1,18 @@
+use std::borrow::Cow;
+
 use anyhow::{anyhow, Result};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::{AnsiColor, AnsiColors, CognixTheme, Details, Fill, TerminalColors};
 use cognixui_core::color::ColorU;
 use cognixui_core::elements::{Rect, Stack};
 use cognixui_core::fonts::{Cache, FamilyId, Weight};
-use cognixui_core::platform;
-use cognixui_core::{prelude::*, AddWindowOptions, AssetProvider, ModelContext};
+use cognixui_core::prelude::*;
+use cognixui_core::{platform, AddWindowOptions, AssetProvider, ModelContext};
 use onboarding::components::onboarding_callout::{
     Button as CalloutButton, OnboardingCallout, Options as CalloutOptions, Params as CalloutParams,
     StepStatus,
 };
 use rust_embed::RustEmbed;
-use std::borrow::Cow;
 use ui_components::Component as _;
 
 #[derive(Clone, Copy, RustEmbed)]

@@ -38,7 +38,8 @@ pub mod terminal_model;
 #[cfg(test)]
 pub mod test_utils;
 
-pub use cognix_terminal::model::{char_or_str, escape_sequences, grid::cell, mouse, BlockId};
+pub use cognix_terminal::model::grid::cell;
+pub use cognix_terminal::model::{char_or_str, escape_sequences, mouse, BlockId};
 pub use secrets::{
     set_user_and_enterprise_secret_regexes, ObfuscateSecrets, RespectObfuscatedSecrets, Secret,
     SecretHandle,

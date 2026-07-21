@@ -1,13 +1,12 @@
+use std::cmp;
+use std::fmt::{self, Debug};
+use std::ops::{Bound, Index, Range, RangeBounds};
+use std::rc::Rc;
+
 use arrayvec::ArrayVec;
 use cognixui::text::point::Point;
 use cognixui::text_layout::TextStyle;
 use num_traits::SaturatingSub;
-use std::{
-    cmp,
-    fmt::{self, Debug},
-    ops::{Bound, Index, Range, RangeBounds},
-    rc::Rc,
-};
 use string_offset::{ByteOffset, CharOffset};
 use sum_tree::{self, SeekBias, SumTree};
 

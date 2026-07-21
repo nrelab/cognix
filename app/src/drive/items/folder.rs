@@ -1,18 +1,16 @@
 use cognix_core::features::FeatureFlag;
-use cognixui::{elements::MouseStateHandle, AppContext, Element};
-
-use crate::{
-    appearance::Appearance,
-    cloud_object::CloudObjectMetadata,
-    drive::{
-        cloud_object_styling::cognix_drive_icon_color, folders::CloudFolder,
-        index::DriveIndexAction, CloudObjectTypeAndId, DriveObjectType,
-    },
-    themes::theme::Fill,
-    ui_components::icons::Icon,
-};
+use cognixui::elements::MouseStateHandle;
+use cognixui::{AppContext, Element};
 
 use super::{CognixDriveItem, CognixDriveItemId};
+use crate::appearance::Appearance;
+use crate::cloud_object::CloudObjectMetadata;
+use crate::drive::cloud_object_styling::cognix_drive_icon_color;
+use crate::drive::folders::CloudFolder;
+use crate::drive::index::DriveIndexAction;
+use crate::drive::{CloudObjectTypeAndId, DriveObjectType};
+use crate::themes::theme::Fill;
+use crate::ui_components::icons::Icon;
 
 #[derive(Clone)]
 pub struct CognixDriveFolder {

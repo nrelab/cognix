@@ -2,6 +2,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use cognix_multi_agent_api::{FileContent, FileContentLineRange};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use crate::ai::agent::{
     AIAgentOutput, AIAgentOutputMessage, AIAgentOutputMessageType, AIAgentText, AIAgentTextSection,
@@ -9,7 +10,6 @@ use crate::ai::agent::{
     FileContext, FormattedTextWrapper, MessageId, ProgrammingLanguage,
 };
 use crate::terminal::shell::ShellType;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 fn to_range(range: Range<u32>) -> Option<FileContentLineRange> {
     Some(FileContentLineRange {

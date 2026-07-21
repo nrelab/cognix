@@ -1,11 +1,10 @@
-use crate::slides::progress_dots;
 use cognix_core::ui::appearance::Appearance;
-use cognixui_core::{
-    elements::{
-        Align, Container, CrossAxisAlignment, Empty, Flex, MainAxisSize, ParentElement, Shrinkable,
-    },
-    Element,
+use cognixui_core::elements::{
+    Align, Container, CrossAxisAlignment, Empty, Flex, MainAxisSize, ParentElement, Shrinkable,
 };
+use cognixui_core::Element;
+
+use crate::slides::progress_dots;
 
 pub fn onboarding_bottom_nav(
     appearance: &Appearance,

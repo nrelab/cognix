@@ -1,20 +1,23 @@
 #![allow(dead_code)]
 
+use std::borrow::Cow;
+
 use ai::LLMId;
 use anyhow::Result;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
-use cognix_core::ui::theme::{AnsiColor, AnsiColors, Details, Fill, Image, TerminalColors};
-use cognix_core::ui::{appearance::Appearance, theme::CognixTheme};
+use cognix_core::ui::theme::{
+    AnsiColor, AnsiColors, CognixTheme, Details, Fill, Image, TerminalColors,
+};
 use cognixui_core::assets::asset_cache::AssetSource;
-use cognixui_core::platform;
+use cognixui_core::elements::{
+    Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize, ParentElement,
+};
+use cognixui_core::fonts::{Cache, FamilyId, Weight};
+use cognixui_core::presenter::ChildView;
+use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
 use cognixui_core::{
-    elements::{
-        Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize, ParentElement,
-    },
-    fonts::{Cache, FamilyId, Weight},
-    presenter::ChildView,
-    ui_components::components::{UiComponent as _, UiComponentStyles},
-    AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
+    platform, AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
     TypedActionView, View, ViewContext, ViewHandle,
 };
 use onboarding::slides::OnboardingModelInfo;
@@ -23,7 +26,6 @@ use onboarding::{
 };
 use pathfinder_color::ColorU;
 use rust_embed::RustEmbed;
-use std::borrow::Cow;
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "../../app/assets"]

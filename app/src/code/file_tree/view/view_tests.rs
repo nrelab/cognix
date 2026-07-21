@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{platform::WindowStyle, App, ModelHandle};
+use cognixui::platform::WindowStyle;
+use cognixui::{App, ModelHandle};
 use repo_metadata::entry::{DirectoryEntry, Entry, FileMetadata};
 use repo_metadata::file_tree_store::FileTreeState;
 use repo_metadata::local_model::IndexedRepoState;
@@ -10,16 +11,16 @@ use repo_metadata::watcher::DirectoryWatcher;
 use repo_metadata::RepoMetadataModel;
 use virtual_fs::{Stub, VirtualFS};
 
+use super::FileTreeView;
 use crate::auth::AuthStateProvider;
-use crate::server::server_api::{team::MockTeamClient, workspace::MockWorkspaceClient};
+use crate::server::server_api::team::MockTeamClient;
+use crate::server::server_api::workspace::MockWorkspaceClient;
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
 use crate::test_util::settings::initialize_settings_for_tests;
 use crate::vim_registers::VimRegisters;
 use crate::workspace::sync_inputs::SyncedInputState;
 use crate::workspace::ToastStack;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-
-use super::FileTreeView;
 
 fn std_path(path: &std::path::Path) -> cognix_util::standardized_path::StandardizedPath {
     cognix_util::standardized_path::StandardizedPath::try_from_local(path).unwrap()

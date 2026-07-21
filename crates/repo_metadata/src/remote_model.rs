@@ -10,12 +10,11 @@ use std::sync::Arc;
 use cognix_core::HostId;
 use cognixui_core::ModelContext;
 
+use super::local_model::collect_contents_recursive;
 use crate::file_tree_store::{FileTreeEntry, FileTreeState};
 use crate::file_tree_update::RepoMetadataUpdate;
 use crate::local_model::{GetContentsArgs, IndexedRepoState, RepoContent};
 use crate::repository_identifier::RemoteRepositoryIdentifier;
-
-use super::local_model::collect_contents_recursive;
 
 /// Events emitted by the [`RemoteRepoMetadataModel`].
 #[derive(Debug)]

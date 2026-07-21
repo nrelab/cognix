@@ -4,7 +4,8 @@ use cognix_editor::model::CoreEditorModel;
 use cognix_editor::render::model::{
     BlockItem, HitTestOptions, LineCount, Location, RenderLineLocation,
 };
-use cognixui::{units::Pixels, AppContext, ViewContext};
+use cognixui::units::Pixels;
+use cognixui::{AppContext, ViewContext};
 
 use super::{CodeReviewView, CodeReviewViewState, FILE_HEADER_HEIGHT};
 use crate::code::editor::line::EditorLineLocation;

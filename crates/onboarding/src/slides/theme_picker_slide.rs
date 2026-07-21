@@ -1,27 +1,30 @@
+use cognix_core::features::FeatureFlag;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::CognixTheme;
+use cognixui_core::elements::{
+    Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    Empty, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,
+    MouseStateHandle, ParentElement, Radius, Text,
+};
+use cognixui_core::fonts::{Properties, Weight};
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::Cursor;
+use cognixui_core::text_layout::TextAlignment;
+use cognixui_core::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui_core::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+};
+use pathfinder_color::ColorU;
+use ui_components::{button, Component as _, Options as _};
+
 use super::OnboardingSlide;
 use crate::model::{OnboardingStateEvent, OnboardingStateModel};
 use crate::slides::{bottom_nav, layout, slide_content};
 use crate::telemetry::OnboardingEvent;
 use crate::visuals::theme_picker_visual;
 use crate::OnboardingIntention;
-use cognix_core::features::FeatureFlag;
-use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, theme::CognixTheme};
-use cognixui_core::{
-    elements::{
-        Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
-        CrossAxisAlignment, Empty, Flex, FormattedTextElement, Hoverable, MainAxisAlignment,
-        MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
-    },
-    fonts::{Properties, Weight},
-    keymap::Keystroke,
-    platform::Cursor,
-    text_layout::TextAlignment,
-    ui_components::components::{UiComponent, UiComponentStyles},
-    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
-};
-use pathfinder_color::ColorU;
-use ui_components::{button, Component as _, Options as _};
 
 #[derive(Debug, Clone)]
 pub enum ThemePickerSlideEvent {

@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 use cognix_js::{JsFunctionId, SerializedJsValue, TypedJsFunctionRef};
-use serde::{de::DeserializeOwned, Serialize};
+use serde::de::DeserializeOwned;
+use serde::Serialize;
 
 #[derive(thiserror::Error, Debug)]
 pub enum JsExecutionError {

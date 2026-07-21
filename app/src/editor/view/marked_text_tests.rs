@@ -1,10 +1,11 @@
 use cognix_core::features::FeatureFlag;
-use cognixui::{keymap::Keystroke, platform::WindowStyle, App};
+use cognixui::keymap::Keystroke;
+use cognixui::platform::WindowStyle;
+use cognixui::App;
 use vim::vim::VimMode;
 
-use crate::editor::{DisplayPoint, EditorOptions, EditorView};
-
 use super::initialize_app;
+use crate::editor::{DisplayPoint, EditorOptions, EditorView};
 
 #[test]
 fn test_set_marked_text() {

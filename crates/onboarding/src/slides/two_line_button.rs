@@ -1,20 +1,18 @@
-use super::agent_slide::AgentSlideAction;
-use cognix_core::ui::{
-    appearance::Appearance,
-    icons::Icon,
-    theme::{color::internal_colors, Fill},
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill;
+use cognixui_core::elements::{
+    Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
+    Hoverable, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
+    ParentOffsetBounds, Radius, Stack, Text,
 };
-use cognixui_core::{
-    elements::{
-        Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
-        Flex, Hoverable, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
-        ParentElement, ParentOffsetBounds, Radius, Stack, Text,
-    },
-    fonts::{Properties, Weight},
-    platform::Cursor,
-    Element,
-};
+use cognixui_core::fonts::{Properties, Weight};
+use cognixui_core::platform::Cursor;
+use cognixui_core::Element;
 use pathfinder_geometry::vector::vec2f;
+
+use super::agent_slide::AgentSlideAction;
 
 pub(super) struct TwoLineButtonSpec {
     pub(super) is_selected: bool,

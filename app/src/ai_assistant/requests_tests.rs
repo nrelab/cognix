@@ -1,19 +1,17 @@
+use std::io::{Read, Write};
 use std::sync::Arc;
 use std::time::Duration;
-use std::{io::Read, io::Write};
 
+use cognixui::App;
 use mockito::{Matcher, Server, ServerOpts};
 
 use super::{RequestStatus, Requests};
-use crate::{
-    auth::{auth_state::AuthState, AuthStateProvider},
-    server::{
-        server_api::{ai::AIClient, ServerApi},
-        telemetry::context_provider::AppTelemetryContextProvider,
-    },
-    test_util::settings::initialize_settings_for_tests,
-};
-use cognixui::App;
+use crate::auth::auth_state::AuthState;
+use crate::auth::AuthStateProvider;
+use crate::server::server_api::ai::AIClient;
+use crate::server::server_api::ServerApi;
+use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
+use crate::test_util::settings::initialize_settings_for_tests;
 
 #[test]
 fn logged_out_ai_request_shows_failure_in_transcript() {

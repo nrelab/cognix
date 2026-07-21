@@ -1,15 +1,14 @@
+use cognix_core::SessionId;
+use cognixui_core::r#async::executor;
 use futures::io::{AsyncRead, AsyncWrite, AsyncWriteExt};
 use tokio_util::compat::{TokioAsyncReadCompatExt, TokioAsyncWriteCompatExt};
 
+use super::*;
 use crate::proto::{
     client_message, run_command_response, server_message, ClientMessage, ErrorCode,
     InitializeResponse, RunCommandResponse, RunCommandSuccess, ServerMessage,
 };
 use crate::protocol;
-use cognix_core::SessionId;
-use cognixui_core::r#async::executor;
-
-use super::*;
 
 /// Generic mock server: loops reading ClientMessages and responds using the
 /// provided closure. Exits cleanly on EOF.

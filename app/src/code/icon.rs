@@ -1,11 +1,9 @@
 use std::path::Path;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    assets::asset_cache::AssetSource,
-    elements::{CacheOption, Icon, Image},
-    Element,
-};
+use cognixui::assets::asset_cache::AssetSource;
+use cognixui::elements::{CacheOption, Icon, Image};
+use cognixui::Element;
 
 /// Returns a special icon for the given file path, if any.
 pub fn icon_from_file_path(path: &str, appearance: &Appearance) -> Option<Box<dyn Element>> {

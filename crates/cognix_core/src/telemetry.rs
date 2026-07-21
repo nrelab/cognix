@@ -1,18 +1,16 @@
-use std::{fmt, marker::PhantomData};
+use std::fmt;
+use std::marker::PhantomData;
 
 use cognixui_core::{AppContext, Entity, SingletonEntity};
-use serde_json::Value;
-use strum::IntoEnumIterator;
-
 // Re-export for macro use.
 #[doc(hidden)]
 #[cfg(not(target_family = "wasm"))]
 pub use inventory::submit;
+use serde_json::Value;
+use strum::IntoEnumIterator;
 
-use crate::{
-    channel::{Channel, ChannelState},
-    features::FeatureFlag,
-};
+use crate::channel::{Channel, ChannelState};
+use crate::features::FeatureFlag;
 
 /// Core trait defining telemetry event behavior.
 ///

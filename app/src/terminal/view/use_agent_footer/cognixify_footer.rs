@@ -1,22 +1,19 @@
 use std::sync::Arc;
 
+use cognixui::elements::{
+    ChildView, Container, CrossAxisAlignment, Expanded, Flex, MainAxisSize, ParentElement,
+};
 use cognixui::prelude::Empty;
-use cognixui::{
-    elements::{
-        ChildView, Container, CrossAxisAlignment, Expanded, Flex, MainAxisSize, ParentElement,
-    },
-    AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle,
-};
+use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
 use parking_lot::FairMutex;
-
-use crate::{
-    terminal::view::{TerminalModel, PADDING_LEFT},
-    ui_components::icons::Icon,
-    view_components::action_button::{ActionButton, ButtonSize, KeystrokeSource, TooltipAlignment},
-};
 
 use super::{AgentFooterButtonTheme, USE_AGENT_KEYSTROKE};
 use crate::terminal::view::block_banner::CognixificationMode;
+use crate::terminal::view::{TerminalModel, PADDING_LEFT};
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{
+    ActionButton, ButtonSize, KeystrokeSource, TooltipAlignment,
+};
 
 /// Footer view rendered for detected subshell/SSH commands, offering both
 /// "Cognixify" and "Use agent" buttons in a horizontal row.

@@ -1,77 +1,64 @@
-use std::{
-    mem,
-    path::{Path, PathBuf},
-    sync::Arc,
-};
+use std::mem;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use cognix_util::path::user_friendly_path;
-#[cfg(feature = "local_fs")]
-use cognixui::clipboard::ClipboardContent;
-use cognixui::{
-    accessibility::{AccessibilityContent, CognixA11yRole},
-    elements::{
-        Align, Container, CrossAxisAlignment, DispatchEventResult, Empty, EventHandler, Flex,
-        MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
-        Stack, Text,
-    },
-    keymap::EditableBinding,
-    presenter::ChildView,
-    ui_components::{
-        button::{ButtonVariant, TextAndIcon, TextAndIconAlignment},
-        components::{UiComponent, UiComponentStyles},
-    },
-    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
-    ViewHandle,
-};
-use pathfinder_geometry::vector::vec2f;
-
-#[cfg(feature = "local_fs")]
-use crate::notebooks::post_process_notebook;
-use crate::{
-    appearance::Appearance,
-    cmd_or_ctrl_shift,
-    editor::InteractionState,
-    menu::{MenuItem, MenuItemFields},
-    notebooks::editor::{model::NotebooksEditorModel, rich_text_styles},
-    pane_group::{
-        focus_state::PaneFocusHandle,
-        pane::view,
-        pane::view::header::components::{
-            render_pane_header_buttons, render_pane_header_title_text, render_three_column_header,
-            CenteredHeaderEdgeWidth,
-        },
-        BackingView, PaneConfiguration, PaneEvent,
-    },
-    safe_warn, send_telemetry_from_ctx,
-    server::telemetry::{NotebookActionEvent, NotebookTelemetryMetadata, TelemetryEvent},
-    settings::FontSettings,
-    terminal::model::session::Session,
-    ui_components::icons::Icon,
-    view_components::{MarkdownToggleEvent, MarkdownToggleView},
-    workflows::{WorkflowSource, WorkflowType},
-    workspace::ActiveSession,
-};
-
-use super::{
-    context_menu::{show_rich_editor_context_menu, ContextMenuAction, ContextMenuState},
-    editor::view::{EditorViewEvent, RichTextEditorConfig, RichTextEditorView},
-    link::{NotebookLinks, SessionSource},
-    styles,
-    telemetry::NotebookTelemetryAction,
-    NotebookLocation,
-};
-#[cfg(feature = "local_fs")]
-use crate::code::editor_management::CodeSource;
-#[cfg(feature = "local_fs")]
-use crate::util::openable_file_type::FileTarget;
 use cognix_core::ui::icons::ICON_DIMENSIONS;
 use cognix_editor::model::CoreEditorModel;
 #[cfg(feature = "local_fs")]
 use cognix_files::{FileModel, FileModelEvent};
 #[cfg(feature = "local_fs")]
 use cognix_util::file::FileId;
+use cognix_util::path::user_friendly_path;
+use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+#[cfg(feature = "local_fs")]
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::{
+    Align, Container, CrossAxisAlignment, DispatchEventResult, Empty, EventHandler, Flex,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
+    Stack, Text,
+};
+use cognixui::keymap::EditableBinding;
+use cognixui::presenter::ChildView;
+use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
+use pathfinder_geometry::vector::vec2f;
 
+use super::context_menu::{show_rich_editor_context_menu, ContextMenuAction, ContextMenuState};
+use super::editor::view::{EditorViewEvent, RichTextEditorConfig, RichTextEditorView};
+use super::link::{NotebookLinks, SessionSource};
+use super::telemetry::NotebookTelemetryAction;
+use super::{styles, NotebookLocation};
+use crate::appearance::Appearance;
+#[cfg(feature = "local_fs")]
+use crate::code::editor_management::CodeSource;
+use crate::editor::InteractionState;
+use crate::menu::{MenuItem, MenuItemFields};
+use crate::notebooks::editor::model::NotebooksEditorModel;
+use crate::notebooks::editor::rich_text_styles;
+#[cfg(feature = "local_fs")]
+use crate::notebooks::post_process_notebook;
+use crate::pane_group::focus_state::PaneFocusHandle;
+use crate::pane_group::pane::view;
+use crate::pane_group::pane::view::header::components::{
+    render_pane_header_buttons, render_pane_header_title_text, render_three_column_header,
+    CenteredHeaderEdgeWidth,
+};
+use crate::pane_group::{BackingView, PaneConfiguration, PaneEvent};
+use crate::server::telemetry::{NotebookActionEvent, NotebookTelemetryMetadata, TelemetryEvent};
+use crate::settings::FontSettings;
+use crate::terminal::model::session::Session;
+use crate::ui_components::icons::Icon;
 pub use crate::util::openable_file_type::is_markdown_file;
+#[cfg(feature = "local_fs")]
+use crate::util::openable_file_type::FileTarget;
+use crate::view_components::{MarkdownToggleEvent, MarkdownToggleView};
+use crate::workflows::{WorkflowSource, WorkflowType};
+use crate::workspace::ActiveSession;
+use crate::{cmd_or_ctrl_shift, safe_warn, send_telemetry_from_ctx};
 
 /// Display mode for markdown files shown via the header segmented control.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

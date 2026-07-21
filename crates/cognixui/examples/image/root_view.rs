@@ -1,10 +1,8 @@
-use cognixui::{
-    elements::{
-        CacheOption, ConstrainedBox, Flex, Icon, Image, MainAxisAlignment, MainAxisSize,
-        ParentElement, Rect, Stack,
-    },
-    AppContext, Element, Entity, TypedActionView, View,
+use cognixui::elements::{
+    CacheOption, ConstrainedBox, Flex, Icon, Image, MainAxisAlignment, MainAxisSize, ParentElement,
+    Rect, Stack,
 };
+use cognixui::{AppContext, Element, Entity, TypedActionView, View};
 use pathfinder_color::ColorU;
 
 pub struct RootView {}

@@ -1,15 +1,14 @@
 //! Provider command for linking third-party services.
-use crate::workspaces::user_workspaces::UserWorkspaces;
-use cognix_cli::{
-    provider::{ProviderCommand, ProviderType},
-    GlobalOptions,
-};
+use cognix_cli::provider::{ProviderCommand, ProviderType};
+use cognix_cli::GlobalOptions;
 use cognix_core::channel::ChannelState;
-use cognixui::{platform::TerminationMode, AppContext, ModelContext, SingletonEntity};
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 use comfy_table::Cell;
 use serde::Serialize;
 
 use crate::ai::agent_sdk::output::{self, TableFormat};
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 /// Handle provider-related CLI commands.
 pub fn run(

@@ -1,20 +1,16 @@
-use crate::{appearance::Appearance, ui_components::blended_colors};
 use cognix_session::common::Role;
 use cognixui::elements::{
-    Container, Flex, MainAxisAlignment, MouseStateHandle, ParentElement, Text,
+    Container, CrossAxisAlignment, Flex, MainAxisAlignment, MouseStateHandle, ParentElement, Text,
 };
-use cognixui::{
-    elements::CrossAxisAlignment,
-    fonts::Weight,
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        components::{UiComponent, UiComponentStyles},
-    },
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
-};
+use cognixui::fonts::Weight;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use super::{BODY_PADDING, HEADER_FONT_SIZE, MODAL_PADDING, TEXT_FONT_SIZE};
+use crate::appearance::Appearance;
+use crate::ui_components::blended_colors;
 
 pub const BUTTON_HEIGHT: f32 = 40.;
 pub const BUTTON_WIDTH: f32 = 352.;

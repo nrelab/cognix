@@ -1,11 +1,13 @@
+use std::sync::Arc;
+
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::Fill;
+use cognixui::elements::{
+    ChildAnchor, ChildView, ConstrainedBox, OffsetPositioning, ParentAnchor, ParentElement,
+    ParentOffsetBounds, Stack,
+};
 use cognixui::{
-    elements::{
-        ChildAnchor, ChildView, ConstrainedBox, OffsetPositioning, ParentAnchor, ParentElement,
-        ParentOffsetBounds, Stack,
-    },
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
@@ -13,26 +15,21 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use settings::Setting;
 
-use std::sync::Arc;
-
-use crate::{
-    ai::ambient_agents::telemetry::CloudAgentTelemetryEvent,
-    ai::{
-        cloud_agent_settings::CloudAgentSettings, cloud_environments::CloudAmbientAgentEnvironment,
-    },
-    appearance::Appearance,
-    cloud_object::model::{generic_string_model::StringModel, persistence::CloudModel},
-    context_chips::display_menu::{
-        ChipMenuType, DisplayChipMenu, FixedFooter, GenericMenuItem, PromptDisplayMenuEvent,
-    },
-    report_if_error,
-    server::ids::SyncId,
-    terminal::input::{MenuPositioning, MenuPositioningProvider},
-    ui_components::icons::Icon,
-    view_components::action_button::{ActionButton, ActionButtonTheme, ButtonSize},
-};
-
 use super::{AgentInputButtonTheme, AmbientAgentViewModel};
+use crate::ai::ambient_agents::telemetry::CloudAgentTelemetryEvent;
+use crate::ai::cloud_agent_settings::CloudAgentSettings;
+use crate::ai::cloud_environments::CloudAmbientAgentEnvironment;
+use crate::appearance::Appearance;
+use crate::cloud_object::model::generic_string_model::StringModel;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::context_chips::display_menu::{
+    ChipMenuType, DisplayChipMenu, FixedFooter, GenericMenuItem, PromptDisplayMenuEvent,
+};
+use crate::report_if_error;
+use crate::server::ids::SyncId;
+use crate::terminal::input::{MenuPositioning, MenuPositioningProvider};
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{ActionButton, ActionButtonTheme, ButtonSize};
 
 /// A selector component for choosing an ambient agent environment.
 pub struct EnvironmentSelector {

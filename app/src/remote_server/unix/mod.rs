@@ -13,8 +13,9 @@
 
 mod proxy;
 
-use super::server_model::{ConnectionId, ServerModel};
 use cognixui::r#async::executor;
+
+use super::server_model::{ConnectionId, ServerModel};
 
 /// Run the `remote-server-proxy` subcommand.
 ///

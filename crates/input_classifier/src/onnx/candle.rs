@@ -7,9 +7,7 @@ use cognix_completer::ParsedTokensSnapshot;
 use prost::Message as _;
 use tokenizers::Tokenizer;
 
-use super::ClassificationResult;
-
-use super::Model;
+use super::{ClassificationResult, Model};
 
 pub struct InferenceRunner {
     model: ModelProto,

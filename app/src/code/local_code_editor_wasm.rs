@@ -1,26 +1,23 @@
-use std::{
-    path::{Path, PathBuf},
-    rc::Rc,
-};
-
 use std::ops::Range;
-
-use cognix_editor::{content::buffer::InitialBufferState, render::model::LineCount};
-use cognix_util::file::{FileLoadError, FileSaveError};
-use cognixui::{
-    elements::MouseStateHandle, AppContext, Element, Entity, TypedActionView, View, ViewContext,
-    ViewHandle, WindowId,
-};
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use ai::diff_validation::DiffType;
-
-use super::editor::view::CodeEditorView;
-use super::ImmediateSaveError;
-use crate::terminal::TerminalView;
-use crate::{code::editor::EditorReviewComment, code_review::comments::CommentId};
 use cognix_core::ui::appearance::Appearance;
+use cognix_editor::content::buffer::InitialBufferState;
+use cognix_editor::render::model::LineCount;
+use cognix_util::file::{FileLoadError, FileSaveError};
+use cognixui::elements::MouseStateHandle;
+use cognixui::{
+    AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle, WindowId,
+};
 
 pub use super::diff_viewer::DisplayMode;
+use super::editor::view::CodeEditorView;
+use super::ImmediateSaveError;
+use crate::code::editor::EditorReviewComment;
+use crate::code_review::comments::CommentId;
+use crate::terminal::TerminalView;
 
 #[derive(Debug)]
 pub enum LocalCodeEditorEvent {

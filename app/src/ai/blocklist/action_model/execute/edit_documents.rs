@@ -1,18 +1,18 @@
-use ai::diff_validation::DiffDelta;
-use cognixui::{Entity, ModelContext, SingletonEntity};
-use futures::{future::BoxFuture, FutureExt};
 use std::collections::HashMap;
 
-use crate::ai::{
-    agent::{
-        AIAgentAction, AIAgentActionType, DocumentContext, EditDocumentsRequest,
-        EditDocumentsResult,
-    },
-    document::ai_document_model::{AIDocumentId, AIDocumentModel, AIDocumentUpdateSource},
-};
-use crate::notebooks::post_process_notebook;
+use ai::diff_validation::DiffDelta;
+use cognixui::{Entity, ModelContext, SingletonEntity};
+use futures::future::BoxFuture;
+use futures::FutureExt;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
+use crate::ai::agent::{
+    AIAgentAction, AIAgentActionType, DocumentContext, EditDocumentsRequest, EditDocumentsResult,
+};
+use crate::ai::document::ai_document_model::{
+    AIDocumentId, AIDocumentModel, AIDocumentUpdateSource,
+};
+use crate::notebooks::post_process_notebook;
 
 pub struct EditDocumentsExecutor;
 

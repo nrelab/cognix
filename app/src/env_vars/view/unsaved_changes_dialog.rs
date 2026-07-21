@@ -1,18 +1,13 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::{Container, MouseStateHandle},
-    fonts::Weight,
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
-    Element,
-};
-
-use crate::ui_components::dialog::{dialog_styles, Dialog};
+use cognixui::elements::{Container, MouseStateHandle};
+use cognixui::fonts::Weight;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::Element;
 
 use super::env_var_collection::{EnvVarCollectionAction, EnvVarCollectionView};
+use crate::ui_components::dialog::{dialog_styles, Dialog};
 
 const UNSAVED_CHANGES_TEXT: &str = "You have unsaved changes.";
 const KEEP_EDITING_TEXT: &str = "Keep editing";

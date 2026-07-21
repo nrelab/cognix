@@ -1,17 +1,21 @@
-use crate::ai::execution_profiles::{
-    ActionPermission, ComputerUsePermission, WriteToPtyPermission,
-};
-use crate::ai::llms::LLMModelHost;
-use crate::{auth::UserUid, server::ids::ServerId, settings::AgentModeCommandExecutionPredicate};
+use std::cmp::Ordering;
+use std::path::PathBuf;
+
 use chrono::Utc;
 use cognix_graphql::billing::{
     AddonCreditAutoReloadStatus, ServiceAgreement, ServiceAgreementType,
 };
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::{cmp::Ordering, path::PathBuf};
 
 use super::team::{MembershipRole, Team};
+use crate::ai::execution_profiles::{
+    ActionPermission, ComputerUsePermission, WriteToPtyPermission,
+};
+use crate::ai::llms::LLMModelHost;
+use crate::auth::UserUid;
+use crate::server::ids::ServerId;
+use crate::settings::AgentModeCommandExecutionPredicate;
 
 #[derive(Clone, Copy, Hash, Debug, PartialEq, Eq)]
 pub struct WorkspaceUid(ServerId);

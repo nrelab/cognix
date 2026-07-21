@@ -3,13 +3,8 @@ pub mod cta_button;
 pub mod oz_launch;
 
 // Re-export slide types for convenience
-pub use oz_launch::OzLaunchSlide;
+use std::collections::HashMap;
 
-use crate::settings::PrivacySettings;
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
-use crate::view_components::action_button::{ActionButton, PrimaryTheme, SecondaryTheme};
-use crate::workspace::view::launch_modal::cta_button::{CTAButton, CTAButtonAction};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognixui::assets::asset_cache::AssetSource;
@@ -29,8 +24,14 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use markdown_parser::{parse_markdown, FormattedText, FormattedTextLine};
+pub use oz_launch::OzLaunchSlide;
 use pathfinder_color::ColorU;
-use std::collections::HashMap;
+
+use crate::settings::PrivacySettings;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{ActionButton, PrimaryTheme, SecondaryTheme};
+use crate::workspace::view::launch_modal::cta_button::{CTAButton, CTAButtonAction};
 
 pub fn init<S: Slide>(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

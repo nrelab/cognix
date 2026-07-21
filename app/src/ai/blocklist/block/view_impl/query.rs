@@ -2,30 +2,25 @@
 //!
 //! Queries are not rendered in blocks corresponding to requested command or requested action responses.
 
-use cognix_core::{features::FeatureFlag, ui::theme::color::internal_colors};
-use cognixui::{
-    elements::{
-        Container, CornerRadius, Flex, MainAxisAlignment, MainAxisSize, ParentElement, Radius,
-        Shrinkable, Wrap,
-    },
-    fonts::{Properties, Style, Weight},
-    ui_components::{
-        chip::Chip,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
-    AppContext, Element, SingletonEntity,
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::elements::{
+    Container, CornerRadius, Flex, MainAxisAlignment, MainAxisSize, ParentElement, Radius,
+    Shrinkable, Wrap,
 };
-
-use crate::ai::blocklist::block::view_impl::common::UserQueryProps;
-use crate::ai::blocklist::AttachmentType;
-use crate::appearance::Appearance;
-use crate::{
-    ai::blocklist::block::{DetectedLinksState, SecretRedactionState},
-    ui_components::{blended_colors, icons::Icon},
-};
+use cognixui::fonts::{Properties, Style, Weight};
+use cognixui::ui_components::chip::Chip;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, SingletonEntity};
 use pathfinder_color::ColorU;
 
 use super::common::{render_query_text, render_user_avatar, FindContext};
+use crate::ai::blocklist::block::view_impl::common::UserQueryProps;
+use crate::ai::blocklist::block::{DetectedLinksState, SecretRedactionState};
+use crate::ai::blocklist::AttachmentType;
+use crate::appearance::Appearance;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
 
 /// Data required to render the AI block query component.
 #[derive(Copy, Clone, Debug)]

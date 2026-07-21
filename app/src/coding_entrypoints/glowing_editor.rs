@@ -1,11 +1,14 @@
-use cognix_core::ui::{appearance::Appearance, Icon};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::Icon;
+use cognixui::elements::{
+    Align, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow, Flex,
+    MainAxisAlignment, ParentElement as _, Radius, Shrinkable,
+};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::components::{
+    BorderStyle, Coords, UiComponent as _, UiComponentStyles,
+};
 use cognixui::{
-    elements::{
-        Align, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow, Flex,
-        MainAxisAlignment, ParentElement as _, Radius, Shrinkable,
-    },
-    fonts::Weight,
-    ui_components::components::{BorderStyle, Coords, UiComponent as _, UiComponentStyles},
     AppContext, Element, Entity, FocusContext, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle,
 };

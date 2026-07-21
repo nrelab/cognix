@@ -1,9 +1,8 @@
 use std::collections::HashMap;
 
-use cognixui::{
-    elements::Empty, platform::WindowStyle, App, AppContext, Element, Entity, ModelHandle,
-    TypedActionView, View, ViewContext,
-};
+use cognixui::elements::Empty;
+use cognixui::platform::WindowStyle;
+use cognixui::{App, AppContext, Element, Entity, ModelHandle, TypedActionView, View, ViewContext};
 
 use super::{SessionId, Sessions, SessionsEvent};
 

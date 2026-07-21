@@ -1,26 +1,22 @@
-use super::{CodeEditorEvent, CodeEditorView};
-use crate::code::editor::{
-    find::view::Event as FindViewEvent,
-    model::{CaseTransform, CodeEditorModel, LineBound},
+use cognix_editor::content::buffer::{
+    AutoScrollBehavior, BufferEditAction, EditOrigin, SelectionOffsets, ToBufferCharOffset as _,
+    VimInsertPoint,
 };
-use crate::{
-    view_components::find::FindDirection,
-    vim_registers::{RegisterContent, VimRegisters},
-};
-use cognix_editor::{
-    content::buffer::{
-        AutoScrollBehavior, BufferEditAction, EditOrigin, SelectionOffsets,
-        ToBufferCharOffset as _, VimInsertPoint,
-    },
-    model::{CoreEditorModel, PlainTextEditorModel},
-    selection::{TextDirection, TextUnit},
-};
-use cognixui::{text::point::Point, SingletonEntity, ViewContext};
+use cognix_editor::model::{CoreEditorModel, PlainTextEditorModel};
+use cognix_editor::selection::{TextDirection, TextUnit};
+use cognixui::text::point::Point;
+use cognixui::{SingletonEntity, ViewContext};
 use vim::vim::{
     BracketChar, CharacterMotion, Direction, FindCharMotion, FirstNonWhitespaceMotion,
     InsertPosition, LineMotion, ModeTransition, MotionType, TextObjectType, VimHandler, VimMode,
     VimMotion, VimOperand, VimOperator, VimTextObject, WordMotion,
 };
+
+use super::{CodeEditorEvent, CodeEditorView};
+use crate::code::editor::find::view::Event as FindViewEvent;
+use crate::code::editor::model::{CaseTransform, CodeEditorModel, LineBound};
+use crate::view_components::find::FindDirection;
+use crate::vim_registers::{RegisterContent, VimRegisters};
 
 impl VimHandler for CodeEditorView {
     fn insert_char(&mut self, c: char, ctx: &mut ViewContext<Self>) {

@@ -4,32 +4,29 @@ use std::cmp;
 
 use cognix_core::ui::theme::Fill;
 use cognix_editor::editor::NavigationKey;
+use cognixui::color::ColorU;
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss,
+    DispatchEventResult, DropShadow, Element, Empty, EventHandler, Flex, Highlight, MainAxisSize,
+    MouseInBehavior, ParentElement, Radius, ScrollStateHandle, Scrollable, ScrollableElement,
+    ScrollbarWidth, Text, UniformList, UniformListState,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::keymap::FixedBinding;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
-    color::ColorU,
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss,
-        DispatchEventResult, DropShadow, Element, Empty, EventHandler, Flex, Highlight,
-        MainAxisSize, MouseInBehavior, ParentElement, Radius, ScrollStateHandle, Scrollable,
-        ScrollableElement, ScrollbarWidth, Text, UniformList, UniformListState,
-    },
-    fonts::{Properties, Weight},
-    id,
-    keymap::FixedBinding,
-    ui_components::components::{Coords, UiComponent, UiComponentStyles},
-    AppContext, Entity, FocusContext, SingletonEntity as _, TypedActionView, View, ViewContext,
+    id, AppContext, Entity, FocusContext, SingletonEntity as _, TypedActionView, View, ViewContext,
     ViewHandle,
 };
 use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
 
-use crate::{
-    appearance::Appearance,
-    code_review::{diff_selector::DiffTarget, diff_state::DiffMode},
-    editor::{
-        EditorOptions, EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys,
-        TextOptions,
-    },
-    ui_components::icons::Icon,
+use crate::appearance::Appearance;
+use crate::code_review::diff_selector::DiffTarget;
+use crate::code_review::diff_state::DiffMode;
+use crate::editor::{
+    EditorOptions, EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, TextOptions,
 };
+use crate::ui_components::icons::Icon;
 
 const MENU_WIDTH: f32 = 280.;
 const MENU_MAX_LIST_HEIGHT: f32 = 200.;

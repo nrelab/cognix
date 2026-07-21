@@ -1,13 +1,16 @@
-use super::*;
-use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
+use std::collections::{HashMap, HashSet};
+use std::fs;
+
 use ai::skills::{ParsedSkill, SkillProvider, SkillScope};
 use cognix_core::channel::ChannelState;
 use cognixui::App;
-use repo_metadata::{repositories::DetectedRepositories, DirectoryWatcher, RepoMetadataModel};
-use std::collections::{HashMap, HashSet};
-use std::fs;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::{DirectoryWatcher, RepoMetadataModel};
 use tempfile::TempDir;
 use watcher::HomeDirectoryWatcher;
+
+use super::*;
+use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 
 // ============================================================================
 // Tests for get_skills_for_working_directory subdirectory scoping

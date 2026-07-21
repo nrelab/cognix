@@ -1,16 +1,17 @@
-use std::{borrow::Cow, sync::Arc};
+use std::borrow::Cow;
+use std::sync::Arc;
 
-use cognix_core::ui::{Icon, appearance::Appearance, theme::color::internal_colors};
-use cognixui_core::{
-    AppContext, EventContext,
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Element,
-        Flex, ParentElement, Radius, Shrinkable,
-    },
-    fonts::{Properties, Weight},
-    keymap::Keystroke,
-    prelude::{MainAxisAlignment, MainAxisSize, Text},
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui_core::elements::{
+    Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Element, Flex,
+    ParentElement, Radius, Shrinkable,
 };
+use cognixui_core::fonts::{Properties, Weight};
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::prelude::{MainAxisAlignment, MainAxisSize, Text};
+use cognixui_core::{AppContext, EventContext};
 
 use crate::{Component, Options as _, Renderable, button};
 

@@ -1,19 +1,16 @@
 use cognix_core::SessionId;
 use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
 use instant::Instant;
+use remote_server::setup::RemotePlatform;
 use settings::Setting;
 
-use crate::terminal::cognixify::settings::SshExtensionInstallMode;
-
+use super::pty_controller::{EventLoopSender, PtyController};
 use crate::remote_server::manager::{RemoteServerManager, RemoteServerManagerEvent};
 use crate::remote_server::ssh_transport::SshTransport;
-use crate::terminal::cognixify::settings::CognixifySettings;
+use crate::terminal::cognixify::settings::{CognixifySettings, SshExtensionInstallMode};
 use crate::terminal::model::session::{IsLegacySSHSession, SessionInfo};
 use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::{send_telemetry_from_ctx, TelemetryEvent};
-use remote_server::setup::RemotePlatform;
-
-use super::pty_controller::{EventLoopSender, PtyController};
 
 /// Per-SSH-init state machine. Encoding the state as an enum makes invalid
 /// transitions unrepresentable and ensures the `SessionInfo` stash cannot be

@@ -1,8 +1,10 @@
-use crate::terminal::model::ansi::color_index;
-use crate::themes::theme::{AnsiColors, CognixTheme};
-use cognixui::color::ColorU;
 use std::fmt;
 use std::ops::{Index, IndexMut};
+
+use cognixui::color::ColorU;
+
+use crate::terminal::model::ansi::color_index;
+use crate::themes::theme::{AnsiColors, CognixTheme};
 
 pub const COUNT: usize = 269;
 

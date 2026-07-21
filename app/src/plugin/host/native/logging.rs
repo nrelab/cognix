@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use cognixui::r#async::{block_on, executor::Background};
+use cognixui::r#async::block_on;
+use cognixui::r#async::executor::Background;
 
 use crate::plugin::service::{LogService, LogServiceRequest};
 

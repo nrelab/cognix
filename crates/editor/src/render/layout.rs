@@ -1,22 +1,22 @@
 //! Shared text-layout utilities needed throughout the editor implementation.
 
-#[cfg(test)]
-use markdown_parser::FormattedTextInline;
 use std::ops::Range;
 use std::sync::Arc;
 
-use crate::content::text::{BufferBlockStyle, TextStylesWithMetadata};
+use cognixui_core::color::ColorU;
 use cognixui_core::fonts::TextLayoutSystem;
 #[cfg(test)]
 use cognixui_core::fonts::{Style, Weight};
 use cognixui_core::text_layout::{
-    ClipConfig, LayoutCache, Line, StyleAndFont, TextAlignment, TextBorder, TextStyle,
+    ClipConfig, LayoutCache, Line, StyleAndFont, TextAlignment, TextBorder, TextFrame, TextStyle,
 };
 use cognixui_core::units::{IntoPixels, Pixels};
 use cognixui_core::{AppContext, LayoutContext};
-use cognixui_core::{color::ColorU, text_layout::TextFrame};
+#[cfg(test)]
+use markdown_parser::FormattedTextInline;
 
 use super::model::{BlockSpacing, ParagraphStyles, RenderState, RichTextStyles};
+use crate::content::text::{BufferBlockStyle, TextStylesWithMetadata};
 
 const HYPERLINK_UNDERLINE_COLOR: u32 = 0x7aa6daff;
 

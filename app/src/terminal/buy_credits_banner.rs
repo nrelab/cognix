@@ -3,6 +3,7 @@ use std::sync::Arc;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::Icon;
 use cognix_graphql::billing::AddonCreditsOption;
+use cognix_graphql::error::BudgetExceededError;
 use cognixui::elements::{
     Align, Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DropShadow, Expanded, Flex, FormattedTextElement, HighlightedHyperlink,
@@ -33,7 +34,6 @@ use crate::server::telemetry::{OutOfCreditsBannerAction, TelemetryEvent};
 use crate::settings_view::create_discount_badge;
 use crate::view_components::Dropdown;
 use crate::workspaces::user_workspaces::{UserWorkspaces, UserWorkspacesEvent};
-use cognix_graphql::error::BudgetExceededError;
 
 #[derive(Default)]
 struct MouseStates {

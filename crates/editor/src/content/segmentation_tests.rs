@@ -1,17 +1,15 @@
 use cognix_core::features::FeatureFlag;
+use cognixui_core::App;
+use cognixui_core::text::TextBuffer;
+use cognixui_core::text::point::Point;
+use cognixui_core::text::word_boundaries::WordBoundariesPolicy;
 use itertools::Itertools;
 use markdown_parser::parse_markdown;
 use string_offset::CharOffset;
 
-use crate::content::{
-    buffer::{Buffer, EditOrigin},
-    selection_model::BufferSelectionModel,
-    text::IndentBehavior,
-};
-use cognixui_core::{
-    App,
-    text::{TextBuffer, point::Point, word_boundaries::WordBoundariesPolicy},
-};
+use crate::content::buffer::{Buffer, EditOrigin};
+use crate::content::selection_model::BufferSelectionModel;
+use crate::content::text::IndentBehavior;
 
 #[test]
 fn test_forward_iteration() {

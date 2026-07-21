@@ -1,16 +1,16 @@
 use std::borrow::Cow;
 
-use cognix_core::{channel::ChannelState, operating_system_info::OperatingSystemInfo};
+use cognix_core::channel::ChannelState;
+use cognix_core::operating_system_info::OperatingSystemInfo;
 use cynic::{GraphQlResponse, QueryFragment, QueryVariables};
 use http::StatusCode;
 use instant::Duration;
 use reqwest::header::CONTENT_TYPE;
-use serde::{de::DeserializeOwned, Serialize};
+use serde::de::DeserializeOwned;
+use serde::Serialize;
 
-use crate::{
-    error::{UserFacingError, UserFacingErrorInterface},
-    request_context::{ClientContext, OsContext, RequestContext},
-};
+use crate::error::{UserFacingError, UserFacingErrorInterface};
+use crate::request_context::{ClientContext, OsContext, RequestContext};
 
 #[cfg(not(target_family = "wasm"))]
 pub(crate) type BoxFuture<'a, T> =

@@ -1,32 +1,27 @@
-use cognix_core::ui::{appearance::Appearance, Icon};
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex, Hoverable, MainAxisSize,
-        MouseStateHandle, ParentElement, Shrinkable, Text,
-    },
-    fonts::{Properties, Style, Weight::Bold},
-    platform::Cursor,
-    prelude::{Border, CornerRadius, Radius},
-    text_layout::ClipConfig,
-    Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::Icon;
+use cognixui::elements::{
+    ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex, Hoverable, MainAxisSize,
+    MouseStateHandle, ParentElement, Shrinkable, Text,
 };
+use cognixui::fonts::Weight::Bold;
+use cognixui::fonts::{Properties, Style};
+use cognixui::platform::Cursor;
+use cognixui::prelude::{Border, CornerRadius, Radius};
+use cognixui::text_layout::ClipConfig;
+use cognixui::{Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext};
 use pathfinder_color::ColorU;
 use settings::Setting;
 
-use crate::{
-    ai::{
-        active_agent_views_model::ActiveAgentViewsModel,
-        agent::conversation::{AIConversationId, ConversationStatus},
-        blocklist::BlocklistAIHistoryEvent,
-    },
-    terminal::BlockListSettings,
-    ui_components::blended_colors,
-    view_components::DismissibleToast,
-    workspace::{ToastStack, WorkspaceAction},
-    BlocklistAIHistoryModel,
-};
-
 use super::{AgentViewController, AgentViewEntryOrigin};
+use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
+use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
+use crate::ai::blocklist::BlocklistAIHistoryEvent;
+use crate::terminal::BlockListSettings;
+use crate::ui_components::blended_colors;
+use crate::view_components::DismissibleToast;
+use crate::workspace::{ToastStack, WorkspaceAction};
+use crate::BlocklistAIHistoryModel;
 
 #[derive(Default)]
 struct StateHandles {

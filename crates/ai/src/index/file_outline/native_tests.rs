@@ -1,8 +1,10 @@
-use super::*;
 use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
+
 use tempfile::TempDir;
+
+use super::*;
 
 fn create_test_file(dir: &TempDir, filename: &str, content: &str) -> PathBuf {
     let file_path = dir.path().join(filename);

@@ -1,3 +1,22 @@
+pub use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use cognixui::elements::{
+    Align, Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, DropShadow, Element, Flex, Hoverable, MouseStateHandle, OffsetPositioning,
+    ParentAnchor, ParentOffsetBounds, Radius, SavePosition, Shrinkable, Text,
+};
+pub use cognixui::elements::{ParentElement as _, Stack};
+pub use cognixui::geometry::vector::vec2f;
+use cognixui::keymap::EditableBinding;
+use cognixui::presenter::ChildView;
+use cognixui::ui_components::components::UiComponent;
+pub use cognixui::AppContext;
+use cognixui::{
+    Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
+use pathfinder_color::ColorU;
+use serde::Serialize;
+
 use crate::appearance::Appearance;
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
@@ -6,30 +25,9 @@ use crate::editor::{
 use crate::send_telemetry_from_ctx;
 use crate::server::telemetry::{FindOption, TelemetryEvent};
 use crate::settings::InputModeSettings;
-use crate::ui_components::{blended_colors, icons::Icon};
-use serde::Serialize;
-
 use crate::themes::theme::Fill;
-use cognixui::elements::{ChildAnchor, OffsetPositioning, Radius, SavePosition, Shrinkable};
-use cognixui::keymap::EditableBinding;
-use cognixui::ui_components::components::UiComponent;
-pub use cognixui::{
-    accessibility::{AccessibilityContent, CognixA11yRole},
-    elements::{ParentElement as _, Stack},
-    geometry::vector::vec2f,
-    AppContext,
-};
-use cognixui::{
-    elements::{
-        Align, Border, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
-        DropShadow, Element, Flex, Hoverable, MouseStateHandle, ParentAnchor, ParentOffsetBounds,
-        Text,
-    },
-    Entity, SingletonEntity, TypedActionView, View,
-};
-use cognixui::{presenter::ChildView, ViewContext, ViewHandle};
-use cognixui::{FocusContext, ModelHandle};
-use pathfinder_color::ColorU;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
 
 pub const FIND_BAR_WIDTH: f32 = 500.;
 const ICON_PADDING: f32 = 4.;

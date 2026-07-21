@@ -1,12 +1,4 @@
-use crate::ai::blocklist::agent_view::AgentViewState;
-use crate::terminal::model::block::SerializedBlock;
-use crate::terminal::shared_session::tests::terminal_model_for_viewer;
-use crate::terminal::TerminalView;
-use crate::terminal::{
-    event_listener::ChannelEventListener, shared_session::viewer::event_loop::EventLoop,
-};
-use crate::test_util::add_window_with_terminal;
-use crate::test_util::terminal::initialize_app_for_terminal_view;
+use std::sync::Arc;
 
 use cognix_session::common::{
     OrderedTerminalEvent, OrderedTerminalEventType, Scrollback, ScrollbackBlock, WindowSize,
@@ -14,7 +6,15 @@ use cognix_session::common::{
 use cognixui::units::Lines;
 use cognixui::{App, ViewHandle};
 use parking_lot::FairMutex;
-use std::sync::Arc;
+
+use crate::ai::blocklist::agent_view::AgentViewState;
+use crate::terminal::event_listener::ChannelEventListener;
+use crate::terminal::model::block::SerializedBlock;
+use crate::terminal::shared_session::tests::terminal_model_for_viewer;
+use crate::terminal::shared_session::viewer::event_loop::EventLoop;
+use crate::terminal::TerminalView;
+use crate::test_util::add_window_with_terminal;
+use crate::test_util::terminal::initialize_app_for_terminal_view;
 
 fn ordered_terminal_event_from_bytes(
     bytes: impl Into<Vec<u8>>,

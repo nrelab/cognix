@@ -1,8 +1,6 @@
-use std::{
-    io::ErrorKind,
-    path::{Path, PathBuf},
-    sync::Arc,
-};
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use cognix_util::path::LineAndColumnArg;
 use cognixui::{App, ModelHandle, WindowId};
@@ -11,14 +9,13 @@ use parking_lot::Mutex;
 use tempfile::tempdir;
 use url::Url;
 
-use crate::{
-    notebooks::{file::is_markdown_file, link::LinkEvent},
-    terminal::{model::session::Session, shell::ShellType},
-    util::openable_file_type::FileTarget,
-    workspace::ActiveSession,
-};
-
 use super::{LinkTarget, NotebookLinks, ResolveError, SessionSource};
+use crate::notebooks::file::is_markdown_file;
+use crate::notebooks::link::LinkEvent;
+use crate::terminal::model::session::Session;
+use crate::terminal::shell::ShellType;
+use crate::util::openable_file_type::FileTarget;
+use crate::workspace::ActiveSession;
 
 fn url(s: &str) -> LinkTarget {
     LinkTarget::Url(Url::parse(s).expect("Invalid URL"))

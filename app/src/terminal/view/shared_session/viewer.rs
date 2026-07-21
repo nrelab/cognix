@@ -1,14 +1,12 @@
-use crate::menu::{Menu, MenuItem, MenuItemFields};
-use crate::pane_group::PaneHeaderAction;
-use crate::pane_group::PaneHeaderCustomAction;
-
-use crate::terminal::view::{TerminalAction, TerminalView};
-use crate::ui_components::icons::Icon;
-
 use cognix_session::common::{Role, WindowSize};
-use cognixui::{elements::MouseStateHandle, ViewContext, ViewHandle};
+use cognixui::elements::MouseStateHandle;
+use cognixui::{ViewContext, ViewHandle};
 
 use super::adapter::Participant;
+use crate::menu::{Menu, MenuItem, MenuItemFields};
+use crate::pane_group::{PaneHeaderAction, PaneHeaderCustomAction};
+use crate::terminal::view::{TerminalAction, TerminalView};
+use crate::ui_components::icons::Icon;
 
 pub struct Viewer {
     pub sharer: Option<Participant>,

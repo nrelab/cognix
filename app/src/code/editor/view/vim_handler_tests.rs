@@ -1,33 +1,32 @@
-use crate::auth::AuthStateProvider;
-use crate::cloud_object::model::persistence::CloudModel;
-use crate::code::editor::view::CodeEditorRenderOptions;
-use crate::notebooks::editor::keys::NotebookKeybindings;
-use crate::workspace::ActiveSession;
-use crate::{
-    code::editor::view::{CodeEditorView, CodeEditorViewAction},
-    server::server_api::{team::MockTeamClient, workspace::MockWorkspaceClient},
-    settings::AppEditorSettings,
-    settings_view::keybindings::KeybindingChangedNotifier,
-    test_util::settings::initialize_settings_for_tests,
-    vim_registers::VimRegisters,
-    workspace::sync_inputs::SyncedInputState,
-    workspaces::user_workspaces::UserWorkspaces,
-};
-use cognix_core::{features::FeatureFlag, settings::Setting, ui::appearance::Appearance};
-use cognix_editor::model::CoreEditorModel;
-use cognix_editor::{
-    content::buffer::{InitialBufferState, ToBufferCharOffset, ToBufferPoint},
-    render::element::VerticalExpansionBehavior,
-};
-use cognix_util::user_input::UserInput;
-use cognixui::text::point::Point;
-use cognixui::{
-    keymap::Keystroke, platform::WindowStyle, App, SingletonEntity, TypedActionView, UpdateModel,
-    ViewHandle,
-};
 use std::sync::Arc;
+
+use cognix_core::features::FeatureFlag;
+use cognix_core::settings::Setting;
+use cognix_core::ui::appearance::Appearance;
+use cognix_editor::content::buffer::{InitialBufferState, ToBufferCharOffset, ToBufferPoint};
+use cognix_editor::model::CoreEditorModel;
+use cognix_editor::render::element::VerticalExpansionBehavior;
+use cognix_util::user_input::UserInput;
+use cognixui::keymap::Keystroke;
+use cognixui::platform::WindowStyle;
+use cognixui::text::point::Point;
+use cognixui::{App, SingletonEntity, TypedActionView, UpdateModel, ViewHandle};
 use unindent::Unindent;
 use vim::vim::{MotionType, VimMode};
+
+use crate::auth::AuthStateProvider;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::code::editor::view::{CodeEditorRenderOptions, CodeEditorView, CodeEditorViewAction};
+use crate::notebooks::editor::keys::NotebookKeybindings;
+use crate::server::server_api::team::MockTeamClient;
+use crate::server::server_api::workspace::MockWorkspaceClient;
+use crate::settings::AppEditorSettings;
+use crate::settings_view::keybindings::KeybindingChangedNotifier;
+use crate::test_util::settings::initialize_settings_for_tests;
+use crate::vim_registers::VimRegisters;
+use crate::workspace::sync_inputs::SyncedInputState;
+use crate::workspace::ActiveSession;
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 // Await render/layout completion for a CodeEditorView in tests.
 async fn layout_editor_view(app: &mut App, editor: &ViewHandle<CodeEditorView>) {

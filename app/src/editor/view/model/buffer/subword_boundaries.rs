@@ -1,9 +1,11 @@
-use super::{CharOffset, Point};
-use cognixui::text::{
-    word_boundaries::WordBoundariesApproach, words::is_subword_boundary_char, TextBuffer,
-};
-use itertools::Either;
 use std::iter::Peekable;
+
+use cognixui::text::word_boundaries::WordBoundariesApproach;
+use cognixui::text::words::is_subword_boundary_char;
+use cognixui::text::TextBuffer;
+use itertools::Either;
+
+use super::{CharOffset, Point};
 
 pub struct SubwordBoundaries<'a, T: TextBuffer + ?Sized> {
     offset: CharOffset,

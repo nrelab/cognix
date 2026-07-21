@@ -1,25 +1,22 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    r#async::SpawnedFutureHandle, AppContext, EntityId, SingletonEntity as _, ViewContext,
-    ViewHandle,
-};
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::{AppContext, EntityId, SingletonEntity as _, ViewContext, ViewHandle};
 use parking_lot::FairMutex;
 
-use crate::terminal::{
-    model::{
-        ansi::SystemDetails,
-        block::BlockId,
-        session::SessionId,
-        terminal_model::{SubshellInitializationInfo, TmuxInstallationState},
-    },
-    settings::TerminalSettings,
-    shell::ShellType,
-    ssh::{cognixify::SshCognixifyBlock, error::SshErrorBlock, install_tmux::SshInstallTmuxBlock},
-    TerminalModel, TerminalView,
-};
-use std::{collections::HashMap, sync::Arc};
-
 use super::success_block::CognixifySuccessBlock;
+use crate::terminal::model::ansi::SystemDetails;
+use crate::terminal::model::block::BlockId;
+use crate::terminal::model::session::SessionId;
+use crate::terminal::model::terminal_model::{SubshellInitializationInfo, TmuxInstallationState};
+use crate::terminal::settings::TerminalSettings;
+use crate::terminal::shell::ShellType;
+use crate::terminal::ssh::cognixify::SshCognixifyBlock;
+use crate::terminal::ssh::error::SshErrorBlock;
+use crate::terminal::ssh::install_tmux::SshInstallTmuxBlock;
+use crate::terminal::{TerminalModel, TerminalView};
 
 /// A unique identifier for a subshell separator.
 pub type SeparatorId = usize;

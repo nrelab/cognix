@@ -9,37 +9,31 @@
 //! into [`View`] components as well. If that's ever deemed necessary, see [`RequestedCommandView`]
 //! for an example on how that transformation could be made.
 
-use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors::neutral_2;
-use cognixui::elements::Align;
-use cognixui::elements::Clipped;
-use cognixui::elements::FormattedTextElement;
-use cognixui::fonts::FamilyId;
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex,
-        Hoverable, MainAxisAlignment, MouseStateHandle, ParentElement, Radius, Shrinkable,
-        SizeConstraintCondition, SizeConstraintSwitch, Text, Wrap, WrapFill,
-    },
-    keymap::Keystroke,
-    platform::Cursor,
-    ui_components::components::{UiComponent, UiComponentStyles},
-    AppContext, Element, EventContext, SingletonEntity,
-};
-use lazy_static::lazy_static;
-use markdown_parser::FormattedText;
-use markdown_parser::FormattedTextFragment;
-use markdown_parser::FormattedTextLine;
-use pathfinder_color::ColorU;
 use std::borrow::Cow;
 use std::rc::Rc;
+
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors::neutral_2;
+use cognixui::elements::{
+    Align, Border, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
+    Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MouseStateHandle, ParentElement,
+    Radius, Shrinkable, SizeConstraintCondition, SizeConstraintSwitch, Text, Wrap, WrapFill,
+};
+use cognixui::fonts::FamilyId;
+use cognixui::keymap::Keystroke;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, EventContext, SingletonEntity};
+use lazy_static::lazy_static;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
 
 use super::inline_action_header::HeaderConfig;
 use crate::ai::blocklist::block::view_impl::WithContentItemSpacing;
 use crate::ai::blocklist::inline_action::inline_action_header;
-use crate::ai::blocklist::inline_action::inline_action_header::INLINE_ACTION_VERTICAL_PADDING;
 use crate::ai::blocklist::inline_action::inline_action_header::{
     INLINE_ACTION_HEADER_VERTICAL_PADDING, INLINE_ACTION_HORIZONTAL_PADDING,
+    INLINE_ACTION_VERTICAL_PADDING,
 };
 use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
 use crate::ui_components::blended_colors;

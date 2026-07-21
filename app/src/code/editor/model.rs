@@ -1,22 +1,6 @@
 #![cfg_attr(target_family = "wasm", allow(dead_code, unused_imports))]
 // Adding this file level gate as some of the code around editability is not used in WASM yet.
 
-use crate::code::editor::line_iterator::LineIterator;
-use crate::code_review::CodeReviewTelemetryEvent;
-use cognix_core::platform::SessionPlatform;
-use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::theme::Fill;
-use cognix_editor::content::anchor::Anchor;
-use cognix_editor::content::edit::EditDelta;
-use cognix_editor::content::find::{SearchConfig, SearchResults};
-use cognix_editor::content::selection_model::BufferSelectionModel;
-use cognix_editor::content::version::BufferVersion;
-use cognix_editor::multiline::{AnyMultilineString, MultilineString, LF};
-use cognix_editor::render::model::{AutoScrollMode, LineCount, StyleUpdateAction};
-use cognix_editor::selection::TextDirection;
-use cognixui::units::{IntoPixels, Pixels};
-use num_traits::SaturatingSub;
-use rangemap::{RangeMap, RangeSet};
 use std::future::Future;
 use std::ops::Range;
 use std::path::Path;
@@ -24,42 +8,46 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::{cmp, mem};
 
-use crate::util::link_detection::get_word_range_at_offset;
-use crate::{
-    appearance::Appearance, editor::InteractionState, notebooks::editor::model::word_unit,
-    themes::theme::AnsiColorIdentifier,
-};
-
 use ai::diff_validation::DiffDelta;
+use cognix_core::platform::SessionPlatform;
 use cognix_core::semantic_selection::SemanticSelection;
-use cognix_editor::content::buffer::{ShouldAutoscroll, VimInsertPoint};
-use cognix_editor::{
-    content::{
-        buffer::{
-            AutoScrollBehavior, Buffer, BufferEditAction, BufferEvent, BufferSelectAction,
-            EditOrigin, InitialBufferState, SelectionOffsets, ToBufferCharOffset, ToBufferPoint,
-        },
-        hidden_lines_model::HiddenLinesModel,
-        text::{BufferBlockStyle, IndentBehavior, IndentUnit},
-    },
-    decoration::DecorationLayer,
-    editor::TextDecoration,
-    model::{CoreEditorModel, PlainTextEditorModel},
-    render::model::{
-        BlockItem, Decoration, LineDecoration, RenderEvent, RenderLineLocation, RenderState,
-        RichTextStyles, UpdateDecorationAfterLayout, WidthSetting,
-    },
-    selection::{SelectionMode, SelectionModel, TextUnit},
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::theme::Fill;
+use cognix_editor::content::anchor::Anchor;
+use cognix_editor::content::buffer::{
+    AutoScrollBehavior, Buffer, BufferEditAction, BufferEvent, BufferSelectAction, EditOrigin,
+    InitialBufferState, SelectionOffsets, ShouldAutoscroll, ToBufferCharOffset, ToBufferPoint,
+    VimInsertPoint,
 };
+use cognix_editor::content::edit::EditDelta;
+use cognix_editor::content::find::{SearchConfig, SearchResults};
+use cognix_editor::content::hidden_lines_model::HiddenLinesModel;
+use cognix_editor::content::selection_model::BufferSelectionModel;
+use cognix_editor::content::text::{BufferBlockStyle, IndentBehavior, IndentUnit};
+use cognix_editor::content::version::BufferVersion;
+use cognix_editor::decoration::DecorationLayer;
+use cognix_editor::editor::TextDecoration;
+use cognix_editor::model::{CoreEditorModel, PlainTextEditorModel};
+use cognix_editor::multiline::{AnyMultilineString, MultilineString, LF};
+use cognix_editor::render::model::{
+    AutoScrollMode, BlockItem, Decoration, LineCount, LineDecoration, RenderEvent,
+    RenderLineLocation, RenderState, RichTextStyles, StyleUpdateAction,
+    UpdateDecorationAfterLayout, WidthSetting,
+};
+use cognix_editor::selection::{SelectionMode, SelectionModel, TextDirection, TextUnit};
 use cognixui::elements::{
     AnchorPair, OffsetPositioning, OffsetType, PositionedElementOffsetBounds, PositioningAxis,
     XAxisAnchor, YAxisAnchor,
 };
-use cognixui::text::{point::Point, TextBuffer};
+use cognixui::text::point::Point;
+use cognixui::text::TextBuffer;
+use cognixui::units::{IntoPixels, Pixels};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 use itertools::Itertools;
 use languages::{language_by_filename, language_by_name, Language};
 use line_ending::LineEnding;
+use num_traits::SaturatingSub;
+use rangemap::{RangeMap, RangeSet};
 use string_offset::CharOffset;
 use syntax_tree::{ColorMap, DecorationStateEvent, SyntaxTreeState};
 use vec1::{vec1, Vec1};
@@ -80,7 +68,14 @@ use super::diff::{
     add_inline_overlay_color, DiffModel, DiffModelEvent, DiffStatus, RenderableDiffHunk,
 };
 use super::line::EditorLineLocation;
+use crate::appearance::Appearance;
+use crate::code::editor::line_iterator::LineIterator;
 use crate::code_review::comments::{CommentId, CommentOrigin, LineDiffContent};
+use crate::code_review::CodeReviewTelemetryEvent;
+use crate::editor::InteractionState;
+use crate::notebooks::editor::model::word_unit;
+use crate::themes::theme::AnsiColorIdentifier;
+use crate::util::link_detection::get_word_range_at_offset;
 
 /// An opaque handle to a stable line in the editor content, suitable for scroll
 /// position preservation. Contains an internal anchor that tracks through

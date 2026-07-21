@@ -1,3 +1,14 @@
+use std::sync::Arc;
+
+use ai::api_keys::ApiKeyManager;
+use chrono::{DateTime, Utc};
+use cognix_core::user_preferences::GetUserPreferences as _;
+pub use cognix_graphql::billing::BonusGrantType;
+use cognix_graphql::scalars::time::ServerTimestamp;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use instant::Instant;
+use serde::{Deserialize, Serialize};
+
 use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::AIAgentExchangeId;
 use crate::auth::AuthStateProvider;
@@ -7,16 +18,6 @@ use crate::settings::AISettings;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::workspaces::workspace::WorkspaceUid;
 use crate::BlocklistAIHistoryModel;
-use ai::api_keys::ApiKeyManager;
-use chrono::{DateTime, Utc};
-use cognix_core::user_preferences::GetUserPreferences as _;
-use cognix_graphql::scalars::time::ServerTimestamp;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
-use instant::Instant;
-use serde::{Deserialize, Serialize};
-use std::sync::Arc;
-
-pub use cognix_graphql::billing::BonusGrantType;
 
 /// Threshold of ambient-only credits at which we surface upgrade/CTA UI.
 pub const AMBIENT_AGENT_TRIAL_CREDIT_THRESHOLD: i32 = 20;

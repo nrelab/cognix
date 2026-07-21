@@ -1,18 +1,12 @@
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
-use cognixui::{
-    elements::{Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle},
-    ui_components::{
-        button::{ButtonVariant, TextAndIcon, TextAndIconAlignment},
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
-};
+use cognixui::elements::{Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle};
+use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use pathfinder_geometry::vector::vec2f;
 
-use super::{
-    settings_page::{MatchData, NAV_ITEM_LEFT_MARGIN},
-    SettingsSection,
-};
+use super::settings_page::{MatchData, NAV_ITEM_LEFT_MARGIN};
+use super::SettingsSection;
+use crate::appearance::Appearance;
+use crate::ui_components::icons::Icon;
 
 /// The font size for subpage items inside an umbrella.
 const SUBPAGE_FONT_SIZE: f32 = 10.;

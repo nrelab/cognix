@@ -1,15 +1,16 @@
-use crate::extract_block;
-use crate::render::model::BlockItem;
-
-use super::super::model::{RenderState, viewport::ViewportItem};
-use super::{RenderContext, RenderableBlock};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
-use cognixui_core::elements::{CrossAxisAlignment, Empty, Flex, ParentElement};
+use cognixui_core::elements::{Container, CrossAxisAlignment, Empty, Flex, ParentElement};
+use cognixui_core::geometry::vector::vec2f;
 use cognixui_core::{
     AfterLayoutContext, AppContext, Element, LayoutContext, SingletonEntity, SizeConstraint,
-    elements::Container, geometry::vector::vec2f,
 };
+
+use super::super::model::RenderState;
+use super::super::model::viewport::ViewportItem;
+use super::{RenderContext, RenderableBlock};
+use crate::extract_block;
+use crate::render::model::BlockItem;
 
 /// A renderable block for hidden sections that renders a single- or double-line-height rectangle.
 /// This is used for BlockItem::Hidden items that need to be visually indicated.

@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use bimap::BiMap;
-
 use cognix_core::features::FeatureFlag;
 use cognix_editor::content::buffer::Buffer;
 use cognix_editor::content::diff::{text_diff, TextDiff};

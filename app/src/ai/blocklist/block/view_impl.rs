@@ -29,70 +29,62 @@ pub mod output;
 pub mod query;
 mod todos;
 
-use cognix_core::features::FeatureFlag;
-use cognix_core::semantic_selection::SemanticSelection;
-use cognixui::elements::{
-    Align, ConstrainedBox, CornerRadius, CrossAxisAlignment, Empty, Expanded, FormattedTextElement,
-    Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, Radius, SavePosition,
-    SelectableArea,
-};
-use cognixui::{
-    elements::{Border, Container, Flex, ParentElement},
-    AppContext, Element, SingletonEntity,
-};
-use cognixui::{View, ViewContext};
-use common::get_highlight_ranges_for_find_matches;
-use pathfinder_color::ColorU;
-use settings::Setting as _;
 use std::collections::{HashMap, HashSet};
 
-use crate::ai::agent::AIAgentCitation;
-use crate::ai::agent::AIAgentInput;
-use crate::ai::blocklist::block::view_impl::header::{
-    render_overflow_menu_button, OVERFLOW_BUTTON_SIZE,
-};
-use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
-use crate::ai::blocklist::model::AIBlockModelHelper;
-use crate::appearance::Appearance;
-use crate::settings::{AISettings, InputModeSettings, InputSettings};
-use crate::terminal::model::blocks::{BlockHeightItem, RemovableBlocklistItem, RichContentItem};
-use crate::terminal::model::rich_content::RichContentType;
-use crate::terminal::TerminalView;
-use crate::util::truncation::truncate_from_end;
-
-use super::secret_redaction::SecretRedactionState;
-use super::{
-    attachment_names, AIBlock, AIBlockAction, DISPATCHED_REQUESTED_EDIT_KEYMAP_CONTEXT,
-    HAS_PENDING_ACTION, RICH_CONTENT_SECRET_FIRST_CHAR_POSITION_ID,
-};
-
-use super::TextLocation;
-use crate::ai::blocklist::block::view_impl::comments::address_comment_chips;
-use crate::ai::blocklist::block::{DetectedLinksState, RICH_CONTENT_LINK_FIRST_CHAR_POSITION_ID};
-use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
-use crate::cloud_object::model::persistence::CloudModel;
-
-use crate::settings_view::SettingsSection;
-use crate::terminal::block_list_element::BlockListMenuSource;
-use crate::terminal::grid_renderer::URL_COLOR;
-use crate::terminal::model::ObfuscateSecrets;
-use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
-use crate::terminal::view::TerminalAction;
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
-use crate::util::link_detection::DetectedLinkType;
-use crate::workspace::WorkspaceAction;
+use cognix_core::features::FeatureFlag;
+use cognix_core::semantic_selection::SemanticSelection;
 use cognix_core::ui::color::contrast::{
     foreground_color_with_minimum_contrast, MinimumAllowedContrast,
 };
 use cognix_core::ui::color::Rgb;
 use cognix_core::ui::theme::{CognixTheme, Fill};
-use cognixui::elements::{Highlight, HighlightedRange, Text};
+use cognixui::elements::{
+    Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Expanded,
+    Flex, FormattedTextElement, Highlight, HighlightedRange, Hoverable, MainAxisAlignment,
+    MainAxisSize, MouseStateHandle, ParentElement, Radius, SavePosition, SelectableArea, Text,
+};
 use cognixui::fonts::Properties;
 use cognixui::platform::Cursor;
 use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::components::UiComponent;
+use cognixui::{AppContext, Element, SingletonEntity, View, ViewContext};
+use common::get_highlight_ranges_for_find_matches;
 use itertools::Itertools;
+use pathfinder_color::ColorU;
+use settings::Setting as _;
+
+use super::secret_redaction::SecretRedactionState;
+use super::{
+    attachment_names, AIBlock, AIBlockAction, TextLocation,
+    DISPATCHED_REQUESTED_EDIT_KEYMAP_CONTEXT, HAS_PENDING_ACTION,
+    RICH_CONTENT_SECRET_FIRST_CHAR_POSITION_ID,
+};
+use crate::ai::agent::{AIAgentCitation, AIAgentInput};
+use crate::ai::blocklist::block::view_impl::comments::address_comment_chips;
+use crate::ai::blocklist::block::view_impl::header::{
+    render_overflow_menu_button, OVERFLOW_BUTTON_SIZE,
+};
+use crate::ai::blocklist::block::{DetectedLinksState, RICH_CONTENT_LINK_FIRST_CHAR_POSITION_ID};
+use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
+use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
+use crate::ai::blocklist::model::AIBlockModelHelper;
+use crate::appearance::Appearance;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::settings::{AISettings, InputModeSettings, InputSettings};
+use crate::settings_view::SettingsSection;
+use crate::terminal::block_list_element::BlockListMenuSource;
+use crate::terminal::grid_renderer::URL_COLOR;
+use crate::terminal::model::blocks::{BlockHeightItem, RemovableBlocklistItem, RichContentItem};
+use crate::terminal::model::rich_content::RichContentType;
+use crate::terminal::model::ObfuscateSecrets;
+use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
+use crate::terminal::view::TerminalAction;
+use crate::terminal::TerminalView;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
+use crate::util::link_detection::DetectedLinkType;
+use crate::util::truncation::truncate_from_end;
+use crate::workspace::WorkspaceAction;
 
 /// Helper function to create gray strikethrough highlight for secrets
 fn create_secret_gray_highlight() -> Highlight {

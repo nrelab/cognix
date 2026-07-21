@@ -8,8 +8,10 @@ use cognixui::ui_components::components::{Coords, UiComponentStyles};
 use cognixui::ui_components::segmented_control::{
     LabelConfig, RenderableOptionConfig, SegmentedControl, SegmentedControlEvent,
 };
-use cognixui::SingletonEntity as _;
-use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
+use cognixui::{
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DisplayMode {

@@ -1,15 +1,17 @@
+use std::sync::Arc;
+
 use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
+use cognixui::elements::{
+    Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    DropShadow, Empty, Expanded, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
+    MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement as _, ParentOffsetBounds,
+    Percentage, PositionedElementAnchor, PositionedElementOffsetBounds, Radius, Rect, SavePosition,
+    Stack, Text, DEFAULT_UI_LINE_HEIGHT_RATIO,
+};
+use cognixui::platform::Cursor;
+use cognixui::text_layout::ClipConfig;
+use cognixui::ui_components::components::UiComponent;
 use cognixui::{
-    elements::{
-        Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius,
-        CrossAxisAlignment, DropShadow, Empty, Expanded, Flex, Hoverable, MainAxisAlignment,
-        MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement as _,
-        ParentOffsetBounds, Percentage, PositionedElementAnchor, PositionedElementOffsetBounds,
-        Radius, Rect, SavePosition, Stack, Text, DEFAULT_UI_LINE_HEIGHT_RATIO,
-    },
-    platform::Cursor,
-    text_layout::ClipConfig,
-    ui_components::components::UiComponent,
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity as _, TypedActionView,
     View, ViewContext, ViewHandle,
 };
@@ -18,52 +20,44 @@ use instant::{Duration, Instant};
 use parking_lot::FairMutex;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use std::sync::Arc;
 
 const SIDECAR_HORIZONTAL_GAP: f32 = 8.;
 const SIDECAR_POSITION_ID: &str = "model_sidecar_panel";
 
-use crate::{
-    ai::{
-        blocklist::{
-            prompt::PromptIconButtonTheme, BlocklistAIController, BlocklistAIControllerEvent,
-            BlocklistAIInputEvent, BlocklistAIInputModel,
-        },
-        execution_profiles::{
-            model_menu_items::{available_model_menu_items, has_reasoning_variants, is_auto},
-            profiles::{AIExecutionProfilesModel, AIExecutionProfilesModelEvent, ClientProfileId},
-        },
-        llms::{
-            dedupe_model_display_names, is_using_api_key_for_provider, LLMId, LLMInfo,
-            LLMPreferences, LLMPreferencesEvent, LLMSpec,
-        },
-    },
-    appearance::Appearance,
-    cloud_object::model::generic_string_model::StringModel,
-    context_chips::{
-        display_chip::{udi_font_size, udi_icon_size},
-        spacing,
-    },
-    menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields},
-    settings_view::SettingsSection,
-    terminal::view::ambient_agent::AmbientAgentViewModel,
-    terminal::{
-        input::{MenuPositioning, MenuPositioningProvider},
-        TerminalModel,
-    },
-    ui_components::icons::Icon,
-    view_components::{
-        action_button::{ActionButton, ActionButtonTheme, ButtonSize, SecondaryTheme},
-        FeaturePopup, NewFeaturePopupEvent, NewFeaturePopupLabel,
-    },
-    workspace::WorkspaceAction,
-};
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::color::{coloru_with_opacity, Opacity};
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill;
 
-use cognix_core::ui::theme::{color::internal_colors, Fill};
-use cognix_core::{
-    features::FeatureFlag,
-    ui::color::{coloru_with_opacity, Opacity},
+use crate::ai::blocklist::prompt::PromptIconButtonTheme;
+use crate::ai::blocklist::{
+    BlocklistAIController, BlocklistAIControllerEvent, BlocklistAIInputEvent, BlocklistAIInputModel,
 };
+use crate::ai::execution_profiles::model_menu_items::{
+    available_model_menu_items, has_reasoning_variants, is_auto,
+};
+use crate::ai::execution_profiles::profiles::{
+    AIExecutionProfilesModel, AIExecutionProfilesModelEvent, ClientProfileId,
+};
+use crate::ai::llms::{
+    dedupe_model_display_names, is_using_api_key_for_provider, LLMId, LLMInfo, LLMPreferences,
+    LLMPreferencesEvent, LLMSpec,
+};
+use crate::appearance::Appearance;
+use crate::cloud_object::model::generic_string_model::StringModel;
+use crate::context_chips::display_chip::{udi_font_size, udi_icon_size};
+use crate::context_chips::spacing;
+use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields};
+use crate::settings_view::SettingsSection;
+use crate::terminal::input::{MenuPositioning, MenuPositioningProvider};
+use crate::terminal::view::ambient_agent::AmbientAgentViewModel;
+use crate::terminal::TerminalModel;
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{
+    ActionButton, ActionButtonTheme, ButtonSize, SecondaryTheme,
+};
+use crate::view_components::{FeaturePopup, NewFeaturePopupEvent, NewFeaturePopupLabel};
+use crate::workspace::WorkspaceAction;
 
 const MENU_WIDTH: f32 = 280.;
 const NEW_MODEL_CHOICES_POPUP_DELAY: Duration = Duration::from_millis(500);

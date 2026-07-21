@@ -5,11 +5,10 @@ mod data_source;
 mod search_item;
 mod view;
 
-pub use data_source::SelectUserQuery;
-pub use view::{UserQueryMenuEvent, UserQueryMenuView};
-
 use cognixui::keymap::Keystroke;
 use cognixui::platform::OperatingSystem;
+pub use data_source::SelectUserQuery;
+pub use view::{UserQueryMenuEvent, UserQueryMenuView};
 
 use crate::terminal::input::inline_menu::{
     default_navigation_message_items, InlineMenuAction, InlineMenuMessageArgs, InlineMenuRowAction,

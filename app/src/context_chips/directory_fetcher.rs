@@ -1,13 +1,14 @@
 use std::cmp::Ordering;
 
-use crate::completer::SessionContext;
-use crate::ui_components::icons::Icon;
 use cognix_completer::completer::{EngineDirEntry, EngineFileType, PathCompletionContext};
 use cognix_util::file_type::is_binary_file;
-use cognixui::{r#async::SpawnedFutureHandle, AppContext, Entity, ModelContext};
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::{AppContext, Entity, ModelContext};
 use typed_path::TypedPathBuf;
 
 use super::display_menu::GenericMenuItem;
+use crate::completer::SessionContext;
+use crate::ui_components::icons::Icon;
 
 /// DirectoryFetcher model that caches directory state and provides an explicit refetch API
 pub struct DirectoryFetcher {

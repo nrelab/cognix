@@ -1,11 +1,14 @@
 use std::collections::BTreeSet;
 
-use crate::ai::agent_sdk::output::{self, TableFormat};
-use crate::ai::llms::LLMPreferences;
-use cognix_cli::{model::ModelCommand, GlobalOptions};
-use cognixui::{platform::TerminationMode, AppContext, ModelContext, SingletonEntity};
+use cognix_cli::model::ModelCommand;
+use cognix_cli::GlobalOptions;
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 use comfy_table::Cell;
 use serde::Serialize;
+
+use crate::ai::agent_sdk::output::{self, TableFormat};
+use crate::ai::llms::LLMPreferences;
 
 /// Handle model-related CLI commands.
 pub fn run(

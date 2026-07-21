@@ -1,11 +1,12 @@
 use std::fs;
 
-use cognix_editor::content::{
-    buffer::Buffer, selection_model::BufferSelectionModel, text::IndentBehavior,
-};
+use cognix_editor::content::buffer::Buffer;
+use cognix_editor::content::selection_model::BufferSelectionModel;
+use cognix_editor::content::text::IndentBehavior;
 use cognixui_core::{App, ModelHandle};
 use criterion::{Criterion, criterion_group, criterion_main};
-use rand::{SeedableRng, rngs::StdRng};
+use rand::SeedableRng;
+use rand::rngs::StdRng;
 
 const EDIT_SAMPLE_SIZE: usize = 10;
 const MAX_EDIT_REPLACEMENT_LENGTH: usize = 20;

@@ -1,44 +1,39 @@
-use crate::features::FeatureFlag;
-use async_channel::TryRecvError;
-use cognix_editor::render::{
-    element::RichTextAction,
-    model::{HitTestBlockType, Location, RenderEvent},
-};
-use cognix_util::user_input::UserInput;
 use std::sync::Arc;
-use string_offset::CharOffset;
 
+use async_channel::TryRecvError;
+use cognix_editor::render::element::RichTextAction;
+use cognix_editor::render::model::{HitTestBlockType, Location, RenderEvent};
+use cognix_util::user_input::UserInput;
 use cognixui::event::ModifiersState;
+use cognixui::platform::WindowStyle;
+use cognixui::presenter::ChildView;
 use cognixui::r#async::block_on;
 use cognixui::windowing::WindowManager;
 use cognixui::{
-    platform::WindowStyle, presenter::ChildView, App, Element, Entity, View, ViewHandle,
+    App, Element, Entity, SingletonEntity, TypedActionView, View, ViewHandle, WindowId,
 };
-use cognixui::{SingletonEntity, TypedActionView, WindowId};
+use string_offset::CharOffset;
 
 use super::{EditorViewAction, RichTextEditorConfig, RichTextEditorView};
 use crate::appearance::Appearance;
+use crate::auth::AuthStateProvider;
+use crate::cloud_object::model::persistence::CloudModel;
 use crate::editor::InteractionState;
+use crate::features::FeatureFlag;
 use crate::notebooks::editor::keys::NotebookKeybindings;
 use crate::notebooks::editor::link_editor::LinkEditorAction;
 use crate::notebooks::editor::model::NotebooksEditorModel;
 use crate::notebooks::editor::rich_text_styles;
 use crate::notebooks::link::{NotebookLinks, SessionSource};
+use crate::search::files::model::FileSearchModel;
 use crate::server::server_api::team::MockTeamClient;
 use crate::server::server_api::workspace::MockWorkspaceClient;
-
 use crate::settings::FontSettings;
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
-
-use crate::auth::AuthStateProvider;
 use crate::terminal::keys::TerminalKeybindings;
 use crate::test_util::settings::initialize_settings_for_tests;
 use crate::workspace::ActiveSession;
-use crate::UserWorkspaces;
-use crate::{
-    cloud_object::model::persistence::CloudModel, search::files::model::FileSearchModel,
-    GlobalResourceHandles, GlobalResourceHandlesProvider,
-};
+use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider, UserWorkspaces};
 
 /// Container for a [`RichTextEditorView`] in unit tests.
 struct TestView {

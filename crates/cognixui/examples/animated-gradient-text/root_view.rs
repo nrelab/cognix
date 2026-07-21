@@ -4,8 +4,9 @@ use cognixui::elements::shimmering_text::{
 };
 use cognixui::elements::{Align, ConstrainedBox, ParentElement, Rect, Stack};
 use cognixui::fonts::FamilyId;
-use cognixui::SingletonEntity as _;
-use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext};
+use cognixui::{
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+};
 
 pub struct RootView {
     text: String,

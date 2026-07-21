@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded,
     Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
@@ -10,13 +11,9 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::geometry::vector::Vector2F;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
-use cognixui::Element;
-use cognixui::EventContext;
+use cognixui::{Element, EventContext};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-
-use cognix_core::ui::theme::CognixTheme;
-use cognix_core::ui::theme::Fill;
 
 use crate::appearance::Appearance;
 use crate::tab_configs::session_config::SessionType;

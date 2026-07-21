@@ -2,28 +2,26 @@
 
 use std::fs;
 
-use cognix::integration_testing::terminal::assert_long_running_block_executing_for_single_terminal_in_tab;
+use cognix::cmd_or_ctrl_shift;
+use cognix::integration_testing::pane_group::assert_focused_pane_index;
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::terminal::util::ExpectedExitStatus;
+use cognix::integration_testing::terminal::{
+    assert_active_session_local_path,
+    assert_long_running_block_executing_for_single_terminal_in_tab, execute_command,
+    wait_until_bootstrapped_pane, wait_until_bootstrapped_single_pane_for_tab,
+};
 use cognix::integration_testing::view_getters::terminal_view;
 use cognix::integration_testing::workspace::{assert_tab_count, press_native_modal_button};
-use cognix::{
-    cmd_or_ctrl_shift,
-    integration_testing::{
-        pane_group::assert_focused_pane_index,
-        step::new_step_with_default_assertions,
-        terminal::{
-            assert_active_session_local_path, execute_command, util::ExpectedExitStatus,
-            wait_until_bootstrapped_pane, wait_until_bootstrapped_single_pane_for_tab,
-        },
-    },
-    settings::PaneSettings,
-    workspace::NEW_TAB_BUTTON_POSITION_ID,
-};
-use cognixui_core::{async_assert, integration::TestStep, SingletonEntity};
+use cognix::settings::PaneSettings;
+use cognix::workspace::NEW_TAB_BUTTON_POSITION_ID;
+use cognixui_core::integration::TestStep;
+use cognixui_core::{async_assert, SingletonEntity};
 use settings::Setting as _;
 
-use crate::{util::skip_if_powershell_core_2303, Builder};
-
 use super::new_builder;
+use crate::util::skip_if_powershell_core_2303;
+use crate::Builder;
 
 pub fn test_active_session_follows_focus() -> Builder {
     new_builder()

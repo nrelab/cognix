@@ -1,17 +1,19 @@
+use cognixui::elements::{
+    ChildView, Container, CrossAxisAlignment, Expanded, Flex, ParentElement, Text,
+};
+use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::{
-    elements::{ChildView, Container, CrossAxisAlignment, Expanded, Flex, ParentElement, Text},
-    fonts::{Properties, Style, Weight},
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
-use crate::{
-    ai::blocklist::block::view_impl::{
-        common::render_user_avatar, CONTENT_HORIZONTAL_PADDING, CONTENT_ITEM_VERTICAL_MARGIN,
-    },
-    appearance::Appearance,
-    ui_components::{blended_colors, icons::Icon},
-    view_components::action_button::{ActionButton, ButtonSize, NakedTheme},
+use crate::ai::blocklist::block::view_impl::common::render_user_avatar;
+use crate::ai::blocklist::block::view_impl::{
+    CONTENT_HORIZONTAL_PADDING, CONTENT_ITEM_VERTICAL_MARGIN,
 };
+use crate::appearance::Appearance;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme};
 
 /// Renders a pending user query block with dimmed text and a "Queued" badge.
 /// Displayed when a follow-up prompt is queued via `/fork-and-compact <prompt>`,

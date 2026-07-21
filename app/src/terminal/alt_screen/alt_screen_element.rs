@@ -1,3 +1,28 @@
+use std::ops::{Deref as _, Range};
+use std::sync::Arc;
+
+use cognix_core::features::FeatureFlag;
+use cognix_util::user_input::UserInput;
+use cognixui::elements::new_scrollable::{NewScrollableElement, ScrollableAxis};
+use cognixui::elements::{Axis, Fill, Point as UiPoint, ScrollData, ScrollableElement};
+use cognixui::event::{DispatchedEvent, InBoundsExt, KeyState, ModifiersState};
+use cognixui::fonts::Properties;
+use cognixui::geometry::rect::RectF;
+use cognixui::geometry::vector::Vector2F;
+use cognixui::platform::keyboard::KeyCode;
+use cognixui::text::SelectionType;
+use cognixui::units::{IntoLines, IntoPixels, Lines, Pixels};
+use cognixui::{
+    end_trace, record_trace_event, start_trace, AfterLayoutContext, AppContext, ClipBounds,
+    Element, EntityId, Event, EventContext, LayoutContext, ModelHandle, PaintContext,
+    SizeConstraint,
+};
+use num_traits::Float as _;
+use parking_lot::FairMutex;
+use pathfinder_geometry::vector::vec2f;
+use vec1::Vec1;
+
+use super::{should_intercept_mouse, should_intercept_scroll};
 use crate::appearance::Appearance;
 use crate::pane_group::SplitPaneState;
 use crate::settings::EnforceMinimumContrast;
@@ -22,34 +47,7 @@ use crate::terminal::shared_session::presence_manager::{
 use crate::terminal::view::{
     ActiveSessionState, TerminalAction, TerminalEditor, TerminalViewRenderContext,
 };
-use crate::terminal::{grid_renderer, SizeInfo};
-use crate::terminal::{heights_approx_eq, TerminalModel};
-use cognix_core::features::FeatureFlag;
-use cognix_util::user_input::UserInput;
-use cognixui::elements::new_scrollable::{NewScrollableElement, ScrollableAxis};
-use cognixui::event::{KeyState, ModifiersState};
-use cognixui::platform::keyboard::KeyCode;
-use cognixui::text::SelectionType;
-use num_traits::Float as _;
-use parking_lot::FairMutex;
-use pathfinder_geometry::vector::vec2f;
-use vec1::Vec1;
-
-use super::{should_intercept_mouse, should_intercept_scroll};
-use cognixui::elements::{Axis, Fill, Point as UiPoint, ScrollData, ScrollableElement};
-use cognixui::fonts::Properties;
-use cognixui::geometry::rect::RectF;
-use cognixui::geometry::vector::Vector2F;
-use cognixui::units::{IntoLines, IntoPixels, Lines, Pixels};
-use cognixui::{
-    end_trace,
-    event::{DispatchedEvent, InBoundsExt},
-    record_trace_event, start_trace, AfterLayoutContext, AppContext, Element, Event, EventContext,
-    LayoutContext, PaintContext, SizeConstraint,
-};
-use cognixui::{ClipBounds, EntityId, ModelHandle};
-use std::ops::{Deref as _, Range};
-use std::sync::Arc;
+use crate::terminal::{grid_renderer, heights_approx_eq, SizeInfo, TerminalModel};
 
 const CLI_SUBAGENT_HORIZONTAL_MARGIN: f32 = 8.;
 const CLI_SUBAGENT_VERTICAL_MARGIN: f32 = 8.;

@@ -4,7 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use cognixui_core::r#async::{executor, FutureExt as _};
+use cognix_core::SessionId;
+use cognixui_core::r#async::{executor, FutureExt as _, TransportStream};
 use dashmap::DashMap;
 use futures::channel::oneshot;
 use futures::io::{AsyncRead, AsyncWrite};
@@ -15,11 +16,7 @@ use crate::proto::{
     ReadFileContextRequest, ReadFileContextResponse, RunCommandRequest, RunCommandResponse,
     ServerMessage, SessionBootstrapped, WriteFile,
 };
-
 use crate::protocol::{self, ProtocolError, RequestId};
-
-use cognix_core::SessionId;
-use cognixui_core::r#async::TransportStream;
 
 /// Default request timeout (2 minutes).
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);

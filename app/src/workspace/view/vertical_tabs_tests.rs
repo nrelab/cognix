@@ -1,14 +1,9 @@
-use crate::context_chips::display_chip::GitLineChanges;
-use crate::pane_group::pane::IPaneType;
-use crate::pane_group::{PaneId, TerminalPaneId};
-use crate::safe_triangle::SafeTriangle;
-use crate::terminal::CLIAgent;
-use crate::workspace::tab_settings::VerticalTabsDisplayGranularity;
+use std::path::PathBuf;
+
 use cognixui::elements::PositionedElementOffsetBounds;
 use cognixui::EntityId;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
-use std::path::PathBuf;
 
 use super::{
     branch_label_display, coalesce_summary_branch_entries, code_detail_kind_label,
@@ -24,6 +19,12 @@ use super::{
     TerminalAgentText, TerminalPrimaryLineData, TerminalPrimaryLineFont, VerticalTabsDetailTarget,
     VerticalTabsDetailTargetKind, VerticalTabsSummaryBranchEntry, VerticalTabsSummaryData,
 };
+use crate::context_chips::display_chip::GitLineChanges;
+use crate::pane_group::pane::IPaneType;
+use crate::pane_group::{PaneId, TerminalPaneId};
+use crate::safe_triangle::SafeTriangle;
+use crate::terminal::CLIAgent;
+use crate::workspace::tab_settings::VerticalTabsDisplayGranularity;
 
 fn pane_id() -> PaneId {
     TerminalPaneId::dummy_terminal_pane_id().into()

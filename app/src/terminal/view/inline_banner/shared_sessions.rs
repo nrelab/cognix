@@ -1,13 +1,11 @@
 //! The rendering logic for shared session banners.
 use chrono::{DateTime, Datelike, Local};
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
-        ParentElement, Radius, Rect, Shrinkable, Text,
-    },
-    fonts::{Properties, Weight},
-    Element,
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
+    ParentElement, Radius, Rect, Shrinkable, Text,
 };
+use cognixui::fonts::{Properties, Weight};
+use cognixui::Element;
 
 use crate::appearance::Appearance;
 

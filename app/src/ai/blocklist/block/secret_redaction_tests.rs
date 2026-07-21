@@ -3,9 +3,8 @@ use cognixui::fonts::FamilyId;
 use regex::Regex;
 use serial_test::serial;
 
-use crate::terminal::model::secrets::{self, SecretLevel};
-
 use super::*;
+use crate::terminal::model::secrets::{self, SecretLevel};
 
 #[test]
 fn test_merge_no_ranges() {

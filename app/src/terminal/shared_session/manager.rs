@@ -1,16 +1,14 @@
 use std::collections::HashMap;
 
 use cognix_session::common::SessionId;
-use itertools::Itertools;
-
 use cognixui::{
     AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle, WeakViewHandle,
     WindowId,
 };
-
-use crate::terminal::TerminalView;
+use itertools::Itertools;
 
 use super::SharedSessionActionSource;
+use crate::terminal::TerminalView;
 
 struct SharedSessionState {
     session_id: SessionId,

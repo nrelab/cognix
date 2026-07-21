@@ -2,6 +2,33 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::Arc;
 
+use chrono::Utc;
+use cognix_core::features::FeatureFlag;
+use cognix_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
+use cognix_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
+use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
+use cognix_editor::render::model::viewport::SizeInfo;
+use cognix_editor::render::model::{BlockItem, RenderEvent};
+use cognix_editor::selection::{TextDirection, TextUnit};
+use cognixui::elements::ListIndentLevel;
+use cognixui::platform::WindowStyle;
+use cognixui::presenter::ChildView;
+use cognixui::r#async::{block_on, FutureId, Timer};
+use cognixui::text::word_boundaries::WordBoundariesPolicy;
+use cognixui::{
+    AddSingletonModel, App, AppContext, Element, Entity, ModelHandle, SingletonEntity,
+    TypedActionView, View, ViewHandle,
+};
+use futures::prelude::*;
+use itertools::Itertools;
+use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
+use markdown_parser::{
+    parse_markdown, CodeBlockText, FormattedText, FormattedTextFragment, FormattedTextLine,
+};
+use pathfinder_geometry::vector::Vector2F;
+use string_offset::CharOffset;
+use vec1::vec1;
+
 use super::super::rich_text_styles;
 use super::NotebooksEditorModel;
 use crate::appearance::Appearance;
@@ -25,33 +52,7 @@ use crate::test_util::settings::initialize_settings_for_tests;
 use crate::workflows::workflow::Workflow;
 use crate::workflows::{CloudWorkflow, CloudWorkflowModel, WorkflowId};
 use crate::workspace::ActiveSession;
-use crate::UserWorkspaces;
-use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider};
-use chrono::Utc;
-use cognix_core::features::FeatureFlag;
-use cognix_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
-use cognix_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
-use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
-use cognix_editor::render::model::viewport::SizeInfo;
-use cognix_editor::render::model::BlockItem;
-use cognix_editor::render::model::RenderEvent;
-use cognix_editor::selection::{TextDirection, TextUnit};
-use cognixui::elements::ListIndentLevel;
-use cognixui::platform::WindowStyle;
-use cognixui::presenter::ChildView;
-use cognixui::r#async::{block_on, FutureId};
-use cognixui::text::word_boundaries::WordBoundariesPolicy;
-use cognixui::{r#async::Timer, App, Entity, ModelHandle, SingletonEntity, TypedActionView};
-use cognixui::{AddSingletonModel, AppContext, Element, View, ViewHandle};
-use futures::prelude::*;
-use itertools::Itertools;
-use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
-use markdown_parser::{
-    parse_markdown, CodeBlockText, FormattedText, FormattedTextFragment, FormattedTextLine,
-};
-use pathfinder_geometry::vector::Vector2F;
-use string_offset::CharOffset;
-use vec1::vec1;
+use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider, UserWorkspaces};
 
 /// Container for a [`RichTextEditorView`] in unit tests.
 struct TestView {

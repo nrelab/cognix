@@ -3,21 +3,20 @@
 // `assert!` causes the app to crash before debug info can be exported. Use `integration_assert!` instead.
 #![deny(clippy::assertions_on_constants)]
 
-use super::llm_judge::{LLMJudge, LLMJudgeConfig};
-use crate::{
-    ai::agent::{
-        conversation::{AIConversation, AIConversationId, ConversationStatus},
-        todos::AIAgentTodoList,
-        AIAgentActionResultType, AIAgentActionType, AIAgentExchange, AIAgentInput,
-        AIAgentOutputMessageType, AIAgentOutputStatus, AIAgentTextSection, FileEdit,
-        FinishedAIAgentOutput, ReadFilesRequest, TodoOperation,
-    },
-    integration_testing::view_getters::terminal_view,
-    BlocklistAIHistoryModel,
-};
 use cognix_multi_agent_api as api;
-use cognixui::{integration::AssertionCallback, integration_assert, EntityId};
-use cognixui::{integration::AssertionOutcome, SingletonEntity};
+use cognixui::integration::{AssertionCallback, AssertionOutcome};
+use cognixui::{integration_assert, EntityId, SingletonEntity};
+
+use super::llm_judge::{LLMJudge, LLMJudgeConfig};
+use crate::ai::agent::conversation::{AIConversation, AIConversationId, ConversationStatus};
+use crate::ai::agent::todos::AIAgentTodoList;
+use crate::ai::agent::{
+    AIAgentActionResultType, AIAgentActionType, AIAgentExchange, AIAgentInput,
+    AIAgentOutputMessageType, AIAgentOutputStatus, AIAgentTextSection, FileEdit,
+    FinishedAIAgentOutput, ReadFilesRequest, TodoOperation,
+};
+use crate::integration_testing::view_getters::terminal_view;
+use crate::BlocklistAIHistoryModel;
 
 type TextAssertion = Box<dyn Fn(&str) -> bool + 'static>;
 type ActionAssertion = Box<dyn Fn(&AIAgentActionType) -> bool + 'static>;

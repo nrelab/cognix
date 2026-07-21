@@ -1,7 +1,6 @@
-use crate::code::local_code_editor::LocalCodeEditorView;
-use crate::code_review::code_review_view::CodeReviewView;
-use crate::code_review::telemetry_event::CodeReviewTelemetryEvent;
-use crate::view_components::find::{FindDirection, FindEvent, FindModel};
+use std::collections::HashMap;
+use std::ops::Range;
+
 #[cfg(not(target_family = "wasm"))]
 use cognix_core::channel::ChannelState;
 use cognix_core::send_telemetry_from_ctx;
@@ -10,13 +9,14 @@ use cognix_editor::content::find::SearchConfig;
 #[cfg(not(target_family = "wasm"))]
 use cognix_editor::search::Searcher;
 use cognix_editor::search::{RestorableSearchResults, SelectedResult};
-use cognixui::WeakViewHandle;
-use cognixui::{
-    r#async::SpawnedFutureHandle, AppContext, Entity, EntityId, ModelContext, ViewHandle,
-};
-use std::collections::HashMap;
-use std::ops::Range;
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::{AppContext, Entity, EntityId, ModelContext, ViewHandle, WeakViewHandle};
 use string_offset::CharOffset;
+
+use crate::code::local_code_editor::LocalCodeEditorView;
+use crate::code_review::code_review_view::CodeReviewView;
+use crate::code_review::telemetry_event::CodeReviewTelemetryEvent;
+use crate::view_components::find::{FindDirection, FindEvent, FindModel};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SearchMatch {

@@ -1,9 +1,6 @@
-use cognixui::{
-    async_assert_eq,
-    integration::{AssertionCallback, AssertionOutcome, StepData},
-    windowing::WindowManager,
-    SingletonEntity,
-};
+use cognixui::integration::{AssertionCallback, AssertionOutcome, StepData};
+use cognixui::windowing::WindowManager;
+use cognixui::{async_assert_eq, SingletonEntity};
 
 /// Saves the active window id with the given step data key.
 pub fn save_active_window_id<K>(window_key: K) -> AssertionCallback

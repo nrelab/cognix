@@ -1,10 +1,10 @@
+use cognixui::elements::{Align, ConstrainedBox, ParentElement, Rect, Stack, Text};
 use cognixui::fonts::FamilyId;
-use cognixui::SingletonEntity as _;
+use cognixui::keymap::FixedBinding;
+use cognixui::presenter::ChildView;
 use cognixui::{
-    elements::{Align, ConstrainedBox, ParentElement, Rect, Stack, Text},
-    keymap::FixedBinding,
-    presenter::ChildView,
-    AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle,
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+    ViewHandle,
 };
 use pathfinder_color::ColorU;
 

@@ -4,13 +4,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use pathfinder_geometry::vector::vec2f;
-
-use cognix_core::ui::theme::color::internal_colors;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
-
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::features::FeatureFlag;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::CognixTheme;
 use cognixui::elements::{
     Align, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
@@ -18,58 +14,50 @@ use cognixui::elements::{
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Rect, Shrinkable,
     Stack, Text,
 };
+use cognixui::fonts::Weight;
 use cognixui::keymap::ContextPredicate;
 use cognixui::platform::Cursor;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use cognixui::ui_components::{
-    components::{Coords, UiComponent, UiComponentStyles},
-    switch::{SwitchStateHandle, TooltipConfig},
-};
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::switch::{SwitchStateHandle, TooltipConfig};
 use cognixui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView,
     UpdateModel, View, ViewContext, ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 use regex::Regex;
 use settings::Setting as _;
 
-use crate::settings::{CustomSecretRegex, RegexDisplayInfo};
+use super::privacy::{AddRegexModal, AddRegexModalEvent};
+use super::settings_page::{
+    render_body_item, render_sub_header, LocalOnlyIconState, MatchData, PageType, SettingsPageMeta,
+    SettingsPageViewHandle, SettingsWidget, ToggleState, HEADER_PADDING, PAGE_PADDING,
+    TOGGLE_BUTTON_RIGHT_PADDING,
+};
+use super::{flags, SettingsAction, SettingsSection, ToggleSettingActionPair};
+use crate::appearance::Appearance;
+use crate::auth::auth_manager::AuthManager;
+use crate::channel::ChannelState;
+use crate::modal::{Modal, ModalEvent, ModalViewState};
+use crate::server::telemetry::TelemetryEvent;
+use crate::settings::{AISettings, CustomSecretRegex, PrivacySettings, RegexDisplayInfo};
 use crate::settings_view::privacy::AddRegexModalViewState;
 use crate::settings_view::render_body_item_label;
 use crate::settings_view::settings_page::CONTENT_FONT_SIZE;
 use crate::terminal::safe_mode_settings::{
-    get_effective_secret_display_mode, SecretDisplayMode, SecretDisplayModeSetting,
+    get_effective_secret_display_mode, SafeModeEnabled, SafeModeSettings, SecretDisplayMode,
+    SecretDisplayModeSetting,
 };
 use crate::ui_components::buttons::icon_button;
+use crate::ui_components::icons::Icon;
+use crate::util::links::PRIVACY_POLICY_URL;
 use crate::view_components::{Dropdown, DropdownItem};
-use crate::{
-    appearance::Appearance,
-    auth::auth_manager::AuthManager,
-    channel::ChannelState,
-    report_if_error, send_telemetry_from_ctx,
-    server::telemetry::TelemetryEvent,
-    settings::{AISettings, PrivacySettings},
-    terminal::safe_mode_settings::{SafeModeEnabled, SafeModeSettings},
-    ui_components::icons::Icon,
-    util::links::PRIVACY_POLICY_URL,
-    workspaces::{
-        user_workspaces::UserWorkspaces,
-        workspace::{AdminEnablementSetting, CustomerType, UgcCollectionEnablementSetting},
-    },
+use crate::workspaces::user_workspaces::UserWorkspaces;
+use crate::workspaces::workspace::{
+    AdminEnablementSetting, CustomerType, UgcCollectionEnablementSetting,
 };
-
-use super::{
-    flags,
-    privacy::{AddRegexModal, AddRegexModalEvent},
-    settings_page::{
-        render_body_item, render_sub_header, SettingsPageMeta, SettingsPageViewHandle, ToggleState,
-        HEADER_PADDING, TOGGLE_BUTTON_RIGHT_PADDING,
-    },
-    settings_page::{LocalOnlyIconState, MatchData, PageType, SettingsWidget, PAGE_PADDING},
-    SettingsAction, SettingsSection, ToggleSettingActionPair,
-};
-
-use crate::modal::{Modal, ModalEvent, ModalViewState};
-use cognixui::fonts::Weight;
+use crate::{report_if_error, send_telemetry_from_ctx};
 
 const FONT_SIZE: f32 = 12.;
 

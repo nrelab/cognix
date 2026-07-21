@@ -1,8 +1,7 @@
 use crate::anyhow;
-
-use crate::cloud_object::model::actions::ObjectActionHistory;
-use crate::cloud_object::model::actions::ObjectActionType;
-use crate::cloud_object::model::actions::{ObjectAction, ObjectActionSubtype};
+use crate::cloud_object::model::actions::{
+    ObjectAction, ObjectActionHistory, ObjectActionSubtype, ObjectActionType,
+};
 use crate::cloud_object::{GenericStringObjectUniqueKey, UniquePer};
 use crate::server::ids::{HashedSqliteId, ObjectUid, ServerId, SyncId};
 

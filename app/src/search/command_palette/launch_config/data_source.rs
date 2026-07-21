@@ -1,13 +1,15 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use fuzzy_match::match_indices_case_insensitive;
+
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::search::command_palette::launch_config::search_item::SearchItem;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::data_source::{DataSourceSearchError, Query, QueryResult};
 use crate::search::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use crate::user_config::{CognixConfig, CognixConfigUpdateEvent};
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
-use fuzzy_match::match_indices_case_insensitive;
-use std::collections::HashMap;
-use std::sync::Arc;
 
 /// Datasource that searches against `LaunchConfig`s.
 pub struct DataSource {
@@ -121,17 +123,19 @@ impl LaunchConfigSearcher for FuzzyLaunchConfigSearcher {
 
 #[cfg(not(target_family = "wasm"))]
 mod full_text_searcher {
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    use cognixui::r#async::executor::Background;
+    use cognixui::{AppContext, SingletonEntity};
+    use fuzzy_match::FuzzyMatchResult;
+
     use crate::define_search_schema;
     use crate::launch_configs::launch_config::LaunchConfig;
     use crate::search::command_palette::launch_config::data_source::LaunchConfigSearcher;
     use crate::search::command_palette::launch_config::search_item::SearchItem;
     use crate::search::searcher::{AsyncSearcher, DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR};
     use crate::user_config::CognixConfig;
-    use cognixui::r#async::executor::Background;
-    use cognixui::{AppContext, SingletonEntity};
-    use fuzzy_match::FuzzyMatchResult;
-    use std::collections::HashMap;
-    use std::sync::Arc;
 
     // The name of the launch configs are duplicated to ensure that the searcher
     // hashes the name to uniquely identify the launch config.

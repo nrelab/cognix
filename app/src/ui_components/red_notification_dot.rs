@@ -1,14 +1,13 @@
-use crate::appearance::Appearance;
 use cognix_core::ui::theme::AnsiColorIdentifier;
-use cognixui::{
-    elements::{
-        ChildAnchor, ConstrainedBox, Container, CornerRadius, Empty, Fill, OffsetPositioning,
-        ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, Stack,
-    },
-    ui_components::components::UiComponentStyles,
-    Element,
+use cognixui::elements::{
+    ChildAnchor, ConstrainedBox, Container, CornerRadius, Empty, Fill, OffsetPositioning,
+    ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, Stack,
 };
+use cognixui::ui_components::components::UiComponentStyles;
+use cognixui::Element;
 use pathfinder_geometry::vector::vec2f;
+
+use crate::appearance::Appearance;
 
 pub struct RedNotificationDot {}
 

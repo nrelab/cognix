@@ -1,4 +1,16 @@
-use super::{EditorAction, EditorView, VoiceTranscriptionOptions};
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognixui::elements::{Container, CornerRadius, Icon, Radius};
+use cognixui::platform::Cursor;
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::ui_components::button::ButtonTooltipPosition;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::{elements, AppContext, Element, SingletonEntity, ViewContext, ViewHandle};
+use settings::Setting as _;
+use voice_input::{StartListeningError, VoiceInput, VoiceSessionResult};
+
+use super::{EditorAction, EditorView, VoiceTranscriber, VoiceTranscriptionOptions};
 use crate::ai::blocklist::InputType;
 use crate::appearance::Appearance;
 use crate::editor::EditorElement;
@@ -11,21 +23,6 @@ use crate::ui_components::icons;
 use crate::view_components::{FeaturePopup, NewFeaturePopupLabel};
 use crate::workspace::ToastStack;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::AnsiColorIdentifier;
-use cognixui::elements;
-use cognixui::elements::{Container, CornerRadius, Icon, Radius};
-use cognixui::platform::Cursor;
-use cognixui::r#async::SpawnedFutureHandle;
-use cognixui::ui_components::button::ButtonTooltipPosition;
-use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::ViewHandle;
-use cognixui::{AppContext, Element, SingletonEntity, ViewContext};
-use settings::Setting as _;
-use voice_input::{StartListeningError, VoiceInput, VoiceSessionResult};
-
-use super::VoiceTranscriber;
 
 const MICROPHONE_ACCESS_ERROR_ID: &str = "MICROPHONE_ACCESS_ERROR";
 const NUM_TIMES_TO_SHOW_VOICE_NEW_FEATURE_POPUP: usize = 4;

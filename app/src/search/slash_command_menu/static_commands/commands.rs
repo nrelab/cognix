@@ -1,12 +1,13 @@
-use std::{collections::HashMap, sync::LazyLock};
+use std::collections::HashMap;
+use std::sync::LazyLock;
 
 use cognix_core::features::FeatureFlag;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::search::slash_command_menu::{static_commands::Argument, StaticCommand};
-
 use super::Availability;
+use crate::search::slash_command_menu::static_commands::Argument;
+use crate::search::slash_command_menu::StaticCommand;
 
 pub static AGENT: LazyLock<StaticCommand> = LazyLock::new(|| StaticCommand {
     name: "/agent",

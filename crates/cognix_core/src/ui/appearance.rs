@@ -1,9 +1,8 @@
-use cognixui_core::{
-    fonts::{FamilyId, Weight},
-    Entity, ModelContext, SingletonEntity,
-};
+use cognixui_core::fonts::{FamilyId, Weight};
+use cognixui_core::{Entity, ModelContext, SingletonEntity};
 
-use super::{builder::UiBuilder, theme::CognixTheme};
+use super::builder::UiBuilder;
+use super::theme::CognixTheme;
 
 /// The standard font size to use for headers (e.g.: in dialogs).
 const HEADER_FONT_SIZE: f32 = 18.;

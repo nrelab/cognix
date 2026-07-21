@@ -1,7 +1,5 @@
-use cognixui::{
-    windowing::{StateEvent, WindowManager},
-    Entity, ModelContext, SingletonEntity,
-};
+use cognixui::windowing::{StateEvent, WindowManager};
+use cognixui::{Entity, ModelContext, SingletonEntity};
 
 #[cfg(target_os = "macos")]
 mod mac;

@@ -1,7 +1,8 @@
-use super::{Menu, MenuAction, MenuItem, MenuItemFields, SelectAction, SubMenu};
-
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{platform::WindowStyle, App, TypedActionView};
+use cognixui::platform::WindowStyle;
+use cognixui::{App, TypedActionView};
+
+use super::{Menu, MenuAction, MenuItem, MenuItemFields, SelectAction, SubMenu};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum TestAction {

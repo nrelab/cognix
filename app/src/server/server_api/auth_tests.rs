@@ -1,5 +1,6 @@
-use crate::auth::credentials::{FirebaseToken, RefreshToken};
 use anyhow::Result;
+
+use crate::auth::credentials::{FirebaseToken, RefreshToken};
 
 #[test]
 fn test_firebase_token_urls() -> Result<()> {

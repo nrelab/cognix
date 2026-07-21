@@ -1,4 +1,5 @@
-use cognix_cli::{mcp::MCPCommand, GlobalOptions};
+use cognix_cli::mcp::MCPCommand;
+use cognix_cli::GlobalOptions;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
 use comfy_table::Cell;
 use serde::Serialize;

@@ -1,23 +1,17 @@
 use std::borrow::Cow;
 
-use cognixui::{
-    elements::{
-        Align, Border, ConstrainedBox, Container, CornerRadius, Flex, ParentElement, Shrinkable,
-    },
-    ui_components::{
-        components::{UiComponent, UiComponentStyles},
-        text::Span,
-    },
-    AppContext, Element, SingletonEntity as _,
+use cognixui::elements::{
+    Align, Border, ConstrainedBox, Container, CornerRadius, Flex, ParentElement, Shrinkable,
 };
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::ui_components::text::Span;
+use cognixui::{AppContext, Element, SingletonEntity as _};
 use pathfinder_color::ColorU;
 
-use crate::{
-    appearance::Appearance,
-    modal::MODAL_CORNER_RADIUS,
-    root_view::unthemed_window_border,
-    themes::theme::{Blend, Fill},
-};
+use crate::appearance::Appearance;
+use crate::modal::MODAL_CORNER_RADIUS;
+use crate::root_view::unthemed_window_border;
+use crate::themes::theme::{Blend, Fill};
 
 /// A full-window login error.
 ///

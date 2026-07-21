@@ -1,7 +1,9 @@
-use crate::terminal::model::session::Session;
+use std::sync::Arc;
+
 use cognix_completer::parsers::simple::all_parsed_commands;
 use smol_str::SmolStr;
-use std::sync::Arc;
+
+use crate::terminal::model::session::Session;
 
 /// Contains information about an aliased command.
 #[derive(Clone, Debug, Eq, PartialEq)]

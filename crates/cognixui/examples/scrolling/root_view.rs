@@ -1,12 +1,9 @@
-use cognixui::elements::ClippedScrollStateHandle;
-use cognixui::elements::ClippedScrollable;
-
-use cognixui::{
-    elements::{ConstrainedBox, Container, Flex, ParentElement, Rect, ScrollbarWidth, Stack},
-    AppContext, Element, Entity, TypedActionView, View, ViewContext,
-};
-
 use cognixui::color::ColorU;
+use cognixui::elements::{
+    ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, Flex, ParentElement,
+    Rect, ScrollbarWidth, Stack,
+};
+use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext};
 
 #[derive(Default)]
 pub struct RootView {

@@ -1,5 +1,7 @@
+use cognixui::clipboard::ClipboardContent;
+use cognixui::integration::TestStep;
+
 use super::assert_clipboard_contains_string;
-use cognixui::{clipboard::ClipboardContent, integration::TestStep};
 
 pub fn write_to_clipboard(text: String) -> TestStep {
     let expected = text.clone();

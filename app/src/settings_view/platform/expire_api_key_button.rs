@@ -1,11 +1,12 @@
-use crate::server::{ids::ApiKeyUid, server_api::auth::AuthClient};
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::MouseStateHandle, ui_components::components::UiComponent, AppContext, Element,
-    Entity, SingletonEntity, TypedActionView, View, ViewContext,
-};
+use cognixui::elements::MouseStateHandle;
+use cognixui::ui_components::components::UiComponent;
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
-use crate::ui_components::{buttons::icon_button, icons::Icon};
+use crate::server::ids::ApiKeyUid;
+use crate::server::server_api::auth::AuthClient;
+use crate::ui_components::buttons::icon_button;
+use crate::ui_components::icons::Icon;
 
 #[derive(PartialEq, Eq)]
 enum RequestState {

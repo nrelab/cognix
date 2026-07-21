@@ -11,10 +11,9 @@ mod registry;
 
 use std::cmp::Ordering;
 
+use cognix_js::TypedJsFunctionRef;
 pub use lookup::*;
 pub use registry::*;
-
-use cognix_js::TypedJsFunctionRef;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

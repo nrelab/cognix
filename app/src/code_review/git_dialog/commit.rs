@@ -5,35 +5,28 @@
 use std::path::Path;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::{
-        ChildView, ClippedScrollStateHandle, Container, CornerRadius, CrossAxisAlignment, Element,
-        Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
-    },
-    ui_components::{
-        components::{UiComponent, UiComponentStyles},
-        switch::SwitchStateHandle,
-    },
-    AppContext, SingletonEntity, ViewContext, ViewHandle,
+use cognixui::elements::{
+    ChildView, ClippedScrollStateHandle, Container, CornerRadius, CrossAxisAlignment, Element,
+    Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
 };
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::ui_components::switch::SwitchStateHandle;
+use cognixui::{AppContext, SingletonEntity, ViewContext, ViewHandle};
 
-use crate::{
-    ai::generate_code_review_content::api::{GenerateCodeReviewContentRequest, OutputType},
-    code_review::git_dialog::{
-        interactive_path_future,
-        pr::{create_pr_with_ai_content, show_pr_created_toast},
-        render_branch_section, render_file_changes_box, should_send_git_ops_ai_request, show_toast,
-        user_facing_git_error, GitDialog, GitDialogAction, GitDialogEvent, GitDialogMode,
-    },
-    editor::{
-        EditorOptions, EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys,
-        TextOptions,
-    },
-    server::server_api::ServerApiProvider,
-    ui_components::icons::Icon,
-    util::git::{FileChangeEntry, PrInfo},
-    view_components::action_button::{ActionButton, ButtonSize, SecondaryTheme},
+use crate::ai::generate_code_review_content::api::{GenerateCodeReviewContentRequest, OutputType};
+use crate::code_review::git_dialog::pr::{create_pr_with_ai_content, show_pr_created_toast};
+use crate::code_review::git_dialog::{
+    interactive_path_future, render_branch_section, render_file_changes_box,
+    should_send_git_ops_ai_request, show_toast, user_facing_git_error, GitDialog, GitDialogAction,
+    GitDialogEvent, GitDialogMode,
 };
+use crate::editor::{
+    EditorOptions, EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, TextOptions,
+};
+use crate::server::server_api::ServerApiProvider;
+use crate::ui_components::icons::Icon;
+use crate::util::git::{FileChangeEntry, PrInfo};
+use crate::view_components::action_button::{ActionButton, ButtonSize, SecondaryTheme};
 
 /// What should happen after a successful commit.
 #[allow(clippy::enum_variant_names)] // `Commit` prefix is intentional: describes the always-present first stage.

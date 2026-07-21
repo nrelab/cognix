@@ -1,35 +1,25 @@
 mod queries;
-use languages::Language;
-pub use queries::highlight_query::{ColorMap, TextSlice};
-
-use std::{
-    cell::{Ref, RefCell},
-    collections::{HashMap, HashSet},
-    sync::Arc,
-};
-
-use parking_lot::Mutex;
+use std::cell::{Ref, RefCell};
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use arborium::tree_sitter::{InputEdit, Parser, Tree};
-use cognixui_core::{color::ColorU, AppContext, Entity, ModelContext, WeakModelHandle};
+use cognix_editor::content::buffer::{Buffer, BufferSnapshot};
+use cognix_editor::content::edit::PreciseDelta;
+use cognix_editor::content::text::IndentUnit;
+use cognix_editor::content::version::BufferVersion;
+use cognix_editor::decoration::DecorationLayer;
+use cognixui_core::color::ColorU;
+use cognixui_core::text::point::Point;
+use cognixui_core::{AppContext, Entity, ModelContext, WeakModelHandle};
 use futures::stream::AbortHandle;
-use queries::{
-    highlight_query::HighlightQuery,
-    indent_query::{indentation_delta, IndentDelta},
-};
+use languages::Language;
+use parking_lot::Mutex;
+use queries::highlight_query::HighlightQuery;
+pub use queries::highlight_query::{ColorMap, TextSlice};
+use queries::indent_query::{indentation_delta, IndentDelta};
 use rangemap::{RangeMap, RangeSet};
 use string_offset::{ByteOffset, CharOffset};
-
-use cognix_editor::{
-    content::{
-        buffer::{Buffer, BufferSnapshot},
-        edit::PreciseDelta,
-        text::IndentUnit,
-        version::BufferVersion,
-    },
-    decoration::DecorationLayer,
-};
-use cognixui_core::text::point::Point;
 
 const MAX_SYNTAX_TREES: usize = 3;
 

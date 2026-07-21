@@ -1,11 +1,3 @@
-use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
-use crate::ai::conversation_status_ui::{render_status_element, STATUS_ELEMENT_PADDING};
-use crate::appearance::Appearance;
-use crate::search::{ItemHighlightState, SearchItem};
-use crate::terminal::history::LinkedWorkflowData;
-use crate::terminal::input::inline_history::data_source::AcceptHistoryItem;
-use crate::terminal::input::inline_menu::styles as inline_styles;
-use crate::util::time_format::format_approx_duration_from_now_utc;
 use chrono::{DateTime, Local};
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
@@ -18,6 +10,15 @@ use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, SingletonEntity};
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
+
+use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
+use crate::ai::conversation_status_ui::{render_status_element, STATUS_ELEMENT_PADDING};
+use crate::appearance::Appearance;
+use crate::search::{ItemHighlightState, SearchItem};
+use crate::terminal::history::LinkedWorkflowData;
+use crate::terminal::input::inline_history::data_source::AcceptHistoryItem;
+use crate::terminal::input::inline_menu::styles as inline_styles;
+use crate::util::time_format::format_approx_duration_from_now_utc;
 
 #[derive(Debug, Clone)]
 pub struct InlineHistoryItem {

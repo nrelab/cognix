@@ -1,36 +1,31 @@
-use std::{
-    fs,
-    io::{self, IsTerminal as _, Read},
-};
+use std::fs;
+use std::io::{self, IsTerminal as _, Read};
 
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
-use cognix_cli::{
-    agent::OutputFormat,
-    scope::ObjectScope,
-    secret::{
-        AnthropicMethod, CreateProvider, CreateSecretArgs, DeleteSecretArgs, ListSecretsArgs,
-        SecretCommand, SecretType, UpdateSecretArgs, ValueArgs,
-    },
-    GlobalOptions,
+use cognix_cli::agent::OutputFormat;
+use cognix_cli::scope::ObjectScope;
+use cognix_cli::secret::{
+    AnthropicMethod, CreateProvider, CreateSecretArgs, DeleteSecretArgs, ListSecretsArgs,
+    SecretCommand, SecretType, UpdateSecretArgs, ValueArgs,
 };
+use cognix_cli::GlobalOptions;
 use cognix_core::features::FeatureFlag;
-use cognix_graphql::{
-    managed_secrets::{ManagedSecret, ManagedSecretType},
-    object::SpaceType,
-};
-use cognix_managed_secrets::{client::SecretOwner, ManagedSecretManager, ManagedSecretValue};
-use cognixui::{platform::TerminationMode, AppContext, SingletonEntity as _};
+use cognix_graphql::managed_secrets::{ManagedSecret, ManagedSecretType};
+use cognix_graphql::object::SpaceType;
+use cognix_managed_secrets::client::SecretOwner;
+use cognix_managed_secrets::{ManagedSecretManager, ManagedSecretValue};
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, SingletonEntity as _};
 use comfy_table::Cell;
 use inquire::{Confirm, InquireError, Password};
 use serde::Serialize;
 
-use crate::{
-    auth::UserUid, cloud_object::Owner, server::ids::ServerId,
-    util::time_format::format_approx_duration_from_now_utc,
-};
-
 use super::output::{self, TableFormat};
+use crate::auth::UserUid;
+use crate::cloud_object::Owner;
+use crate::server::ids::ServerId;
+use crate::util::time_format::format_approx_duration_from_now_utc;
 
 #[derive(Serialize)]
 struct SecretInfo {

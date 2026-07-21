@@ -1,16 +1,13 @@
 use std::path::PathBuf;
 
-use cognixui::{
-    elements::ChildView, ui_components::components::UiComponentStyles, AppContext, Element, Entity,
-    TypedActionView, View, ViewContext, ViewHandle,
-};
+use cognixui::elements::ChildView;
+use cognixui::ui_components::components::UiComponentStyles;
+use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
 
-use crate::{
-    code_review::diff_state::DiffStateModel,
-    tab_configs::PickerStyle,
-    util::git::detect_current_branch,
-    view_components::{DropdownItem, FilterableDropdown},
-};
+use crate::code_review::diff_state::DiffStateModel;
+use crate::tab_configs::PickerStyle;
+use crate::util::git::detect_current_branch;
+use crate::view_components::{DropdownItem, FilterableDropdown};
 
 const DEFAULT_DROPDOWN_WIDTH: f32 = 380.;
 /// Placeholder text shown in the dropdown top bar while branches are loading.

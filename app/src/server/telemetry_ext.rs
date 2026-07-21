@@ -1,18 +1,16 @@
+use chrono::{DateTime, Utc};
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::execution_mode;
+use cognixui::telemetry::EventPayload;
+use serde_json::{json, Value};
+
 use super::telemetry::rudder_message::{
     BatchMessage as RudderBatchMessage, BatchMessageItem as RudderBatchMessageItem,
     Identify as RudderIdentify, Track as RudderTrack,
 };
 use super::telemetry::secret_redaction::redact_secrets_in_value;
-use crate::auth::UserUid;
-use chrono::{DateTime, Utc};
-use cognix_core::{
-    channel::{Channel, ChannelState},
-    execution_mode,
-};
-use cognixui::telemetry::EventPayload;
-use serde_json::{json, Value};
-
 use super::telemetry::telemetry_context;
+use crate::auth::UserUid;
 
 pub trait TelemetryExt {
     fn to_rudder_batch_message(self) -> RudderBatchMessage;

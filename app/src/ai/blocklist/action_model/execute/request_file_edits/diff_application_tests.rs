@@ -7,11 +7,10 @@ use cognixui::App;
 use tempfile::NamedTempFile;
 use vec1::vec1;
 
+use super::*;
 use crate::ai::agent::{AIIdentifiers, FileEdit};
 use crate::ai::blocklist::SessionContext;
 use crate::auth::auth_state::AuthState;
-
-use super::*;
 
 fn update_deltas(diff: &AIRequestedCodeDiff) -> &[DiffDelta] {
     match &diff.diff_type {

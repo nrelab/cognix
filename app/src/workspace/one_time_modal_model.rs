@@ -1,3 +1,7 @@
+use cognix_core::features::FeatureFlag;
+use cognixui::{Entity, ModelContext, SingletonEntity, WindowId};
+use settings::Setting as _;
+
 use super::hoa_onboarding;
 use crate::auth::auth_manager::AuthManagerEvent;
 use crate::auth::AuthManager;
@@ -7,9 +11,6 @@ use crate::settings::cloud_preferences_syncer::{
 };
 use crate::settings::{AISettings, CodeSettings};
 use crate::terminal::general_settings::GeneralSettings;
-use cognix_core::features::FeatureFlag;
-use cognixui::{Entity, ModelContext, SingletonEntity, WindowId};
-use settings::Setting as _;
 
 /// A generic model for managing one-time modals that should be shown to users only once.
 ///
