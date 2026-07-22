@@ -54,6 +54,19 @@ WORKSPACE_ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # `.cargo/config.toml`.
 export MACOSX_DEPLOYMENT_TARGET="10.14"
 
+# The `cognix-channel-config` generator requires a directory containing one
+# JSON manifest per channel. It is not part of this repository (it holds
+# operational channel data), so look for it next to the checkout. An explicit
+# COGNIX_CHANNEL_CONFIG_DIR always wins.
+if [[ -z "${COGNIX_CHANNEL_CONFIG_DIR:-}" ]]; then
+  for candidate in "$WORKSPACE_ROOT_DIR/channel-configs" "$WORKSPACE_ROOT_DIR/../channel-configs"; do
+    if [[ -d "$candidate" ]]; then
+      export COGNIX_CHANNEL_CONFIG_DIR="$(cd "$candidate" && pwd)"
+      break
+    fi
+  done
+fi
+
 # Constants used later in the script.
 INTEL_ARCH="x86_64"
 INTEL_TARGET="$INTEL_ARCH-apple-darwin"
