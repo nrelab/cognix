@@ -378,6 +378,9 @@ fi
 mkdir -p "$OUT_DIR"
 rm -R "$OUT_DIR/$COGNIX_APP_NAME.app" || echo "No old app to remove"
 rm -R "$OUT_DIR/$FINAL_DMG_NAME" || echo "No old dmg to remove"
+# A stale dev.dSYM (leftover directory or file) makes the universal-binary
+# `lipo -output "$OUT_DIR/$COGNIX_BIN.dSYM"` step fail with "Is a directory".
+rm -rf "$OUT_DIR/$COGNIX_BIN.dSYM"
 
 ###########################
 ## Step 1: Build the app ##
