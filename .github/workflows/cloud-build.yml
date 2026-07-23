@@ -13,7 +13,7 @@ on:
           - release
           - release-lto
       run_tests:
-        description: Run workspace tests after building
+        description: Run unit and documentation tests after building
         required: true
         type: boolean
         default: false
@@ -79,13 +79,13 @@ jobs:
         shell: bash
         run: cargo build --profile release-lto --manifest-path app/Cargo.toml --locked
 
-      - name: Run workspace tests
+      - name: Run workspace unit and documentation tests
         if: inputs.run_tests
         shell: bash
         run: |
           set -Eeuo pipefail
-          cargo nextest run --no-fail-fast --workspace --locked --exclude command-signatures-v2
-          cargo test --doc --workspace --locked
+          COGNIX_SHELL_PATH="$(command -v zsh)" cargo nextest run --no-fail-fast --workspace --locked --exclude command-signatures-v2 --exclude integration
+          cargo test --doc --workspace --locked --exclude integration
 
       - name: Print sccache statistics
         if: always() && env.RUSTC_WRAPPER == 'sccache'

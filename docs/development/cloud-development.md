@@ -50,9 +50,11 @@ build workflow is manually dispatched and must not be exposed to arbitrary fork
 pull requests. Use ephemeral workers for untrusted CI where possible.
 
 Run **Actions → Cognix Cloud Build → Run workflow** and choose the required
-profile. The release-LTO profile is intentionally opt-in because Cognix's
-benchmark documentation warns that a cold LTO build can require 50+ GB per
-profile directory.
+profile. The optional test run covers workspace unit tests and doctests; it
+excludes integration tests because those require the display, shell, and
+credential setup provided by the existing CI workflow. The release-LTO profile
+is intentionally opt-in because Cognix's benchmark documentation warns that a
+cold LTO build can require 50+ GB per profile directory.
 
 ## 3. Linux, macOS, and Windows
 
