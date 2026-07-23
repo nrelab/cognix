@@ -1,0 +1,93 @@
+name: Cognix Cloud Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_profile:
+        description: Cargo profile to build
+        required: true
+        type: choice
+        default: dev
+        options:
+          - dev
+          - release
+          - release-lto
+      run_tests:
+        description: Run workspace tests after building
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cognix-cloud-build-${{ github.ref }}-${{ inputs.build_profile }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Register an external Linux x64 runner with these labels. Keep this job
+    # isolated from untrusted pull-request code; it is manually dispatched.
+    runs-on: [self-hosted, linux, x64, cognix-large]
+    timeout-minutes: 180
+    env:
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: 1
+      CARGO_INCREMENTAL: 1
+      # Optional: set the repository variable CARGO_RUSTC_WRAPPER=sccache
+      # only after sccache is installed and configured on the runner.
+      RUSTC_WRAPPER: ${{ vars.CARGO_RUSTC_WRAPPER }}
+    steps:
+      - name: Check out Cognix
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          lfs: true
+
+      - name: Prepare Linux build environment
+        uses: ./.github/actions/prepare_environment
+        with:
+          target_os: linux
+          is_self_hosted: true
+          install_test_deps: ${{ inputs.run_tests }}
+
+      - name: Show build capacity
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          echo "CPU: $(nproc)"
+          free -h
+          df -h .
+          rustc --version --verbose
+          cargo --version
+          if command -v sccache >/dev/null 2>&1; then
+            sccache --show-stats
+          fi
+
+      - name: Build workspace (development)
+        if: inputs.build_profile == 'dev'
+        shell: bash
+        run: cargo build --workspace --locked
+
+      - name: Build application (release)
+        if: inputs.build_profile == 'release'
+        shell: bash
+        run: cargo build --profile release --manifest-path app/Cargo.toml --locked
+
+      - name: Build application (release LTO)
+        if: inputs.build_profile == 'release-lto'
+        shell: bash
+        run: cargo build --profile release-lto --manifest-path app/Cargo.toml --locked
+
+      - name: Run workspace tests
+        if: inputs.run_tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cargo nextest run --no-fail-fast --workspace --locked --exclude command-signatures-v2
+          cargo test --doc --workspace --locked
+
+      - name: Print sccache statistics
+        if: always() && env.RUSTC_WRAPPER == 'sccache'
+        shell: bash
+        run: sccache --show-stats || true
