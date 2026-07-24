@@ -927,6 +927,12 @@ jobs:
     steps:
       - name: Check CI results
         run: |
+          is_draft="${{ github.event.pull_request.draft }}"
+          if [[ "$is_draft" == "true" ]]; then
+            echo "::error::CI checks are skipped for draft pull requests"
+            exit 1
+          fi
+          
           needs_build="${{ needs.params.outputs.needs-build }}"
 
           echo '${{ toJSON(needs) }}' | jq -r --arg needs_build "$needs_build" '
