@@ -25,9 +25,6 @@ git lfs pull
 sudo apt-get update -y
 GITHUB_ACTIONS=true ./script/linux/install_build_deps
 
-# The command-signatures JavaScript workspace uses Yarn 4 via Corepack.
-sudo corepack enable
-
 rustup component add rustfmt clippy
 rustup show
 cargo --version

@@ -40,6 +40,9 @@ Provision a persistent Linux x86_64 VM or autoscaled runner with:
 - 16–32 vCPUs and 64–128 GiB RAM for release/LTO workloads.
 - At least 150 GiB of fast SSD for source, Cargo caches, and build artifacts.
 - Docker is not required for the Rust build job itself.
+- Rustup and the pinned Rust toolchain from `rust-toolchain.toml` must be
+  available to the runner; the cloud build workflow installs Rustup if
+  Cargo is missing but retains the repository-pinned toolchain.
 - Git, Git LFS, Corepack, and the system packages installed by
   `script/linux/install_build_deps`.
 - A runner registered with the labels `self-hosted`, `linux`, `x64`,
