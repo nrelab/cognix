@@ -227,7 +227,7 @@ impl SystemInfo {
             .with_memory()
             .with_cpu()
     }
-    
+
     /// Returns the [`sysinfo::ProcessRefreshKind`] that should be used when enumerating the entire
     /// process table.
     ///
