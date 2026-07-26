@@ -39,8 +39,9 @@ with Sentry.
   lipo (universal) + dmg + codesign. Codesigning needs the keychain
   passwords (GCP Secret Manager or `--read-passwords-from-env`).
 - `--check-only` runs `cargo check` for both arch targets without bundling;
-  `--skip-build` reuses existing binaries; `--nosign`/`--selfsign` skip
-  signing.
+  `--skip-build` reuses existing binaries; `--nosign` skips signing entirely,
+  while `--selfsign` still signs — with a local Apple Development certificate,
+  falling back to an ad-hoc signature when none is found.
 
 ## Dependency hygiene
 
@@ -55,7 +56,9 @@ with Sentry.
 ## Measuring builds
 
 - `script/bench-build.sh [profiles...]` — isolated `target/perf-*` dirs,
-  clean+incremental timings → `target/perf-results/`.
+  clean+incremental timings → `target/perf-results/`. Each benchmark cleans
+  its own `target/perf-<label>` dir before the clean build, so repeated runs
+  start cold; the incremental leg then reuses those artifacts.
 - `cargo build --timings` produces `target/cargo-timing.html` for
   per-unit critical-path analysis (use on warm caches for incremental
   questions; cold release-lto runs take hours on 4-core machines).
@@ -97,7 +100,7 @@ RSS succeeded. Before `./script/bundle` on memory-constrained machines:
 
 ```bash
 cd app && RUSTC_BOOTSTRAP=1 \
-  COGNIX_CHANNEL_CONFIG_DIR=../channel-configs \
+  COGNIX_CHANNEL_CONFIG_DIR=../../channel-configs \
   cargo rustc --lib --profile release-lto-debug_assertions \
   --target x86_64-apple-darwin --features "<bundle features>" -- \
   -Ztime-passes -Ztime-llvm-passes

@@ -64,7 +64,8 @@ run_bench() {
 
 case "${PROFILES[*]}" in
     *debug*)
-        run_bench debug-clean cargo clean --manifest-path Cargo.toml >/dev/null 2>&1 || true
+        run_bench debug-clean env CARGO_TARGET_DIR="$REPO_ROOT/target/perf-debug" \
+            cargo clean --manifest-path Cargo.toml >/dev/null 2>&1 || true
         run_bench debug-build env CARGO_TARGET_DIR="$REPO_ROOT/target/perf-debug" \
             cargo build --workspace
         # incremental: touch one leaf crate file, rebuild

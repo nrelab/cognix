@@ -59,10 +59,12 @@ None remaining that are both safe AND measurable this session — see
 
 ```bash
 # instrumented lib profile (needs RUSTC_BOOTSTRAP on stable)
-cd app && RUSTC_BOOTSTRAP=1 COGNIX_CHANNEL_CONFIG_DIR=../channel-configs \
+# (subshell so the later ./script/bundle still runs from the repo root;
+#  channel-configs is the ../channel-configs sibling of the repo)
+(cd app && RUSTC_BOOTSTRAP=1 COGNIX_CHANNEL_CONFIG_DIR=../../channel-configs \
   cargo rustc --lib --profile release-lto-debug_assertions \
   --target x86_64-apple-darwin --features "<bundle features>" -- \
-  -Ztime-passes -Ztime-llvm-passes
+  -Ztime-passes -Ztime-llvm-passes)
 
 # dep duplicates
 cargo tree -d

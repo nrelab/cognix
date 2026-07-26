@@ -2,8 +2,14 @@
 #
 # Installs macOS-specific build dependencies required to build Cognix.
 
-if xcodebuild -help 2>&1 | grep -q -- '-downloadComponent'; then
-    xcodebuild -downloadComponent MetalToolchain
+if help_output="$(xcodebuild -help 2>&1)"; then
+    if grep -q -- '-downloadComponent' <<<"$help_output"; then
+        xcodebuild -downloadComponent MetalToolchain
+    else
+        echo "Skipping MetalToolchain download: this Xcode version does not support -downloadComponent."
+    fi
 else
-    echo "Skipping MetalToolchain download: this Xcode version does not support -downloadComponent."
+    echo "xcodebuild -help failed; cannot determine MetalToolchain support:" >&2
+    echo "$help_output" >&2
+    exit 1
 fi

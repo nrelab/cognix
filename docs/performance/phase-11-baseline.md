@@ -26,8 +26,9 @@ NOTE: `/usr/local/bin` Homebrew Rust 1.93.1 can shadow rustup — always put
   `aarch64-apple-darwin`, then `lipo` universal binary + dSYM, DMG.
   Features: `release_bundle,cocoa_sentry,extern_plist,agent_mode_debug,
   jemalloc_pprof,heap_usage_tracking,gui,nld_improvements`.
-- Channel config: `COGNIX_CHANNEL_CONFIG_DIR=/Users/khulnasoft/Desktop/cognix/channel-configs`
-  (required by `app/build.rs` config generator).
+- Channel config: `COGNIX_CHANNEL_CONFIG_DIR` pointing at a channel-configs
+  directory (e.g. the `../channel-configs` sibling of the repo; `script/bundle`
+  auto-detects it — required by `app/build.rs` config generator).
 
 ## App crate shape
 
@@ -96,7 +97,8 @@ Warm no-op `./script/bundle` re-run: x86_64 leg `Finished` in **1m12s**.
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
-export COGNIX_CHANNEL_CONFIG_DIR=/Users/khulnasoft/Desktop/cognix/channel-configs
+# ./script/bundle auto-detects ../channel-configs; set COGNIX_CHANNEL_CONFIG_DIR
+# to your own channel-config directory to override.
 ./script/bundle   # universal dev bundle, profile release-lto-debug_assertions
 ```
 

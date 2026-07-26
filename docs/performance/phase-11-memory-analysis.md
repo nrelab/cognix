@@ -52,7 +52,7 @@ in-memory module graph is unchanged.
 | `-C codegen-units` ↑ (e.g. 256) | smaller per-unit LLVM working sets; ThinLTO backend peak ↓ | experimental; may *increase* total CPU (more units) and slightly hurt runtime; needs A/B |
 | `-C codegen-units` ↓ | fewer, larger units → higher peak | wrong direction |
 | Sequential arch builds (already sequential in script) | — | already the case; `cargo build` per-arch is serial in `script/macos/bundle` |
-| `CARGO_BUILD_JOBS` for the single-crate stages | irrelevant — one rustc at a time anyway | n/a |
+| `CARGO_BUILD_JOBS` for the single-crate stages | not a no-op — Cargo's jobserver tokens can also cap parallel LLVM/codegen work inside a single rustc process, so lowering jobs may reduce peak RSS (and lengthen the stage) | unmeasured — treat as an experiment alongside `-C codegen-units` |
 | Free memory before bundle (quit apps) | removes the transient cause | operational, zero code risk — **recommended runbook note** |
 | `--skip-build` + pre-warmed caches | avoids re-running the risky stage | already possible via script flag |
 | Reduce debug info further (`debug=0`) | smaller DWARF → less dsymutil/link memory, but loses line tables | rejected — defeats Phase 10 purpose |

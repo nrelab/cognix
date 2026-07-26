@@ -31,8 +31,8 @@ the per-bin cost is roughly the *entire* remaining build time.
 | Context | Bins built |
 |---|---|
 | `./script/bundle` (local universal) | `dev` only, both arches |
-| `create_release.yml` CI | one channel bin per arch matrix leg (`--arch`), e.g. `stable` on arm64+x86_64 legs separately — **no universal lipo in CI** |
-| `generate_settings_schema` | built during bundle for `settings_schema.json` (small bin, still app-scale link — the known "schema-gen" cost) |
+| `create_release.yml` CI | one channel bin per arch matrix leg (`--arch`), e.g. `stable` on arm64+x86_64 legs separately, plus a separate `release_macos_universal` job that runs `script/bundle --skip-build` **without** `--arch` and performs the macOS `lipo` merge |
+| `generate_settings_schema` | built during bundle for `settings_schema.json` (small bin; measured 4m54s — ThinLTO dead-strips the unreachable app, so not an app-scale link) |
 | `preview`/`local`/`oss`/`cognix` bins | on demand / other release channels |
 
 CI already emits `target/cargo-timings/cargo-timing.html`
@@ -81,7 +81,14 @@ CI already emits `target/cargo-timings/cargo-timing.html`
   (ML/NLD, AWS creds, tantivy) so ThinLTO has less to optimize. Same
   levers as 11E dep analysis; measured benefit would show up in both
   dep stage AND bin ThinLTO stage.
-- R2 (P3): per-channel feature slimming is impossible without package
-  split; document as architecture candidate only.
+- R2 (P3): per-channel feature slimming does not require a package
+  split — each `script/bundle` invocation already passes a different
+  `--features` list (e.g. the macOS preview build adds
+  `preview_channel,jemalloc_pprof,heap_usage_tracking`, the cli
+  artifact adds `standalone` instead of `gui,nld_improvements`), so
+  optional deps gated behind those features can be excluded per
+  artifact. Caveat: features enabled via `default-features` or
+  unconditional deps may still require `Cargo.toml` manifest changes
+  before a channel can drop them.
 - R3: keep `lto = "thin"`; do not change without runtime benchmarks.
 - R4: `generate_settings_schema` — no action (measured cheap).

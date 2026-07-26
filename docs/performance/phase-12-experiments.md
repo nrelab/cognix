@@ -13,7 +13,7 @@ Command equivalent to `./script/bundle` dev-channel x86_64 leg:
 
 ```bash
 cd app
-COGNIX_CHANNEL_CONFIG_DIR=../channel-configs \
+COGNIX_CHANNEL_CONFIG_DIR=../../channel-configs \
 FRAMEWORK_OVERRIDE=dev HANDLE_MARKDOWN=1 \
 cargo build --profile release-lto-debug_assertions \
   --bin dev --target x86_64-apple-darwin \
@@ -79,7 +79,7 @@ type_check 279s, borrowck 222s, mono-collect 215s, expand 202s.
 
 ```bash
 cd app && RUSTC_BOOTSTRAP=1 \
-  COGNIX_CHANNEL_CONFIG_DIR=../channel-configs \
+  COGNIX_CHANNEL_CONFIG_DIR=../../channel-configs \
   FRAMEWORK_OVERRIDE=dev HANDLE_MARKDOWN=1 \
   cargo rustc --profile release-lto-debug_assertions \
   --bin dev --target x86_64-apple-darwin \
@@ -116,9 +116,11 @@ Sentry impact: dep frames lose file:line (function names remain).
 **E4 (queued)** — CGU sensitivity, lib only:
 
 ```bash
-cargo rustc --lib --profile release-lto-debug_assertions \
-  --target x86_64-apple-darwin --features "<same>" \
-  -- -C codegen-units={8,32,256}
+for cgu in 8 32 256; do
+  cargo rustc --lib --profile release-lto-debug_assertions \
+    --target x86_64-apple-darwin --features "<same>" \
+    -- -C codegen-units="$cgu"
+done
 ```
 
 Each ~55min; compare `LLVM_passes` query time vs baseline 3479s

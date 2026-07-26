@@ -96,6 +96,8 @@ once the dev-channel profile is used for the ARM half of universal bundles.
    link/dsymutil time (the 145-min A/B delta).
 3. Dependency graph — ~1,497 packages; mostly parallel, bounded by the slowest
    C-building `-sys` crates (aws-lc-sys, ring) and proc-macro chains.
-4. `generate_settings_schema` bin — links the whole `cognix` lib → one extra
-   app-scale LTO link per `make package` (documented as B1b in the audit;
-   dep-graph duplication already fixed).
+4. `generate_settings_schema` bin — links the whole `cognix` lib, but
+   Phase 11 measured its rustc+link at only **4m54s** (ThinLTO dead-strips
+   the unreachable app; see `phase-11-benchmark-results.md`), correcting the
+   earlier ~30–60 min app-scale-link estimate (audit B1b; dep-graph
+   duplication already fixed).

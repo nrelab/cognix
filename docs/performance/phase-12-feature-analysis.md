@@ -12,7 +12,7 @@ binary doesn't need. Evidence: `app/Cargo.toml` features,
 | local app | `agent_mode_debug, gui, nld_improvements` |
 | preview app | `preview_channel, jemalloc_pprof, heap_usage_tracking, gui, nld_improvements` |
 | stable app | `gui, nld_improvements` (+ channel defaults) |
-| **cli artifact (any channel)** | `standalone` — **no `gui`, no `nld_improvements`** |
+| **cli artifact (any channel)** | channel features (e.g. `preview_channel`, `agent_mode_debug`) **+ `standalone`** — `gui`/`nld_improvements` are app-only and not added for cli |
 
 So the ML stack (`nld_improvements → nld_onnx_model →
 input_classifier/onnx_candle → candle-core/nn/onnx + tokenizers`) is

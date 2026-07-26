@@ -460,7 +460,8 @@ debug = "line-tables-only"
 # Build scripts and proc macros are host-only artifacts that never ship in the
 # binary, so full debuginfo for them is wasted compile time. Line tables are
 # kept so build-script panics still produce useful stack traces. Inherited by
-# all profiles deriving from `release`.
+# all profiles deriving from `release`. Rationale and measurements:
+# docs/performance/optimization-plan.md.
 [profile.release.build-override]
 debug = "line-tables-only"
 

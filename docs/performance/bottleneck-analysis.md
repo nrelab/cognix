@@ -30,13 +30,18 @@ release-lto), ~95 min (aarch64, release-lto-debug_assertions, loaded machine).
 The bin target then pays a second app-scale cost: ThinLTO link + codegen of
 the final binary (>70 min observed; >2h under cross-compile + system load).
 
-## B3 — Every channel bin + `generate_settings_schema` pays a full app LTO link
+## B3 — Every channel bin pays a full app LTO link (`generate_settings_schema` does not)
 
 Six `[[bin]]` targets share the `cognix` lib. Bundle scripts correctly build
-only `--bin <channel>`, but `generate_settings_schema` deliberately links the
-entire lib (for `inventory` registrations) → one extra ~30–60 min LTO link
-per package run (audit B1b). `cargo build`/`cargo test` without `--bin` builds
-all bins — each a full link under release profiles.
+only `--bin <channel>`, and each channel bin reaches effectively the whole app
+via `cognix::run()` → one full app-scale LTO link per bin. The earlier audit
+estimate of ~30–60 min per extra link (B1b) predates the Phase 11
+measurement: `generate_settings_schema` — which force-links the lib for
+`inventory` registrations — finished its rustc+link in **4m54s** because
+ThinLTO dead-strips the unreachable app subgraph
+(`phase-11-benchmark-results.md`). So the schema bin is *not* an app-scale
+link; the per-channel bins still are. `cargo build`/`cargo test` without
+`--bin` builds all bins — each a full link under release profiles.
 
 ## B4 — Feature unification differs between common dev commands and bundle builds
 

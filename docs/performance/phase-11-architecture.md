@@ -46,8 +46,12 @@ candidates for *future* extraction, each requiring a dedicated PR with
 `-Ztime-passes`/per-module attribution first:
 
 1. **`settings_view` → `cognix_settings_view` crate** (~64k LOC).
-   Lowest-risk large subtree: leaf-ish UI, few inbound deps (only
-   `lib.rs` registration). Est. parallel-compile win: removes ~7% of
+   Lowest-risk large subtree: leaf-ish UI, but inbound deps go beyond
+   `lib.rs` registration — `workspace/view.rs` imports
+   `settings_view` page/manager types (`SettingsView`,
+   `SettingsPaneManager`, `EnvironmentsPage`, …) and
+   `server/server_api.rs` calls `settings_view::handle_experiment_change`.
+   Est. parallel-compile win: removes ~7% of
    app LOC from the critical crate; enables independent iteration.
    Risk: medium — 48+ refs to `server`/`ai` types would need those
    types exposed via stable interfaces or the crate depending back on
