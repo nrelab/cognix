@@ -79,12 +79,19 @@ runs:
         git lfs ls-files --size
 
     # crates/command-signatures-v2's build script shells out to `yarn`, and its
-    # package.json pins `packageManager: yarn@4.x`. Runners ship a global Yarn
-    # 1.x that refuses to run in that project unless Corepack is enabled, so
-    # `yarn` must resolve through Corepack's shim.
+    # package.json pins `packageManager: yarn@4.0.1`.
+    - name: Set up Node.js
+      if: ${{ inputs.is_self_hosted != 'true' && !startsWith(runner.name, 'nsc-runner') }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
     - name: Enable Corepack for Yarn
       shell: bash
-      run: corepack enable
+      run: |
+        corepack enable
+        corepack prepare yarn@4.0.1 --activate
+        yarn --version
 
     - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
       if: ${{ inputs.is_self_hosted != 'true' && !startsWith(runner.name, 'nsc-runner') }}

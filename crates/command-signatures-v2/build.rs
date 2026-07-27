@@ -24,28 +24,41 @@ If you continue to encounter issues, ensure you don't have conflicting Node inst
 "#
             )
         } else {
-            println!("cargo:warning=Failed to build command signatures JS. Proceeding with stale command signatures!");
+            println!(
+                "cargo:warning=Failed to build command signatures JS. Proceeding with stale command signatures!"
+            );
         }
     }
     Ok(())
 }
 
 fn build_command_signatures() -> anyhow::Result<()> {
-    match Command::new("yarn")
-        .arg("build")
-        .current_dir(format!("{}/js", env!("CARGO_MANIFEST_DIR")))
-        .output()
-    {
-        Ok(output) => {
-            if output.status.success() {
-                Ok(())
-            } else {
-                Err(anyhow!(
-                    "Failed to build Command Signatures JS with output: {:?}",
+    let js_dir = format!("{}/js", env!("CARGO_MANIFEST_DIR"));
+
+    for (program, args) in [("corepack", vec!["yarn", "build"]), ("yarn", vec!["build"])] {
+        match Command::new(program)
+            .args(args)
+            .current_dir(&js_dir)
+            .output()
+        {
+            Ok(output) if output.status.success() => return Ok(()),
+            Ok(output) => {
+                let error = anyhow!(
+                    "Failed to build Command Signatures JS with {program}: {:?}",
                     output
-                ))
+                );
+                if program == "yarn" {
+                    return Err(error);
+                }
+            }
+            Err(e) => {
+                if program == "yarn" {
+                    return Err(anyhow::Error::from(e));
+                }
             }
         }
-        Err(e) => Err(anyhow::Error::from(e)),
     }
+    Err(anyhow!(
+        "Failed to find a usable package manager for Command Signatures JS"
+    ))
 }
