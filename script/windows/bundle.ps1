@@ -9,7 +9,7 @@ Param (
     [Alias('check-only')]
     [Switch]$CHECK_ONLY,
 
-    [ValidateSet('local', 'dev', 'preview', 'stable')]
+    [ValidateSet('local', 'oss', 'dev', 'preview', 'stable')]
     [String]$CHANNEL = 'dev',
 
     [Alias('release-tag')]
@@ -93,6 +93,11 @@ if ("$CHANNEL" -eq 'local') {
     $BINARY_NAME = 'cognix.exe'
     $APP_NAME = 'CognixLocal'
     $FEATURES = "$FEATURES,nld_improvements"
+} elseif ("$CHANNEL" -eq 'oss') {
+    $COGNIX_BIN = 'cognix-oss'
+    $BINARY_NAME = 'cognix-oss.exe'
+    $APP_NAME = 'CognixOSS'
+    $FEATURES = "$FEATURES,agent_mode_debug,nld_improvements"
 } elseif ("$CHANNEL" -eq 'dev') {
     $COGNIX_BIN = 'dev'
     $BINARY_NAME = 'dev.exe'

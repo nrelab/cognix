@@ -295,6 +295,13 @@ if [[ $RELEASE_CHANNEL = "local" ]]; then
     # Sentry).  This needs to be exported so it can be referenced by
     # app/build.rs later, while running `cargo bundle`.
     export FRAMEWORK_OVERRIDE="dev"
+elif [[ $RELEASE_CHANNEL = "oss" ]]; then
+    COGNIX_BIN="cognix-oss"
+    BUNDLE_ID="dev.cognix.Cognix-OSS"
+    COGNIX_APP_NAME="CognixOSS"
+    COGNIX_SCHEME_NAME="cognixoss"
+    FEATURES="$FEATURES,agent_mode_debug"
+    export FRAMEWORK_OVERRIDE="dev"
 elif [[ $RELEASE_CHANNEL = "dev" ]]; then
     COGNIX_BIN="dev"
     BUNDLE_ID="dev.cognix.Cognix-Dev"

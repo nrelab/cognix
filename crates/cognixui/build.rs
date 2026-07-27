@@ -220,10 +220,9 @@ fn macos_link_search_path() -> Option<String> {
 
     // Preserve the previous behavior if we can't verify architectures
     // (e.g. `lipo` is unavailable): use clang's own search path.
-    if let Some(output) = Command::new("clang")
+    if let Ok(output) = Command::new("clang")
         .arg("--print-search-dirs")
         .output()
-        .ok()
     {
         if output.status.success() {
             let stdout = String::from_utf8_lossy(&output.stdout);
