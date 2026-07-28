@@ -4,7 +4,7 @@ use std::iter::FromIterator;
 use typed_path::TypedPathBuf;
 
 use super::{
-    suggestions, CompleterOptions, CompletionsFallbackStrategy, SuggestionResults, SuggestionType,
+    CompleterOptions, CompletionsFallbackStrategy, SuggestionResults, SuggestionType, suggestions,
 };
 use crate::completer::context::CompletionContext;
 use crate::completer::engine::EngineDirEntry;
@@ -13,11 +13,11 @@ use crate::completer::testing::{
     FakeCompletionContext, MockGeneratorContext, MockPathCompletionContext,
 };
 use crate::meta::Span;
+use crate::signatures::CommandRegistry;
 use crate::signatures::testing::{
     cd_signature, create_test_command_registry, fuzzy_signature, git_signature, java_signature,
     ls_signature, npm_signature, signature_with_empty_positional, test_signature,
 };
-use crate::signatures::CommandRegistry;
 
 cfg_if::cfg_if! {
     if #[cfg(not(feature = "v2"))] {
@@ -354,7 +354,7 @@ pub fn test_completes_dotfiles() {
         vec!["./", "../", ".bar/"],
     );
 
-    // Dotfiles should not be included if the the path does not start with a dot.
+    // Dotfiles should not be included if the path does not start with a dot.
     assert_eq!(
         complete_at_end_of_line("cat ", &ctx),
         vec!["foo/", "foobar"],
@@ -907,7 +907,9 @@ pub fn test_equal_sign_flag_does_not_bleed_variadic_suggestions() {
     eq_results.sort();
     assert_eq!(
         eq_results,
-        vec!["eight", "five", "four", "nine", "one", "seven", "six", "three", "two"]
+        vec![
+            "eight", "five", "four", "nine", "one", "seven", "six", "three", "two"
+        ]
     );
 }
 
@@ -1124,7 +1126,6 @@ pub fn test_complete_last_arg_after_variadic_option() {
 /// TODO: we should fix these failing tests. These tests are currently failing
 /// because we don't have a way of computing the positional index correctly
 /// when nesting arguments under options.
-/// See more here: https://linear.app/nrelab/issue/WAR-3660/fix-completions-for-arguments-under-options
 #[ignore]
 #[test]
 pub fn test_completions_after_arguments_under_option() {
@@ -1682,7 +1683,7 @@ fn test_hidden_suggestion_only_appears_on_exact_match() {
         .with_entries_in_pwd([EngineDirEntry::test_dir("app")]);
     let ctx = FakeCompletionContext::new(registry).with_path_completion_context(path_ctx);
 
-    // Need to use filter_by_query here to incorporate the the exact match logic.
+    // Need to use filter_by_query here to incorporate the exact match logic.
     let suggestion_results =
         complete_at_end_of_line_with_query("cd ", "", MatchStrategy::CaseInsensitive, &ctx);
     assert_eq!(suggestion_results, vec!["app/"]);
@@ -2089,7 +2090,7 @@ fn test_exact_match_completions() {
     );
 
     // Exact match suggestion should be the first suggestion even if others have more priority.
-    // Need to use filter_by_query here to incorporate the the exact match logic.
+    // Need to use filter_by_query here to incorporate the exact match logic.
     let suggestions = complete_at_end_of_line_with_query(
         "test six six-arg",
         "six-arg",
