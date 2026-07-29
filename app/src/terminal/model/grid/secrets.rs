@@ -5,10 +5,10 @@ use itertools::Itertools as _;
 
 use super::GridHandler;
 use crate::ai::blocklist::block::secret_redaction::find_secrets_in_text_with_levels;
-use crate::terminal::model::grid::{grapheme_cursor, Dimensions as _, RespectDisplayedOutput};
+use crate::terminal::model::grid::{Dimensions as _, RespectDisplayedOutput, grapheme_cursor};
 use crate::terminal::model::index::{Direction, Point};
 use crate::terminal::model::secrets::{
-    IsObfuscated, ObfuscateSecrets, Secret, SecretAndHandle, SecretHandle, SecretLevel, SECRETS_DFA,
+    IsObfuscated, ObfuscateSecrets, SECRETS_DFA, Secret, SecretAndHandle, SecretHandle, SecretLevel,
 };
 use crate::terminal::model::terminal_model::RangeInModel;
 

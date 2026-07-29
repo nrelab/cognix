@@ -1,6 +1,6 @@
 [package]
 authors = ["Cognix Team <info@khulnasoft.com>"]
-edition = "2021"
+edition = "2024"
 name = "cognixui_extras"
 version = "0.0.0"
 publish.workspace = true

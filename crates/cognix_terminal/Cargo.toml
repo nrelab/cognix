@@ -1,6 +1,6 @@
 [package]
 authors = ["Cognix Team <info@khulnasoft.com>"]
-edition = "2021"
+edition = "2024"
 name = "cognix_terminal"
 publish.workspace = true
 license.workspace = true

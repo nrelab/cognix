@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognixui::elements::{
     Align, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex,
     FormattedTextElement, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
@@ -10,8 +10,8 @@ use cognixui::elements::{
 use cognixui::fonts::{Properties, Weight};
 use cognixui::geometry::vector::Vector2F;
 use cognixui::keymap::{FixedBinding, Keystroke};
-use cognixui::platform::file_picker::{FilePickerConfiguration, FilePickerError};
 use cognixui::platform::Cursor;
+use cognixui::platform::file_picker::{FilePickerConfiguration, FilePickerError};
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{
     AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
@@ -26,15 +26,15 @@ use settings::Setting;
 use super::{tab_config_step, welcome_banner};
 use crate::appearance::Appearance;
 use crate::settings::AISettings;
-use crate::tab_configs::session_config::{is_git_repo, SessionConfigSelection, SessionType};
+use crate::tab_configs::session_config::{SessionConfigSelection, SessionType, is_git_repo};
 use crate::tab_configs::session_config_rendering;
 use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
     ActionButton, ActionButtonTheme, ButtonSize, KeystrokeSource,
 };
 use crate::view_components::callout_bubble::{
-    callout_body_color, callout_checkbox, callout_label_color, callout_title_color,
-    render_callout_bubble, CalloutArrowDirection, CalloutArrowPosition, CalloutBubbleConfig,
+    CalloutArrowDirection, CalloutArrowPosition, CalloutBubbleConfig, callout_body_color,
+    callout_checkbox, callout_label_color, callout_title_color, render_callout_bubble,
 };
 use crate::workspace::tab_settings::TabSettings;
 

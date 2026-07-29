@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use ai::skills::{
-    home_skills_path, parse_skill, ParsedSkill, SkillProvider, SKILL_PROVIDER_DEFINITIONS,
+    ParsedSkill, SKILL_PROVIDER_DEFINITIONS, SkillProvider, home_skills_path, parse_skill,
 };
 use async_channel::Sender;
 use chrono::{DateTime, Duration, Utc};
@@ -20,8 +20,8 @@ use super::utils::{
     read_skills_from_directories,
 };
 use crate::cognix_managed_paths_watcher::{
-    cognix_managed_skill_dirs, filter_repository_update_by_prefix, CognixManagedPathsWatcher,
-    CognixManagedPathsWatcherEvent,
+    CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, cognix_managed_skill_dirs,
+    filter_repository_update_by_prefix,
 };
 use crate::server::datetime_ext::DateTimeExt;
 
@@ -163,8 +163,8 @@ impl SkillWatcher {
         //
         // The order of these events doesn't matter - both are idempotent and serve different purposes.
         ctx.subscribe_to_model(&RepoMetadataModel::handle(ctx), |me, event, ctx| {
-            use repo_metadata::wrapper_model::RepoMetadataEvent;
             use repo_metadata::RepositoryIdentifier;
+            use repo_metadata::wrapper_model::RepoMetadataEvent;
             match event {
                 RepoMetadataEvent::RepositoryUpdated {
                     id: RepositoryIdentifier::Local(path),

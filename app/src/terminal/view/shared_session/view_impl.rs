@@ -10,10 +10,10 @@ use cognix_session::common::{
 };
 use cognix_session::sharer::{RoleUpdateReason, SessionEndedReason, SessionSourceType};
 use cognix_session::viewer::RoleUpdatedReason;
+use cognixui::r#async::Timer;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::MouseStateHandle;
 use cognixui::platform::Cursor;
-use cognixui::r#async::Timer;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::units::IntoLines;
@@ -21,11 +21,11 @@ use cognixui::{AppContext, Element, ModelHandle, SingletonEntity, ViewContext};
 use itertools::Itertools;
 use settings::Setting as _;
 
-use super::adapter::{Adapter, Kind, Participant};
-use super::sharer::inactivity_modal::InactivityModalEvent;
-use super::sharer::Sharer;
-use super::viewer::Viewer;
 use super::ConversationEndedTombstoneView;
+use super::adapter::{Adapter, Kind, Participant};
+use super::sharer::Sharer;
+use super::sharer::inactivity_modal::InactivityModalEvent;
+use super::viewer::Viewer;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::auth::UserUid;
 use crate::context_chips::ContextChipKind;
@@ -34,6 +34,7 @@ use crate::editor::{InteractionState, ReplicaId};
 use crate::menu::{Event as MenuEvent, MenuItem, MenuItemFields};
 use crate::server::telemetry::SharingDialogSource;
 use crate::settings::InputModeSettings;
+use crate::terminal::TerminalModel;
 use crate::terminal::block_list_viewport::ScrollPositionUpdate;
 use crate::terminal::model::blocks::BlockListPoint;
 use crate::terminal::model::index::Point;
@@ -51,16 +52,15 @@ use crate::terminal::shared_session::role_change_modal::{
 };
 use crate::terminal::shared_session::settings::SharedSessionSettings;
 use crate::terminal::shared_session::{
-    join_link, SharedSessionActionSource, SharedSessionScrollbackType, SharedSessionStatus,
-    COPY_LINK_TEXT,
+    COPY_LINK_TEXT, SharedSessionActionSource, SharedSessionScrollbackType, SharedSessionStatus,
+    join_link,
 };
 use crate::terminal::view::{
     ContextMenuAction, Event, InlineBannerItem, InlineBannerType, RichContentInsertionPosition,
     SharedSessionBanners, SizeUpdateBuilder, TerminalAction, TerminalView,
 };
-use crate::terminal::TerminalModel;
 use crate::view_components::{DismissibleToast, ToastFlavor};
-use crate::{send_telemetry_from_ctx, TelemetryEvent};
+use crate::{TelemetryEvent, send_telemetry_from_ctx};
 
 impl TerminalView {
     pub fn sharer_session_kind(&self) -> Option<&Kind> {
@@ -445,7 +445,9 @@ impl TerminalView {
                 .any(|conv| conv.exchange_count() > 0);
 
             if has_conversations {
-                log::warn!("Cannot share without scrollback when agent conversations exist. Agent shared sessions require conversation history to be shared.");
+                log::warn!(
+                    "Cannot share without scrollback when agent conversations exist. Agent shared sessions require conversation history to be shared."
+                );
                 return;
             }
         }

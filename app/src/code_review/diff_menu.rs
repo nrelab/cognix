@@ -15,10 +15,10 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::keymap::FixedBinding;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
-    id, AppContext, Entity, FocusContext, SingletonEntity as _, TypedActionView, View, ViewContext,
-    ViewHandle,
+    AppContext, Entity, FocusContext, SingletonEntity as _, TypedActionView, View, ViewContext,
+    ViewHandle, id,
 };
-use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 
 use crate::appearance::Appearance;
 use crate::code_review::diff_selector::DiffTarget;

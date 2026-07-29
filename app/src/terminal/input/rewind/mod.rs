@@ -10,7 +10,7 @@ pub use data_source::SelectRewindPoint;
 pub use view::{RewindMenuEvent, RewindMenuView};
 
 use crate::terminal::input::inline_menu::{
-    default_navigation_message_items, InlineMenuAction, InlineMenuMessageArgs, InlineMenuType,
+    InlineMenuAction, InlineMenuMessageArgs, InlineMenuType, default_navigation_message_items,
 };
 use crate::terminal::input::message_bar::{Message, MessageItem};
 

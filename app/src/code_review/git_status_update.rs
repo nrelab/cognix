@@ -9,11 +9,11 @@ use {
     crate::throttle::throttle,
     crate::util::git::{detect_current_branch_display, detect_main_branch},
     async_channel::Sender,
-    cognixui::{r#async::SpawnedFutureHandle, ModelHandle, WeakModelHandle},
+    cognixui::{ModelHandle, WeakModelHandle, r#async::SpawnedFutureHandle},
     repo_metadata::{
+        Repository, RepositoryUpdate,
         repositories::DetectedRepositories,
         repository::{RepositorySubscriber, SubscriberId},
-        Repository, RepositoryUpdate,
     },
     std::{collections::HashMap, time::Duration},
 };

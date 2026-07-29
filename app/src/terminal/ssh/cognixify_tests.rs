@@ -1,10 +1,10 @@
-use cognixui::assets::asset_cache::AssetSource;
 use cognixui::App;
+use cognixui::assets::asset_cache::AssetSource;
 
 use super::*;
+use crate::Assets;
 use crate::terminal::ssh::util::convert_script_to_one_line;
 use crate::test_util::settings::initialize_settings_for_tests;
-use crate::Assets;
 
 fn initialize_app(app: &mut App) {
     initialize_settings_for_tests(app);

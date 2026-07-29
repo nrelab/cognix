@@ -2,11 +2,11 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use cognix_completer::completer::{CommandExitStatus, CommandOutput};
-use cognix_core::command::ExitCode;
 use cognix_core::SessionId;
+use cognix_core::command::ExitCode;
 
 use crate::remote_server::client::RemoteServerClient;
 use crate::remote_server::proto::run_command_response;

@@ -99,8 +99,11 @@ use itertools::Itertools;
 use mockall::automock;
 use prost::Message;
 
-use super::auth::AuthClient;
 use super::ServerApi;
+use super::auth::AuthClient;
+#[cfg(not(feature = "agent_mode_evals"))]
+use crate::ai::BonusGrant;
+use crate::ai::RequestUsageInfo;
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::{
     AIAgentConversationFormat, AIAgentHarness, AIAgentSerializedBlockFormat,
@@ -109,8 +112,8 @@ use crate::ai::agent::conversation::{
 use crate::ai::ambient_agents::AmbientAgentTaskId;
 // Re-export ambient agent types for backwards compatibility
 pub use crate::ai::ambient_agents::{
-    task::{AttachmentInput, TaskAttachment},
     AgentConfigSnapshot, AgentSource, AmbientAgentTask, AmbientAgentTaskState, TaskStatusMessage,
+    task::{AttachmentInput, TaskAttachment},
 };
 use crate::ai::artifacts::Artifact;
 use crate::ai::generate_code_review_content::api::{
@@ -122,9 +125,6 @@ use crate::ai::llms::{
 };
 #[cfg(feature = "agent_mode_evals")]
 use crate::ai::request_usage_model::RequestLimitInfo;
-#[cfg(not(feature = "agent_mode_evals"))]
-use crate::ai::BonusGrant;
-use crate::ai::RequestUsageInfo;
 use crate::ai_assistant::execution_context::CognixAiExecutionContext;
 use crate::ai_assistant::requests::GenerateDialogueResult;
 use crate::ai_assistant::utils::TranscriptPart;

@@ -1,8 +1,8 @@
 #[cfg(not(target_family = "wasm"))]
 use cognixui::SingletonEntity;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
-use futures::future::BoxFuture;
 use futures::FutureExt;
+use futures::future::BoxFuture;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 #[cfg(not(target_family = "wasm"))]
@@ -11,8 +11,8 @@ use crate::ai::mcp::TemplatableMCPServerManager;
 use crate::ai::{
     agent::{AIAgentActionResultType, ReadMCPResourceResult},
     blocklist::{
-        action_model::{AIAgentAction, AIAgentActionType},
         BlocklistAIPermissions,
+        action_model::{AIAgentAction, AIAgentActionType},
     },
 };
 use crate::terminal::model::session::active_session::ActiveSession;

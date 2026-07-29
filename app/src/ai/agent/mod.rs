@@ -30,11 +30,11 @@ use ai::skills::ParsedSkill;
 pub use ai_types::{AIAgentActionId, EntrypointType, PassiveSuggestionTriggerType};
 use chrono::{DateTime, Local, TimeDelta};
 use cognix_editor::render::model::LineCount;
-use cognix_multi_agent_api::{diff_hunk as diff_hunk_api, AgentEvent, AgentType};
+use cognix_multi_agent_api::{AgentEvent, AgentType, diff_hunk as diff_hunk_api};
 use cognix_session::common::ParticipantId;
 use comment::ReviewComment;
 use derivative::Derivative;
-use markdown_parser::{parse_markdown, FormattedTable, FormattedText, FormattedTextInline};
+use markdown_parser::{FormattedTable, FormattedText, FormattedTextInline, parse_markdown};
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use task::TaskId;
@@ -43,6 +43,7 @@ use uuid::Uuid;
 
 pub use self::api::{MaybeAIAgentOutputMessage, MessageToAIAgentOutputMessageError};
 use super::llms::LLMId;
+use crate::TelemetryEvent;
 use crate::ai::block_context::BlockContext;
 use crate::ai::blocklist::block::view_impl::output::are_all_text_sections_empty;
 use crate::ai::skills::SkillDescriptor;
@@ -55,7 +56,6 @@ use crate::search::slash_command_menu::static_commands::commands;
 use crate::server::server_api::AIApiError;
 use crate::terminal::model::block::BlockId;
 use crate::terminal::shell::ShellType;
-use crate::TelemetryEvent;
 
 /// A server supplied ID for a specific AI generated output.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Hash)]

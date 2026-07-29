@@ -1,6 +1,6 @@
 use std::fs;
 
-use super::{check_installed, installed_version, ClaudeCodePluginManager, CliAgentPluginManager};
+use super::{ClaudeCodePluginManager, CliAgentPluginManager, check_installed, installed_version};
 
 #[test]
 fn installed_when_plugin_present() {

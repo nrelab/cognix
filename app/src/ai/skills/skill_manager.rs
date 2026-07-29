@@ -4,15 +4,15 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use ai::skills::{
-    get_provider_for_path, parse_bundled_skill, provider_rank, ParsedSkill, SkillProvider,
-    SkillReference,
+    ParsedSkill, SkillProvider, SkillReference, get_provider_for_path, parse_bundled_skill,
+    provider_rank,
 };
 use cognix_core::channel::ChannelState;
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::icons::Icon;
 use cognix_core::{report_error, safe_warn};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
-pub use file_watchers::{extract_skill_parent_directory, SkillWatcher, SkillWatcherEvent};
+pub use file_watchers::{SkillWatcher, SkillWatcherEvent, extract_skill_parent_directory};
 
 use super::SkillDescriptor;
 use crate::ai::mcp::{McpIntegration, TemplatableMCPServerManager};

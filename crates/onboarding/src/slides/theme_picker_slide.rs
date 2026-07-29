@@ -1,8 +1,8 @@
 use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::CognixTheme;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui_core::elements::{
     Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Empty, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,
@@ -17,14 +17,14 @@ use cognixui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
 use pathfinder_color::ColorU;
-use ui_components::{button, Component as _, Options as _};
+use ui_components::{Component as _, Options as _, button};
 
 use super::OnboardingSlide;
+use crate::OnboardingIntention;
 use crate::model::{OnboardingStateEvent, OnboardingStateModel};
 use crate::slides::{bottom_nav, layout, slide_content};
 use crate::telemetry::OnboardingEvent;
 use crate::visuals::theme_picker_visual;
-use crate::OnboardingIntention;
 
 #[derive(Debug, Clone)]
 pub enum ThemePickerSlideEvent {
@@ -299,11 +299,7 @@ impl ThemePickerSlide {
                 self.onboarding_state.as_ref(app).intention(),
                 OnboardingIntention::Terminal
             );
-            if is_terminal {
-                (3, 4)
-            } else {
-                (4, 5)
-            }
+            if is_terminal { (3, 4) } else { (4, 5) }
         } else {
             (0, 4)
         };

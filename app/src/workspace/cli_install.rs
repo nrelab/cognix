@@ -2,7 +2,7 @@ use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use cognix_core::channel::ChannelState;
 use cognix_util::path::ShellFamily;
 use command::blocking::Command;

@@ -33,14 +33,14 @@ use std::time::Duration;
 use anyhow::Result;
 use cognix_core::report_error;
 use cognixui::r#async::FutureExt as _;
-use command::r#async::Command;
 use command::Stdio;
+use command::r#async::Command;
 use futures::future::join_all;
 
 use crate::ai::agent_sdk::retry::with_bounded_retry;
 use crate::ai::ambient_agents::AmbientAgentTaskId;
 use crate::server::server_api::harness_support::{
-    upload_to_target, HarnessSupportClient, SnapshotFileInfo, SnapshotUploadRequest, UploadTarget,
+    HarnessSupportClient, SnapshotFileInfo, SnapshotUploadRequest, UploadTarget, upload_to_target,
 };
 
 /// Default path of the declarations file when neither the env var override nor a task ID
@@ -1122,11 +1122,7 @@ async fn git_output_string(repo_dir: &Path, args: &[&str]) -> Option<String> {
     let output = git_output_bytes(repo_dir, args, &[0]).await.ok()?;
     let value = String::from_utf8(output).ok()?;
     let value = value.trim().to_string();
-    if value.is_empty() {
-        None
-    } else {
-        Some(value)
-    }
+    if value.is_empty() { None } else { Some(value) }
 }
 
 fn sanitize_filename_component(value: &str) -> String {

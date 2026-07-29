@@ -2,10 +2,10 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use ai::index::full_source_code_embedding::RetrievalID;
 use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexManager, CodebaseIndexManagerEvent,
 };
-use ai::index::full_source_code_embedding::RetrievalID;
 use ai::index::locations::CodeContextLocation;
 use anyhow::anyhow;
 use cognix_core::features::FeatureFlag;
@@ -17,7 +17,7 @@ use crate::ai::agent::AIAgentActionId;
 use crate::ai::get_relevant_files::api::{FileContext, GetRelevantFiles};
 use crate::ai::outline::{OutlineStatus, RepoOutlines};
 use crate::server::server_api::{AIApiError, ServerApiProvider};
-use crate::{report_error, send_telemetry_from_ctx, TelemetryEvent};
+use crate::{TelemetryEvent, report_error, send_telemetry_from_ctx};
 
 #[derive(Debug)]
 pub enum GetRelevantFilesControllerEvent {

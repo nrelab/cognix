@@ -1,8 +1,8 @@
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::external_product_icon::ExternalProductIcon;
-use cognix_core::ui::icons::{Icon, ICON_DIMENSIONS};
-use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
 use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::accessibility::ActionAccessibilityContent;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded, Fill, Flex,
@@ -23,7 +23,7 @@ use crate::ai::mcp::templatable::CloudTemplatableMCPServer;
 use crate::ai::mcp::{MCPServerState, TemplatableMCPServerManager};
 use crate::appearance::Appearance;
 use crate::cloud_object::CloudObject;
-use crate::settings_view::mcp_servers::{style, ServerCardItemId};
+use crate::settings_view::mcp_servers::{ServerCardItemId, style};
 use crate::ui_components::avatar::{Avatar, AvatarContent, StatusElementTypes};
 use crate::ui_components::blended_colors;
 use crate::ui_components::buttons::icon_button;

@@ -4,7 +4,7 @@ use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
 use cognixui::fonts::{Cache as FontCache, FamilyId};
 use cognixui::text_layout::ComputeBaselinePositionFn;
 use num_traits::Zero;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 /// Computes the grid cell size given the font and size at which the grid should
 /// be rendered. We use a similar algorithm to Alacritty to do this, where the

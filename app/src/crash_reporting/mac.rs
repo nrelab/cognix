@@ -1,13 +1,13 @@
 #![allow(deprecated)]
 
-use cocoa::base::{id, nil, BOOL};
+use cocoa::base::{BOOL, id, nil};
 use cocoa::foundation::NSAutoreleasePool;
 use cognixui::platform::mac::make_nsstring;
 
 use super::*;
 
 // Functions implemented in objC files.
-extern "C" {
+unsafe extern "C" {
     fn startSentry(sentryUrl: id, environment: id, version: id, isDogfood: BOOL);
     fn stopSentry();
     #[allow(dead_code)] // Only gets called when built in debug mode.

@@ -1,8 +1,8 @@
 pub mod settings;
 mod stack;
 
-use cognixui::keymap::EditableBinding;
 use cognixui::AppContext;
+use cognixui::keymap::EditableBinding;
 
 pub use self::settings::UndoCloseSettings;
 pub use self::stack::{UndoCloseStack, UndoCloseStackEvent};

@@ -1,7 +1,8 @@
 use cognixui::color::ColorU;
 use cognixui::elements::{
-    resizable_state_handle, Container, CrossAxisAlignment, DragBarSide, Flex, MainAxisAlignment,
-    MainAxisSize, ParentElement, Rect, Resizable, ResizableStateHandle, Shrinkable, Stack, Text,
+    Container, CrossAxisAlignment, DragBarSide, Flex, MainAxisAlignment, MainAxisSize,
+    ParentElement, Rect, Resizable, ResizableStateHandle, Shrinkable, Stack, Text,
+    resizable_state_handle,
 };
 use cognixui::fonts::FamilyId;
 use cognixui::{

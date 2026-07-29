@@ -15,15 +15,15 @@ use cognixui_core::platform::menu::{Menu, MenuBar};
 use cognixui_core::platform::{self, FilePickerCallback, SaveFilePickerCallback};
 use cognixui_core::{AppContext, Event};
 use futures_util::future::LocalBoxFuture;
-use objc::runtime::{Object, Sel, BOOL, NO, YES};
+use objc::runtime::{BOOL, NO, Object, Sel, YES};
 use objc::{class, msg_send, sel, sel_impl};
 
-use super::keycode::{Keycode, CMD_KEY, CONTROL_KEY, OPTION_KEY, SHIFT_KEY};
+use super::keycode::{CMD_KEY, CONTROL_KEY, Keycode, OPTION_KEY, SHIFT_KEY};
 use super::make_nsstring;
 use super::menus::{make_dock_menu, make_main_menu};
-use super::window::{get_window_state, IntegrationTestWindowManager, Window, WindowManager};
-use crate::platform::app::{AppBackend, AppBuilder};
+use super::window::{IntegrationTestWindowManager, Window, WindowManager, get_window_state};
 use crate::platform::AsInnerMut;
+use crate::platform::app::{AppBackend, AppBuilder};
 
 pub trait NSAlert: Sized {
     unsafe fn alloc(_: Self) -> id {
@@ -73,7 +73,7 @@ pub fn create_native_platform_modal(dialog: AlertDialog) -> id {
 
 const RUST_WRAPPER_IVAR_NAME: &str = "rustWrapper";
 
-extern "C" {
+unsafe extern "C" {
     // Implemented in ObjC to get the cognix NSApplication subclass.
     pub(super) fn get_cognix_app() -> id;
 }
@@ -242,7 +242,7 @@ pub(super) fn callback_dispatcher() -> &'static mut AppCallbackDispatcher {
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_send_global_keybinding(
     this: &mut Object,
     modifiers: NSUInteger,
@@ -269,7 +269,7 @@ pub(crate) extern "C-unwind" fn cognix_app_send_global_keybinding(
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C-unwind" fn cognix_app_will_finish_launching(this: &mut Object) {
     log::info!("application will finish launching");
 
@@ -302,13 +302,13 @@ pub unsafe extern "C-unwind" fn cognix_app_will_finish_launching(this: &mut Obje
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_did_become_active(this: &mut Object, _: Sel, _: id) {
     let app = unsafe { get_app(this) };
     app.callbacks.app_became_active();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_internet_reachability_changed(
     this: &mut Object,
     can_reach: u8,
@@ -320,7 +320,7 @@ pub(crate) extern "C-unwind" fn cognix_app_internet_reachability_changed(
 }
 
 /// Returns whether or not we can proceed with termination.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_should_terminate_app(this: &mut Object) -> BOOL {
     let app = unsafe { get_app(this) };
 
@@ -332,7 +332,7 @@ pub(crate) extern "C-unwind" fn cognix_app_should_terminate_app(this: &mut Objec
 
 /// Returns a NSAlert object if we want to show a dialog for users to confirm or
 /// nil for closing the window immediately.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_should_close_window(
     this: &mut Object,
     window_id: &mut Object,
@@ -346,7 +346,7 @@ pub(crate) extern "C-unwind" fn cognix_app_should_close_window(
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_are_key_bindings_disabled_for_window(
     this: &mut Object,
     window_id: &mut Object,
@@ -358,14 +358,10 @@ pub(crate) extern "C-unwind" fn cognix_app_are_key_bindings_disabled_for_window(
         .callbacks
         .with_mutable_app_context(|ctx| !ctx.key_bindings_enabled(window.id()));
 
-    if disabled {
-        YES
-    } else {
-        NO
-    }
+    if disabled { YES } else { NO }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_has_binding_for_keystroke(
     this: &mut Object,
     event: id,
@@ -386,14 +382,10 @@ pub(crate) extern "C-unwind" fn cognix_app_has_binding_for_keystroke(
         })
     });
 
-    if has_binding {
-        YES
-    } else {
-        NO
-    }
+    if has_binding { YES } else { NO }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_has_custom_action_for_keystroke(
     this: &mut Object,
     event: id,
@@ -417,20 +409,16 @@ pub(crate) extern "C-unwind" fn cognix_app_has_custom_action_for_keystroke(
             })
     });
 
-    if has_binding {
-        YES
-    } else {
-        NO
-    }
+    if has_binding { YES } else { NO }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_disable_warning_modal(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.warning_modal_disabled();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_process_modal_response(
     this: &mut Object,
     modal_id: ModalId,
@@ -442,7 +430,7 @@ pub(crate) extern "C-unwind" fn cognix_app_process_modal_response(
         .process_platform_modal_response(modal_id, response, disable_modal);
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_app_notification_clicked(
     this: &mut Object,
     date: f64,
@@ -456,25 +444,25 @@ pub(crate) extern "C-unwind" fn cognix_app_notification_clicked(
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_did_resign_active(this: &mut Object, _: Sel, _: id) {
     let app = unsafe { get_app(this) };
     app.callbacks.app_resigned_active();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_will_terminate(this: &mut Object, _: Sel, _: id) {
     let app = unsafe { get_app(this) };
     app.callbacks.app_will_terminate();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_new_window(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.open_new_window();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_active_window_changed(this: &mut Object) {
     let app = unsafe { get_app(this) };
     Window::close_ime_on_active_window();
@@ -482,45 +470,45 @@ extern "C-unwind" fn cognix_app_active_window_changed(this: &mut Object) {
         .active_window_changed(Window::active_window_id());
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_window_did_resize(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.window_resized();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_window_did_move(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.window_moved();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_window_will_close(this: &mut Object, window: &mut Object) {
     let app = unsafe { get_app(this) };
     let window_state = unsafe { get_window_state(window) };
     app.callbacks.window_will_close(window_state.id());
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_screen_did_change(this: &mut Object) {
     log::info!("received NSApplicationDidChangeScreenParametersNotification");
     let app = unsafe { get_app(this) };
     app.callbacks.screen_changed();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cpu_awakened(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.cpu_awakened();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cpu_will_sleep(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.cpu_will_sleep();
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_open_files(this: &mut Object, paths: id) {
     let paths = unsafe {
         (0..paths.count())
@@ -540,7 +528,7 @@ extern "C-unwind" fn cognix_app_open_files(this: &mut Object, paths: id) {
     app.callbacks.open_files(paths);
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_open_urls(this: &mut Object, urls: id) {
     let urls = unsafe {
         (0..urls.count())
@@ -561,14 +549,14 @@ extern "C-unwind" fn cognix_app_open_urls(this: &mut Object, urls: id) {
     app.callbacks.open_urls(urls);
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_app_os_appearance_changed(this: &mut Object) {
     let app = unsafe { get_app(this) };
     app.callbacks.os_appearance_changed();
 }
 
 // Calls the callback with None if no file was selected
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_open_panel_file_selected(urls: id, callback: *mut c_void) {
     // Start by converting the callback from a raw pointer back into a Box, to
     // avoid the memory leak that would occur if we left it in raw pointer form.
@@ -599,7 +587,7 @@ pub(crate) extern "C-unwind" fn cognix_open_panel_file_selected(urls: id, callba
 }
 
 // Calls the save callback with the selected path or None if cancelled
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub(crate) extern "C-unwind" fn cognix_save_panel_file_selected(url: id, callback: *mut c_void) {
     let callback = unsafe { Box::from_raw(callback as *mut SaveFilePickerCallback) };
 

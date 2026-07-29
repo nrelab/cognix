@@ -1,6 +1,6 @@
+use cognix_cli::GlobalOptions;
 use cognix_cli::integration::{CreateIntegrationArgs, IntegrationCommand, UpdateIntegrationArgs};
 use cognix_cli::provider::ProviderType;
-use cognix_cli::GlobalOptions;
 use cognix_graphql::mutations::create_simple_integration::CreateSimpleIntegrationOutput;
 use cognix_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
 use cognix_graphql::queries::get_simple_integrations::SimpleIntegrationsOutput;

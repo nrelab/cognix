@@ -8,11 +8,11 @@ use cognixui::{App, ViewHandle};
 use parking_lot::FairMutex;
 
 use crate::ai::blocklist::agent_view::AgentViewState;
+use crate::terminal::TerminalView;
 use crate::terminal::event_listener::ChannelEventListener;
 use crate::terminal::model::block::SerializedBlock;
 use crate::terminal::shared_session::tests::terminal_model_for_viewer;
 use crate::terminal::shared_session::viewer::event_loop::EventLoop;
-use crate::terminal::TerminalView;
 use crate::test_util::add_window_with_terminal;
 use crate::test_util::terminal::initialize_app_for_terminal_view;
 
@@ -60,12 +60,14 @@ fn test_terminal_model_is_correct() {
         });
 
         // Before we receive any events, the block list only contains hidden blocks.
-        assert!(model
-            .lock()
-            .block_list()
-            .blocks()
-            .iter()
-            .all(|block| block.height(&AgentViewState::Inactive) == Lines::zero()));
+        assert!(
+            model
+                .lock()
+                .block_list()
+                .blocks()
+                .iter()
+                .all(|block| block.height(&AgentViewState::Inactive) == Lines::zero())
+        );
 
         // Load shared session scrollback.
         let scrollback = &[

@@ -42,7 +42,7 @@ use std::time::Duration;
 
 pub use agent_mode::*;
 pub use ai_assistant::*;
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 pub use block_filtering::*;
 pub use bootstrapping::*;
 pub use code_review::*;
@@ -52,15 +52,15 @@ use cognix::integration_testing::assertions::{
     assert_binding_display_string, go_offline, go_online, join_a_workspace,
 };
 use cognix::integration_testing::block::{
-    assert_block_visible, assert_bottom_of_block_approx_at, assert_num_blocks_in_model,
-    BlockPosition, LinePosition,
+    BlockPosition, LinePosition, assert_block_visible, assert_bottom_of_block_approx_at,
+    assert_num_blocks_in_model,
 };
 use cognix::integration_testing::clipboard::assert_clipboard_contains_string;
 use cognix::integration_testing::cognix_drive::{
     assert_cognix_drive_is_closed, assert_cognix_drive_is_open, assert_is_left_panel_open,
 };
 use cognix::integration_testing::command_palette::{
-    close_command_palette, open_command_palette, open_command_palette_and_run_action, TestStepsExt,
+    TestStepsExt, close_command_palette, open_command_palette, open_command_palette_and_run_action,
 };
 use cognix::integration_testing::context_chips::assert_working_dir_is_present;
 use cognix::integration_testing::find::{Find, FindWithinBlockState};
@@ -68,7 +68,7 @@ use cognix::integration_testing::input::{
     input_contains_string, input_is_empty, open_input_context_menu,
 };
 use cognix::integration_testing::navigation_palette::{
-    check_recency, navigate_to_other_session_step, open_navigation_palette_step, RecentSession,
+    RecentSession, check_recency, navigate_to_other_session_step, open_navigation_palette_step,
 };
 use cognix::integration_testing::pane_group::assert_focused_pane_index;
 use cognix::integration_testing::settings::{
@@ -80,7 +80,7 @@ use cognix::integration_testing::step::{
 };
 use cognix::integration_testing::tab::{assert_pane_title, assert_tab_title, tab_title_step};
 use cognix::integration_testing::terminal::util::{
-    current_shell_starter_and_version, ExactLine, ExpectedExitStatus,
+    ExactLine, ExpectedExitStatus, current_shell_starter_and_version,
 };
 use cognix::integration_testing::terminal::{
     assert_active_block_output, assert_active_block_output_for_single_terminal_in_tab,
@@ -114,7 +114,7 @@ use cognix::integration_testing::workspace::assert_tab_count;
 use cognix::integration_testing::{self, view_of_type};
 use cognix::pane_group::AGENT_MODE_PANE_DEFAULT_MINIMUM_WIDTH;
 use cognix::settings::{
-    CompletionsOpenWhileTyping, CtrlTabBehavior, MonospaceFontSize, TabBehavior, INPUT_MODE,
+    CompletionsOpenWhileTyping, CtrlTabBehavior, INPUT_MODE, MonospaceFontSize, TabBehavior,
 };
 use cognix::settings_view::keybindings::KeybindingsView;
 use cognix::settings_view::{FeaturesPageAction, SettingsAction, SettingsSection, SettingsView};
@@ -126,20 +126,20 @@ use cognix::terminal::input::{Input, InputSuggestionsMode};
 use cognix::terminal::keys_settings::KeysSettings;
 use cognix::terminal::model::ansi::{Handler, InitShellValue};
 use cognix::terminal::model::blocks::{BlockHeightItem, BlockHeightSummary, TotalIndex};
-use cognix::terminal::model::grid::grid_handler::TermMode;
 use cognix::terminal::model::grid::Dimensions;
+use cognix::terminal::model::grid::grid_handler::TermMode;
 use cognix::terminal::model::terminal_model::BlockIndex;
 use cognix::terminal::session_settings::{HonorPS1, SessionSettings, StartupShellOverride};
 use cognix::terminal::view::{
-    BlockVisibilityMode, TerminalAction, TerminalViewState, ALIAS_EXPANSION_BANNER_SEEN_KEY,
+    ALIAS_EXPANSION_BANNER_SEEN_KEY, BlockVisibilityMode, TerminalAction, TerminalViewState,
 };
-use cognix::terminal::{shell, TerminalView};
+use cognix::terminal::{TerminalView, shell};
 use cognix::util::bindings::CustomAction;
 use cognix::workflows::categories::CategoriesView;
 use cognix::workspace::{
-    Workspace, WorkspaceAction, NEW_SESSION_MENU_BUTTON_POSITION_ID, NEW_TAB_BUTTON_POSITION_ID,
+    NEW_SESSION_MENU_BUTTON_POSITION_ID, NEW_TAB_BUTTON_POSITION_ID, Workspace, WorkspaceAction,
 };
-use cognix::{cmd_or_ctrl_shift, AgentModeEntrypoint};
+use cognix::{AgentModeEntrypoint, cmd_or_ctrl_shift};
 use cognixui_core::event::KeyState;
 use cognixui_core::integration::{AssertionOutcome, StepData, TestStep};
 use cognixui_core::keymap::{Keystroke, PerPlatformKeystroke, Trigger};
@@ -148,7 +148,7 @@ use cognixui_core::platform::{OperatingSystem, TerminationMode};
 use cognixui_core::units::Lines;
 use cognixui_core::windowing::WindowManager;
 use cognixui_core::{
-    async_assert, async_assert_eq, AssetProvider, Event, SingletonEntity, UpdateView, ViewHandle,
+    AssetProvider, Event, SingletonEntity, UpdateView, ViewHandle, async_assert, async_assert_eq,
 };
 pub use ctrl_d::*;
 pub use file_tree::*;
@@ -188,8 +188,8 @@ pub use workflows::*;
 pub use workspace::*;
 
 use crate::builder::cargo_target_tmpdir;
-use crate::util::{skip_if_powershell_core_2303, ShellRcType};
-use crate::{user_defaults, Builder};
+use crate::util::{ShellRcType, skip_if_powershell_core_2303};
+use crate::{Builder, user_defaults};
 
 const ADD_NEXT_OCCURRENCE_KEYBINDING: &str = "ctrl-g";
 
@@ -826,8 +826,10 @@ pub fn test_waterfall_input_alt_grid() -> Builder {
         TestStep::new("Close vim")
             .with_typed_characters(&[":q"])
             .with_keystrokes(&["enter"]),
-        vec![TestStep::new("waterfall background should not be rendered")
-            .add_assertion(assert_waterfall_gap_empty_background_rendered(false))],
+        vec![
+            TestStep::new("waterfall background should not be rendered")
+                .add_assertion(assert_waterfall_gap_empty_background_rendered(false)),
+        ],
     );
     builder = builder.with_steps(steps);
 

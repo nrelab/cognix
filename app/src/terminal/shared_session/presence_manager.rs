@@ -7,8 +7,8 @@ use cognix_session::common::{
     PresenceUpdate, Role, RoleRequestId, Selection,
 };
 use cognixui::assets::asset_cache::{AssetCache, AssetState};
-use cognixui::image_cache::ImageType;
 use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::image_cache::ImageType;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use futures::future::BoxFuture;
 use futures_util::future::join_all;

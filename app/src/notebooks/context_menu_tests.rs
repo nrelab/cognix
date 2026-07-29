@@ -1,7 +1,7 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::model::CoreEditorModel;
-use cognixui::platform::WindowStyle;
 use cognixui::App;
+use cognixui::platform::WindowStyle;
 use pathfinder_geometry::vector::vec2f;
 use string_offset::ByteOffset;
 

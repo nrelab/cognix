@@ -3,12 +3,12 @@ use std::time::Duration;
 use cognix::features::FeatureFlag;
 use cognix::integration_testing::clipboard::write_to_clipboard;
 use cognix::integration_testing::input::{
-    assert_autosuggestion_state, input_contains_string, input_is_empty,
-    latest_buffer_operations_are_empty, tab_completions_menu_is_open, AutosuggestionState,
+    AutosuggestionState, assert_autosuggestion_state, input_contains_string, input_is_empty,
+    latest_buffer_operations_are_empty, tab_completions_menu_is_open,
 };
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::terminal::util::{
-    current_shell_starter_and_version, ExpectedExitStatus,
+    ExpectedExitStatus, current_shell_starter_and_version,
 };
 use cognix::integration_testing::terminal::{
     execute_command_for_single_terminal_in_tab, wait_until_bootstrapped_single_pane_for_tab,
@@ -18,7 +18,7 @@ use cognix::integration_testing::view_getters::{
 };
 use cognix::terminal::shell::ShellType;
 use cognixui_core::integration::TestStep;
-use cognixui_core::{async_assert_eq, Event};
+use cognixui_core::{Event, async_assert_eq};
 
 use super::new_builder;
 use crate::Builder;

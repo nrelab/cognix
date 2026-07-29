@@ -1,7 +1,7 @@
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
-use cognixui::elements::{CornerRadius, MouseState, Radius};
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::Element;
+use cognixui::elements::{CornerRadius, MouseState, Radius};
 use pathfinder_color::ColorU;
 
 use crate::appearance::Appearance;

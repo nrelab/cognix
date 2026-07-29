@@ -13,8 +13,8 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
 
-use super::settings::CognixifySettings;
 use super::SubshellSource;
+use super::settings::CognixifySettings;
 use crate::ai::blocklist::inline_action::inline_action_icons;
 use crate::ui_components::blended_colors;
 

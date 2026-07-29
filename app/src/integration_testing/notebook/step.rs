@@ -3,7 +3,7 @@ use std::sync::Arc;
 use cognix_editor::model::CoreEditorModel;
 use cognixui::integration::TestStep;
 use cognixui::windowing::WindowManager;
-use cognixui::{async_assert, App, SingletonEntity, ViewHandle, WindowId};
+use cognixui::{App, SingletonEntity, ViewHandle, WindowId, async_assert};
 use string_offset::CharOffset;
 
 use crate::cloud_object::model::persistence::CloudModel;

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::platform::WindowStyle;
 use cognixui::App;
+use cognixui::platform::WindowStyle;
 
 use super::{Find, FindDirection, FindEvent, FindModel};
 use crate::auth::AuthStateProvider;

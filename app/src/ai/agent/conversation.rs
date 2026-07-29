@@ -7,8 +7,8 @@ use cognix_core::execution_mode::AppExecutionMode;
 use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::CognixTheme;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_multi_agent_api::response_event::stream_finished;
 use cognix_multi_agent_api::response_event::stream_finished::TokenUsage;
 use cognix_multi_agent_api::{self as api};
@@ -21,8 +21,8 @@ use super::api::ServerConversationToken;
 use super::task::helper::*;
 use super::task::transaction::{SavedTask, Transaction};
 use super::task::{
-    derive_todo_lists_from_root_task, ExtractMessagesError, Task, TaskId, UpdateTaskError,
-    UpgradeOptimisticTaskError,
+    ExtractMessagesError, Task, TaskId, UpdateTaskError, UpgradeOptimisticTaskError,
+    derive_todo_lists_from_root_task,
 };
 use super::task_store::TaskStore;
 use super::{
@@ -32,7 +32,7 @@ use super::{
     ServerOutputId, Shared, SuggestedLoggingId, Suggestions,
 };
 use crate::ai::agent::api::convert_conversation::{
-    compute_time_to_first_token_ms_from_messages, ConvertToExchanges,
+    ConvertToExchanges, compute_time_to_first_token_ms_from_messages,
 };
 use crate::ai::agent::comment::CodeReview;
 use crate::ai::agent::icons::{
@@ -52,11 +52,11 @@ use crate::ai::blocklist::{
 use crate::ai::skills::SkillDescriptor;
 use crate::code_review::CodeReviewTelemetryEvent;
 use crate::notebooks::NotebookId;
+use crate::persistence::ModelEvent;
 use crate::persistence::model::{
     AgentConversationData, ConversationUsageMetadata, ModelTokenUsage, PersistedAutoexecuteMode,
     ToolUsageMetadata,
 };
-use crate::persistence::ModelEvent;
 use crate::server::ids::ServerId;
 use crate::terminal::general_settings::GeneralSettings;
 use crate::terminal::model::block::{

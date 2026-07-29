@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult,
     DropShadow, EventHandler, Expanded, Flex, Hoverable, Icon, MouseStateHandle, OffsetPositioning,
@@ -7,7 +8,6 @@ use cognixui::elements::{
     SavePosition, Stack,
 };
 use cognixui::keymap::Keystroke;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,

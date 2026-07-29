@@ -12,7 +12,7 @@ use pathfinder_geometry::vector::vec2f;
 
 use crate::appearance::Appearance;
 use crate::ui_components::buttons;
-use crate::ui_components::dialog::{dialog_styles, Dialog};
+use crate::ui_components::dialog::{Dialog, dialog_styles};
 
 pub fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

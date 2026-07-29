@@ -8,9 +8,9 @@
 use std::future::Future;
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
-use cognixui::duration_with_jitter;
+use anyhow::{Result, anyhow};
 use cognixui::r#async::Timer;
+use cognixui::duration_with_jitter;
 
 pub(crate) use crate::server::retry_strategies::is_transient_http_error;
 

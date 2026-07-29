@@ -1,7 +1,7 @@
 use cognixui::integration::TestStep;
 use cognixui::platform::TerminationMode;
 use cognixui::windowing::WindowManager;
-use cognixui::{async_assert_eq, SingletonEntity};
+use cognixui::{SingletonEntity, async_assert_eq};
 use pathfinder_geometry::rect::RectF;
 
 use crate::integration_testing::step::new_step_with_default_assertions;

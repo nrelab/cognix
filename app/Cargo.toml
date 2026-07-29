@@ -2,7 +2,7 @@
 authors = ["Cognix Team <dev@khulnasoft.com>"]
 default-run = "cognix-oss"
 description = "The cloud-backed terminal for individuals and teams"
-edition = "2021"
+edition = "2024"
 autobins = false
 name = "cognix"
 version = "0.1.0"

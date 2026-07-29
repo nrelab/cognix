@@ -19,8 +19,8 @@ use std::path::{Path, PathBuf};
 use cfg_if::cfg_if;
 use directories::BaseDirs;
 
-use crate::channel::{Channel, ChannelState};
 use crate::AppId;
+use crate::channel::{Channel, ChannelState};
 
 /// The name of the directory in which to put non-global Cognix-specific files.
 ///
@@ -206,10 +206,10 @@ pub fn cache_dir() -> PathBuf {
 /// home-dir-relative manner, if appropriate.
 pub fn home_relative_path(path: &Path) -> String {
     #[cfg(unix)]
-    if let Some(base_dirs) = directories::BaseDirs::new() {
-        if let Ok(relative_path) = path.strip_prefix(base_dirs.home_dir()) {
-            return format!("~/{}", relative_path.display());
-        }
+    if let Some(base_dirs) = directories::BaseDirs::new()
+        && let Ok(relative_path) = path.strip_prefix(base_dirs.home_dir())
+    {
+        return format!("~/{}", relative_path.display());
     };
 
     path.display().to_string()

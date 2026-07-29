@@ -1,8 +1,8 @@
 use float_cmp::assert_approx_eq;
 
 use super::*;
-use crate::fonts::Weight;
 use crate::App;
+use crate::fonts::Weight;
 
 #[test]
 fn test_empty_line() {

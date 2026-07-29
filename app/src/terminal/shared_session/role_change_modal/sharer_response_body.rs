@@ -15,7 +15,7 @@ use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, Vi
 use super::{BODY_PADDING, HEADER_FONT_SIZE, MODAL_PADDING, TEXT_FONT_SIZE};
 use crate::appearance::Appearance;
 use crate::terminal::shared_session::render_util::{
-    non_hoverable_participant_avatar, ParticipantAvatarParams,
+    ParticipantAvatarParams, non_hoverable_participant_avatar,
 };
 use crate::ui_components::blended_colors;
 

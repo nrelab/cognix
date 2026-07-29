@@ -13,8 +13,8 @@ use itertools::Itertools;
 use prost::Message;
 use vec1::Vec1;
 
-use super::blocklist_filter::exchanges_for_blocklist;
 use super::DEFAULT_AI_BLOCK_HEIGHT;
+use super::blocklist_filter::exchanges_for_blocklist;
 use crate::ai::agent::conversation::{AIConversation, AIConversationId};
 use crate::ai::agent::task::helper::MessageExt;
 use crate::ai::agent::{
@@ -39,6 +39,7 @@ use crate::ai::document::ai_document_model::AIDocumentModel;
 use crate::ai::get_relevant_files::controller::GetRelevantFilesController;
 use crate::ai::restored_conversations::RestoredAgentConversations;
 use crate::persistence::model::AgentConversationData;
+use crate::terminal::TerminalModel;
 use crate::terminal::find::TerminalFindModel;
 use crate::terminal::input::message_bar::{Message as InputMessage, MessageItem};
 use crate::terminal::model::block::SerializedBlock;
@@ -51,7 +52,6 @@ use crate::terminal::view::{
     AIBlockMetadata, Event, RichContent, RichContentInsertionPosition, RichContentMetadata,
     TerminalView,
 };
-use crate::terminal::TerminalModel;
 use crate::util::bindings::keybinding_name_to_keystroke;
 
 /// Describes restore-context setup state for directory reconciliation and hinting.

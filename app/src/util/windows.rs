@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, OnceLock};
 use std::{env, path};
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cognixui::{AppContext, SingletonEntity};
 
 use crate::system::SystemInfo;

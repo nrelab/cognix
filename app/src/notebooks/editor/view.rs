@@ -20,6 +20,7 @@ use cognix_util::user_input::UserInput;
 use cognixui::accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole};
 use cognixui::actions::StandardAction;
 use cognixui::assets::asset_cache::{AssetCache, AssetHandle, AssetState};
+use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
     AnchorPair, Axis, Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -34,7 +35,6 @@ use cognixui::image_cache::ImageType;
 use cognixui::keymap::{EditableBinding, FixedBinding, PerPlatformKeystroke};
 use cognixui::platform::{Cursor, OperatingSystem};
 use cognixui::presenter::ChildView;
-use cognixui::r#async::SpawnedFutureHandle;
 #[cfg(feature = "local_fs")]
 use cognixui::text::word_boundaries::WordBoundariesPolicy;
 use cognixui::ui_components::button::ButtonVariant;
@@ -42,10 +42,10 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::units::Pixels;
 use cognixui::windowing::WindowManager;
 use cognixui::{
-    windowing, AppContext, BlurContext, CursorInfo, Element, Entity, FocusContext, ModelHandle,
-    SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle,
+    AppContext, BlurContext, CursorInfo, Element, Entity, FocusContext, ModelHandle,
+    SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle, windowing,
 };
-use markdown_parser::{parse_html, parse_markdown, FormattedText};
+use markdown_parser::{FormattedText, parse_html, parse_markdown};
 use pathfinder_geometry::vector::vec2f;
 use string_offset::CharOffset;
 
@@ -55,7 +55,7 @@ use super::keys::NotebookKeybindings;
 use super::link_editor::{LinkEditor, LinkEditorEvent};
 use super::model::{NotebooksEditorModel, RichTextEditorModelEvent};
 use super::omnibar::{Omnibar, OmnibarEvent};
-use super::{rich_text_styles, BlockType, NotebookWorkflow};
+use super::{BlockType, NotebookWorkflow, rich_text_styles};
 use crate::appearance::Appearance;
 use crate::cmd_or_ctrl_shift;
 use crate::editor::InteractionState;
@@ -71,9 +71,9 @@ use crate::terminal::links::directly_open_link_keybinding_string;
 use crate::ui_components::icons::ICON_DIMENSIONS;
 use crate::util::bindings::CustomAction;
 #[cfg(feature = "local_fs")]
-use crate::util::link_detection::{detect_file_paths, get_word_range_at_offset, DetectedLinkType};
+use crate::util::link_detection::{DetectedLinkType, detect_file_paths, get_word_range_at_offset};
 use crate::util::tooltips::{
-    render_tooltip, should_show_open_in_cognix_link, TooltipLink, TooltipRedaction,
+    TooltipLink, TooltipRedaction, render_tooltip, should_show_open_in_cognix_link,
 };
 use crate::view_components::DismissibleToast;
 
@@ -3456,11 +3456,7 @@ impl RichTextAction<RichTextEditorView> for EditorViewAction {
                 ..
             } = loc
             {
-                if !clamped {
-                    Some(*char_offset)
-                } else {
-                    None
-                }
+                if !clamped { Some(*char_offset) } else { None }
             } else {
                 None
             }

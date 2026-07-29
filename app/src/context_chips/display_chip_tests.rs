@@ -1,5 +1,5 @@
-use super::{truncate_from_beginning, GitLineChanges};
-use crate::context_chips::{github_pr_display_text_from_url, ContextChipKind};
+use super::{GitLineChanges, truncate_from_beginning};
+use crate::context_chips::{ContextChipKind, github_pr_display_text_from_url};
 
 #[test]
 fn test_github_pr_display_text_from_url() {

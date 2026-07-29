@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use std::{panic, ptr, slice, str};
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cocoa::appkit::{NSApp, NSView, NSWindow, NSWindowButton, NSWindowStyleMask};
 use cocoa::base::{id, nil};
 use cocoa::foundation::{
@@ -16,13 +16,12 @@ use cocoa::foundation::{
 };
 use cognixui_core::accessibility::AccessibilityContent;
 use cognixui_core::actions::StandardAction;
+use cognixui_core::r#async::{Timer, executor};
 use cognixui_core::event::ModifiersState;
 use cognixui_core::platform::{
-    self, file_picker, FilePickerCallback, FilePickerConfiguration, FullscreenState,
-    GraphicsBackend, TerminationMode, WindowBounds, WindowFocusBehavior, WindowOptions,
-    WindowStyle,
+    self, FilePickerCallback, FilePickerConfiguration, FullscreenState, GraphicsBackend,
+    TerminationMode, WindowBounds, WindowFocusBehavior, WindowOptions, WindowStyle, file_picker,
 };
-use cognixui_core::r#async::{executor, Timer};
 use cognixui_core::rendering::GPUPowerPreference;
 use cognixui_core::windowing::WindowCallbacks;
 use cognixui_core::{DisplayId, DisplayIdx, Event, OptionalPlatformWindow, Scene, WindowId};
@@ -30,16 +29,16 @@ use foreign_types::ForeignType;
 use instant::Instant;
 use itertools::Itertools;
 use num_traits::FromPrimitive;
-use objc::runtime::{Object, BOOL, NO, YES};
+use objc::runtime::{BOOL, NO, Object, YES};
 use objc::{class, msg_send, sel, sel_impl};
 use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::delegate::DispatchDelegate;
-use super::rendering::{is_integrated_gpu, Device, RendererManager};
-use super::{app, make_nsstring, RectFExt as _};
+use super::rendering::{Device, RendererManager, is_integrated_gpu};
+use super::{RectFExt as _, app, make_nsstring};
 
-extern "C" {
+unsafe extern "C" {
     fn screenFrame() -> NSRect;
     fn activeScreenId() -> NSUInteger;
 }
@@ -407,7 +406,7 @@ mod Ivar {
 
 // Declarations of functions implemented in ObjC files.
 // These signatures must be manually synced - there's no type checking here.
-extern "C" {
+unsafe extern "C" {
     fn create_cognix_nswindow(
         contentRect: NSRect,
         metalDevice: id,
@@ -1167,7 +1166,7 @@ impl WindowExt for &dyn platform::Window {
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_view_did_change_backing_properties(
     this: &Object,
     async_callback: bool,
@@ -1215,7 +1214,7 @@ extern "C-unwind" fn cognix_view_did_change_backing_properties(
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C-unwind" fn cognix_get_accessibility_contents(object: &mut Object) -> id {
     let state = unsafe { get_window_state(object) };
     let window_id = state.window_id;
@@ -1228,7 +1227,7 @@ pub extern "C-unwind" fn cognix_get_accessibility_contents(object: &mut Object) 
     make_nsstring(accessibility_contents.as_str())
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C-unwind" fn cognix_ime_position(object: &mut Object, content_rect: NSRect) -> NSRect {
     let state = unsafe { get_window_state(object) };
 
@@ -1257,7 +1256,7 @@ pub extern "C-unwind" fn cognix_ime_position(object: &mut Object, content_rect: 
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_view_set_frame_size(this: &Object, size: NSSize, async_callback: bool) {
     let window;
     unsafe {
@@ -1296,7 +1295,7 @@ extern "C-unwind" fn cognix_view_set_frame_size(this: &Object, size: NSSize, asy
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_update_layer(this: &Object) {
     if !app::callback_dispatcher().can_borrow_mut() {
         #[cfg(debug_assertions)]
@@ -1358,7 +1357,7 @@ extern "C-unwind" fn cognix_update_layer(this: &Object) {
 }
 
 /// Returns whether this event was handled.
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_handle_view_event(
     this: &Object,
     native_event: id,
@@ -1403,7 +1402,7 @@ extern "C-unwind" fn cognix_handle_view_event(
 /// Handles the "first mouse event" - the first mouse event fired that causes an unfocused window to
 /// gain focus.
 /// Returns whether this event was handled.
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_handle_first_mouse_event(this: &Object, native_event: id) -> bool {
     let window = unsafe { get_window_state(this) };
     let event =
@@ -1417,7 +1416,7 @@ extern "C-unwind" fn cognix_handle_first_mouse_event(this: &Object, native_event
     false
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_handle_insert_text(this: &Object, characters: id) {
     let string = unsafe { to_string(characters) };
     let window = unsafe { get_window_state(this) };
@@ -1426,7 +1425,7 @@ extern "C-unwind" fn cognix_handle_insert_text(this: &Object, characters: id) {
         .dispatch_event(Event::TypedCharacters { chars: string });
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_handle_drag_and_drop(this: &Object, paths: id, point: NSPoint) {
     let paths = unsafe {
         (0..paths.count())
@@ -1444,7 +1443,7 @@ extern "C-unwind" fn cognix_handle_drag_and_drop(this: &Object, paths: id, point
         .dispatch_event(Event::DragAndDropFiles { paths, location });
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_handle_file_drag(this: &Object, point: NSPoint) {
     let window = unsafe { get_window_state(this) };
     let location = vec2f(point.x as f32, window.logical_size().y() - point.y as f32);
@@ -1454,7 +1453,7 @@ extern "C-unwind" fn cognix_handle_file_drag(this: &Object, point: NSPoint) {
         .dispatch_event(Event::DragFiles { location });
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_handle_file_drag_exit(this: &Object) {
     let window = unsafe { get_window_state(this) };
 
@@ -1463,7 +1462,7 @@ extern "C-unwind" fn cognix_handle_file_drag_exit(this: &Object) {
         .dispatch_event(Event::DragFileExit);
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_update_ime_state(this: &mut Object, ime_active: bool) {
     let state = unsafe { get_window_state(this) };
     state.ime_active.set(ime_active);
@@ -1477,7 +1476,7 @@ fn nsrange_to_rust_range(ns_range: NSRange) -> std::ops::Range<usize> {
     start..end
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_marked_text_updated(
     this: &mut Object,
     marked_text: id,
@@ -1494,7 +1493,7 @@ extern "C-unwind" fn cognix_marked_text_updated(
         });
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 extern "C-unwind" fn cognix_marked_text_cleared(this: &mut Object) {
     let state = unsafe { get_window_state(&*this) };
     app::callback_dispatcher()
@@ -1502,7 +1501,7 @@ extern "C-unwind" fn cognix_marked_text_cleared(this: &mut Object) {
         .dispatch_event(Event::ClearMarkedText);
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C-unwind" fn cognix_dispatch_standard_action(this: id, tag: NSInteger) {
     if let Some(action) = StandardAction::from_isize(tag as isize) {
         let state = unsafe { get_window_state(&*this) };
@@ -1512,7 +1511,7 @@ pub extern "C-unwind" fn cognix_dispatch_standard_action(this: id, tag: NSIntege
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C-unwind" fn cognix_app_window_moved(this: id, rect: NSRect) {
     let state = unsafe { get_window_state(&*this) };
     let point = Vector2F::new(rect.origin.x as f32, rect.origin.y as f32);
@@ -1547,7 +1546,7 @@ unsafe fn remove_state_ivar_from_object(object: &mut Object) -> Rc<WindowState> 
 // dealloc is called by AppKit when our NSWindow subclass is deallocating,
 // because its retain count has dropped to zero. This is our chance to release
 // our Rust resources. Do not call this manually.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C-unwind" fn cognix_dealloc_window(native_window: &mut Object) {
     log::info!("dealloc native window {native_window:p}");
     let state;

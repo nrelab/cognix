@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognix_core::ui::Icon;
+use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognixui::elements::{ConstrainedBox, Container, Highlight, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::text_layout::ClipConfig;
@@ -12,8 +12,8 @@ use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
 
 use crate::appearance::Appearance;
-use crate::search::result_renderer::ItemHighlightState;
 use crate::search::SearchItem;
+use crate::search::result_renderer::ItemHighlightState;
 use crate::terminal::input::inline_menu::styles as inline_styles;
 use crate::terminal::input::repos::AcceptRepo;
 use crate::util::git::RepoGitSummary;

@@ -3,8 +3,8 @@ use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAli
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use pathfinder_geometry::vector::vec2f;
 
-use super::settings_page::{MatchData, NAV_ITEM_LEFT_MARGIN};
 use super::SettingsSection;
+use super::settings_page::{MatchData, NAV_ITEM_LEFT_MARGIN};
 use crate::appearance::Appearance;
 use crate::ui_components::icons::Icon;
 

@@ -5,8 +5,8 @@ use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::image_cache::ImageType;
-use cognixui_core::windowing::state::{ApplicationStage, StateEvent};
 use cognixui_core::windowing::WindowManager;
+use cognixui_core::windowing::state::{ApplicationStage, StateEvent};
 use instant::Instant;
 
 use crate::model::{
@@ -36,7 +36,7 @@ use cognixui_core::{
     ViewContext, ViewHandle,
 };
 use pathfinder_geometry::vector::vec2f;
-use ui_components::{button, Component as _, Options as _};
+use ui_components::{Component as _, Options as _, button};
 
 #[derive(Clone, Debug)]
 pub enum AgentOnboardingEvent {

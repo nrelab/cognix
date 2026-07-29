@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
 use cognix_graphql::managed_secrets::{ManagedSecret, ManagedSecretType};
 use cognix_graphql::mutations::create_managed_secret::{

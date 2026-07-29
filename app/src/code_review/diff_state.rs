@@ -9,7 +9,7 @@ use std::io::{BufRead, BufReader, Read, Seek};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use serde::{Deserialize, Serialize};
 
 cfg_if::cfg_if! {
@@ -23,20 +23,20 @@ cfg_if::cfg_if! {
 #[cfg(not(target_family = "wasm"))]
 use cognix_core::channel::ChannelState;
 use cognix_core::{safe_warn, send_telemetry_from_ctx};
-use cognixui::r#async::SpawnedFutureHandle;
 #[cfg(not(target_arch = "wasm32"))]
 use cognixui::AppContext;
 use cognixui::ModelContext;
+use cognixui::r#async::SpawnedFutureHandle;
 
 use super::diff_size_limits::compute_diff_size;
-use crate::code_review::diff_size_limits::DiffSize;
 use crate::code_review::CodeReviewTelemetryEvent;
+use crate::code_review::diff_size_limits::DiffSize;
 use crate::features::FeatureFlag;
 #[cfg(feature = "local_fs")]
 use crate::util::git::get_pr_for_branch;
 use crate::util::git::{
-    detect_current_branch, detect_main_branch, detect_parent_branch_with_context,
-    get_unpushed_commits, run_git_command, Commit, PrInfo,
+    Commit, PrInfo, detect_current_branch, detect_main_branch, detect_parent_branch_with_context,
+    get_unpushed_commits, run_git_command,
 };
 
 cfg_if::cfg_if! {
@@ -2266,7 +2266,10 @@ impl DiffStateModel {
                         })?;
                         files.push((PathBuf::from(path), status));
                     } else {
-                        log::warn!("Invalid format for changed entry: '{token}' - expected at least 9 parts, got {}", parts.len());
+                        log::warn!(
+                            "Invalid format for changed entry: '{token}' - expected at least 9 parts, got {}",
+                            parts.len()
+                        );
                     }
                 }
                 '2' => {
@@ -2303,7 +2306,10 @@ impl DiffStateModel {
                         files.push((PathBuf::from(path), status));
                         i += 1; // Skip the old path token
                     } else {
-                        log::warn!("Invalid format for renamed/copied entry: '{token}' - expected at least 10 parts, got {}", parts.len());
+                        log::warn!(
+                            "Invalid format for renamed/copied entry: '{token}' - expected at least 10 parts, got {}",
+                            parts.len()
+                        );
                     }
                 }
                 'u' => {
@@ -2314,7 +2320,11 @@ impl DiffStateModel {
                         let path = parts[10];
                         files.push((PathBuf::from(path), GitFileStatus::Conflicted));
                     } else {
-                        log::warn!("Invalid format for unmerged entry: '{}' - expected at least 11 parts, got {}", token, parts.len());
+                        log::warn!(
+                            "Invalid format for unmerged entry: '{}' - expected at least 11 parts, got {}",
+                            token,
+                            parts.len()
+                        );
                     }
                 }
                 '?' => {
@@ -2323,7 +2333,9 @@ impl DiffStateModel {
                         let path = &token[2..]; // Skip "? "
                         files.push((PathBuf::from(path), GitFileStatus::Untracked));
                     } else {
-                        log::warn!("Invalid format for untracked entry: '{token}' - expected path after '? '");
+                        log::warn!(
+                            "Invalid format for untracked entry: '{token}' - expected path after '? '"
+                        );
                     }
                 }
                 '!' => {

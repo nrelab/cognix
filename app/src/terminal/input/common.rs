@@ -15,14 +15,14 @@ use cognixui::{AppContext, EntityId, SingletonEntity, ViewHandle};
 use pathfinder_geometry::vector::vec2f;
 use vim::vim::{VimMode, VimState};
 
-use crate::ai::llms::{is_using_api_key_for_provider, LLMPreferences};
+use crate::ai::llms::{LLMPreferences, is_using_api_key_for_provider};
 use crate::ai::{AIRequestUsageModel, BuyCreditsBannerDisplayState};
 use crate::appearance::Appearance;
 use crate::settings::{AISettings, InputSettings};
 use crate::terminal::buy_credits_banner::BuyCreditsBanner;
 use crate::terminal::input::{Input, InputAction, InputSuggestionsMode, MenuPositioning};
 use crate::terminal::model::TerminalModel;
-use crate::terminal::view::{TerminalAction, PADDING_LEFT};
+use crate::terminal::view::{PADDING_LEFT, TerminalAction};
 use crate::ui_components::icons::Icon;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 

@@ -10,7 +10,7 @@ use cognixui::{SingletonEntity, View, ViewContext};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::AmbientAgentTaskId;
-use crate::ai::artifacts::{deserialize_artifacts, Artifact};
+use crate::ai::artifacts::{Artifact, deserialize_artifacts};
 use crate::server::server_api::ServerApiProvider;
 use crate::ui_components::icons::Icon;
 use crate::view_components::DismissibleToast;

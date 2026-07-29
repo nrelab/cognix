@@ -1,8 +1,8 @@
 use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognixui::{Entity, ModelContext, SingletonEntity};
-use futures::future::BoxFuture;
 use futures::FutureExt;
+use futures::future::BoxFuture;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::agent::{
@@ -15,8 +15,8 @@ use crate::ai::blocklist::telemetry::{
     TeamAgentCommunicationFailureReason, TeamAgentCommunicationKind,
     TeamAgentCommunicationTransport, TeamAgentOrchestrationVersion,
 };
-use crate::server::server_api::ai::SendAgentMessageRequest;
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::ai::SendAgentMessageRequest;
 
 pub struct SendMessageToAgentExecutor;
 

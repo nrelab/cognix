@@ -17,10 +17,11 @@ use std::path::PathBuf;
 
 use cognixui::accessibility::AccessibilityContent;
 use cognixui::elements::{
-    resizable_state_handle, Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container,
-    CornerRadius, CrossAxisAlignment, Dismiss, DispatchEventResult, Element, EventHandler, Flex,
-    Icon, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
+    Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Dismiss, DispatchEventResult, Element, EventHandler, Flex, Icon,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Resizable, ResizableStateHandle, Shrinkable, Stack,
+    resizable_state_handle,
 };
 use cognixui::geometry::vector::vec2f;
 use cognixui::keymap::{Context, FixedBinding};
@@ -41,7 +42,7 @@ use crate::editor::{
 };
 use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields};
 use crate::terminal::input::MenuPositioning;
-use crate::terminal::resizable_data::{ModalType, ResizableData, DEFAULT_VOLTRON_WIDTH};
+use crate::terminal::resizable_data::{DEFAULT_VOLTRON_WIDTH, ModalType, ResizableData};
 use crate::util::bindings::{self, CustomAction};
 use crate::workflows::categories::CategoriesView;
 

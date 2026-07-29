@@ -7,10 +7,10 @@ use std::time::Duration;
 
 use async_channel::Sender;
 use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill};
-use cognix_core::ui::Icon;
 use cognix_editor::editor::NavigationKey;
 use cognix_ripgrep::search::{Match as RipgrepMatch, Submatch};
 use cognixui::elements::{
@@ -34,6 +34,7 @@ use cognixui::{
 use pathfinder_geometry::vector::vec2f;
 use string_offset::{ByteOffset, CharCounter};
 
+use crate::TelemetryEvent;
 use crate::code::icon_from_file_path;
 use crate::coding_panel_enablement_state::CodingPanelEnablementState;
 use crate::debounce::debounce;
@@ -45,11 +46,10 @@ use crate::search::ItemHighlightState as SearchHighlightState;
 use crate::ui_components::blended_colors;
 use crate::ui_components::icons::Icon as UiIcon;
 use crate::ui_components::item_highlight::{ImageOrIcon, ItemHighlightState};
-use crate::ui_components::render_file_search_row::{render_file_search_row, FileSearchRowOptions};
+use crate::ui_components::render_file_search_row::{FileSearchRowOptions, render_file_search_row};
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme};
-use crate::workspace::view::global_search::model::GlobalSearch;
 use crate::workspace::view::global_search::SearchConfig;
-use crate::TelemetryEvent;
+use crate::workspace::view::global_search::model::GlobalSearch;
 
 const BORDER_RADIUS: f32 = 6.;
 const BORDER_WIDTH: f32 = 1.;

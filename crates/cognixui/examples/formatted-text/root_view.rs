@@ -11,7 +11,7 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use markdown_parser::{parse_markdown, FormattedTextFragment, FormattedTextLine};
+use markdown_parser::{FormattedTextFragment, FormattedTextLine, parse_markdown};
 
 pub struct RootView {
     sub_view: ViewHandle<FormattedTextView>,

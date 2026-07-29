@@ -3,8 +3,8 @@ use std::borrow::Cow;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::color::contrast::relative_luminance;
-use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognixui_core::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow, Flex,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Rect,
@@ -17,7 +17,7 @@ use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyl
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use ui_components::button::Button as ButtonComponent;
-use ui_components::{button, Component, MouseEventHandler, Options as _};
+use ui_components::{Component, MouseEventHandler, Options as _, button};
 
 const CALLOUT_WIDTH: f32 = 480.;
 const CALLOUT_BORDER_WIDTH: f32 = 1.;

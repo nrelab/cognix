@@ -6,7 +6,7 @@ use std::rc::Rc;
 use bimap::BiMap;
 use cognix_core::features::FeatureFlag;
 use cognix_editor::content::buffer::Buffer;
-use cognix_editor::content::diff::{text_diff, TextDiff};
+use cognix_editor::content::diff::{TextDiff, text_diff};
 use cognix_editor::content::edit::PreciseDelta;
 use cognix_editor::content::version::BufferVersion;
 use cognix_util::content_version::ContentVersion;

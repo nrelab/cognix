@@ -1,11 +1,11 @@
 use std::fs;
 use std::io::Write;
 
-use ai::skills::{parse_skill, SkillReference};
+use ai::skills::{SkillReference, parse_skill};
 use cognixui::App;
+use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::watcher::DirectoryWatcher;
-use repo_metadata::RepoMetadataModel;
 use tempfile::TempDir;
 use watcher::HomeDirectoryWatcher;
 

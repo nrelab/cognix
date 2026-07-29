@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use cognix_core::features::FeatureFlag;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
-use cognix_core::{send_telemetry_from_ctx, HostId};
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::{HostId, send_telemetry_from_ctx};
 use cognix_util::path::LineAndColumnArg;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::clipboard::ClipboardContent;
@@ -24,8 +24,8 @@ use cognixui::platform::Cursor;
 use cognixui::text_layout::TextAlignment;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{
-    id, AppContext, BlurContext, Element, Entity, EventContext, ModelHandle, SingletonEntity as _,
-    TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle,
+    AppContext, BlurContext, Element, Entity, EventContext, ModelHandle, SingletonEntity as _,
+    TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle, id,
 };
 use editing::sort_entries_for_file_tree;
 use itertools::Itertools;
@@ -53,7 +53,7 @@ use crate::ui_components::icons::Icon;
 use crate::ui_components::item_highlight::{ImageOrIcon, ItemHighlightState};
 #[cfg(feature = "local_fs")]
 use crate::util::file::external_editor::EditorSettings;
-use crate::util::openable_file_type::{is_file_content_binary, EditorLayout, FileTarget};
+use crate::util::openable_file_type::{EditorLayout, FileTarget, is_file_content_binary};
 #[cfg(feature = "local_fs")]
 use crate::util::openable_file_type::{
     resolve_file_target_to_open_in_cognix, resolve_file_target_with_editor_choice,

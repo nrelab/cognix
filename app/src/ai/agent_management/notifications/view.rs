@@ -8,8 +8,8 @@ use cognixui::elements::{
     ScrollToPositionMode, ScrollbarWidth, Shrinkable,
 };
 use cognixui::fonts::Weight;
-use cognixui::keymap::macros::id;
 use cognixui::keymap::FixedBinding;
+use cognixui::keymap::macros::id;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
@@ -18,8 +18,8 @@ use cognixui::{
 
 use crate::ai::agent_management::notifications::item::NotificationFilter;
 use crate::ai::agent_management::notifications::item_rendering::{
-    create_notification_artifact_buttons_view, handle_notification_artifact_buttons_event,
-    render_notification_item_content, NotificationRenderContext,
+    NotificationRenderContext, create_notification_artifact_buttons_view,
+    handle_notification_artifact_buttons_event, render_notification_item_content,
 };
 use crate::ai::agent_management::notifications::{
     NotificationId, NotificationItem, NotificationItems,

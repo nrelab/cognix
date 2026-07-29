@@ -2,13 +2,13 @@ use std::ops::Range;
 
 use ai::diff_validation::DiffType;
 use cognix_editor::render::element::VerticalExpansionBehavior;
-use cognixui::elements::new_scrollable::ScrollableAppearance;
 use cognixui::elements::ScrollbarWidth;
+use cognixui::elements::new_scrollable::ScrollableAppearance;
 use cognixui::{AppContext, View, ViewContext, ViewHandle};
 
+use super::editor::NavBarBehavior;
 use super::editor::scroll::ScrollWheelBehavior;
 use super::editor::view::CodeEditorView;
-use super::editor::NavBarBehavior;
 use crate::editor::InteractionState;
 
 /// Whether a view is displayed in a full pane or embedded in another view, like the blocklist.

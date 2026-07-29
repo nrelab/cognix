@@ -9,6 +9,7 @@ use parking_lot::FairMutex;
 use thiserror::Error;
 
 use super::Message;
+use crate::SessionSettings;
 use crate::ai::agent::AIAgentPtyWriteMode;
 use crate::terminal::input::CommandExecutionSource;
 use crate::terminal::line_editor_status::{LineEditorStatus, LineEditorStatusEvent};
@@ -23,9 +24,8 @@ use crate::terminal::model_events::{AnsiHandlerEvent, ModelEvent, ModelEventDisp
 use crate::terminal::shell::ShellType;
 use crate::terminal::view::LINEFEED_REGEX;
 #[cfg(not(target_family = "wasm"))]
-use crate::terminal::writeable_pty::bootstrap_file::{permanent_bootstrap_file, TempBootstrapFile};
-use crate::terminal::{bootstrap, SizeUpdate, TerminalModel};
-use crate::SessionSettings;
+use crate::terminal::writeable_pty::bootstrap_file::{TempBootstrapFile, permanent_bootstrap_file};
+use crate::terminal::{SizeUpdate, TerminalModel, bootstrap};
 
 /// Byte sequence to emulate the user pressing ENTER, used to execute a command in the shell.
 const COMMAND_ENTER: &[u8] = &[escape_sequences::C0::CR, escape_sequences::C0::LF];

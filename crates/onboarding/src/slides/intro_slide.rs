@@ -1,7 +1,7 @@
 use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::Icon;
 use cognixui_core::elements::shimmering_text::{
     ShimmerConfig, ShimmeringTextElement, ShimmeringTextStateHandle,
 };
@@ -19,11 +19,11 @@ use cognixui_core::{
 };
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use ui_components::{button, Component as _, Options as _};
+use ui_components::{Component as _, Options as _, button};
 
 use super::OnboardingSlide;
-use crate::model::OnboardingStateModel;
 use crate::OnboardingEvent;
+use crate::model::OnboardingStateModel;
 
 #[derive(Clone, Debug)]
 pub enum IntroSlideEvent {

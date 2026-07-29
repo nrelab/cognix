@@ -1,8 +1,8 @@
 use cognix_core::ui::appearance::Appearance;
+use cognixui_core::Element;
 use cognixui_core::elements::{
     Align, Container, CrossAxisAlignment, Empty, Flex, MainAxisSize, ParentElement, Shrinkable,
 };
-use cognixui_core::Element;
 
 use crate::slides::progress_dots;
 

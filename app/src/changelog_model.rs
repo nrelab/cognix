@@ -7,7 +7,7 @@ use cognixui::assets::asset_cache::{AssetCache, AssetSource};
 use cognixui::image_cache::ImageType;
 use cognixui::{Entity, ModelContext, SingletonEntity};
 use itertools::Itertools;
-use markdown_parser::{parse_markdown, FormattedText};
+use markdown_parser::{FormattedText, parse_markdown};
 
 use crate::autoupdate::{self};
 use crate::channel::{Channel, ChannelState};

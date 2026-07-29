@@ -1,7 +1,7 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
-use cognixui_core::elements::Align;
 use cognixui_core::Element;
+use cognixui_core::elements::Align;
 
 use super::onboarding_visual::{OnboardingVisual, Pill, RectPct};
 

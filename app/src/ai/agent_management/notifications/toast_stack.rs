@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::color::internal_colors;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DispatchEventResult, Element, EventHandler, Flex, Hoverable, MouseStateHandle,
@@ -10,7 +11,6 @@ use cognixui::elements::{
 };
 use cognixui::keymap::Keystroke;
 use cognixui::platform::Cursor;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::keyboard_shortcut::KeyboardShortcut;
 use cognixui::{
@@ -19,8 +19,8 @@ use cognixui::{
 use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::agent_management::notifications::item_rendering::{
-    create_notification_artifact_buttons_view, handle_notification_artifact_buttons_event,
-    render_notification_item_content, NotificationRenderContext, OnExpandClick,
+    NotificationRenderContext, OnExpandClick, create_notification_artifact_buttons_view,
+    handle_notification_artifact_buttons_event, render_notification_item_content,
 };
 use crate::ai::agent_management::notifications::{NotificationId, NotificationItem};
 use crate::ai::agent_management::{AgentManagementEvent, AgentNotificationsModel};
@@ -28,8 +28,8 @@ use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent
 use crate::appearance::Appearance;
 use crate::terminal::session_settings::SessionSettings;
 use crate::util::bindings::keybinding_name_to_keystroke;
-use crate::workspace::view::JUMP_TO_LATEST_TOAST_BINDING_NAME;
 use crate::workspace::WorkspaceAction;
+use crate::workspace::view::JUMP_TO_LATEST_TOAST_BINDING_NAME;
 
 const CLOSE_BUTTON_SIZE: f32 = 20.;
 

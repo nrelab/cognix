@@ -23,8 +23,8 @@ use cognixui::text_layout::ClipConfig;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{
-    id, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
-    ViewContext, ViewHandle, WindowId,
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle, WindowId, id,
 };
 use lsp::LspManagerModel;
 use pathfinder_color::ColorU;
@@ -44,21 +44,21 @@ use crate::code::{EditorTabBarDropTargetData, ImmediateSaveError, SaveOutcome, S
 use crate::editor::InteractionState;
 use crate::input::Vector2F;
 use crate::menu::{MenuItem, MenuItemFields};
-use crate::notebooks::file::{is_markdown_file, MarkdownDisplayMode};
+use crate::notebooks::file::{MarkdownDisplayMode, is_markdown_file};
 use crate::pane_group::focus_state::PaneFocusHandle;
 use crate::pane_group::pane::view::header::components::{
-    render_pane_header_buttons, render_pane_header_title_text, render_three_column_header,
-    CenteredHeaderEdgeWidth,
+    CenteredHeaderEdgeWidth, render_pane_header_buttons, render_pane_header_title_text,
+    render_three_column_header,
 };
 use crate::pane_group::pane::view::header::render_pane_header_draggable;
-use crate::pane_group::pane::{view, ActionOrigin, PaneHeaderAction};
+use crate::pane_group::pane::{ActionOrigin, PaneHeaderAction, view};
 use crate::pane_group::{
     BackingView, CodePane, PaneConfiguration, PaneConfigurationEvent, PaneDragDropLocation,
     PaneEvent,
 };
 use crate::quit_warning::UnsavedStateSummary;
-use crate::search::files::icon::icon_from_file_path;
 use crate::search::ItemHighlightState;
+use crate::search::files::icon::icon_from_file_path;
 use crate::server::telemetry::CodeContextDestination;
 use crate::tab::TAB_BAR_BORDER_HEIGHT;
 use crate::terminal::cli_agent::{
@@ -70,7 +70,7 @@ use crate::ui_components::buttons::icon_button;
 use crate::view_components::{DismissibleToast, MarkdownToggleEvent, MarkdownToggleView};
 use crate::workspace::util::get_context_target_terminal_view;
 use crate::workspace::{ActiveSession, TabBarDropTargetData, ToastStack, WorkspaceAction};
-use crate::{send_telemetry_from_ctx, TelemetryEvent};
+use crate::{TelemetryEvent, send_telemetry_from_ctx};
 
 type SaveCallback =
     Box<dyn FnOnce(SaveOutcome, &mut CodeView, &mut ViewContext<CodeView>) + Send + Sync + 'static>;

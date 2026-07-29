@@ -8,7 +8,7 @@ use cognix_core::command::ExitCode;
 use cognix_core::paths::base_config_dir;
 use command::blocking::Command;
 use rand::distributions::Alphanumeric;
-use rand::{thread_rng, Rng};
+use rand::{Rng, thread_rng};
 use regex::Regex;
 
 use crate::terminal::local_tty::shell::{DirectShellStarter, ShellStarter, ShellStarterSource};

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cognix_core::errors::ErrorExt;
 use cognix_core::features::FeatureFlag;
 use cognixui::actions::StandardAction;
@@ -18,11 +18,11 @@ use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use url::Url;
 
+use super::UserUid;
 use super::auth_manager::{AuthManager, AuthManagerEvent};
 use super::auth_view_body::{AuthStep, AuthViewBodyEvent};
 use super::credentials::RefreshToken;
 use super::login_failure_notification::{self, LoginFailureReason};
-use super::UserUid;
 use crate::appearance::Appearance;
 use crate::auth::auth_view_body::AuthViewBody;
 use crate::modal::Modal;

@@ -12,8 +12,8 @@ pub use items::Items;
 
 use crate::appearance::Appearance;
 use crate::drive::settings::CognixDriveSettings;
-use crate::search::command_palette::FilterChipRenderer;
 use crate::search::QueryFilter;
+use crate::search::command_palette::FilterChipRenderer;
 use crate::settings::AISettings;
 use crate::workspace::Workspace;
 

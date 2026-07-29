@@ -2,7 +2,7 @@ pub mod schema;
 
 use cognix_graphql::client::RequestOptions;
 pub use cognix_graphql::client::{
-    get_request_context, get_user_facing_error_message, GraphQLError,
+    GraphQLError, get_request_context, get_user_facing_error_message,
 };
 
 /// Returns the default [`RequestOptions`] that should be used for a GraphQL request.

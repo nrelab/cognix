@@ -20,7 +20,7 @@ use cognix::integration_testing::window::{
 };
 use cognixui_core::integration::TestStep;
 
-use super::{new_builder, Builder};
+use super::{Builder, new_builder};
 
 pub fn test_notebook_pane_tracking() -> Builder {
     new_builder()

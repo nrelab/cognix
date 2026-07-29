@@ -5,8 +5,8 @@ use std::sync::Arc;
 use cognix_cli::agent::Harness;
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::icons::Icon;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::new_scrollable::{
     NewScrollableElement, ScrollableAppearance, SingleAxisConfig,
@@ -53,7 +53,7 @@ use crate::ai::agent_management::details_action_buttons::{
 use crate::ai::agent_management::telemetry::{
     AgentManagementTelemetryEvent, ArtifactType, FilterType, OpenedFrom,
 };
-use crate::ai::ambient_agents::{cancel_task_with_toast, AgentSource, AmbientAgentTaskId};
+use crate::ai::ambient_agents::{AgentSource, AmbientAgentTaskId, cancel_task_with_toast};
 use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent};
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
 use crate::ai::conversation_details_panel::{
@@ -86,7 +86,7 @@ use crate::workspace::{
     ForkedConversationDestination, RestoreConversationLayout, ToastStack, WorkspaceAction,
 };
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::{send_telemetry_from_ctx, AgentModeEntrypoint};
+use crate::{AgentModeEntrypoint, send_telemetry_from_ctx};
 
 lazy_static! {
     static ref HASHER: SipHasher = SipHasher::new_with_keys(0, 0);

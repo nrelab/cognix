@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::SyncSender;
 use std::sync::Arc;
+use std::sync::mpsc::SyncSender;
 
 use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexManager, CodebaseIndexManagerEvent,
@@ -17,18 +17,18 @@ use cognix_core::features::FeatureFlag;
 use cognixui::windowing::WindowManager;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use itertools::Itertools;
-use lsp::supported_servers::LSPServerType;
 use lsp::LanguageId;
 #[cfg(feature = "local_fs")]
 use lsp::LspEvent;
+use lsp::supported_servers::LSPServerType;
 #[cfg(feature = "local_fs")]
 use lsp::{LspManagerModel, LspServerConfig};
 #[cfg(feature = "local_fs")]
 use repo_metadata::repositories::{DetectedRepositories, DetectedRepositoriesEvent};
 use serde::{Deserialize, Serialize};
 
-use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use crate::ai::AIRequestUsageModel;
+use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 #[cfg(feature = "local_fs")]
 use crate::code::language_server_shutdown_manager::LanguageServerShutdownManager;
 #[cfg(feature = "local_fs")]
@@ -37,11 +37,11 @@ use crate::persistence::ModelEvent;
 #[cfg(feature = "local_fs")]
 use crate::server::server_api::ServerApiProvider;
 use crate::settings::CodeSettings;
+use crate::terminal::TerminalView;
 #[cfg(feature = "local_fs")]
 use crate::terminal::local_shell::LocalShellState;
-use crate::terminal::TerminalView;
 use crate::workspaces::user_workspaces::{UserWorkspaces, UserWorkspacesEvent};
-use crate::{report_if_error, send_telemetry_from_ctx, TelemetryEvent};
+use crate::{TelemetryEvent, report_if_error, send_telemetry_from_ctx};
 #[cfg(feature = "local_fs")]
 use crate::{view_components::DismissibleToast, workspace::ToastStack};
 
@@ -874,9 +874,11 @@ impl PersistedWorkspace {
         let model_event_sender = self.model_event_sender.clone();
         if let Some(model_event_sender) = &model_event_sender {
             for event in events {
-                report_if_error!(model_event_sender
-                    .send(event)
-                    .with_context(|| "Unable to save codebase index metadata to sqlite"));
+                report_if_error!(
+                    model_event_sender
+                        .send(event)
+                        .with_context(|| "Unable to save codebase index metadata to sqlite")
+                );
             }
         }
     }

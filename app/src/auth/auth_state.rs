@@ -1,5 +1,5 @@
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::anyhow;
 use chrono::{DateTime, Duration, Utc};
@@ -15,7 +15,7 @@ use super::credentials::Credentials;
 use super::user::{
     AnonymousUserType, FirebaseAuthTokens, PersonalObjectLimits, PrincipalType, User,
 };
-use super::{UserUid, API_KEY_PREFIX};
+use super::{API_KEY_PREFIX, UserUid};
 use crate::cloud_object::{GenericStringObjectFormat, JsonObjectType, ObjectType};
 use crate::report_error;
 

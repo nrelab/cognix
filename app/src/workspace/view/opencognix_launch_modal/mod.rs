@@ -1,3 +1,3 @@
 mod view;
 
-pub use view::{init, OpenCognixLaunchModal, OpenCognixLaunchModalEvent};
+pub use view::{OpenCognixLaunchModal, OpenCognixLaunchModalEvent, init};

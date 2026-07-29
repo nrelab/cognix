@@ -1,5 +1,5 @@
-use cognixui::text_layout::TextStyle;
 use cognixui::App;
+use cognixui::text_layout::TextStyle;
 use string_offset::{ByteOffset, CharOffset};
 use vec1::vec1;
 

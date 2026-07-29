@@ -1,7 +1,7 @@
 use chrono::{DateTime, Local};
 use cognix_core::command::ExitCode;
 use cognix_terminal::model::ansi::ClearMode;
-use cognixui::text::{str_to_byte_vec, SelectionType};
+use cognixui::text::{SelectionType, str_to_byte_vec};
 use vec1::vec1;
 
 use super::*;

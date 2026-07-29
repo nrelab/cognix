@@ -7,7 +7,7 @@ use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, Vi
 
 use crate::appearance::Appearance;
 use crate::ui_components::blended_colors;
-use crate::ui_components::dialog::{dialog_styles, Dialog};
+use crate::ui_components::dialog::{Dialog, dialog_styles};
 
 const BUTTON_PADDING: f32 = 12.;
 const BUTTON_FONT_SIZE: f32 = 14.;

@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, DropShadow, Radius, Text,
 };
@@ -19,7 +19,7 @@ use crate::terminal::input::inline_history::{
     AcceptHistoryItem, HistoryTab, InlineHistoryMenuEvent, InlineHistoryMenuView,
 };
 use crate::terminal::input::inline_menu::{
-    styles as inline_menu_styles, InlineMenuPositioner, InlineMenuTabConfig,
+    InlineMenuPositioner, InlineMenuTabConfig, styles as inline_menu_styles,
 };
 use crate::terminal::input::suggestions_mode_model::InputSuggestionsModeModel;
 use crate::terminal::model::session::active_session::ActiveSession;

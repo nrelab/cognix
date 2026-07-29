@@ -14,7 +14,7 @@ use std::ops::{AddAssign, Range};
 use std::rc::Rc;
 use std::str;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cognixui::color::ColorU;
 use cognixui::text::point::Point;
 use cognixui::text::words::is_default_word_boundary;
@@ -30,7 +30,7 @@ use string_offset::{ByteOffset, CharOffset};
 use sum_tree::{self, Cursor, FilterCursor, SeekBias, SumTree};
 use time::{Global, Lamport};
 use undo::{LocalUndoStack, UndoHistory};
-use vec1::{vec1, Vec1};
+use vec1::{Vec1, vec1};
 /// The public interfaces that we expose to the model.
 /// This should be a very limited set of APIs and should
 /// not expose the internal details of the buffer.

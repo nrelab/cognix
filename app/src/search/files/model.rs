@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use fuzzy_match::{
-    contains_wildcards, match_indices_case_insensitive, match_wildcard_pattern_case_insensitive,
-    FuzzyMatchResult,
+    FuzzyMatchResult, contains_wildcards, match_indices_case_insensitive,
+    match_wildcard_pattern_case_insensitive,
 };
 
 cfg_if::cfg_if! {

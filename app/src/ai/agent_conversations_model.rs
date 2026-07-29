@@ -7,15 +7,15 @@ use cognix_cli::agent::Harness;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_core::features::FeatureFlag;
 use cognix_core::report_error;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::CognixTheme;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_session::common::SessionId;
-use cognixui::color::ColorU;
 use cognixui::r#async::Timer;
+use cognixui::color::ColorU;
 use cognixui::windowing::{StateEvent, WindowManager};
 use cognixui::{
-    duration_with_jitter, AppContext, Entity, EntityId, ModelContext, RequestState,
-    SingletonEntity, WindowId,
+    AppContext, Entity, EntityId, ModelContext, RequestState, SingletonEntity, WindowId,
+    duration_with_jitter,
 };
 use futures::stream::AbortHandle;
 use instant::Instant;
@@ -29,7 +29,7 @@ use crate::ai::ambient_agents::{
     AgentSource, AmbientAgentTask, AmbientAgentTaskId, AmbientAgentTaskState,
 };
 use crate::ai::artifacts::Artifact;
-use crate::ai::blocklist::{format_credits, BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
+use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel, format_credits};
 use crate::ai::cloud_environments::CloudAmbientAgentEnvironment;
 use crate::ai::conversation_navigation::ConversationNavigationData;
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
@@ -38,10 +38,10 @@ use crate::network::{NetworkStatus, NetworkStatusEvent, NetworkStatusKind};
 use crate::server::cloud_objects::update_manager::{UpdateManager, UpdateManagerEvent};
 use crate::server::ids::{ServerId, SyncId};
 use crate::server::retry_strategies::{
-    is_transient_http_error, OUT_OF_BAND_REQUEST_RETRY_STRATEGY, PERIODIC_POLL_RETRY_STRATEGY,
+    OUT_OF_BAND_REQUEST_RETRY_STRATEGY, PERIODIC_POLL_RETRY_STRATEGY, is_transient_http_error,
 };
-use crate::server::server_api::ai::TaskListFilter;
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::ai::TaskListFilter;
 use crate::settings::AISettings;
 use crate::ui_components::icons::Icon;
 use crate::workspace::{RestoreConversationLayout, WorkspaceAction};

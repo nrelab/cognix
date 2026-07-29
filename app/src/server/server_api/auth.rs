@@ -1,7 +1,7 @@
 use std::result::Result as StdResult;
 use std::sync::Arc;
 
-use anyhow::{anyhow, bail, Context as _, Result};
+use anyhow::{Context as _, Result, anyhow, bail};
 use async_trait::async_trait;
 use cognix_core::errors::{AnyhowErrorExt, ErrorExt};
 use cognix_graphql::client::Operation;
@@ -44,9 +44,9 @@ use oauth2::TokenResponse;
 use thiserror::Error;
 
 use super::ServerApi;
+use crate::auth::UserUid;
 use crate::auth::credentials::{AuthToken, Credentials, FirebaseToken, LoginToken, RefreshToken};
 use crate::auth::user::{FirebaseAuthTokens, User};
-use crate::auth::UserUid;
 use crate::channel::ChannelState;
 use crate::convert_to_server_experiment;
 use crate::server::datetime_ext::DateTimeExt as _;
@@ -55,7 +55,7 @@ use crate::server::graphql::{
     default_request_options, get_request_context, get_user_facing_error_message,
 };
 use crate::server::ids::ApiKeyUid;
-use crate::server::server_api::{register_error, ServerApiEvent, EXPERIMENT_ID_HEADER};
+use crate::server::server_api::{EXPERIMENT_ID_HEADER, ServerApiEvent, register_error};
 use crate::settings::PrivacySettingsSnapshot;
 
 /// Error messages returned from the Firebase REST API when attempting to convert a refresh token
@@ -144,7 +144,7 @@ pub trait AuthClient: 'static + Send + Sync {
 
     /// Queries cognix-server for a set of the currently logged-in user's fields.
     async fn fetch_user_properties<'a>(&self, auth_token: Option<&'a str>)
-        -> Result<GqlUserOutput>;
+    -> Result<GqlUserOutput>;
 
     /// Upon success, returns an `Option` containing the user's settings retrieved from the server,
     /// if any. The user may not have server-side settings if they onboarded prior to the launch

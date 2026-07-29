@@ -1,6 +1,6 @@
 use cognix_completer::completer::SuggestionTypeName;
-use cognixui::text_layout::TextStyle;
 use cognixui::App;
+use cognixui::text_layout::TextStyle;
 
 use crate::appearance::Appearance;
 use crate::terminal::input::decorations::InputBackgroundJobOptions;

@@ -12,14 +12,14 @@ use cognix::integration_testing::type_getters::get_launch_config_ui_location;
 use cognix::integration_testing::window::assert_num_windows_open;
 use cognix::integration_testing::workspace::{assert_focused_tab_index, assert_tab_count};
 use cognix::integration_testing::{self};
+use cognix::search::SyncDataSource;
 use cognix::search::command_palette::launch_config;
 use cognix::search::data_source::Query;
-use cognix::search::SyncDataSource;
 use cognix::workspace::NEW_TAB_BUTTON_POSITION_ID;
 use cognixui_core::integration::{AssertionOutcome, TestStep};
-use cognixui_core::{async_assert, ModelHandle};
+use cognixui_core::{ModelHandle, async_assert};
 
-use super::{assert_approx_eq, new_builder, TEST_ONLY_ASSETS};
+use super::{TEST_ONLY_ASSETS, assert_approx_eq, new_builder};
 use crate::Builder;
 
 /// Adds a launch config to the mocked out cognix config directory and verifies that

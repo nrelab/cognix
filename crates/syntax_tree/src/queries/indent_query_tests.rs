@@ -5,7 +5,7 @@ use cognix_editor::content::buffer::{Buffer, BufferSnapshot};
 use cognix_editor::content::selection_model::BufferSelectionModel;
 use cognix_editor::content::text::IndentBehavior;
 use cognixui_core::App;
-use languages::{language_by_filename, Language};
+use languages::{Language, language_by_filename};
 
 use super::*;
 use crate::SyntaxTreeState;

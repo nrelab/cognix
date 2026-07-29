@@ -1,7 +1,7 @@
 use anyhow::Result;
 
 #[allow(unused_imports)]
-use crate::{Assets, ASSETS};
+use crate::{ASSETS, Assets};
 
 pub fn init() -> Result<()> {
     #[cfg(target_os = "macos")]
@@ -17,7 +17,7 @@ mod mac {
     use std::{env, str};
 
     use cognixui::platform::mac::utils::nsstring_as_str;
-    use libc::{setlocale, LC_ALL, LC_CTYPE};
+    use libc::{LC_ALL, LC_CTYPE, setlocale};
     use objc::runtime::Object;
     use objc::{class, msg_send, sel, sel_impl};
 

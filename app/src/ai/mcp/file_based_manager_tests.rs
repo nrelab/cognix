@@ -3,9 +3,9 @@ use std::path::PathBuf;
 
 use cognix_core::features::FeatureFlag;
 use cognixui::{App, Entity, ModelHandle, SingletonEntity as _};
+use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::watcher::DirectoryWatcher;
-use repo_metadata::RepoMetadataModel;
 use settings::Setting as _;
 use uuid::Uuid;
 use watcher::HomeDirectoryWatcher;
@@ -13,7 +13,7 @@ use watcher::HomeDirectoryWatcher;
 use super::{FileBasedMCPManager, FileBasedMCPManagerEvent, MCPProvider};
 use crate::ai::mcp::{FileMCPWatcher, ParsedTemplatableMCPServerResult};
 use crate::auth::AuthStateProvider;
-use crate::cognix_managed_paths_watcher::{cognix_data_dir, CognixManagedPathsWatcher};
+use crate::cognix_managed_paths_watcher::{CognixManagedPathsWatcher, cognix_data_dir};
 use crate::settings::{AISettings, FocusedTerminalInfo};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 

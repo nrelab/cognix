@@ -3,34 +3,34 @@ use std::time::Duration;
 
 use chrono::Local;
 use cognix_editor::editor::NavigationKey;
+use cognixui::r#async::Timer;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
-    resizable_state_handle, Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius,
-    CrossAxisAlignment, DispatchEventResult, DragBarSide, Element, Empty, EventHandler, Fill, Flex,
-    HyperlinkUrl, Icon, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
-    ParentAnchor, ParentElement, PositionedElementAnchor, PositionedElementOffsetBounds, Radius,
-    Resizable, ResizableStateHandle, SavePosition, Shrinkable, Stack, Text,
+    Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    DispatchEventResult, DragBarSide, Element, Empty, EventHandler, Fill, Flex, HyperlinkUrl, Icon,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
+    ParentElement, PositionedElementAnchor, PositionedElementOffsetBounds, Radius, Resizable,
+    ResizableStateHandle, SavePosition, Shrinkable, Stack, Text, resizable_state_handle,
 };
 use cognixui::fonts::Properties;
 use cognixui::keymap::{EditableBinding, FixedBinding};
 use cognixui::platform::Cursor;
 use cognixui::presenter::ChildView;
-use cognixui::r#async::Timer;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::execution_context::execution_context_for_session;
 use super::requests::{Event as RequestsEvent, RequestStatus, Requests};
 use super::transcript::{Transcript, TranscriptEvent};
-use super::utils::{render_prepared_response_button, render_request_limit_info, TranscriptPart};
+use super::utils::{TranscriptPart, render_prepared_response_button, render_request_limit_info};
 use super::{
-    AskAIType, AI_ASSISTANT_FEATURE_NAME, AI_ASSISTANT_LOGO_COLOR, AI_ASSISTANT_SVG_PATH,
-    ASK_AI_ASSISTANT_TEXT, PROMPT_CHARACTER_LIMIT,
+    AI_ASSISTANT_FEATURE_NAME, AI_ASSISTANT_LOGO_COLOR, AI_ASSISTANT_SVG_PATH,
+    ASK_AI_ASSISTANT_TEXT, AskAIType, PROMPT_CHARACTER_LIMIT,
 };
 use crate::appearance::Appearance;
 use crate::editor::{
@@ -38,13 +38,13 @@ use crate::editor::{
 };
 use crate::input_suggestions::{Event as InputSuggestionsEvent, InputSuggestions};
 use crate::send_telemetry_from_ctx;
-use crate::server::server_api::ai::AIClient;
 use crate::server::server_api::ServerApi;
+use crate::server::server_api::ai::AIClient;
 use crate::server::telemetry::{CognixAIActionType, TelemetryEvent};
-use crate::terminal::resizable_data::{ModalType, ResizableData, DEFAULT_COGNIX_AI_WIDTH};
+use crate::terminal::resizable_data::{DEFAULT_COGNIX_AI_WIDTH, ModalType, ResizableData};
 use crate::ui_components::blended_colors;
 use crate::ui_components::buttons::icon_button;
-use crate::util::bindings::{cmd_or_ctrl_shift, CustomAction};
+use crate::util::bindings::{CustomAction, cmd_or_ctrl_shift};
 use crate::workspace::{ActiveSession, TAB_BAR_HEIGHT};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 

@@ -1,6 +1,6 @@
 use asset_macro::bundled_or_fetched_asset;
 use cognix_core::ui::color::blend::Blend;
-use cognix_core::ui::color::{coloru_with_opacity, OPAQUE};
+use cognix_core::ui::color::{OPAQUE, coloru_with_opacity};
 use cognix_core::ui::theme::color::CustomDetails;
 use cognix_core::ui::theme::{
     AnsiColor, AnsiColors, CognixTheme, Details, Fill, HorizontalGradient, Image, TerminalColors,

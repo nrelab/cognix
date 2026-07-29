@@ -10,9 +10,9 @@ use crate::cloud_object::{
     GenericCloudObject, GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType,
     Revision, ServerCloudObject,
 };
-use crate::drive::items::ai_fact::CognixDriveAIFact;
-use crate::drive::items::CognixDriveItem;
 use crate::drive::CloudObjectTypeAndId;
+use crate::drive::items::CognixDriveItem;
+use crate::drive::items::ai_fact::CognixDriveAIFact;
 use crate::server::ids::SyncId;
 use crate::server::sync_queue::QueueItem;
 

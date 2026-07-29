@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::color::ColorU;
 use cognixui::elements::{CornerRadius, Radius};
 use cognixui::fonts::Weight;

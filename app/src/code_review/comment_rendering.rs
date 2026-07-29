@@ -7,8 +7,8 @@ use std::path::Path;
 use std::rc::Rc;
 
 use chrono::{Duration, Local};
-use cognix_core::ui::theme::color::internal_colors::{neutral_1, neutral_2, text_sub};
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors::{neutral_1, neutral_2, text_sub};
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::render::element::VerticalExpansionBehavior;
 use cognixui::elements::new_scrollable::ScrollableAppearance;

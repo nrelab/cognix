@@ -2,7 +2,7 @@ use byte_unit::Byte;
 use cognix_session::common::{Role, Scrollback, ScrollbackBlock, SessionId};
 use cognix_session::sharer::SessionSourceType;
 use cognixui::keymap::ContextPredicate;
-use cognixui::{id, AppContext};
+use cognixui::{AppContext, id};
 use instant::Duration;
 use serde::{Deserialize, Serialize};
 

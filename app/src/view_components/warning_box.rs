@@ -1,13 +1,13 @@
 //! A reusable warning callout component with optional action button.
 
 use cognix_core::ui::color::blend::Blend;
+use cognixui::EventContext;
 use cognixui::color::ColorU;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element, Expanded, Flex,
     Hoverable, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
 };
 use cognixui::platform::Cursor;
-use cognixui::EventContext;
 
 use crate::appearance::Appearance;
 use crate::themes::theme::Fill as ThemeFill;

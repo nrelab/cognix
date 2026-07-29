@@ -25,7 +25,7 @@ use crate::pane_group::{
 use crate::projects::ProjectManagementModel;
 use crate::search::binding_source::BindingSource;
 use crate::search::welcome_palette::{Event as WelcomePaletteEvent, WelcomePalette};
-use crate::util::bindings::{keybinding_name_to_display_string, BindingGroup, CustomAction};
+use crate::util::bindings::{BindingGroup, CustomAction, keybinding_name_to_display_string};
 use crate::view_components::DismissibleToast;
 use crate::workspace::{ToastStack, Workspace};
 

@@ -3,17 +3,17 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cognixui::r#async::block_on;
 use cognixui::elements::Empty;
 use cognixui::platform::WindowStyle;
-use cognixui::r#async::block_on;
 use cognixui::windowing::WindowManager;
 use cognixui::{App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View};
-use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
 use tempfile::tempdir;
 
 use crate::search::ai_context_menu::files::data_source::{
-    file_data_source_for_pwd, fuzzy_match_files, FileSnapshot,
+    FileSnapshot, file_data_source_for_pwd, fuzzy_match_files,
 };
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
 use crate::search::data_source::Query;
@@ -428,9 +428,11 @@ fn test_directory_search_support() {
     assert!(!file_item.is_directory);
 
     // Test accessibility labels
-    assert!(directory_item
-        .accessibility_label()
-        .starts_with("Directory:"));
+    assert!(
+        directory_item
+            .accessibility_label()
+            .starts_with("Directory:")
+    );
     assert!(file_item.accessibility_label().starts_with("File:"));
 }
 

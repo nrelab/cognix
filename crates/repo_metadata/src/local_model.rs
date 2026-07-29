@@ -24,7 +24,7 @@ use cognix_util::standardized_path::StandardizedPath;
 use crate::entry::{BuildTreeError, Entry, FileId, IgnoredPathStrategy};
 use crate::repository::Repository;
 use crate::telemetry::RepoMetadataTelemetryEvent;
-use crate::{gitignores_for_directory, matches_gitignores, RepoMetadataError};
+use crate::{RepoMetadataError, gitignores_for_directory, matches_gitignores};
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {
         use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
@@ -45,8 +45,8 @@ use crate::file_tree_store::{
     FileTreeState,
 };
 use crate::file_tree_update::{
-    flatten_entry_metadata, DirectoryNodeMetadata, FileNodeMetadata, FileTreeEntryUpdate,
-    RepoMetadataUpdate, RepoNodeMetadata,
+    DirectoryNodeMetadata, FileNodeMetadata, FileTreeEntryUpdate, RepoMetadataUpdate,
+    RepoNodeMetadata, flatten_entry_metadata,
 };
 
 /// Maximum depth to traverse when building file trees
@@ -405,12 +405,12 @@ impl LocalRepoMetadataModel {
             // Unregister from watcher
             #[cfg(feature = "local_fs")]
             {
-                if let Some(ref watcher) = self.watcher {
-                    if let Some(local_path) = repo_path.to_local_path() {
-                        watcher.update(ctx, |watcher, _ctx| {
-                            std::mem::drop(watcher.unregister_path(&local_path));
-                        });
-                    }
+                if let Some(ref watcher) = self.watcher
+                    && let Some(local_path) = repo_path.to_local_path()
+                {
+                    watcher.update(ctx, |watcher, _ctx| {
+                        std::mem::drop(watcher.unregister_path(&local_path));
+                    });
                 }
             }
 

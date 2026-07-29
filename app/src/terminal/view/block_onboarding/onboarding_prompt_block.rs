@@ -14,12 +14,12 @@ use crate::appearance::Appearance;
 use crate::context_chips::prompt::Prompt;
 use crate::server::telemetry::{PromptChoice, TelemetryEvent};
 use crate::settings::EnforceMinimumContrast;
+use crate::terminal::SizeInfo;
 use crate::terminal::blockgrid_element::BlockGridElement;
-use crate::terminal::model::blockgrid::BlockGrid;
 use crate::terminal::model::ObfuscateSecrets;
+use crate::terminal::model::blockgrid::BlockGrid;
 use crate::terminal::session_settings::SessionSettings;
 use crate::terminal::view::block_onboarding::util;
-use crate::terminal::SizeInfo;
 use crate::{report_if_error, send_telemetry_from_ctx};
 
 const CONFIRM_MARGIN_TOP: f32 = 16.;
@@ -65,8 +65,7 @@ impl OnboardingPromptBlock {
         const LINE_TWO: &str =
             "Cognix works with many custom prompts like oh-my-zsh, Starship, Powerlevel10K. ";
         const LINK_TEXT: &str = "Learn more";
-        const LINK_DESTINATION: &str =
-            "https://docs.cognix.khulnasoft.com/terminal/appearance/prompt#custom-prompt-compatibility-table";
+        const LINK_DESTINATION: &str = "https://docs.cognix.khulnasoft.com/terminal/appearance/prompt#custom-prompt-compatibility-table";
 
         Flex::column()
             .with_children([

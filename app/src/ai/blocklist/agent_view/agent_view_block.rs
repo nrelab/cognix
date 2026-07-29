@@ -1,5 +1,5 @@
-use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex, Hoverable, MainAxisSize,
     MouseStateHandle, ParentElement, Shrinkable, Text,
@@ -14,6 +14,7 @@ use pathfinder_color::ColorU;
 use settings::Setting;
 
 use super::{AgentViewController, AgentViewEntryOrigin};
+use crate::BlocklistAIHistoryModel;
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
 use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
 use crate::ai::blocklist::BlocklistAIHistoryEvent;
@@ -21,7 +22,6 @@ use crate::terminal::BlockListSettings;
 use crate::ui_components::blended_colors;
 use crate::view_components::DismissibleToast;
 use crate::workspace::{ToastStack, WorkspaceAction};
-use crate::BlocklistAIHistoryModel;
 
 #[derive(Default)]
 struct StateHandles {

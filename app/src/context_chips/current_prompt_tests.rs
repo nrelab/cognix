@@ -15,8 +15,8 @@ use repo_metadata::DirectoryWatcher;
 use settings::Setting as _;
 
 use super::{ChipUpdateStatus, CurrentPrompt, PromptContext};
-use crate::auth::auth_manager::AuthManager;
 use crate::auth::AuthStateProvider;
+use crate::auth::auth_manager::AuthManager;
 #[cfg(feature = "local_fs")]
 use crate::code_review::diff_state::DiffStats;
 #[cfg(feature = "local_fs")]
@@ -33,6 +33,7 @@ use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
 use crate::settings::CognixPromptSeparator;
 #[cfg(windows)]
 use crate::system::SystemInfo;
+use crate::terminal::History;
 use crate::terminal::model::block::BlockMetadata;
 use crate::terminal::model::session::{
     CommandExecutor, ExecuteCommandOptions, SessionId, SessionInfo, Sessions,
@@ -40,7 +41,6 @@ use crate::terminal::model::session::{
 use crate::terminal::session_settings::{GithubPrPromptChipDefaultValidation, SessionSettings};
 use crate::terminal::shell::Shell;
 use crate::terminal::view::PromptPosition;
-use crate::terminal::History;
 
 #[test]
 fn test_context_menu_items() {
@@ -317,18 +317,26 @@ fn test_github_pr_chip_runtime_policy_configuration() {
     );
     assert_eq!(policy.shell_command_timeout(), Some(Duration::from_secs(5)));
     assert!(policy.suppress_on_failure());
-    assert!(policy
-        .fingerprint_inputs()
-        .contains(&ChipFingerprintInput::SessionId));
-    assert!(policy
-        .fingerprint_inputs()
-        .contains(&ChipFingerprintInput::WorkingDirectory));
-    assert!(policy
-        .fingerprint_inputs()
-        .contains(&ChipFingerprintInput::GitBranch));
-    assert!(policy
-        .fingerprint_inputs()
-        .contains(&ChipFingerprintInput::RequiredExecutablesPresence));
+    assert!(
+        policy
+            .fingerprint_inputs()
+            .contains(&ChipFingerprintInput::SessionId)
+    );
+    assert!(
+        policy
+            .fingerprint_inputs()
+            .contains(&ChipFingerprintInput::WorkingDirectory)
+    );
+    assert!(
+        policy
+            .fingerprint_inputs()
+            .contains(&ChipFingerprintInput::GitBranch)
+    );
+    assert!(
+        policy
+            .fingerprint_inputs()
+            .contains(&ChipFingerprintInput::RequiredExecutablesPresence)
+    );
     assert_eq!(
         chip.availability(&ChipRuntimeCapabilities {
             session_is_local: Some(false),
@@ -340,9 +348,11 @@ fn test_github_pr_chip_runtime_policy_configuration() {
         policy.invalidate_on_commands(),
         &["git".to_string(), "gh".to_string(), "gt".to_string()]
     );
-    assert!(policy
-        .fingerprint_inputs()
-        .contains(&ChipFingerprintInput::InvalidatingCommandCount));
+    assert!(
+        policy
+            .fingerprint_inputs()
+            .contains(&ChipFingerprintInput::InvalidatingCommandCount)
+    );
 }
 
 #[test]

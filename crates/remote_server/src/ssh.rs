@@ -2,7 +2,7 @@ use std::path::Path;
 use std::process::Output;
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cognixui_core::r#async::FutureExt as _;
 use command::r#async::Command;
 

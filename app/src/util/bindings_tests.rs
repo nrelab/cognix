@@ -1,6 +1,6 @@
+use cognixui::App;
 use cognixui::keymap::{EditableBinding, Keystroke, Trigger};
 use cognixui::platform::OperatingSystem;
-use cognixui::App;
 
 use crate::util::bindings::keybinding_name_to_display_string;
 use crate::workspace::WorkspaceAction;

@@ -1,8 +1,8 @@
 use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::Fill;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui_core::elements::{
     Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DropShadow, Flex, FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize,
@@ -18,13 +18,13 @@ use cognixui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext,
 };
-use ui_components::{button, Component as _, Options as _};
+use ui_components::{Component as _, Options as _, button};
 
 use super::OnboardingSlide;
+use crate::OnboardingIntention;
 use crate::model::OnboardingStateModel;
 use crate::slides::{bottom_nav, layout, slide_content};
 use crate::telemetry::OnboardingEvent;
-use crate::OnboardingIntention;
 
 const SUBSCRIBE_ITEMS: &[&str] = &[
     "1,500 credits per month",

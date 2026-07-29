@@ -24,18 +24,18 @@ use cognix_core::features::FeatureFlag;
 use cognix_core::settings::Setting;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::{
-    high_enough_contrast, pick_best_foreground_color, MinimumAllowedContrast,
+    MinimumAllowedContrast, high_enough_contrast, pick_best_foreground_color,
 };
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill as ThemeFill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::{report_error, send_telemetry_from_ctx};
 use cognix_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START};
 use cognixify_footer::{CognixifyFooterView, CognixifyFooterViewEvent};
+use cognixui::r#async::Timer;
 use cognixui::elements::{
     ChildView, Container, CrossAxisAlignment, Empty, Expanded, Flex, MainAxisSize, ParentElement,
 };
 use cognixui::keymap::Keystroke;
-use cognixui::r#async::Timer;
 use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
@@ -53,11 +53,11 @@ use crate::server::telemetry::{CLIAgentType, CLISubagentControlState, TelemetryE
 use crate::settings::{
     AISettings, AISettingsChangedEvent, CompiledCommandsForCodingAgentToolbar, InputModeSettings,
 };
+pub use crate::terminal::CLIAgent;
+use crate::terminal::TerminalModel;
 use crate::terminal::cli_agent_sessions::CLIAgentRichInputCloseReason;
 use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::view::block_banner::CognixificationMode;
-pub use crate::terminal::CLIAgent;
-use crate::terminal::TerminalModel;
 use crate::ui_components::blended_colors;
 use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
@@ -1297,8 +1297,10 @@ impl TypedActionView for UseAgentToolbar {
                     .should_render_use_agent_footer_for_user_commands
                     .set_value(false, ctx)
                 {
-                    report_error!(anyhow!("{e:?}")
-                        .context("Failed to set `ShouldRenderUseAgentToolbarForUserCommands`"));
+                    report_error!(
+                        anyhow!("{e:?}")
+                            .context("Failed to set `ShouldRenderUseAgentToolbarForUserCommands`")
+                    );
                 }
             });
         }

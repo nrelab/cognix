@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use cognix_core::features::FeatureFlag;
 use cognix_multi_agent_api::client_action::Action;
 use cognix_multi_agent_api::message::Message;
-use cognix_multi_agent_api::response_event::{stream_finished, ClientActions};
+use cognix_multi_agent_api::response_event::{ClientActions, stream_finished};
 use cognix_session::common::{AgentAttachment, ParticipantId, ServerConversationToken};
 use cognixui::{AppContext, ModelContext, SingletonEntity};
 use itertools::Itertools;
@@ -16,7 +16,7 @@ use super::{BlocklistAIController, RequestInput};
 use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
 use crate::ai::agent::{AIAgentActionId, AIAgentAttachment, EntrypointType};
 use crate::ai::attachment_utils::{
-    build_file_attachment_map, download_file, sanitize_filename, DownloadedAttachment,
+    DownloadedAttachment, build_file_attachment_map, download_file, sanitize_filename,
 };
 use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;

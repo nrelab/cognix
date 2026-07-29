@@ -7,7 +7,7 @@ use channel_versions::ChannelVersions;
 
 use crate::channel::{Channel, ChannelState};
 use crate::report_error;
-use crate::server::server_api::{ServerApi, FETCH_CHANNEL_VERSIONS_TIMEOUT};
+use crate::server::server_api::{FETCH_CHANNEL_VERSIONS_TIMEOUT, ServerApi};
 
 // Fetches channel versions asynchronously from the Cognix server. If the Cognix server request fails,
 // then fetches from GCP JSON storage as a fallback.

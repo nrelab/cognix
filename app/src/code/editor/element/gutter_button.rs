@@ -1,9 +1,9 @@
-use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::color::contrast::MinimumAllowedContrast;
-use cognix_core::ui::color::ContrastingColor;
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::Fill;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::ContrastingColor;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
+use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::MouseState;
 
 use crate::view_components::action_button::{

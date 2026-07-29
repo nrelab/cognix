@@ -1,9 +1,9 @@
 use std::iter::Peekable;
 
 use anyhow::Result;
-use cognixui_core::text::words::is_default_word_boundary;
 use cognixui_core::text::TextBuffer;
-use itertools::{peek_nth, Either, PeekNth};
+use cognixui_core::text::words::is_default_word_boundary;
+use itertools::{Either, PeekNth, peek_nth};
 use string_offset::CharOffset;
 
 use crate::vim::{Direction, WordBound, WordType};

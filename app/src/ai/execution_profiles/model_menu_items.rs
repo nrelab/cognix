@@ -9,7 +9,7 @@ use cognixui::fonts::{Properties, Style};
 use cognixui::{Action, AppContext, Element};
 use itertools::Itertools;
 
-use crate::ai::llms::{is_using_api_key_for_provider, DisableReason, LLMId, LLMInfo};
+use crate::ai::llms::{DisableReason, LLMId, LLMInfo, is_using_api_key_for_provider};
 use crate::menu::{MenuItem, MenuItemFields, MenuTooltipPosition};
 
 pub fn is_auto(llm: &LLMInfo) -> bool {

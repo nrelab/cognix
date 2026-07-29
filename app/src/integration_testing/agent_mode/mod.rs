@@ -15,10 +15,10 @@ pub use step::*;
 pub use user_defaults::*;
 pub use util::*;
 
+use crate::BlocklistAIHistoryModel;
 use crate::ai::agent::{AIAgentActionType, AIAgentOutputStatus, FinishedAIAgentOutput};
 pub use crate::ai::blocklist::agent_view::AgentViewState;
 use crate::integration_testing::view_getters::terminal_view;
-use crate::BlocklistAIHistoryModel;
 
 pub const TOTAL_REQUEST_COST_PREFIX: &str = "Total request cost: ";
 pub const TOTAL_EXCHANGES_PREFIX: &str = "Total number of exchanges: ";

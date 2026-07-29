@@ -1,4 +1,4 @@
-use std::cmp::{max, PartialEq};
+use std::cmp::{PartialEq, max};
 use std::mem;
 use std::ops::{Index, IndexMut};
 

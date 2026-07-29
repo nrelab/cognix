@@ -9,7 +9,7 @@ mod websocket;
 // Re-export for macro use.
 #[doc(hidden)]
 pub use inventory::submit;
-pub use registration::{register_error, ErrorRegistration, RegisteredError};
+pub use registration::{ErrorRegistration, RegisteredError, register_error};
 
 pub use self::anyhow::AnyhowErrorExt;
 

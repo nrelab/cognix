@@ -2,12 +2,12 @@ use cognix_core::features::FeatureFlag;
 use cognixui::{App, EntityId, ModelHandle};
 
 use super::AgentNotificationsModel;
+use crate::BlocklistAIHistoryModel;
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
 use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
 use crate::ai::artifacts::Artifact;
 use crate::ai::blocklist::BlocklistAIHistoryEvent;
 use crate::terminal::cli_agent_sessions::CLIAgentSessionsModel;
-use crate::BlocklistAIHistoryModel;
 
 fn setup_app(
     app: &mut App,
@@ -227,10 +227,12 @@ fn should_trigger_notification_returns_true_for_success() {
 
 #[test]
 fn should_trigger_notification_returns_true_for_blocked() {
-    assert!(ConversationStatus::Blocked {
-        blocked_action: "approve diff".to_owned(),
-    }
-    .should_trigger_notification());
+    assert!(
+        ConversationStatus::Blocked {
+            blocked_action: "approve diff".to_owned(),
+        }
+        .should_trigger_notification()
+    );
 }
 
 #[test]

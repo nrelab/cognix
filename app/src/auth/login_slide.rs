@@ -1,8 +1,8 @@
 use std::cell::Cell;
 
 use cognix_core::features::FeatureFlag;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::Icon;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::actions::StandardAction;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
@@ -20,16 +20,16 @@ use cognixui::{
     ViewContext, ViewHandle,
 };
 use onboarding::slides::{layout, slide_content};
-use onboarding::{OnboardingIntention, AI_FEATURES, COGNIX_DRIVE_FEATURES};
+use onboarding::{AI_FEATURES, COGNIX_DRIVE_FEATURES, OnboardingIntention};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use ui_components::{button, Component as _, Options as _};
+use ui_components::{Component as _, Options as _, button};
 
 use crate::appearance::Appearance;
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::auth_view_modal::AuthRedirectPayload;
 use crate::auth::auth_view_shared_helpers::{
-    render_privacy_settings_toggles, PrivacySettingsActions, PrivacySettingsHandles,
+    PrivacySettingsActions, PrivacySettingsHandles, render_privacy_settings_toggles,
 };
 use crate::auth::login_failure_notification::{self, LoginFailureReason};
 use crate::editor::{EditorView, SingleLineEditorOptions, TextColors, TextOptions};

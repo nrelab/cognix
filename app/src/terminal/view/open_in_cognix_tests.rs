@@ -3,7 +3,7 @@ use std::path::Path;
 use cognix_completer::completer::TopLevelCommandCaseSensitivity;
 use cognix_util::path::EscapeChar;
 
-use super::{check_openable_in_cognix, OpenablePath};
+use super::{OpenablePath, check_openable_in_cognix};
 use crate::util::openable_file_type::OpenableFileType;
 
 const MANIFEST_DIR: &str = env!("CARGO_MANIFEST_DIR");

@@ -3,8 +3,8 @@ use std::sync::Arc;
 use cognixui::platform::WindowStyle;
 use cognixui::presenter::ChildView;
 use cognixui::{App, Element, Entity, TypedActionView, View, ViewHandle, WindowId};
-use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
 
 use super::{create_editable_comment_markdown_editor, create_readonly_comment_markdown_editor};
 use crate::appearance::Appearance;

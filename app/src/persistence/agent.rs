@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
 use cognix_multi_agent_api as api;
+use diesel::SqliteConnection;
 use diesel::associations::HasTable;
 use diesel::prelude::*;
 use diesel::result::Error;
-use diesel::SqliteConnection;
 use prost::Message;
 
 use super::model::{AgentConversation, AgentConversationData};

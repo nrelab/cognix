@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use cognix_core::features::FeatureFlag;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
-use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 
 use super::new_session_option::{
     Direction, NewSessionConfig, NewSessionOption, NewSessionOptionId,
@@ -309,7 +309,7 @@ mod full_text_searcher {
 
     use crate::define_search_schema;
     use crate::search::command_palette::new_session::data_source::{
-        NewSessionSearcher, SearcherAction, SEARCHER_BASE_STRINGS,
+        NewSessionSearcher, SEARCHER_BASE_STRINGS, SearcherAction,
     };
     use crate::search::command_palette::new_session::search_item::SearchItem;
     use crate::search::command_palette::new_session::{NewSessionOption, NewSessionOptionId};

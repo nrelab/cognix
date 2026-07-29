@@ -15,15 +15,15 @@ use ai::index::full_source_code_embedding::manager::CodebaseIndexManagerEvent;
 use cognix_core::features::FeatureFlag;
 use cognix_core::paths::home_relative_path;
 use cognix_core::ui::theme::color::internal_colors;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     Align, Border, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
     Container, CornerRadius, CrossAxisAlignment, Dismiss, Element, Empty, Expanded, Flex,
     MainAxisSize, MouseStateHandle, ParentElement, Radius, ScrollbarWidth, Text,
 };
 use cognixui::fonts::{Properties, Weight};
-use cognixui::platform::file_picker::FilePickerError;
 use cognixui::platform::FilePickerConfiguration;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
+use cognixui::platform::file_picker::FilePickerError;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{
     AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
@@ -35,12 +35,12 @@ use pathfinder_color::ColorU;
 use crate::appearance::Appearance;
 use crate::themes::theme::Blend;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::dialog::{dialog_styles, Dialog};
+use crate::ui_components::dialog::{Dialog, dialog_styles};
 use crate::ui_components::icons::Icon;
+use crate::view_components::DismissibleToast;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, PrimaryTheme, SecondaryTheme,
 };
-use crate::view_components::DismissibleToast;
 use crate::workspace::ToastStack;
 
 const DIALOG_WIDTH: f32 = 600.;

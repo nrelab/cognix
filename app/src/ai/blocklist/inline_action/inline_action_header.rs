@@ -17,7 +17,7 @@ use pathfinder_color::ColorU;
 use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
 use crate::ui_components::blended_colors;
 use crate::view_components::compactible_action_button::{
-    render_compact_and_regular_button_rows, render_expansion_icon, RenderCompactibleActionButton,
+    RenderCompactibleActionButton, render_compact_and_regular_button_rows, render_expansion_icon,
 };
 
 /// Same padding constants as the original for consistency

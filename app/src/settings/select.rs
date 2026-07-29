@@ -1,7 +1,7 @@
 use std::ops::Not;
 
-use cognixui::clipboard::ClipboardContent;
 use cognixui::AppContext;
+use cognixui::clipboard::ClipboardContent;
 use settings::macros::define_settings_group;
 use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 

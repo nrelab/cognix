@@ -1,6 +1,6 @@
 use cognix_editor::render::model::BlockItem;
 use cognixui::integration::{AssertionCallback, AssertionOutcome, AssertionWithDataCallback};
-use cognixui::{async_assert, async_assert_eq, App, ViewHandle};
+use cognixui::{App, ViewHandle, async_assert, async_assert_eq};
 use itertools::Itertools;
 use string_offset::CharOffset;
 

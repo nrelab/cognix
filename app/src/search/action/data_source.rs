@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use cognixui::keymap::{BindingId, DescriptionContext};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle};
-use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 
 use crate::search::action::search_item::MatchedBinding;
 use crate::search::binding_source::BindingSource;
@@ -189,11 +189,11 @@ mod full_text_searcher {
     use fuzzy_match::FuzzyMatchResult;
 
     use crate::define_search_schema;
-    use crate::search::action::data_source::{is_excluded_binding, ActionSearcher, SearcherAction};
+    use crate::search::action::data_source::{ActionSearcher, SearcherAction, is_excluded_binding};
     use crate::search::action::search_item::MatchedBinding;
     use crate::search::data_source::QueryResult;
     use crate::search::searcher::{
-        SimpleFullTextSearcher, DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR,
+        DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR, SimpleFullTextSearcher,
     };
     use crate::util::bindings::CommandBinding;
 

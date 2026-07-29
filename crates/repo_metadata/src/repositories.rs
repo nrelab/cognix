@@ -6,7 +6,7 @@ use cognix_util::standardized_path::StandardizedPath;
 #[cfg(test)]
 use cognixui_core::r#async::FutureId;
 use cognixui_core::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
-use futures::future::{ready, Either};
+use futures::future::{Either, ready};
 #[cfg(test)]
 use virtual_fs::{Stub, VirtualFS};
 
@@ -50,7 +50,7 @@ impl DetectedRepositories {
         active_directory: &str,
         source: RepoDetectionSource,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = Option<PathBuf>> {
+    ) -> impl Future<Output = Option<PathBuf>> + use<> {
         #[cfg(feature = "local_fs")]
         {
             use futures::channel::oneshot;
@@ -61,15 +61,14 @@ impl DetectedRepositories {
             };
 
             if let Some(repository) = self.repository_roots.get(&path) {
-                if let Some(local_path) = repository.to_local_path() {
-                    if let Some(repository) =
+                if let Some(local_path) = repository.to_local_path()
+                    && let Some(repository) =
                         DirectoryWatcher::as_ref(ctx).get_watched_directory_for_path(&local_path)
-                    {
-                        ctx.emit(DetectedRepositoriesEvent::DetectedGitRepo {
-                            repository: repository.clone(),
-                            source,
-                        });
-                    }
+                {
+                    ctx.emit(DetectedRepositoriesEvent::DetectedGitRepo {
+                        repository: repository.clone(),
+                        source,
+                    });
                 }
                 return Either::Right(ready(repository.to_local_path()));
             };
@@ -227,13 +226,14 @@ async fn find_git_repo(path: &Path) -> Option<GitRepoInfo> {
         }
 
         // First, check if the current directory is a bare git repository.
-        if let Some(dir_name) = current.file_name().and_then(|s| s.to_str()) {
-            if dir_name.ends_with(".git") && is_valid_git_dir(&current).await {
-                return Some(GitRepoInfo {
-                    working_tree_path: None,
-                    git_dir_path: current.clone(),
-                });
-            }
+        if let Some(dir_name) = current.file_name().and_then(|s| s.to_str())
+            && dir_name.ends_with(".git")
+            && is_valid_git_dir(&current).await
+        {
+            return Some(GitRepoInfo {
+                working_tree_path: None,
+                git_dir_path: current.clone(),
+            });
         }
 
         // Check for a .git directory.

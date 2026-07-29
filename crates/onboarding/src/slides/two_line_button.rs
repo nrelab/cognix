@@ -1,7 +1,8 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui_core::Element;
 use cognixui_core::elements::{
     Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
     Hoverable, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
@@ -9,7 +10,6 @@ use cognixui_core::elements::{
 };
 use cognixui_core::fonts::{Properties, Weight};
 use cognixui_core::platform::Cursor;
-use cognixui_core::Element;
 use pathfinder_geometry::vector::vec2f;
 
 use super::agent_slide::AgentSlideAction;

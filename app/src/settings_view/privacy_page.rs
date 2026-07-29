@@ -6,8 +6,9 @@ use std::time::Duration;
 
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::features::FeatureFlag;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::CognixTheme;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     Align, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Empty, Expanded, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
@@ -17,7 +18,6 @@ use cognixui::elements::{
 use cognixui::fonts::Weight;
 use cognixui::keymap::ContextPredicate;
 use cognixui::platform::Cursor;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::switch::{SwitchStateHandle, TooltipConfig};
@@ -31,11 +31,11 @@ use settings::Setting as _;
 
 use super::privacy::{AddRegexModal, AddRegexModalEvent};
 use super::settings_page::{
-    render_body_item, render_sub_header, LocalOnlyIconState, MatchData, PageType, SettingsPageMeta,
-    SettingsPageViewHandle, SettingsWidget, ToggleState, HEADER_PADDING, PAGE_PADDING,
-    TOGGLE_BUTTON_RIGHT_PADDING,
+    HEADER_PADDING, LocalOnlyIconState, MatchData, PAGE_PADDING, PageType, SettingsPageMeta,
+    SettingsPageViewHandle, SettingsWidget, TOGGLE_BUTTON_RIGHT_PADDING, ToggleState,
+    render_body_item, render_sub_header,
 };
-use super::{flags, SettingsAction, SettingsSection, ToggleSettingActionPair};
+use super::{SettingsAction, SettingsSection, ToggleSettingActionPair, flags};
 use crate::appearance::Appearance;
 use crate::auth::auth_manager::AuthManager;
 use crate::channel::ChannelState;
@@ -46,8 +46,8 @@ use crate::settings_view::privacy::AddRegexModalViewState;
 use crate::settings_view::render_body_item_label;
 use crate::settings_view::settings_page::CONTENT_FONT_SIZE;
 use crate::terminal::safe_mode_settings::{
-    get_effective_secret_display_mode, SafeModeEnabled, SafeModeSettings, SecretDisplayMode,
-    SecretDisplayModeSetting,
+    SafeModeEnabled, SafeModeSettings, SecretDisplayMode, SecretDisplayModeSetting,
+    get_effective_secret_display_mode,
 };
 use crate::ui_components::buttons::icon_button;
 use crate::ui_components::icons::Icon;
@@ -69,25 +69,20 @@ static SAFE_MODE_DESCRIPTION: LazyLock<&'static str> = LazyLock::new(|| {
         servers. You can customize this list via regexes."
 });
 const USER_SECRET_REGEX_TITLE: &str = "Custom secret redaction";
-const USER_SECRET_REGEX_DESCRIPTION: &str =
-    "Use regex to define additional secrets or data you'd like to redact. This will take effect \
+const USER_SECRET_REGEX_DESCRIPTION: &str = "Use regex to define additional secrets or data you'd like to redact. This will take effect \
     when the next command runs. You can use the inline (?i) flag as a prefix to your regex \
     to make it case-insensitive.";
-const TELEMETRY_DESCRIPTION_OLD: &str =
-    "App analytics help us make the product better for you. We only collect \
+const TELEMETRY_DESCRIPTION_OLD: &str = "App analytics help us make the product better for you. We only collect \
     app usage metadata, never console input or output.";
 const TELEMETRY_TITLE: &str = "Help improve Cognix";
-const TELEMETRY_DESCRIPTION: &str =
-    "App analytics help us make the product better for you. We may collect \
+const TELEMETRY_DESCRIPTION: &str = "App analytics help us make the product better for you. We may collect \
     certain console interactions to improve Cognix's AI capabilities.";
 const TELEMETRY_FREE_TIER_NOTE: &str =
     "On the free tier, analytics must be enabled to use AI features.";
-const TELEMETRY_DOCS_URL: &str =
-    "https://docs.cognix.khulnasoft.com/support-and-community/privacy-and-security/privacy#what-telemetry-data-does-cognix-collect-and-why";
+const TELEMETRY_DOCS_URL: &str = "https://docs.cognix.khulnasoft.com/support-and-community/privacy-and-security/privacy#what-telemetry-data-does-cognix-collect-and-why";
 
 const DATA_MANAGEMENT_TITLE: &str = "Manage your data";
-const DATA_MANAGEMENT_DESCRIPTION: &str =
-    "At any time, you may choose to delete your Cognix account permanently. \
+const DATA_MANAGEMENT_DESCRIPTION: &str = "At any time, you may choose to delete your Cognix account permanently. \
     You will no longer be able to use Cognix.";
 const DATA_MANAGEMENT_LINK_TEXT: &str = "Visit the data management page";
 
@@ -262,9 +257,11 @@ impl PrivacyPageView {
         );
 
         ctx.update_model(&safe_mode_settings, move |safe_mode_settings, ctx| {
-            report_if_error!(safe_mode_settings
-                .safe_mode_enabled
-                .set_value(new_value, ctx));
+            report_if_error!(
+                safe_mode_settings
+                    .safe_mode_enabled
+                    .set_value(new_value, ctx)
+            );
         });
         ctx.notify();
     }
@@ -279,9 +276,11 @@ impl PrivacyPageView {
         };
 
         ctx.update_model(&safe_mode_settings, move |safe_mode_settings, ctx| {
-            report_if_error!(safe_mode_settings
-                .hide_secrets_in_block_list
-                .set_value(new_value, ctx));
+            report_if_error!(
+                safe_mode_settings
+                    .hide_secrets_in_block_list
+                    .set_value(new_value, ctx)
+            );
         });
         ctx.notify();
     }

@@ -12,9 +12,9 @@ use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::color::ColorU;
 use cognixui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, DispatchEventResult, Element,
-    EventHandler, Fill, Flex, Highlight, Hoverable, MainAxisSize, MouseStateHandle, ParentElement,
-    ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Shrinkable, Text,
-    UniformList, UniformListState, LEFT_PADDING as SCROLLABLE_LEFT_PADDING,
+    EventHandler, Fill, Flex, Highlight, Hoverable, LEFT_PADDING as SCROLLABLE_LEFT_PADDING,
+    MainAxisSize, MouseStateHandle, ParentElement, ScrollStateHandle, Scrollable,
+    ScrollableElement, ScrollbarWidth, Shrinkable, Text, UniformList, UniformListState,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::keymap::FixedBinding;
@@ -23,11 +23,11 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, WeakViewHandle,
 };
-use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 use itertools::Itertools;
 
-use super::workflow::Workflow;
 use super::WorkflowSource;
+use super::workflow::Workflow;
 use crate::appearance::Appearance;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::editor::Event as EditorEvent;

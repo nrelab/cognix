@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use anyhow::anyhow;
 use cognix_core::report_error;
 use cognix_multi_agent_api as api;
+use cognixui::SingletonEntity;
 #[cfg(feature = "local_fs")]
 use cognixui::platform::SaveFilePickerConfiguration;
-use cognixui::SingletonEntity;
 use ui_components::lightbox::{LightboxImage, LightboxImageSource};
 
 #[cfg(feature = "local_fs")]
@@ -16,8 +16,8 @@ use crate::ai::artifact_download::sanitized_basename;
 #[cfg(feature = "local_fs")]
 use crate::ai::artifact_download::{default_download_directory, download_artifact_bytes};
 use crate::notebooks::NotebookId;
-use crate::server::server_api::ai::ArtifactDownloadResponse;
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::ai::ArtifactDownloadResponse;
 use crate::view_components::DismissibleToast;
 use crate::workspace::{ToastStack, WorkspaceAction};
 

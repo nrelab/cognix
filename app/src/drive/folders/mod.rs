@@ -5,9 +5,9 @@ use async_trait::async_trait;
 // Re-exported from cognix_server_client.
 pub use cognix_server_client::ids::FolderId;
 
-use super::items::folder::CognixDriveFolder;
-use super::items::CognixDriveItem;
 use super::CloudObjectTypeAndId;
+use super::items::CognixDriveItem;
+use super::items::folder::CognixDriveFolder;
 use crate::appearance::Appearance;
 use crate::cloud_object::{
     CloudModelType, CloudObjectEventEntrypoint, CreateCloudObjectResult, CreateObjectRequest,

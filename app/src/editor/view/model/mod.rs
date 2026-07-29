@@ -15,9 +15,9 @@ pub use buffer::{
 };
 use buffer::{Buffer, Text};
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use cognixui::text::TextBuffer;
 use cognixui::text::point::Point;
 use cognixui::text::word_boundaries::WordBoundariesPolicy;
-use cognixui::text::TextBuffer;
 use cognixui::text_layout::TextStyle;
 use cognixui::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
 pub use display_map::{Bias, DisplayMap, DisplayPoint, MovementResult, ToDisplayPoint};
@@ -31,7 +31,7 @@ pub use selections::{
     SelectionMode,
 };
 use string_offset::{ByteOffset, CharOffset};
-use vec1::{vec1, Vec1};
+use vec1::{Vec1, vec1};
 use vim::vim::{
     BracketChar, CharacterMotion, Direction, FindCharMotion, FirstNonWhitespaceMotion, LineMotion,
     MotionType, TextObjectInclusion, TextObjectType, VimOperator, WordBound, WordMotion,
@@ -43,7 +43,7 @@ use vim::{
 };
 
 use self::buffer::Peer;
-use super::{movement, PlainTextEditorViewAction, SelectionInsertion, ValidInputType};
+use super::{PlainTextEditorViewAction, SelectionInsertion, ValidInputType, movement};
 use crate::editor::RangeExt;
 use crate::vim_registers::VimRegisters;
 

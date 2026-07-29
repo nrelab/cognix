@@ -22,13 +22,13 @@ use super::AgentDriverError;
 use crate::ai::ambient_agents::AmbientAgentTaskId;
 use crate::ai::attachment_utils::attachments_download_dir;
 use crate::pane_group::NewTerminalOptions;
-use crate::root_view::{open_new_with_workspace_source, NewWorkspaceSource};
+use crate::root_view::{NewWorkspaceSource, open_new_with_workspace_source};
+use crate::terminal::TerminalView;
 use crate::terminal::model::block::{BlockId, SerializedBlock};
 use crate::terminal::model::session::ExecuteCommandOptions;
 use crate::terminal::shared_session::{self, IsSharedSessionCreator};
 use crate::terminal::shell::ShellType;
 use crate::terminal::view::ConversationRestorationInNewPaneType;
-use crate::terminal::TerminalView;
 use crate::util::sync::Condition;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 

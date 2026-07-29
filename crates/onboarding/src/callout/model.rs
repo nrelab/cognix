@@ -1,8 +1,8 @@
 use cognix_core::send_telemetry_from_ctx;
 use cognixui_core::{Entity, ModelContext};
 
-use crate::telemetry::OnboardingEvent;
 use crate::OnboardingIntention;
+use crate::telemetry::OnboardingEvent;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FinalState {

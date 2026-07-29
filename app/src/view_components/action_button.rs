@@ -3,14 +3,14 @@ use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::MinimumAllowedContrast;
-use cognix_core::ui::color::{coloru_with_opacity, ContrastingColor};
+use cognix_core::ui::color::{ContrastingColor, coloru_with_opacity};
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognixui::elements::{
-    Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
-    Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, Padding,
-    ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, Stack, Text,
-    DEFAULT_UI_LINE_HEIGHT_RATIO,
+    Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    DEFAULT_UI_LINE_HEIGHT_RATIO, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
+    MouseStateHandle, OffsetPositioning, Padding, ParentAnchor, ParentElement as _,
+    ParentOffsetBounds, Radius, Stack, Text,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::keymap::Keystroke;
@@ -22,7 +22,7 @@ use cognixui::{
     SingletonEntity as _, TypedActionView, View, ViewContext,
 };
 use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
 use crate::terminal::input::{MenuPositioning, MenuPositioningProvider};

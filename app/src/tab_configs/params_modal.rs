@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::Icon;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::editor::NavigationKey;
 use cognixui::elements::{
     Border, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,

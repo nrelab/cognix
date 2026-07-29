@@ -12,7 +12,7 @@ pub use setup_command_text::*;
 
 use super::AmbientAgentViewModel;
 use crate::ai::blocklist::block::view_impl::{
-    WithContentItemSpacing, CONTENT_ITEM_VERTICAL_MARGIN,
+    CONTENT_ITEM_VERTICAL_MARGIN, WithContentItemSpacing,
 };
 use crate::terminal::view::PADDING_LEFT;
 

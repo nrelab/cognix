@@ -1,5 +1,5 @@
 use cognixui::integration::TestStep;
-use cognixui::{async_assert, SingletonEntity};
+use cognixui::{SingletonEntity, async_assert};
 
 use crate::integration_testing::view_getters::workspace_view;
 use crate::undo_close::UndoCloseStack;

@@ -14,12 +14,12 @@ use cognix::root_view::SubshellCommandArg;
 use cognix::terminal::cognixify::settings::AddedSubshellCommands;
 use cognix::terminal::shell::ShellType;
 use cognixui_core::integration::{AssertionOutcome, TestStep};
-use cognixui_core::windowing::state::ApplicationStage;
 use cognixui_core::windowing::WindowManager;
-use cognixui_core::{async_assert, UpdateModel};
+use cognixui_core::windowing::state::ApplicationStage;
+use cognixui_core::{UpdateModel, async_assert};
 use settings::Setting as _;
 
-use super::{new_builder, Builder};
+use super::{Builder, new_builder};
 use crate::util::skip_if_powershell_core_2303;
 
 /// Generates an integration test that asserts that a local subshell of the given shell type can be

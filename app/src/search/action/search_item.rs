@@ -12,8 +12,8 @@ use ordered_float::OrderedFloat;
 use pathfinder_color::ColorU;
 
 use crate::appearance::Appearance;
-use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::drive::DriveObjectType;
+use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::features::FeatureFlag;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::command_palette::render_util::{

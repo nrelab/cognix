@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::fmt::Display;
 
-use anyhow::{anyhow, Result};
-use cognix_util::path::{is_posix_portable_pathname, ShellFamily};
+use anyhow::{Result, anyhow};
+use cognix_util::path::{ShellFamily, is_posix_portable_pathname};
 use cognixui::AppContext;
 use regex::Regex;
 use url::Url;

@@ -11,7 +11,7 @@ use cognix::workspace::WorkspaceAction;
 use cognixui_core::integration::TestStep;
 use cognixui_core::{async_assert, async_assert_eq};
 
-use super::{new_builder, Builder};
+use super::{Builder, new_builder};
 use crate::util::{get_input_buffer, skip_if_powershell_core_2303};
 
 pub fn test_input_syncing_is_off_by_default() -> Builder {

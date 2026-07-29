@@ -1,6 +1,6 @@
 use cognixui::integration::TestStep;
 use cognixui::windowing::WindowManager;
-use cognixui::{async_assert, SingletonEntity};
+use cognixui::{SingletonEntity, async_assert};
 use settings::Setting;
 
 use crate::integration_testing::step::new_step_with_default_assertions;

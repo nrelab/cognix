@@ -3,13 +3,13 @@ use std::io::{self, IsTerminal as _, Read};
 
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
+use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::scope::ObjectScope;
 use cognix_cli::secret::{
     AnthropicMethod, CreateProvider, CreateSecretArgs, DeleteSecretArgs, ListSecretsArgs,
     SecretCommand, SecretType, UpdateSecretArgs, ValueArgs,
 };
-use cognix_cli::GlobalOptions;
 use cognix_core::features::FeatureFlag;
 use cognix_graphql::managed_secrets::{ManagedSecret, ManagedSecretType};
 use cognix_graphql::object::SpaceType;

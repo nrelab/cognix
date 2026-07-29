@@ -11,10 +11,10 @@ use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
 use cognix::settings::FontSettings;
 use cognixui_core::integration::TestStep;
-use cognixui_core::{async_assert_eq, SingletonEntity};
+use cognixui_core::{SingletonEntity, async_assert_eq};
 use settings::Setting as _;
 
-use super::{new_builder, Builder};
+use super::{Builder, new_builder};
 
 /// Helper: returns the path to the TOML settings file.
 fn toml_file_path() -> std::path::PathBuf {

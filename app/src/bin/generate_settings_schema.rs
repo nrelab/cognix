@@ -9,7 +9,7 @@ use std::collections::HashSet;
 use std::io::Write;
 
 use cognix_core::features::{
-    FeatureFlag, DEBUG_FLAGS, DOGFOOD_FLAGS, PREVIEW_FLAGS, RELEASE_FLAGS,
+    DEBUG_FLAGS, DOGFOOD_FLAGS, FeatureFlag, PREVIEW_FLAGS, RELEASE_FLAGS,
 };
 use schemars::SchemaGenerator;
 use serde_json::{Map, Value};

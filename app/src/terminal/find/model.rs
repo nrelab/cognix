@@ -8,7 +8,7 @@ mod testing;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use alt_screen::{run_find_on_alt_screen, AltScreenFindRun};
+use alt_screen::{AltScreenFindRun, run_find_on_alt_screen};
 use block_list::run_find_on_block_list;
 pub use block_list::{BlockGridMatch, BlockListFindRun, BlockListMatch};
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle};
@@ -19,8 +19,8 @@ use settings::Setting as _;
 
 use crate::settings::InputModeSettings;
 use crate::terminal::block_list_viewport::InputMode;
-use crate::terminal::model::terminal_model::BlockIndex;
 use crate::terminal::model::TerminalModel;
+use crate::terminal::model::terminal_model::BlockIndex;
 use crate::view_components::find::{FindDirection, FindEvent, FindModel};
 
 /// `TerminalView`-scoped model for the find bar.

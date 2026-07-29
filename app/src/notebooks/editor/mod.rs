@@ -9,7 +9,7 @@ use cognix_editor::content::text::{
 };
 use cognix_editor::render::model::{
     BrokenLinkStyle, CheckBoxStyle, EmbeddedItem, HorizontalRuleStyle, InlineCodeStyle,
-    ParagraphStyles, RichTextStyles, TableStyle, PARAGRAPH_MIN_HEIGHT,
+    PARAGRAPH_MIN_HEIGHT, ParagraphStyles, RichTextStyles, TableStyle,
 };
 use cognix_util::user_input::UserInput;
 use cognixui::elements::Border;
@@ -20,7 +20,7 @@ use pathfinder_color::ColorU;
 
 use crate::appearance::Appearance;
 use crate::notebooks::editor::embedded_item::EmbeddedWorkflow;
-use crate::settings::{derived_notebook_font_size, FontSettings};
+use crate::settings::{FontSettings, derived_notebook_font_size};
 use crate::themes::theme::Fill;
 use crate::ui_components::icons::Icon;
 use crate::util::color::{ContrastingColor, MinimumAllowedContrast};

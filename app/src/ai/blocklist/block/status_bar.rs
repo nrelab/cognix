@@ -3,15 +3,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use cognix_core::features::FeatureFlag;
+use cognix_core::ui::Icon as CoreIcon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon as CoreIcon;
 use cognix_multi_agent_api as api;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::shimmering_text::ShimmeringTextStateHandle;
 use cognixui::elements::{Border, Container, Empty, Flex, MouseStateHandle, ParentElement, Text};
 use cognixui::keymap::Keystroke;
 use cognixui::presenter::ChildView;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
@@ -23,54 +23,54 @@ use pathfinder_color::ColorU;
 use super::cli_controller::{CLISubagentController, CLISubagentEvent, UserTakeOverReason};
 use super::model::{AIBlockModel, AIBlockModelImpl, AIBlockOutputStatus};
 use super::view_impl::common::{
+    ButtonProps, CognixingIndicatorProps, CognixingProps, ForceRefreshButtonProps,
+    LOAD_OUTPUT_MESSAGE, MaybeShimmeringText, WAITING_FOR_USER_INPUT_MESSAGE,
     render_cognixing_indicator, render_cognixing_indicator_base,
-    render_switch_control_to_user_button, ButtonProps, CognixingIndicatorProps, CognixingProps,
-    ForceRefreshButtonProps, MaybeShimmeringText, LOAD_OUTPUT_MESSAGE,
-    WAITING_FOR_USER_INPUT_MESSAGE,
+    render_switch_control_to_user_button,
 };
+use crate::ai::AgentTip;
 use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::{
-    icons, AIAgentExchangeId, AIAgentOutput, AIAgentOutputMessageType, CancellationReason,
-    SummarizationType,
+    AIAgentExchangeId, AIAgentOutput, AIAgentOutputMessageType, CancellationReason,
+    SummarizationType, icons,
 };
 use crate::ai::agent_tips::AITipModel;
 use crate::ai::blocklist::agent_view::child_agent_status_card::ChildAgentStatusCard;
 use crate::ai::blocklist::agent_view::shortcuts::AgentShortcutViewModel;
 use crate::ai::blocklist::agent_view::{
-    agent_view_bg_fill, AgentMessageBar, AgentViewController, EphemeralMessageModel,
+    AgentMessageBar, AgentViewController, EphemeralMessageModel, agent_view_bg_fill,
 };
 use crate::ai::blocklist::model::AIBlockModelHelper;
 use crate::ai::blocklist::summarization_cancel_dialog::{
     self, SummarizationCancelDialog, SummarizationCancelDialogEvent,
 };
 use crate::ai::blocklist::{
-    ai_brand_color, BlocklistAIActionEvent, BlocklistAIActionModel, BlocklistAIContextEvent,
+    BlocklistAIActionEvent, BlocklistAIActionModel, BlocklistAIContextEvent,
     BlocklistAIContextModel, BlocklistAIController, BlocklistAIHistoryEvent, BlocklistAIInputEvent,
-    BlocklistAIInputModel, ResponseStreamId,
+    BlocklistAIInputModel, ResponseStreamId, ai_brand_color,
 };
 use crate::ai::llms::LLMPreferences;
-use crate::ai::AgentTip;
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{InputModeSettings, InputSettings};
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
 use crate::terminal::cognixify::render::LEFT_STRIPE_WIDTH;
+use crate::terminal::input::SET_INPUT_MODE_TERMINAL_ACTION_NAME;
 use crate::terminal::input::buffer_model::{InputBufferModel, InputBufferUpdateEvent};
 use crate::terminal::input::message_bar::common::render_standard_message_bar;
 use crate::terminal::input::message_bar::{Message, MessageItem};
 use crate::terminal::input::slash_command_model::SlashCommandModel;
 use crate::terminal::input::suggestions_mode_model::InputSuggestionsModeModel;
-use crate::terminal::input::SET_INPUT_MODE_TERMINAL_ACTION_NAME;
 use crate::terminal::model::block::LONG_RUNNING_COMMAND_DURATION_MS;
 use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::view::ambient_agent::{
-    is_cloud_agent_pre_first_exchange, AmbientAgentViewModel, AmbientAgentViewModelEvent,
+    AmbientAgentViewModel, AmbientAgentViewModelEvent, is_cloud_agent_pre_first_exchange,
 };
 use crate::terminal::{
-    TerminalModel, CANCEL_COMMAND_KEYBINDING, TOGGLE_AUTOEXECUTE_MODE_KEYBINDING,
-    TOGGLE_HIDE_CLI_RESPONSES_KEYBINDING, TOGGLE_QUEUE_NEXT_PROMPT_KEYBINDING,
+    CANCEL_COMMAND_KEYBINDING, TOGGLE_AUTOEXECUTE_MODE_KEYBINDING,
+    TOGGLE_HIDE_CLI_RESPONSES_KEYBINDING, TOGGLE_QUEUE_NEXT_PROMPT_KEYBINDING, TerminalModel,
 };
 use crate::util::bindings::keybinding_name_to_keystroke;
-use crate::{send_telemetry_from_app_ctx, BlocklistAIHistoryModel};
+use crate::{BlocklistAIHistoryModel, send_telemetry_from_app_ctx};
 
 pub fn init(app: &mut AppContext) {
     summarization_cancel_dialog::init(app);

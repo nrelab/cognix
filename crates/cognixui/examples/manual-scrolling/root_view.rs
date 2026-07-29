@@ -11,7 +11,7 @@ use cognixui::keymap::FixedBinding;
 use cognixui::units::Pixels;
 use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
 use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 pub fn init(ctx: &mut AppContext) {
     use cognixui::keymap::macros::*;

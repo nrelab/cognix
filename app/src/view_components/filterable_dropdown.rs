@@ -14,7 +14,7 @@ use cognixui::{
 };
 
 use super::dropdown::{
-    DropdownAction, DropdownItem, MenuHeaderTextFormatter, DROPDOWN_PADDING, TOP_MENU_BAR_HEIGHT,
+    DROPDOWN_PADDING, DropdownAction, DropdownItem, MenuHeaderTextFormatter, TOP_MENU_BAR_HEIGHT,
     TOP_MENU_BAR_MAX_WIDTH,
 };
 use crate::appearance::Appearance;

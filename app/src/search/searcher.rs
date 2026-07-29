@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use anyhow::Context;
 use cognixui::r#async::executor::Background;
-use cognixui::r#async::{block_on, Timer};
+use cognixui::r#async::{Timer, block_on};
 use futures::FutureExt as _;
 use instant::Instant;
 use itertools::Itertools;
@@ -21,8 +21,8 @@ use tantivy::query::{
     AllQuery, BooleanQuery, BoostQuery, FuzzyTermQuery, Occur, PhrasePrefixQuery, TermQuery,
 };
 use tantivy::schema::{
-    BytesOptions, Field, FieldEntry, IndexRecordOption, OwnedValue, Schema, TextFieldIndexing,
-    STORED, TEXT,
+    BytesOptions, Field, FieldEntry, IndexRecordOption, OwnedValue, STORED, Schema, TEXT,
+    TextFieldIndexing,
 };
 use tantivy::snippet::SnippetGenerator;
 use tantivy::tokenizer::{Token, TokenStream, Tokenizer};

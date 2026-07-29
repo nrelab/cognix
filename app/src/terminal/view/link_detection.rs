@@ -1,16 +1,16 @@
 use std::ops::Deref;
 
-use cognixui::platform::Cursor;
 use cognixui::ViewContext;
+use cognixui::platform::Cursor;
 use serde::{Serialize, Serializer};
 
 use crate::send_telemetry_from_ctx;
 use crate::server::telemetry::{LinkOpenMethod, TelemetryEvent};
+use crate::terminal::TerminalModel;
+use crate::terminal::model::RespectObfuscatedSecrets;
 use crate::terminal::model::grid::grid_handler::Link;
 use crate::terminal::model::index::Point;
 use crate::terminal::model::terminal_model::{WithinBlock, WithinModel};
-use crate::terminal::model::RespectObfuscatedSecrets;
-use crate::terminal::TerminalModel;
 
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {

@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 #[cfg(target_family = "wasm")]
 use cognixui::platform::wasm;
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::rudder_message::Message as RudderMessage;
 use crate::server::OperatingSystemInfo;

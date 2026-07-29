@@ -1,5 +1,5 @@
-use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::ParentElement;
 use cognixui::prelude::{
     ConstrainedBox, Container, CrossAxisAlignment, Cursor, Empty, Flex, Hoverable,
@@ -9,11 +9,11 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
 
-use crate::ai::blocklist::agent_view::{agent_view_bg_color, AgentViewController};
+use crate::ai::blocklist::agent_view::{AgentViewController, agent_view_bg_color};
 use crate::ai::blocklist::inline_action::inline_action_icons;
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use crate::terminal::view::ambient_agent::{
-    is_cloud_agent_pre_first_exchange, AmbientAgentViewModel, AmbientAgentViewModelEvent,
+    AmbientAgentViewModel, AmbientAgentViewModelEvent, is_cloud_agent_pre_first_exchange,
 };
 
 #[derive(Debug, Clone, Copy)]

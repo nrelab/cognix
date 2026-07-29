@@ -1,8 +1,8 @@
 //! Loading screen UI for cloud mode initialization.
 
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::AnsiColorIdentifier;
-use cognix_core::ui::Icon;
 use cognixui::elements::shimmering_text::ShimmeringTextStateHandle;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CrossAxisAlignment, Element, Expanded, Flex,

@@ -1,7 +1,7 @@
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::CognixTheme;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::render::element::VerticalExpansionBehavior;
 use cognix_editor::render::model::Decoration;
@@ -19,8 +19,8 @@ use string_offset::CharOffset;
 use super::editor::view::{CodeEditorRenderOptions, CodeEditorView};
 use super::lsp_telemetry::LspTelemetryEvent;
 use crate::code::local_code_editor::{
-    HoverContentSegment, LocalCodeEditorView, LspHoverState, HOVER_TOOLTIP_MAX_HEIGHT,
-    HOVER_TOOLTIP_MAX_WIDTH,
+    HOVER_TOOLTIP_MAX_HEIGHT, HOVER_TOOLTIP_MAX_WIDTH, HoverContentSegment, LocalCodeEditorView,
+    LspHoverState,
 };
 use crate::editor::InteractionState;
 

@@ -4,17 +4,17 @@ use std::str::Utf8Error;
 
 use cocoa::appkit::{
     NSDeleteFunctionKey as DELETE_KEY, NSDownArrowFunctionKey as ARROW_DOWN_KEY,
-    NSEndFunctionKey as END_KEY, NSF10FunctionKey as F10_FUNCTION_KEY,
-    NSF11FunctionKey as F11_FUNCTION_KEY, NSF12FunctionKey as F12_FUNCTION_KEY,
-    NSF13FunctionKey as F13_FUNCTION_KEY, NSF14FunctionKey as F14_FUNCTION_KEY,
-    NSF15FunctionKey as F15_FUNCTION_KEY, NSF16FunctionKey as F16_FUNCTION_KEY,
-    NSF17FunctionKey as F17_FUNCTION_KEY, NSF18FunctionKey as F18_FUNCTION_KEY,
-    NSF19FunctionKey as F19_FUNCTION_KEY, NSF1FunctionKey as F1_FUNCTION_KEY,
-    NSF20FunctionKey as F20_FUNCTION_KEY, NSF2FunctionKey as F2_FUNCTION_KEY,
-    NSF3FunctionKey as F3_FUNCTION_KEY, NSF4FunctionKey as F4_FUNCTION_KEY,
-    NSF5FunctionKey as F5_FUNCTION_KEY, NSF6FunctionKey as F6_FUNCTION_KEY,
-    NSF7FunctionKey as F7_FUNCTION_KEY, NSF8FunctionKey as F8_FUNCTION_KEY,
-    NSF9FunctionKey as F9_FUNCTION_KEY, NSHelpFunctionKey as HELP_KEY,
+    NSEndFunctionKey as END_KEY, NSF1FunctionKey as F1_FUNCTION_KEY,
+    NSF2FunctionKey as F2_FUNCTION_KEY, NSF3FunctionKey as F3_FUNCTION_KEY,
+    NSF4FunctionKey as F4_FUNCTION_KEY, NSF5FunctionKey as F5_FUNCTION_KEY,
+    NSF6FunctionKey as F6_FUNCTION_KEY, NSF7FunctionKey as F7_FUNCTION_KEY,
+    NSF8FunctionKey as F8_FUNCTION_KEY, NSF9FunctionKey as F9_FUNCTION_KEY,
+    NSF10FunctionKey as F10_FUNCTION_KEY, NSF11FunctionKey as F11_FUNCTION_KEY,
+    NSF12FunctionKey as F12_FUNCTION_KEY, NSF13FunctionKey as F13_FUNCTION_KEY,
+    NSF14FunctionKey as F14_FUNCTION_KEY, NSF15FunctionKey as F15_FUNCTION_KEY,
+    NSF16FunctionKey as F16_FUNCTION_KEY, NSF17FunctionKey as F17_FUNCTION_KEY,
+    NSF18FunctionKey as F18_FUNCTION_KEY, NSF19FunctionKey as F19_FUNCTION_KEY,
+    NSF20FunctionKey as F20_FUNCTION_KEY, NSHelpFunctionKey as HELP_KEY,
     NSHomeFunctionKey as HOME_KEY, NSInsertFunctionKey as INSERT_KEY,
     NSLeftArrowFunctionKey as ARROW_LEFT_KEY, NSPageDownFunctionKey as PAGE_DOWN_KEY,
     NSPageUpFunctionKey as PAGE_UP_KEY, NSRightArrowFunctionKey as ARROW_RIGHT_KEY,
@@ -34,7 +34,7 @@ const NUMPAD_ENTER_KEY: u16 = 0x03;
 const ESCAPE_KEY: u16 = 0x1b;
 const TAB_KEY: u16 = '\t' as u16;
 const SHIFTED_TAB_KEY: u16 = 0x19;
-extern "C" {
+unsafe extern "C" {
     fn CGColorGetComponents(color: CGColorRef) -> *const CGFloat;
 }
 

@@ -6,8 +6,8 @@ use std::path::PathBuf;
 
 use ai::skills::SkillProvider;
 use cognix_core::features::FeatureFlag;
-use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::Icon as CognixIcon;
+use cognix_core::ui::appearance::Appearance;
 use cognixui::fonts::FamilyId;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 use fuzzy_match::FuzzyMatchResult;
@@ -16,25 +16,25 @@ pub(crate) use saved_prompts::*;
 pub use zero_state::*;
 
 use super::AcceptSlashCommandOrSavedPrompt;
+use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::ai::blocklist::agent_view::{AgentViewController, AgentViewControllerEvent};
 use crate::ai::blocklist::block::cli_controller::{CLISubagentController, CLISubagentEvent};
-use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::ai::skills::{SkillDescriptor, SkillManager};
+use crate::search::SyncDataSource;
 use crate::search::data_source::{Query, QueryResult};
 use crate::search::mixer::DataSourceRunErrorWrapper;
 use crate::search::slash_command_menu::fuzzy_match::SlashCommandFuzzyMatchResult;
-use crate::search::slash_command_menu::static_commands::commands::{self, COMMAND_REGISTRY};
 use crate::search::slash_command_menu::static_commands::Availability;
+use crate::search::slash_command_menu::static_commands::commands::{self, COMMAND_REGISTRY};
 use crate::search::slash_command_menu::{SlashCommandId, StaticCommand};
-use crate::search::SyncDataSource;
 use crate::settings::{
     AISettings, AISettingsChangedEvent, InputSettings, InputSettingsChangedEvent,
 };
 use crate::terminal::cli_agent_sessions::{
     CLIAgentInputState, CLIAgentSessionsModel, CLIAgentSessionsModelEvent,
 };
-use crate::terminal::model::session::active_session::{ActiveSession, ActiveSessionEvent};
 use crate::terminal::model::session::SessionType;
+use crate::terminal::model::session::active_session::{ActiveSession, ActiveSessionEvent};
 use crate::workspaces::user_workspaces::{UserWorkspaces, UserWorkspacesEvent};
 
 pub struct DataSourceArgs {

@@ -1,20 +1,20 @@
 use std::collections::HashMap;
 use std::fmt;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use cognix_core::SessionId;
-use cognixui_core::r#async::{executor, FutureExt as _, TransportStream};
+use cognixui_core::r#async::{FutureExt as _, TransportStream, executor};
 use dashmap::DashMap;
 use futures::channel::oneshot;
 use futures::io::{AsyncRead, AsyncWrite};
 
 use crate::proto::{
-    client_message, server_message, Abort, ClientMessage, DeleteFile, ErrorCode, Initialize,
-    InitializeResponse, LoadRepoMetadataDirectoryResponse, NavigatedToDirectoryResponse,
-    ReadFileContextRequest, ReadFileContextResponse, RunCommandRequest, RunCommandResponse,
-    ServerMessage, SessionBootstrapped, WriteFile,
+    Abort, ClientMessage, DeleteFile, ErrorCode, Initialize, InitializeResponse,
+    LoadRepoMetadataDirectoryResponse, NavigatedToDirectoryResponse, ReadFileContextRequest,
+    ReadFileContextResponse, RunCommandRequest, RunCommandResponse, ServerMessage,
+    SessionBootstrapped, WriteFile, client_message, server_message,
 };
 use crate::protocol::{self, ProtocolError, RequestId};
 
@@ -580,8 +580,8 @@ pub fn spawn_stderr_forwarder(
     stderr: impl AsyncRead + TransportStream,
     executor: &executor::Background,
 ) {
-    use futures::io::AsyncBufReadExt;
     use futures::StreamExt;
+    use futures::io::AsyncBufReadExt;
 
     executor
         .spawn(async move {

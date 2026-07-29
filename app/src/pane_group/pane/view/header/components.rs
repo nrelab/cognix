@@ -1,5 +1,6 @@
 use cognix_core::ui::icons::ICON_DIMENSIONS;
 use cognix_core::ui::theme::Fill;
+use cognixui::Element;
 use cognixui::elements::{
     Align, Clipped, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
@@ -7,7 +8,6 @@ use cognixui::elements::{
 };
 use cognixui::text_layout::ClipConfig;
 use cognixui::ui_components::components::UiComponent;
-use cognixui::Element;
 
 use super::super::header_content::HeaderRenderContext;
 use super::{ActionPayload, PaneHeaderAction};

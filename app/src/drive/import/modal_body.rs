@@ -4,8 +4,8 @@ use cognixui::elements::{
     Align, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, ParentElement, Radius,
 };
-use cognixui::platform::file_picker::FilePickerError;
 use cognixui::platform::Cursor;
+use cognixui::platform::file_picker::FilePickerError;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
@@ -16,7 +16,7 @@ use pathfinder_geometry::vector::vec2f;
 
 use super::modal::BODY_HEIGHT;
 use super::nodes::{
-    expand_dirs, parse_file, FileContent, FileId, FileUploadState, FolderId, UploadResult,
+    FileContent, FileId, FileUploadState, FolderId, UploadResult, expand_dirs, parse_file,
 };
 use super::queue::{ImportQueue, ImportQueueArgs, ImportQueueEvent, ParentId, RequestContent};
 use crate::appearance::Appearance;

@@ -9,25 +9,25 @@ use cognix_core::ui::appearance::DEFAULT_UI_FONT_SIZE;
 use cognix_util::user_input::UserInput;
 use cognixui::elements::{
     AfterLayoutContext, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
-    Element, Event, EventContext, Flex, LayoutContext, PaintContext, ParentElement, Point, Radius,
-    SizeConstraint, Text, DEFAULT_UI_LINE_HEIGHT_RATIO,
+    DEFAULT_UI_LINE_HEIGHT_RATIO, Element, Event, EventContext, Flex, LayoutContext, PaintContext,
+    ParentElement, Point, Radius, SizeConstraint, Text,
 };
 use cognixui::event::{DispatchedEvent, KeyState, ModifiersState};
 use cognixui::keymap::Keystroke;
 use cognixui::platform::keyboard::KeyCode;
 use cognixui::text_layout::{
-    self, ComputeBaselinePositionArgs, LayoutCache, DEFAULT_TOP_BOTTOM_RATIO,
+    self, ComputeBaselinePositionArgs, DEFAULT_TOP_BOTTOM_RATIO, LayoutCache,
 };
 use cognixui::text_selection_utils::{
-    calculate_tick_width, create_newline_tick_rect, selection_crosses_newline_row_based,
-    NewlineTickParams,
+    NewlineTickParams, calculate_tick_width, create_newline_tick_rect,
+    selection_crosses_newline_row_based,
 };
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, SingletonEntity, TaskId, ViewHandle};
 use instant::Instant;
 use itertools::Itertools;
 use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use smallvec::SmallVec;
 use vim::vim::{MotionType, VimMode};
 
@@ -35,15 +35,14 @@ use super::super::soft_wrap::{
     ClampDirection, DisplayPointAndClampDirection, FrameLayouts, SoftWrapPoint, SoftWrapState,
 };
 use super::model::MarkedTextState;
-use super::snapshot::{ViewSnapshot, VOICE_INPUT_ICON_CURSOR_GAP};
+use super::snapshot::{VOICE_INPUT_ICON_CURSOR_GAP, ViewSnapshot};
 use super::{
-    position_id_for_cached_point, position_id_for_cursor, CursorColors, DisplayPoint,
-    DrawableSelection, EditorAction, LocalDrawableSelectionData, ReplicaId, ScrollState,
-    SelectAction,
+    CursorColors, DisplayPoint, DrawableSelection, EditorAction, LocalDrawableSelectionData,
+    ReplicaId, ScrollState, SelectAction, position_id_for_cached_point, position_id_for_cursor,
 };
 use crate::appearance::Appearance;
 use crate::editor::accept_autosuggestion_keybinding_view::{
-    AcceptAutosuggestionKeybinding, AUTOSUGGESTION_HINT_MINIMUM_HEIGHT,
+    AUTOSUGGESTION_HINT_MINIMUM_HEIGHT, AcceptAutosuggestionKeybinding,
 };
 use crate::editor::autosuggestion_ignore_view::AutosuggestionIgnore;
 use crate::editor::position_id_for_first_cursor;
@@ -994,7 +993,9 @@ impl EditorElement {
                     let cursor_row_layout = match layout.frame_layouts.get_line(index) {
                         Some(layout) => layout,
                         None => {
-                            log::warn!("Attempting to access line {index}, but there are fewer lines in the layout.");
+                            log::warn!(
+                                "Attempting to access line {index}, but there are fewer lines in the layout."
+                            );
                             continue;
                         }
                     };

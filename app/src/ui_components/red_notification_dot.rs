@@ -1,10 +1,10 @@
 use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognixui::Element;
 use cognixui::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, Empty, Fill, OffsetPositioning,
     ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, Stack,
 };
 use cognixui::ui_components::components::UiComponentStyles;
-use cognixui::Element;
 use pathfinder_geometry::vector::vec2f;
 
 use crate::appearance::Appearance;

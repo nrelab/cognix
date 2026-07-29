@@ -5,7 +5,7 @@ use std::sync::Arc;
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::theme::Fill;
 use cognixui::{Action, AppContext, Element, Entity, ModelHandle};
-use enum_iterator::{all, Sequence};
+use enum_iterator::{Sequence, all};
 use lazy_static::lazy_static;
 use ordered_float::OrderedFloat;
 use serde::{Deserialize, Serialize};

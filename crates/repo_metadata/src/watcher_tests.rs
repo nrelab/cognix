@@ -1,15 +1,15 @@
 use std::fs;
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::r#async::Timer;
 use cognixui_core::{App, ModelContext, ModelHandle};
-use futures::channel::mpsc;
 use futures::StreamExt as _;
+use futures::channel::mpsc;
 use virtual_fs::{Stub, VirtualFS};
 
 use crate::repositories::stub_git_repository;

@@ -5,8 +5,8 @@ use std::collections::{HashMap, HashSet};
 
 pub use ai_types::TaskId;
 use chrono::DateTime;
-use cognix_multi_agent_api::message::tool_call::subagent::Metadata;
 use cognix_multi_agent_api::message::Message;
+use cognix_multi_agent_api::message::tool_call::subagent::Metadata;
 use cognix_multi_agent_api::{self as api};
 use field_mask::{FieldMaskError, FieldMaskOperation};
 use helper::{MessageExt, SubagentExt, ToolCallExt};
@@ -16,7 +16,7 @@ use uuid::Uuid;
 
 use super::api::convert_conversation::convert_tool_call_result_to_input;
 use super::api::{
-    user_inputs_from_messages, ConversionParams, ConvertAPIMessageToClientOutputMessage,
+    ConversionParams, ConvertAPIMessageToClientOutputMessage, user_inputs_from_messages,
 };
 use super::conversation::{context_in_exchanges, update_todo_list_from_todo_op};
 use super::{
@@ -24,11 +24,11 @@ use super::{
     AIAgentOutputStatus, MaybeAIAgentOutputMessage, MessageId, MessageToAIAgentOutputMessageError,
     Shared,
 };
+use crate::AIAgentTodoList;
 use crate::ai::agent::comment::CodeReview;
 use crate::ai::document::ai_document_model::{AIDocumentId, AIDocumentVersion};
 use crate::server::datetime_ext::DateTimeExt;
 use crate::terminal::model::block::BlockId;
-use crate::AIAgentTodoList;
 
 #[derive(Debug, thiserror::Error)]
 pub enum UpdateTaskError {

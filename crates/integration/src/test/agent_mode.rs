@@ -18,14 +18,14 @@ use cognix::settings::SelectionSettings;
 use cognix_multi_agent_api as api;
 use cognixui_core::integration::TestStep;
 use cognixui_core::text::SelectionType;
-use cognixui_core::{async_assert, Event, SingletonEntity};
+use cognixui_core::{Event, SingletonEntity, async_assert};
 use lazy_static::lazy_static;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use settings::ToggleableSetting;
 
 use super::new_builder;
-use crate::util::skip_if_powershell_core_2303;
 use crate::Builder;
+use crate::util::skip_if_powershell_core_2303;
 
 cfg_if::cfg_if! {
     if #[cfg(target_os = "linux")] {

@@ -12,7 +12,7 @@
 use std::path::Path;
 
 use cognix_core::channel::{Channel, ChannelState};
-use cognix_core::paths::{data_dir, COGNIX_CONFIG_DIR};
+use cognix_core::paths::{COGNIX_CONFIG_DIR, data_dir};
 
 /// Files that should not be symlinked during the Preview config directory
 /// migration. These are intentionally kept separate between Stable and

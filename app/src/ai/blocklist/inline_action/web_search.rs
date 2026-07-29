@@ -3,10 +3,10 @@ use cognixui::elements::{Container, CrossAxisAlignment, Element, Flex, ParentEle
 use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use super::search_results_common::{
-    render_collapsible_search_results, CollapsibleSearchResultsState,
+    CollapsibleSearchResultsState, render_collapsible_search_results,
 };
-use crate::ai::agent::icons::yellow_running_icon;
 use crate::ai::agent::WebSearchStatus;
+use crate::ai::agent::icons::yellow_running_icon;
 use crate::ai::blocklist::block::view_impl::WithContentItemSpacing;
 
 pub enum WebSearchViewEvent {}

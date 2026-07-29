@@ -6,11 +6,11 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 
 use ai::skills::{
-    home_skills_path, provider_rank, ParsedSkill, SkillProvider, SKILL_PROVIDER_DEFINITIONS,
+    ParsedSkill, SKILL_PROVIDER_DEFINITIONS, SkillProvider, home_skills_path, provider_rank,
 };
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::Icon;
 use cognixui::prelude::MouseStateHandle;
 use cognixui::{AppContext, Element, EventContext, SingletonEntity};
 use lazy_static::lazy_static;
@@ -18,8 +18,8 @@ use siphasher::sip::SipHasher;
 
 use super::{SkillDescriptor, SkillManager};
 use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::blocklist::view_util::render_provider_icon_button;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
+use crate::ai::blocklist::view_util::render_provider_icon_button;
 use crate::cognix_managed_paths_watcher::cognix_managed_skill_dirs;
 
 lazy_static! {

@@ -1,16 +1,16 @@
 use std::collections::HashSet;
 use std::time::Duration;
 
-use cognixui::elements::Empty;
 use cognixui::r#async::Timer;
+use cognixui::elements::Empty;
 use cognixui::{App, AppContext, Element};
 use itertools::Itertools;
 use ordered_float::OrderedFloat;
 
 use super::*;
 use crate::appearance::Appearance;
-use crate::auth::auth_manager::AuthManager;
 use crate::auth::AuthStateProvider;
+use crate::auth::auth_manager::AuthManager;
 use crate::search::command_search::history::history_data_source;
 use crate::search::command_search::searcher::CommandSearchMixer;
 use crate::search::data_source::{Query, QueryResult};
@@ -135,10 +135,12 @@ fn test_add_source_to_mixer() {
             );
         });
         app.read(|app| {
-            assert!(mixer
-                .as_ref(app)
-                .registered_filters()
-                .any(|filter| filter == QueryFilter::History));
+            assert!(
+                mixer
+                    .as_ref(app)
+                    .registered_filters()
+                    .any(|filter| filter == QueryFilter::History)
+            );
         });
     });
 }

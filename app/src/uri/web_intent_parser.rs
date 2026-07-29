@@ -1,12 +1,12 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 #[cfg(target_family = "wasm")]
 use cognix_core::context_flag::ContextFlag;
 use url::Url;
 use uuid::Uuid;
 
+use crate::ChannelState;
 #[cfg(target_family = "wasm")]
 use crate::uri::browser_url_handler::parse_current_url;
-use crate::ChannelState;
 
 #[derive(Debug)]
 /// Represents an intent parsed from a web url

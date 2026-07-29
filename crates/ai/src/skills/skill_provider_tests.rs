@@ -1,5 +1,5 @@
 use super::{
-    get_provider_for_path, get_scope_for_path, home_skills_path, SkillProvider, SkillScope,
+    SkillProvider, SkillScope, get_provider_for_path, get_scope_for_path, home_skills_path,
 };
 
 #[test]

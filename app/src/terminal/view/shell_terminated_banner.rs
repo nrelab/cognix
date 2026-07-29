@@ -3,8 +3,8 @@ use std::cell::RefCell;
 
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::CognixTheme;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::*;
 use cognixui::text_layout::ClipConfig;

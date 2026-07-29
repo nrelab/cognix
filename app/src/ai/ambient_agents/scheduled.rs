@@ -3,8 +3,8 @@ use std::future::Future;
 
 use cognix_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
-use futures::channel::oneshot;
 use futures::FutureExt;
+use futures::channel::oneshot;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 

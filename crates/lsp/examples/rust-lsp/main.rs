@@ -12,11 +12,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::Utc;
-use cognixui_core::r#async::executor::Background;
 use cognixui_core::r#async::Timer;
+use cognixui_core::r#async::executor::Background;
 use log::LevelFilter;
 use lsp::supported_servers::LSPServerType;
-use lsp::{spawn_lsp_service, LspServerConfig, LspService, LspServiceInitializationResult};
+use lsp::{LspServerConfig, LspService, LspServiceInitializationResult, spawn_lsp_service};
 use lsp_types::Position;
 
 fn init_logging() {

@@ -1,8 +1,8 @@
 //! SearchItem implementation for conversation menu items.
 
+use cognix_core::ui::Icon;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon;
 use cognixui::elements::{ConstrainedBox, Container, Highlight, ParentElement, Shrinkable, Text};
 use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::prelude::{Align, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize};
@@ -16,7 +16,7 @@ use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrT
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::ai::conversation_navigation::ConversationNavigationData;
-use crate::ai::conversation_status_ui::{render_status_element, STATUS_ELEMENT_PADDING};
+use crate::ai::conversation_status_ui::{STATUS_ELEMENT_PADDING, render_status_element};
 use crate::appearance::Appearance;
 use crate::search::{ItemHighlightState, SearchItem};
 use crate::terminal::input::conversations::AcceptConversation;

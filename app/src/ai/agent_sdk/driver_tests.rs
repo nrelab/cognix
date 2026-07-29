@@ -11,10 +11,10 @@ use cognix_core::channel::ChannelState;
 use futures::channel::oneshot;
 
 use super::{
-    find_unresolved_wait_for_events_call, watchdog_timeout_for_call, IdleTimeoutSender,
-    UnresolvedWaitForEventsCall, DEFAULT_ORCHESTRATED_IDLE_TIMEOUT_SECONDS,
+    DEFAULT_ORCHESTRATED_IDLE_TIMEOUT_SECONDS, IdleTimeoutSender,
     LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV, LEGACY_OZ_PARENT_STATE_ROOT_ENV,
     OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
+    UnresolvedWaitForEventsCall, find_unresolved_wait_for_events_call, watchdog_timeout_for_call,
 };
 use crate::ai::agent::task::TaskId;
 use crate::ai::agent::{
@@ -210,9 +210,11 @@ fn task_env_vars_include_parent_run_id_when_present() {
         )),
         Some(&OsString::from("1"))
     );
-    assert!(env_vars
-        .get(&OsString::from(OZ_CLI_ENV))
-        .is_some_and(|value| !value.is_empty()));
+    assert!(
+        env_vars
+            .get(&OsString::from(OZ_CLI_ENV))
+            .is_some_and(|value| !value.is_empty())
+    );
 
     let server_root_url = ChannelState::server_root_url().into_owned();
     if overrides_allowed && !server_root_url.is_empty() {
@@ -241,8 +243,10 @@ fn task_env_vars_include_parent_run_id_when_present() {
                 Some(&OsString::from(url.into_owned()))
             ),
             _ => {
-                assert!(!env_vars
-                    .contains_key(&OsString::from(SESSION_SHARING_SERVER_URL_OVERRIDE_ENV)))
+                assert!(
+                    !env_vars
+                        .contains_key(&OsString::from(SESSION_SHARING_SERVER_URL_OVERRIDE_ENV))
+                )
             }
         }
     } else {

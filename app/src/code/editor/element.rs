@@ -1,17 +1,17 @@
 mod gutter_button;
 use std::ops::Range;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::editor::EditorView;
 use cognix_editor::render::element::lens_element::RichTextElementLens;
 use cognix_editor::render::element::{RenderableBlock, RichTextElement, VerticalExpansionBehavior};
 use cognix_editor::render::model::{
-    gutter_expansion_button_types, BlockLocation, ExpansionType, LineCount, RenderState,
+    BlockLocation, ExpansionType, LineCount, RenderState, gutter_expansion_button_types,
 };
 use cognixui::elements::new_scrollable::{NewScrollableElement, ScrollableAxis};
 use cognixui::elements::{
@@ -31,7 +31,7 @@ pub use gutter_button::{AddAsContextButton, CommentButton, RevertHunkButton};
 use parking_lot::Mutex;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::diff::{DiffHunkDisplay, DiffStatus};
 use super::model::DiffNavigationState;

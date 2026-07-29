@@ -14,10 +14,10 @@ use cognixui::{AppContext, ModelContext, SingletonEntity};
 use futures::FutureExt as _;
 use itertools::Itertools;
 use parking_lot::Mutex;
-use rmcp::transport::ConfigureCommandExt as _;
 use rmcp::ServiceExt as _;
-use simple_logger::manager::LogManager;
+use rmcp::transport::ConfigureCommandExt as _;
 use simple_logger::SimpleLogger;
+use simple_logger::manager::LogManager;
 use tokio::io::AsyncBufReadExt as _;
 use uuid::Uuid;
 
@@ -31,15 +31,15 @@ use crate::ai::mcp::http_client::build_client_with_headers;
 use crate::ai::mcp::parsing::resolve_json;
 use crate::ai::mcp::templatable::{CloudTemplatableMCPServer, GalleryData};
 use crate::ai::mcp::templatable_installation::VariableValue;
-use crate::ai::mcp::templatable_manager::oauth::{
-    load_credentials_from_secure_storage, write_to_secure_storage, FILE_BASED_MCP_CREDENTIALS_KEY,
-    TEMPLATABLE_MCP_CREDENTIALS_KEY,
-};
 use crate::ai::mcp::templatable_manager::FigmaMcpStatus;
+use crate::ai::mcp::templatable_manager::oauth::{
+    FILE_BASED_MCP_CREDENTIALS_KEY, TEMPLATABLE_MCP_CREDENTIALS_KEY,
+    load_credentials_from_secure_storage, write_to_secure_storage,
+};
 use crate::ai::mcp::{
-    logs, Author, CloudMCPServer, FileBasedMCPManager, JsonTemplate, MCPGalleryManager, MCPServer,
+    Author, CloudMCPServer, FileBasedMCPManager, JsonTemplate, MCPGalleryManager, MCPServer,
     MCPServerUpdate, ParsedTemplatableMCPServerResult, StaticEnvVar, TemplatableMCPServer,
-    TemplatableMCPServerInstallation, TransportType,
+    TemplatableMCPServerInstallation, TransportType, logs,
 };
 use crate::auth::AuthStateProvider;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
@@ -58,7 +58,7 @@ use crate::settings::AISettings;
 use crate::view_components::DismissibleToast;
 use crate::workspace::ToastStack;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::{send_telemetry_from_ctx, GlobalResourceHandlesProvider};
+use crate::{GlobalResourceHandlesProvider, send_telemetry_from_ctx};
 
 /// Controls the behavior of `spawn_server_impl`.
 enum SpawnMode {

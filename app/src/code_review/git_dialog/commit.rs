@@ -16,9 +16,9 @@ use cognixui::{AppContext, SingletonEntity, ViewContext, ViewHandle};
 use crate::ai::generate_code_review_content::api::{GenerateCodeReviewContentRequest, OutputType};
 use crate::code_review::git_dialog::pr::{create_pr_with_ai_content, show_pr_created_toast};
 use crate::code_review::git_dialog::{
-    interactive_path_future, render_branch_section, render_file_changes_box,
-    should_send_git_ops_ai_request, show_toast, user_facing_git_error, GitDialog, GitDialogAction,
-    GitDialogEvent, GitDialogMode,
+    GitDialog, GitDialogAction, GitDialogEvent, GitDialogMode, interactive_path_future,
+    render_branch_section, render_file_changes_box, should_send_git_ops_ai_request, show_toast,
+    user_facing_git_error,
 };
 use crate::editor::{
     EditorOptions, EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, TextOptions,

@@ -1,9 +1,9 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::{CognixTheme, Fill};
+use cognixui::Element;
 use cognixui::color::ColorU;
 use cognixui::elements::{ConstrainedBox, Container, CornerRadius, Radius};
-use cognixui::Element;
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent_conversations_model::AgentRunDisplayStatus;

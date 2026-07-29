@@ -9,9 +9,9 @@ use lsp_types::FileChangeType;
 use repo_metadata::repository::{RepositorySubscriber, SubscriberId};
 use repo_metadata::{DirectoryWatcher, Repository, RepositoryUpdate};
 
+use crate::LspServerConfig;
 use crate::model::LspServerModel;
 use crate::types::WatchedFileChangeEvent;
-use crate::LspServerConfig;
 
 enum RepoWatchState {
     NotWatching,

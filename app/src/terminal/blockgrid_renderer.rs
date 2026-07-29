@@ -3,21 +3,21 @@ use std::ops::{Neg, RangeInclusive};
 
 use cognixui::fonts::{FamilyId, Properties, Weight};
 use cognixui::geometry::rect::RectF;
-use cognixui::geometry::vector::{vec2f, Vector2F};
+use cognixui::geometry::vector::{Vector2F, vec2f};
 use cognixui::{AppContext, Element, EntityId, PaintContext};
 use pathfinder_color::ColorU;
 
+use super::model::SecretHandle;
 use super::model::ansi::{CursorShape, CursorStyle};
 use super::model::grid::RespectDisplayedOutput;
 use super::model::image_map::StoredImageMetadata;
-use super::model::SecretHandle;
 use crate::settings::EnforceMinimumContrast;
-use crate::terminal::grid_renderer::{render_cursor, render_grid, CellGlyphCache};
+use crate::terminal::grid_renderer::{CellGlyphCache, render_cursor, render_grid};
+use crate::terminal::model::ObfuscateSecrets;
 use crate::terminal::model::blockgrid::{BlockGrid, CursorDisplayPoint};
 use crate::terminal::model::grid::grid_handler::Link;
 use crate::terminal::model::index::Point;
-use crate::terminal::model::ObfuscateSecrets;
-use crate::terminal::{color, SizeInfo};
+use crate::terminal::{SizeInfo, color};
 use crate::themes::theme::CognixTheme;
 
 pub struct GridRenderParams {

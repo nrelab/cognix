@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
-use cognix_cli::model::ModelCommand;
 use cognix_cli::GlobalOptions;
+use cognix_cli::model::ModelCommand;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
 use comfy_table::Cell;

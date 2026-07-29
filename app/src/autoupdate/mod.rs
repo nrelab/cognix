@@ -12,12 +12,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ::channel_versions::{ParsedVersion, VersionInfo};
-use anyhow::{anyhow, Context as _, Result};
+use anyhow::{Context as _, Result, anyhow};
 use chrono::{DateTime, FixedOffset, NaiveDate};
 use cognix_core::execution_mode::AppExecutionMode;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
-use cognixui::platform::TerminationMode;
 use cognixui::r#async::Timer;
+use cognixui::platform::TerminationMode;
 use cognixui::windowing::state::ApplicationStage;
 use cognixui::windowing::{self, WindowManager};
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, ViewContext};
@@ -32,7 +32,7 @@ use crate::server::server_api::ServerApi;
 use crate::server::telemetry::TelemetryEvent;
 use crate::workspace::Workspace;
 use crate::{
-    report_if_error, send_telemetry_from_ctx, send_telemetry_sync_from_app_ctx, ChannelState,
+    ChannelState, report_if_error, send_telemetry_from_ctx, send_telemetry_sync_from_app_ctx,
 };
 
 /// A successfully downloaded and unpacked target update.

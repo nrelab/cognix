@@ -4,17 +4,17 @@ use std::sync::Arc;
 use anyhow::Result;
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::theme::Fill;
+use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
-    try_rect_with_z, Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
-    Dismiss, Element, Empty, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle,
-    ParentElement, Point, Radius, SavePosition, ScrollData, ScrollStateHandle, Scrollable,
-    ScrollableElement, ScrollbarWidth, Shrinkable, Stack, Text,
+    Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Element,
+    Empty, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Point, Radius,
+    SavePosition, ScrollData, ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth,
+    Shrinkable, Stack, Text, try_rect_with_z,
 };
 use cognixui::event::{DispatchedEvent, ModifiersState};
 use cognixui::fonts::{FamilyId, Properties, Style, Weight};
 use cognixui::keymap::FixedBinding;
-use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::radio_buttons::{
@@ -28,7 +28,7 @@ use cognixui::{
 };
 use parking_lot::FairMutex;
 use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use serde::Serialize;
 
 use super::grid_renderer::CellGlyphCache;
@@ -46,12 +46,12 @@ use crate::settings::{
     AISettings, EnforceMinimumContrast, FontSettings, FontSettingsChangedEvent, PrivacySettings,
 };
 use crate::settings_view::SettingsSection;
-use crate::terminal::grid_renderer::{self};
-use crate::terminal::ligature_settings::{should_use_ligature_rendering, LigatureSettings};
-use crate::terminal::model::terminal_model::BlockIndex;
-use crate::terminal::model::ObfuscateSecrets;
-use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::terminal::TerminalModel;
+use crate::terminal::grid_renderer::{self};
+use crate::terminal::ligature_settings::{LigatureSettings, should_use_ligature_rendering};
+use crate::terminal::model::ObfuscateSecrets;
+use crate::terminal::model::terminal_model::BlockIndex;
+use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::themes::theme::CognixTheme;
 use crate::ui_components::icons::Icon;
 use crate::util::bindings::CustomAction;

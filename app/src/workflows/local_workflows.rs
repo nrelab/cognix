@@ -8,12 +8,12 @@ use cognix_workflows::workflows as global_workflows;
 use cognixui::platform::OperatingSystem;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
-use super::workflow::Workflow;
 use super::WorkflowSource;
+use super::workflow::Workflow;
 use crate::terminal::model::session::Session;
+use crate::user_config::CognixConfig;
 #[cfg(feature = "local_fs")]
 use crate::user_config::load_workflows;
-use crate::user_config::CognixConfig;
 
 pub fn workflows_dir(base_dir: impl AsRef<Path>) -> PathBuf {
     base_dir.as_ref().join("workflows")

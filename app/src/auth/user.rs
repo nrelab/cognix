@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use chrono::{DateTime, FixedOffset};
 use cognix_graphql::queries::get_user::FirebaseProfile;
 use cognix_graphql::scalars::time::ServerTimestamp;

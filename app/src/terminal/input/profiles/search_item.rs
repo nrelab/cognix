@@ -1,5 +1,5 @@
-use cognix_core::ui::theme::Fill;
 use cognix_core::ui::Icon;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::{ConstrainedBox, Container, Flex, Highlight, ParentElement as _, Text};
 use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::prelude::CrossAxisAlignment;

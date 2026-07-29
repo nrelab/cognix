@@ -2,10 +2,10 @@
 use std::sync::LazyLock;
 
 use cognix_core::features::FeatureFlag;
+use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon;
 use cognixui::color::ColorU;
 use cognixui::elements::drag_resize::drag_resize_handle;
 use cognixui::elements::{
@@ -32,7 +32,7 @@ use itertools::Itertools;
 use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::agent_view::{
-    agent_view_bg_color, AgentViewController, AgentViewControllerEvent,
+    AgentViewController, AgentViewControllerEvent, agent_view_bg_color,
 };
 use crate::search::item::IconLocation;
 use crate::search::mixer::{SearchMixer, SearchMixerEvent};
@@ -45,8 +45,8 @@ use crate::terminal::input::inline_menu::message_bar::{
 use crate::terminal::input::inline_menu::model::{InlineMenuModel, InlineMenuTabConfig};
 use crate::terminal::input::inline_menu::positioning::Updated as PositionerUpdated;
 use crate::terminal::input::inline_menu::{
-    default_navigation_message_items, styles as inline_styles, InlineMenuMessageArgs,
-    InlineMenuPositioner, InlineMenuType,
+    InlineMenuMessageArgs, InlineMenuPositioner, InlineMenuType, default_navigation_message_items,
+    styles as inline_styles,
 };
 use crate::terminal::input::message_bar::Message;
 use crate::terminal::input::suggestions_mode_model::{

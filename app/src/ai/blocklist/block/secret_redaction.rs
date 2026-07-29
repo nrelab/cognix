@@ -7,7 +7,7 @@ use similar::DiffableStr;
 
 use super::{AIBlockAction, TextLocation};
 use crate::ai::agent::{AIAgentOutput, AIAgentTextSection, AgentOutputText};
-use crate::terminal::model::secrets::{SecretLevel, REGEX_LEVEL_METADATA, SECRETS_REGEX};
+use crate::terminal::model::secrets::{REGEX_LEVEL_METADATA, SECRETS_REGEX, SecretLevel};
 
 pub const SECRET_REDACTION_REPLACEMENT_CHARACTER: &str = "*";
 

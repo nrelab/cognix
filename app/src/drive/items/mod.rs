@@ -2,7 +2,7 @@ use cognixui::elements::MouseStateHandle;
 use cognixui::{AppContext, Element};
 
 use super::cloud_object_styling::cognix_drive_icon_color;
-use super::index::{cognix_drive_section_header_position_id, DriveIndexAction, DriveIndexSection};
+use super::index::{DriveIndexAction, DriveIndexSection, cognix_drive_section_header_position_id};
 use super::{CloudObjectTypeAndId, DriveObjectType};
 use crate::appearance::Appearance;
 use crate::cloud_object::{CloudObjectMetadata, Space};

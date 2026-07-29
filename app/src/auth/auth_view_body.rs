@@ -18,14 +18,14 @@ use cognixui::{
 };
 use lazy_static::lazy_static;
 
+use super::AuthStateProvider;
 use super::auth_manager::AuthManager;
 use super::auth_view_modal::AuthViewVariant;
 use super::auth_view_shared_helpers::{
-    action_button_color_and_variant, render_offline_info_overlay_body, render_overlay,
-    render_privacy_settings_overlay_body, render_square_logo, PrivacySettingsActions,
-    PrivacySettingsHandles,
+    PrivacySettingsActions, PrivacySettingsHandles, action_button_color_and_variant,
+    render_offline_info_overlay_body, render_overlay, render_privacy_settings_overlay_body,
+    render_square_logo,
 };
-use super::AuthStateProvider;
 use crate::appearance::Appearance;
 use crate::auth::auth_view_shared_helpers::render_offline_contents;
 use crate::editor::{
@@ -603,7 +603,7 @@ impl AuthViewBody {
         };
 
         let text = match self.variant {
-            AuthViewVariant::RequireLoginCloseable  => {
+            AuthViewVariant::RequireLoginCloseable => {
                 "In order to use Cognix’s AI features or collaborate with others, please create an account."
             }
             AuthViewVariant::HitDriveObjectLimitCloseable => {

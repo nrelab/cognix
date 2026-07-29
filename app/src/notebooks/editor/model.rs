@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::time::Duration;
 
-use base64::prelude::BASE64_STANDARD;
 use base64::Engine as _;
+use base64::prelude::BASE64_STANDARD;
 use cognix_core::features::FeatureFlag;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_editor::content::buffer::{
@@ -37,13 +37,13 @@ use num_traits::SaturatingSub;
 use regex::Regex;
 use string_offset::CharOffset;
 use url::Url;
-use vec1::{vec1, Vec1};
+use vec1::{Vec1, vec1};
 
 use super::super::telemetry::SelectionMode as TelemetrySelectionMode;
+use super::NotebookWorkflow;
 use super::embedding_model::NotebookEmbed;
 use super::interaction_state_model::InteractionStateModel;
 use super::notebook_command::NotebookCommand;
-use super::NotebookWorkflow;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
 use crate::debounce::debounce;
 use crate::editor::InteractionState;

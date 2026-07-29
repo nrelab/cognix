@@ -7,9 +7,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use cognix_util::standardized_path::StandardizedPath;
-use cognixui_core::r#async::{BoxFuture, SpawnedFutureHandle};
 #[cfg(feature = "local_fs")]
 use cognixui_core::SingletonEntity;
+use cognixui_core::r#async::{BoxFuture, SpawnedFutureHandle};
 use cognixui_core::{Entity, ModelContext, ModelHandle};
 use futures::future::ready;
 #[cfg(feature = "local_fs")]
@@ -18,12 +18,12 @@ use ignore::gitignore::Gitignore;
 #[cfg(feature = "local_fs")]
 use crate::watcher::DirectoryWatcher;
 use crate::watcher::TaskQueue;
+use crate::{RepoMetadataError, RepositoryUpdate};
 #[cfg(feature = "local_fs")]
 use crate::{
     entry::{matches_gitignores, should_ignore_git_path},
     gitignores_for_directory,
 };
-use crate::{RepoMetadataError, RepositoryUpdate};
 
 /// Trait for entities that want to subscribe to repository file changes.
 pub trait RepositorySubscriber: Send + Sync {
@@ -198,13 +198,12 @@ impl Repository {
                 // For linked worktrees, also watch .git/refs so shared ref
                 // changes (refs/heads/*) are visible even when the main
                 // worktree isn't registered.
-                if let Some(common_git_dir) = &self.common_git_directory {
-                    if let Some(common_local) = common_git_dir.to_local_path() {
-                        let refs_dir = common_local.join("refs").join("heads");
-                        if let Ok(refs_std) = StandardizedPath::from_local_canonicalized(&refs_dir)
-                        {
-                            directories_to_watch.push(refs_std);
-                        }
+                if let Some(common_git_dir) = &self.common_git_directory
+                    && let Some(common_local) = common_git_dir.to_local_path()
+                {
+                    let refs_dir = common_local.join("refs").join("heads");
+                    if let Ok(refs_std) = StandardizedPath::from_local_canonicalized(&refs_dir) {
+                        directories_to_watch.push(refs_std);
                     }
                 }
 
@@ -258,14 +257,13 @@ impl Repository {
                     if let Some(external_git_dir) = &self.external_git_directory {
                         std::mem::drop(watcher.stop_watching_directory(external_git_dir, ctx));
                     }
-                    if let Some(common_git_dir) = &self.common_git_directory {
-                        if let Some(common_local) = common_git_dir.to_local_path() {
-                            let refs_dir = common_local.join("refs").join("heads");
-                            if let Ok(refs_std) =
-                                StandardizedPath::from_local_canonicalized(&refs_dir)
-                            {
-                                std::mem::drop(watcher.stop_watching_directory(&refs_std, ctx));
-                            }
+                    if let Some(common_git_dir) = &self.common_git_directory
+                        && let Some(common_local) = common_git_dir.to_local_path()
+                    {
+                        let refs_dir = common_local.join("refs").join("heads");
+                        if let Ok(refs_std) = StandardizedPath::from_local_canonicalized(&refs_dir)
+                        {
+                            std::mem::drop(watcher.stop_watching_directory(&refs_std, ctx));
                         }
                     }
                 });

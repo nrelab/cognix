@@ -1,12 +1,12 @@
 use std::time::Duration;
 
 use cognix_core::ui::appearance::Appearance;
+use cognixui::r#async::Timer;
 use cognixui::elements::{
     ChildView, Container, CrossAxisAlignment, Flex, MouseStateHandle, ParentElement, Text,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::platform::Cursor;
-use cognixui::r#async::Timer;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{

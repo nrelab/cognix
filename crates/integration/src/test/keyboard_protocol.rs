@@ -11,7 +11,7 @@ use cognixui_core::event::{KeyEventDetails, KeyState};
 use cognixui_core::integration::TestStep;
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::keyboard::KeyCode;
-use cognixui_core::{async_assert, Event};
+use cognixui_core::{Event, async_assert};
 
 use super::new_builder;
 use crate::Builder;

@@ -3,7 +3,7 @@ use std::ops::Range;
 
 use cognixui_core::elements::SmartSelectFn;
 use cognixui_core::text::word_boundaries::WordBoundariesPolicy;
-use cognixui_core::text::words::{is_default_word_boundary, DEFAULT_WORD_BOUNDARY_CHARS};
+use cognixui_core::text::words::{DEFAULT_WORD_BOUNDARY_CHARS, is_default_word_boundary};
 use lazy_static::lazy_static;
 use regex::Regex;
 use settings::macros::define_settings_group;

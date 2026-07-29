@@ -659,12 +659,12 @@ impl Element for Hoverable {
         // If there's a mouse-down event outside of the element,
         // there's nothing to do except reset the hover state
         // (because there might have been a hover delay in-progress).
-        if let Some(position) = event.raw_event().mouse_down_position() {
-            if !self.is_mouse_over_element(ctx, position) {
-                self.state().is_hovered = false;
-                self.state().is_mouse_over_element = false;
-                return handled;
-            }
+        if let Some(position) = event.raw_event().mouse_down_position()
+            && !self.is_mouse_over_element(ctx, position)
+        {
+            self.state().is_hovered = false;
+            self.state().is_mouse_over_element = false;
+            return handled;
         }
 
         match event.raw_event() {
@@ -734,19 +734,19 @@ impl Element for Hoverable {
 
                 // The double-clicked handler takes precendence. However, we should still fall back to the single-click handler
                 // on a double-click if there's no double-click handler set.
-                if matches!(click_count, Some(2)) {
-                    if let Some(handler) = self.double_click_handler.as_mut() {
-                        handler(ctx, app, *position);
-                        ctx.notify();
-                        return true;
-                    }
+                if matches!(click_count, Some(2))
+                    && let Some(handler) = self.double_click_handler.as_mut()
+                {
+                    handler(ctx, app, *position);
+                    ctx.notify();
+                    return true;
                 }
-                if click_count.is_some() {
-                    if let Some(handler) = self.click_handler.as_mut() {
-                        handler(ctx, app, *position);
-                        ctx.notify();
-                        return true;
-                    }
+                if click_count.is_some()
+                    && let Some(handler) = self.click_handler.as_mut()
+                {
+                    handler(ctx, app, *position);
+                    ctx.notify();
+                    return true;
                 }
             }
             Event::MouseMoved {

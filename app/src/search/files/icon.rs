@@ -1,6 +1,6 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::elements::Icon;
 use cognixui::Element;
+use cognixui::elements::Icon;
 
 use crate::search::result_renderer::ItemHighlightState;
 

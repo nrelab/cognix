@@ -25,12 +25,12 @@ use std::path::{Path, PathBuf};
 use code_review_view::CodeReviewAction;
 use cognixui::keymap::{EditableBinding, FixedBinding};
 use cognixui::{
-    id, AppContext, Entity, EntityId, ModelContext, SingletonEntity, WeakViewHandle, WindowId,
+    AppContext, Entity, EntityId, ModelContext, SingletonEntity, WeakViewHandle, WindowId, id,
 };
 
 use crate::code_review::telemetry_event::CodeReviewPaneEntrypoint;
-use crate::terminal::view::TerminalView;
 use crate::terminal::CLIAgent;
+use crate::terminal::view::TerminalView;
 use crate::util::bindings::CustomAction;
 
 /// Arguments needed to open or toggle the code review panel.

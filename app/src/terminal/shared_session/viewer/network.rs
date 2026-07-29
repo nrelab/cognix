@@ -38,14 +38,14 @@ use websocket::{Message, Sink, Stream, WebsocketMessage as _};
 use crate::auth::auth_state::AuthState;
 use crate::auth::{AuthStateProvider, UserUid};
 use crate::editor::{CrdtOperation, ReplicaId};
-use crate::server::server_api::auth::AuthClient;
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::auth::AuthClient;
 use crate::server::telemetry::telemetry_context;
 use crate::terminal::event_listener::ChannelEventListener;
 use crate::terminal::model::block::BlockId;
 use crate::terminal::shared_session::network::heartbeat::{Event as HeartbeatEvent, Heartbeat};
 use crate::terminal::shared_session::viewer::event_loop::EventLoop;
-use crate::terminal::shared_session::{connect_endpoint, EventNumber, SELECTION_THROTTLE_PERIOD};
+use crate::terminal::shared_session::{EventNumber, SELECTION_THROTTLE_PERIOD, connect_endpoint};
 use crate::terminal::{TerminalModel, TerminalView};
 use crate::throttle::throttle;
 
@@ -350,25 +350,32 @@ impl Network {
         );
 
         // Send messages back up the websocket to the server.
-        ctx.spawn(async move {
-            let mut ws_proxy_rx = pin!(ws_proxy_rx);
-            while let Some(message) = ws_proxy_rx.next().await {
-                let serialized = message.to_json();
-                match serialized {
-                    Ok(serialized) => {
-                        if let Err(e) = sink.send(Message::new(serialized)).await {
-                            log::warn!("Failed to send message over shared session websocket: {e}");
-                            break;
+        ctx.spawn(
+            async move {
+                let mut ws_proxy_rx = pin!(ws_proxy_rx);
+                while let Some(message) = ws_proxy_rx.next().await {
+                    let serialized = message.to_json();
+                    match serialized {
+                        Ok(serialized) => {
+                            if let Err(e) = sink.send(Message::new(serialized)).await {
+                                log::warn!(
+                                    "Failed to send message over shared session websocket: {e}"
+                                );
+                                break;
+                            }
                         }
+                        Err(e) => log::warn!(
+                            "Failed to serialize message to send over shared session websocket: {e}"
+                        ),
                     }
-                    Err(e) => log::warn!("Failed to serialize message to send over shared session websocket: {e}")
                 }
-            }
-            log::info!("Closing websocket to session sharing server as viewer");
-            if let Err(e) = sink.close().await {
-                log::error!("Failed to close session sharing websocket due to {e}");
-            }
-        }, |_, _, _| {});
+                log::info!("Closing websocket to session sharing server as viewer");
+                if let Err(e) = sink.close().await {
+                    log::error!("Failed to close session sharing websocket due to {e}");
+                }
+            },
+            |_, _, _| {},
+        );
     }
 
     fn start_websocket(
@@ -561,7 +568,9 @@ impl Network {
             }
             DownstreamMessage::RejoinedSuccessfully { participant_list } => {
                 if matches!(self.stage, Stage::JoinedSuccessfully) {
-                    log::warn!("Received unexpected RejoinedSuccessfully message when we've already joined");
+                    log::warn!(
+                        "Received unexpected RejoinedSuccessfully message when we've already joined"
+                    );
                     return;
                 }
                 log::info!("Successfully reconnected to shared session as viewer.");

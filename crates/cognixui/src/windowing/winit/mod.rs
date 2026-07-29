@@ -18,6 +18,6 @@ use app::CustomEvent;
 #[cfg(target_os = "linux")]
 pub use app::WindowingSystem;
 use event_loop::EventLoop;
+use window::Window;
 #[cfg(target_os = "linux")]
 pub use window::get_os_window_manager_name;
-use window::Window;

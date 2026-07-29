@@ -13,13 +13,13 @@ use parking_lot::FairMutex;
 use websocket::{Message, WebsocketMessage as _};
 
 use super::{Network, PtyBytesBatchStatus, Stage};
-use crate::auth::auth_manager::AuthManager;
 use crate::auth::AuthStateProvider;
+use crate::auth::auth_manager::AuthManager;
 use crate::editor::ReplicaId;
 use crate::server::server_api::ServerApiProvider;
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
-use crate::terminal::shared_session::{SharedSessionScrollbackType, MAX_BYTES_SHAREABLE};
 use crate::terminal::TerminalModel;
+use crate::terminal::shared_session::{MAX_BYTES_SHAREABLE, SharedSessionScrollbackType};
 use crate::test_util::assert_eventually;
 
 fn is_upstream_message_pty_bytes_read(

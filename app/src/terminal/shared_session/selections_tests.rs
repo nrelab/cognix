@@ -1,6 +1,6 @@
 use cognix_core::semantic_selection::SemanticSelection;
-use cognixui::text::SelectionType;
 use cognixui::App;
+use cognixui::text::SelectionType;
 
 use crate::terminal::block_filter::BlockFilterQuery;
 use crate::terminal::event_listener::ChannelEventListener;

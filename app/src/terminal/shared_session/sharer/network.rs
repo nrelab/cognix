@@ -45,13 +45,13 @@ use {
 use crate::auth::{AuthStateProvider, UserUid};
 use crate::editor::{CrdtOperation, ReplicaId};
 use crate::server::server_api::ServerApiProvider;
+use crate::terminal::TerminalModel;
 use crate::terminal::model::block::BlockId;
 use crate::terminal::shared_session::network::heartbeat::{Event as HeartbeatEvent, Heartbeat};
 use crate::terminal::shared_session::{
-    connect_endpoint, max_session_size, EventNumber, SharedSessionScrollbackType,
-    SELECTION_THROTTLE_PERIOD,
+    EventNumber, SELECTION_THROTTLE_PERIOD, SharedSessionScrollbackType, connect_endpoint,
+    max_session_size,
 };
-use crate::terminal::TerminalModel;
 use crate::throttle::throttle;
 
 /// The amount of time we will wait to batch consecutive PTY read events before sending an event to the server
@@ -849,7 +849,9 @@ impl Network {
                 ..
             } => {
                 if !matches!(self.stage, Stage::BeforeStarted) {
-                    log::warn!("Received unexpected SessionInitialized message when we weren't in BeforeStarted stage");
+                    log::warn!(
+                        "Received unexpected SessionInitialized message when we weren't in BeforeStarted stage"
+                    );
                     return;
                 }
                 log::info!("Successfully created shared session.");
@@ -884,7 +886,9 @@ impl Network {
                 participant_list,
             } => {
                 if !matches!(self.stage, Stage::Reconnecting { .. }) {
-                    log::warn!("Received unexpected SessionReconnected message when we weren't reconnecting");
+                    log::warn!(
+                        "Received unexpected SessionReconnected message when we weren't reconnecting"
+                    );
                     return;
                 }
                 log::info!("Successfully reconnected to shared session server as sharer.");

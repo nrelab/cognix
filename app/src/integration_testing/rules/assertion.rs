@@ -1,8 +1,8 @@
 use cognixui::integration::{AssertionCallback, AssertionWithDataCallback};
-use cognixui::{async_assert, async_assert_eq, AppContext, SingletonEntity};
+use cognixui::{AppContext, SingletonEntity, async_assert, async_assert_eq};
 
-use crate::ai::facts::view::AIFactPage;
 use crate::ai::facts::CloudAIFactModel;
+use crate::ai::facts::view::AIFactPage;
 use crate::cloud_object::model::generic_string_model::GenericStringObjectId;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::integration_testing::view_getters::workspace_view;

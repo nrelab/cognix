@@ -1,9 +1,9 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
-    Border, Container, CornerRadius, CrossAxisAlignment, Expanded, Flex, FormattedTextElement,
-    MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
-    DEFAULT_UI_LINE_HEIGHT_RATIO,
+    Border, Container, CornerRadius, CrossAxisAlignment, DEFAULT_UI_LINE_HEIGHT_RATIO, Expanded,
+    Flex, FormattedTextElement, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable,
+    Text,
 };
 use cognixui::ui_components::button::{Button, ButtonVariant};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};

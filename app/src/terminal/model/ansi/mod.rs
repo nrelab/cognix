@@ -42,11 +42,11 @@ use crate::terminal::model::completions::{
 use crate::terminal::model::escape_sequences::C0;
 use crate::terminal::model::index::VisibleRow;
 use crate::terminal::model::iterm_image::parse_iterm_image_metadata;
-use crate::terminal::model::tmux::commands::{parse_command, TmuxCommandResponse};
+use crate::terminal::model::tmux::commands::{TmuxCommandResponse, parse_command};
 use crate::terminal::model::tmux::parser::{
     TmuxControlModeHandler, TmuxControlModeParser, TmuxMessage,
 };
-use crate::terminal::model::tmux::{format_input, ControlModeEvent};
+use crate::terminal::model::tmux::{ControlModeEvent, format_input};
 use crate::{safe_debug, safe_error};
 
 /// Marks an OSC as one that is sent by Cognix logic registered in the shell.
@@ -1200,7 +1200,9 @@ where
                             );
                         }
                         _ => {
-                            log::warn!("Invalid Cognix OSC marker parameter for completions match metadata: {parameter}");
+                            log::warn!(
+                                "Invalid Cognix OSC marker parameter for completions match metadata: {parameter}"
+                            );
                         }
                     }
                 }
@@ -1660,7 +1662,9 @@ impl<'a, H: Handler + 'a, W: io::Write> TmuxPerformer<'a, H, W> {
         );
 
         let PrimaryPaneState::Pending { pane_output_map } = previous_pane_state else {
-            log::error!("Received primary pane initialization message after primary pane was already initialized!");
+            log::error!(
+                "Received primary pane initialization message after primary pane was already initialized!"
+            );
             return;
         };
 

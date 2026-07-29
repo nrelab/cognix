@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use cognix_core::channel::ChannelState;
 use cognix_graphql::mutations::send_referral_invite_emails::{

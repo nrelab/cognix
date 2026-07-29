@@ -3,6 +3,7 @@
 
 use cognix_editor::editor::NavigationKey;
 use cognix_editor::search::{SearchEvent, Searcher};
+pub use cognixui::AppContext;
 pub use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::elements::{
     Align, Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -15,7 +16,6 @@ pub use cognixui::geometry::vector::vec2f;
 use cognixui::keymap::EditableBinding;
 use cognixui::presenter::ChildView;
 use cognixui::ui_components::components::UiComponent;
-pub use cognixui::AppContext;
 use cognixui::{
     Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,

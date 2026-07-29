@@ -177,10 +177,10 @@ fn macos_link_search_path() -> Option<String> {
         if output.status.success() {
             let stdout = String::from_utf8_lossy(&output.stdout);
             for line in stdout.lines() {
-                if line.contains("libraries: =") {
-                    if let Some(path) = line.split('=').nth(1) {
-                        candidates.push(format!("{path}/lib/darwin"));
-                    }
+                if line.contains("libraries: =")
+                    && let Some(path) = line.split('=').nth(1)
+                {
+                    candidates.push(format!("{path}/lib/darwin"));
                 }
             }
         } else {
@@ -220,15 +220,15 @@ fn macos_link_search_path() -> Option<String> {
 
     // Preserve the previous behavior if we can't verify architectures
     // (e.g. `lipo` is unavailable): use clang's own search path.
-    if let Ok(output) = Command::new("clang").arg("--print-search-dirs").output() {
-        if output.status.success() {
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            for line in stdout.lines() {
-                if line.contains("libraries: =") {
-                    if let Some(path) = line.split('=').nth(1) {
-                        return Some(format!("{path}/lib/darwin"));
-                    }
-                }
+    if let Ok(output) = Command::new("clang").arg("--print-search-dirs").output()
+        && output.status.success()
+    {
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        for line in stdout.lines() {
+            if line.contains("libraries: =")
+                && let Some(path) = line.split('=').nth(1)
+            {
+                return Some(format!("{path}/lib/darwin"));
             }
         }
     }

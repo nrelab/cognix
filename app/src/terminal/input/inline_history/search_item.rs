@@ -1,7 +1,7 @@
 use chrono::{DateTime, Local};
+use cognix_core::ui::Icon;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon;
 use cognixui::elements::{ConstrainedBox, Container, Highlight, ParentElement, Shrinkable, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::{Align, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize};
@@ -12,7 +12,7 @@ use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
 
 use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
-use crate::ai::conversation_status_ui::{render_status_element, STATUS_ELEMENT_PADDING};
+use crate::ai::conversation_status_ui::{STATUS_ELEMENT_PADDING, render_status_element};
 use crate::appearance::Appearance;
 use crate::search::{ItemHighlightState, SearchItem};
 use crate::terminal::history::LinkedWorkflowData;

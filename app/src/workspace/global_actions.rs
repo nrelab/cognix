@@ -6,19 +6,19 @@ use cognix_graphql::mutations::create_anonymous_user::AnonymousUserType;
 use cognixui::windowing::WindowManager;
 use cognixui::{AppContext, SingletonEntity, TypedActionView};
 
-use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::AIAgentExchangeId;
+use crate::ai::agent::conversation::AIConversationId;
 use crate::app_state::get_app_state;
 use crate::network::NetworkStatus;
 use crate::persistence::ModelEvent;
 use crate::root_view::OpenPath;
-use crate::server::server_api::auth::AuthClient;
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::auth::AuthClient;
 use crate::terminal::alt_screen_reporting::AltScreenReporting;
 use crate::terminal::general_settings::GeneralSettings;
 use crate::undo_close::UndoCloseStack;
 use crate::workspace::{Workspace, WorkspaceAction};
-use crate::{auth, GlobalResourceHandlesProvider};
+use crate::{GlobalResourceHandlesProvider, auth};
 
 /// Specifies where a forked conversation should be opened.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

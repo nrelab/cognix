@@ -2,7 +2,7 @@
 //! to known documents (e.g. Cognix Drive objects).
 
 use cognixui::{AppContext, SingletonEntity};
-use markdown_parser::{parse_markdown, FormattedTextLine};
+use markdown_parser::{FormattedTextLine, parse_markdown};
 
 use crate::ai::agent::AIAgentCitation;
 use crate::cloud_object::model::persistence::CloudModel;

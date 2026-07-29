@@ -5,20 +5,20 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 use async_recursion::async_recursion;
+use cognixui::Element;
 use cognixui::elements::{
     Align, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable,
     MouseStateHandle, ParentElement, Radius, Shrinkable,
 };
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::Element;
 use futures_lite::StreamExt;
 use pathfinder_color::ColorU;
 
-use super::modal_body::{ImportModalBodyAction, BASE_INDENT, IMPORT_FONT_SIZE, INDENT_MARGIN};
+use super::modal_body::{BASE_INDENT, IMPORT_FONT_SIZE, INDENT_MARGIN, ImportModalBodyAction};
 use crate::appearance::Appearance;
-use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::drive::DriveObjectType;
+use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::notebooks::file::is_markdown_file;
 use crate::notebooks::post_process_notebook;
 use crate::server::ids::ClientId;

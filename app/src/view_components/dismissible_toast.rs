@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use cognix_core::ui::builder::UiBuilder;
 use cognix_core::ui::theme::color::internal_colors;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     DispatchEventResult, EventHandler, Flex, Hoverable, Icon, MainAxisAlignment, MainAxisSize,
@@ -11,7 +12,6 @@ use cognixui::elements::{
 };
 use cognixui::fonts::Weight;
 use cognixui::keymap::Keystroke;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
     Action, AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,

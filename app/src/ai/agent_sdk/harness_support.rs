@@ -4,12 +4,12 @@
 //! - [`ping`] — fetches the current run by task ID and prints its info.
 //! - [`report_artifact`] — reports an artifact (e.g. a PR) back to the Oz platform.
 use anyhow::Result;
+use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::harness_support::{
     FinishTaskArgs, HarnessSupportArgs, HarnessSupportCommand, NotifyUserArgs, ReportArtifactArgs,
     ReportArtifactCommand, TaskStatus,
 };
-use cognix_cli::GlobalOptions;
 use cognix_core::features::FeatureFlag;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelHandle, SingletonEntity};

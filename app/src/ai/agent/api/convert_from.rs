@@ -2,10 +2,10 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
+use ai::agent::UnknownCitationTypeError;
 use ai::agent::action::LifecycleEventType as StartAgentLifecycleEventType;
 use ai::agent::action_result::StartAgentVersion;
 use ai::agent::convert::ToolToAIAgentActionError;
-use ai::agent::UnknownCitationTypeError;
 use ai::skills::SkillReference;
 use api::ask_user_question::question::QuestionType;
 use cognix_core::channel::ChannelState;

@@ -5,8 +5,8 @@ use ordered_float::OrderedFloat;
 
 use crate::appearance::Appearance;
 use crate::cloud_object::CloudObject;
-use crate::notebooks::manager::NotebookManager;
 use crate::notebooks::CloudNotebook;
+use crate::notebooks::manager::NotebookManager;
 use crate::search::result_renderer::ItemHighlightState;
 use crate::server::ids::SyncId;
 

@@ -9,7 +9,7 @@ use std::sync::Arc;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognix_editor::content::edit::TemporaryBlock;
 use cognix_editor::content::version::BufferVersion;
-use cognix_editor::multiline::{AnyMultilineString, MultilineStr, MultilineString, LF};
+use cognix_editor::multiline::{AnyMultilineString, LF, MultilineStr, MultilineString};
 use cognix_editor::render::model::{Decoration, LineCount, LineDecoration};
 use cognixui::{Entity, ModelContext};
 use futures::stream::AbortHandle;

@@ -23,9 +23,9 @@ use crate::cloud_object::{
     GenericCloudObject, GenericServerObject, ObjectType, Owner, Revision, ServerCloudObject,
     UpdateCloudObjectResult,
 };
-use crate::drive::items::notebook::CognixDriveNotebook;
-use crate::drive::items::CognixDriveItem;
 use crate::drive::CloudObjectTypeAndId;
+use crate::drive::items::CognixDriveItem;
+use crate::drive::items::notebook::CognixDriveNotebook;
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
 use crate::server::ids::{ServerId, SyncId};

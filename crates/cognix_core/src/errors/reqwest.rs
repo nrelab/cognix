@@ -1,6 +1,6 @@
 use http::StatusCode;
 
-use super::{register_error, ErrorExt};
+use super::{ErrorExt, register_error};
 
 impl ErrorExt for reqwest::Error {
     fn is_actionable(&self) -> bool {
@@ -34,12 +34,12 @@ impl ErrorExt for reqwest::Error {
         // a 403 Forbidden, the user is probably not whitelisted to talk
         // to staging from their current IP address, so downgrade to a
         // warning.
-        if let (Some(url), Some(status)) = (self.url(), self.status()) {
-            if let Some(domain) = url.domain() {
-                if domain == "staging.cognix.khulnasoft.com" && status == StatusCode::FORBIDDEN {
-                    return false;
-                }
-            }
+        if let (Some(url), Some(status)) = (self.url(), self.status())
+            && let Some(domain) = url.domain()
+            && domain == "staging.cognix.khulnasoft.com"
+            && status == StatusCode::FORBIDDEN
+        {
+            return false;
         }
 
         true

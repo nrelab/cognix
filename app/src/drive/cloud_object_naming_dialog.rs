@@ -9,8 +9,8 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, ViewHandle};
 
-use super::index::DriveIndexAction;
 use super::DriveObjectType;
+use super::index::DriveIndexAction;
 use crate::appearance::Appearance;
 use crate::cloud_object::Space;
 use crate::editor::EditorView;

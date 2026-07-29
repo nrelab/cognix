@@ -1,13 +1,13 @@
 use cognix_session::common::{ParticipantId, ParticipantInfo, Role};
 use cognix_session::sharer::RoleUpdateReason;
 use cognixui::accessibility::AccessibilityContent;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Fill, Flex, Hoverable, MainAxisAlignment, MouseStateHandle, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Stack,
 };
 use cognixui::platform::Cursor;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
@@ -158,9 +158,11 @@ impl ParticipantAvatarView {
 
     fn context_menu_items(&self) -> Vec<MenuItem<ParticipantAvatarAction>> {
         let participant_id = self.participant_id.clone();
-        let mut items = vec![MenuItemFields::new(self.display_name.clone())
-            .with_disabled(true)
-            .into_item()];
+        let mut items = vec![
+            MenuItemFields::new(self.display_name.clone())
+                .with_disabled(true)
+                .into_item(),
+        ];
 
         match self.role {
             Some(Role::Reader) => items.extend([MenuItemFields::new("Make editor")

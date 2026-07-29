@@ -294,9 +294,11 @@ impl EnvironmentSelector {
     /// Saves the selected environment ID to settings.
     fn save_selected_environment_to_settings(&self, env_id: SyncId, ctx: &mut ViewContext<Self>) {
         CloudAgentSettings::handle(ctx).update(ctx, |settings, ctx| {
-            report_if_error!(settings
-                .last_selected_environment_id
-                .set_value(Some(env_id), ctx));
+            report_if_error!(
+                settings
+                    .last_selected_environment_id
+                    .set_value(Some(env_id), ctx)
+            );
         });
     }
 

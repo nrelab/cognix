@@ -15,7 +15,7 @@ use cognix_editor::render::model::{
 use cognixui::event::DispatchedEvent;
 use cognixui::units::Pixels;
 use cognixui::{AppContext, EntityId, EventContext, LayoutContext, ViewHandle, WindowId};
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use serde_yaml::Mapping;
 use uuid::Uuid;
 

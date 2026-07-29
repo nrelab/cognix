@@ -1,6 +1,6 @@
 [package]
 authors = ["Cognix Team <info@khulnasoft.com>"]
-edition = "2021"
+edition = "2024"
 name = "string-offset"
 publish.workspace = true
 license.workspace = true

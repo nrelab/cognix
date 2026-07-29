@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use super::Availability;
-use crate::search::slash_command_menu::static_commands::Argument;
 use crate::search::slash_command_menu::StaticCommand;
+use crate::search::slash_command_menu::static_commands::Argument;
 
 pub static AGENT: LazyLock<StaticCommand> = LazyLock::new(|| StaticCommand {
     name: "/agent",

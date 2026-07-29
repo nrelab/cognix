@@ -1,10 +1,10 @@
 //! Shimmering Cognix loading text - renders Cognix logo with shimmering text for loading states.
 
 use cognix_core::ui::appearance::Appearance;
+use cognixui::elements::Element;
 use cognixui::elements::shimmering_text::{
     ShimmerConfig, ShimmeringTextElement, ShimmeringTextStateHandle,
 };
-use cognixui::elements::Element;
 use cognixui::{AppContext, SingletonEntity};
 
 /// Cognix icon glyph character

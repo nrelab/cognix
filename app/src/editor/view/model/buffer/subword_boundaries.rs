@@ -1,8 +1,8 @@
 use std::iter::Peekable;
 
+use cognixui::text::TextBuffer;
 use cognixui::text::word_boundaries::WordBoundariesApproach;
 use cognixui::text::words::is_subword_boundary_char;
-use cognixui::text::TextBuffer;
 use itertools::Either;
 
 use super::{CharOffset, Point};

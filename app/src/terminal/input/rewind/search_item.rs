@@ -1,9 +1,9 @@
 //! SearchItem implementation for rewind menu items.
 //! Renders two lines: query text and code changes summary.
 
+use cognix_core::ui::Icon;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon;
 use cognixui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, Highlight, ParentElement, Text,
 };
@@ -19,8 +19,8 @@ use crate::appearance::Appearance;
 use crate::code::editor::{add_color, remove_color};
 use crate::search::{ItemHighlightState, SearchItem};
 use crate::terminal::input::inline_menu::styles::{
-    font_size, icon_color, item_background, menu_background_color, primary_text_color, ICON_MARGIN,
-    ITEM_CORNER_RADIUS, ITEM_HORIZONTAL_PADDING,
+    ICON_MARGIN, ITEM_CORNER_RADIUS, ITEM_HORIZONTAL_PADDING, font_size, icon_color,
+    item_background, menu_background_color, primary_text_color,
 };
 use crate::terminal::input::rewind::data_source::{FileChangesInfo, SelectRewindPoint};
 

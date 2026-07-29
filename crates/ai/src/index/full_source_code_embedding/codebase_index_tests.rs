@@ -13,8 +13,8 @@ use string_offset::ByteOffset;
 use virtual_fs::{Stub, VirtualFS};
 
 use super::{
-    CodebaseIndex, CodebaseIndexTimeStampMetadata, TreeSourceSyncState,
-    DEFAULT_INCREMENAL_SYNC_FLUSH_INTERVAL,
+    CodebaseIndex, CodebaseIndexTimeStampMetadata, DEFAULT_INCREMENAL_SYNC_FLUSH_INTERVAL,
+    TreeSourceSyncState,
 };
 use crate::index::full_source_code_embedding::changed_files::ChangedFiles;
 use crate::index::full_source_code_embedding::codebase_index::MAX_DEPTH;

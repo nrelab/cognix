@@ -5,12 +5,12 @@ use std::time::Duration;
 
 use chrono::Utc;
 use cognix_completer::completer::{
-    self, expand_command_aliases, AliasExpansionResult, CompleterOptions,
-    CompletionsFallbackStrategy, MatchStrategy,
+    self, AliasExpansionResult, CompleterOptions, CompletionsFallbackStrategy, MatchStrategy,
+    expand_command_aliases,
 };
 use cognix_completer::meta::Spanned;
-use cognix_completer::parsers::hir::{Command, Expression, FlagType};
 use cognix_completer::parsers::ParsedExpression;
+use cognix_completer::parsers::hir::{Command, Expression, FlagType};
 use cognix_core::features::FeatureFlag;
 #[cfg(feature = "local_fs")]
 use cognixui::r#async::FutureExt;
@@ -21,8 +21,8 @@ use itertools::Itertools;
 use parking_lot::{FairMutex, Mutex};
 
 use super::generate_ai_input_suggestions::{
-    create_generate_ai_input_suggestions_request, get_context_messages,
     GenerateAIInputSuggestionsRequest, GenerateAIInputSuggestionsResponseV2, NextCommandContext,
+    create_generate_ai_input_suggestions_request, get_context_messages,
 };
 use crate::ai::block_context::BlockContext;
 use crate::ai_assistant::execution_context::CognixAiExecutionContext;

@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::mpsc::{SendError, SyncSender};
 use std::sync::Arc;
+use std::sync::mpsc::{SendError, SyncSender};
 use std::thread::JoinHandle;
 
 use anyhow::Context as _;
@@ -52,8 +52,8 @@ use crate::ai::blocklist::{
     BlocklistAIHistoryEvent, BlocklistAIHistoryModel, InputConfig, SerializedBlockListItem,
 };
 use crate::ai::llms::{LLMPreferences, LLMPreferencesEvent};
-use crate::auth::auth_state::AuthState;
 use crate::auth::AuthStateProvider;
+use crate::auth::auth_state::AuthState;
 use crate::banner::BannerState;
 use crate::context_chips::current_prompt::CurrentPrompt;
 use crate::context_chips::prompt_snapshot::PromptSnapshot;
@@ -82,13 +82,13 @@ use crate::terminal::shared_session::permissions_manager::SessionPermissionsMana
 use crate::terminal::shared_session::replay_agent_conversations::reconstruct_response_events_from_conversations;
 use crate::terminal::shared_session::settings::SharedSessionSettings;
 use crate::terminal::shared_session::shared_handlers::{
-    apply_auto_approve_agent_actions_update, apply_cli_agent_state_update, apply_input_mode_update,
-    apply_selected_agent_model_update, apply_selected_conversation_update,
-    build_selected_conversation_update, RemoteUpdateGuard,
+    RemoteUpdateGuard, apply_auto_approve_agent_actions_update, apply_cli_agent_state_update,
+    apply_input_mode_update, apply_selected_agent_model_update, apply_selected_conversation_update,
+    build_selected_conversation_update,
 };
 use crate::terminal::shared_session::sharer::network::{
-    failed_to_add_guests_user_error, failed_to_initialize_session_user_error,
-    session_terminated_reason_string, Network, NetworkEvent,
+    Network, NetworkEvent, failed_to_add_guests_user_error,
+    failed_to_initialize_session_user_error, session_terminated_reason_string,
 };
 use crate::terminal::shared_session::{
     IsSharedSessionCreator, SharedSessionActionSource, SharedSessionScrollbackType,
@@ -103,11 +103,11 @@ use crate::terminal::writeable_pty::terminal_manager_util::{
 };
 use crate::terminal::writeable_pty::{self, Message};
 use crate::terminal::{
-    terminal_manager, ShellLaunchData, ShellLaunchState, TerminalManager as _, TerminalModel,
-    TerminalView, PTY_READS_BROADCAST_CHANNEL_SIZE,
+    PTY_READS_BROADCAST_CHANNEL_SIZE, ShellLaunchData, ShellLaunchState, TerminalManager as _,
+    TerminalModel, TerminalView, terminal_manager,
 };
 use crate::view_components::ToastFlavor;
-use crate::{send_telemetry_on_executor, NetworkStatus};
+use crate::{NetworkStatus, send_telemetry_on_executor};
 
 type PtyController = writeable_pty::PtyController<mio_channel::Sender<Message>>;
 type RemoteServerController =

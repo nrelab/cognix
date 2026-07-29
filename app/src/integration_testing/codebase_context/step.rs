@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
 use cognixui::integration::{AssertionOutcome, StepData, TestStep};
-use cognixui::{async_assert, App, ReadModel, SingletonEntity, UpdateModel, WindowId};
+use cognixui::{App, ReadModel, SingletonEntity, UpdateModel, WindowId, async_assert};
 use settings::Setting;
 
 use crate::integration_testing::step::new_step_with_default_assertions;

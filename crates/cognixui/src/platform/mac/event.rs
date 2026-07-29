@@ -2,15 +2,15 @@ use std::ffi::CStr;
 use std::os::raw::c_char;
 
 use cocoa::appkit::{NSEvent, NSEventModifierFlags, NSEventType};
-use cocoa::base::{id, YES};
+use cocoa::base::{YES, id};
 use cocoa::foundation::{NSString, NSUInteger};
+use cognixui_core::Event;
 use cognixui_core::event::{KeyEventDetails, ModifiersState};
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::keyboard::{KeyCode, PhysicalKey};
-use cognixui_core::Event;
 use pathfinder_geometry::vector::vec2f;
 
-use super::keycode::{scancode_to_physicalkey, Keycode};
+use super::keycode::{Keycode, scancode_to_physicalkey};
 use super::utils::unicode_char_to_key;
 
 // Unpublished but widely known and stable flags for distinguishing left/right alt.

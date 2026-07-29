@@ -9,7 +9,7 @@ use parking_lot::FairMutex;
 
 use super::{AgentFooterButtonTheme, USE_AGENT_KEYSTROKE};
 use crate::terminal::view::block_banner::CognixificationMode;
-use crate::terminal::view::{TerminalModel, PADDING_LEFT};
+use crate::terminal::view::{PADDING_LEFT, TerminalModel};
 use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, KeystrokeSource, TooltipAlignment,

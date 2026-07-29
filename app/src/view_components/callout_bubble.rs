@@ -1,12 +1,12 @@
-use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
+use cognixui::Element;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Stack,
 };
 use cognixui::ui_components::checkbox::Checkbox;
 use cognixui::ui_components::components::UiComponentStyles;
-use cognixui::Element;
 use pathfinder_color::ColorU;
 
 use crate::appearance::Appearance;

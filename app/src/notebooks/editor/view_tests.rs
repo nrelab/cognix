@@ -4,10 +4,10 @@ use async_channel::TryRecvError;
 use cognix_editor::render::element::RichTextAction;
 use cognix_editor::render::model::{HitTestBlockType, Location, RenderEvent};
 use cognix_util::user_input::UserInput;
+use cognixui::r#async::block_on;
 use cognixui::event::ModifiersState;
 use cognixui::platform::WindowStyle;
 use cognixui::presenter::ChildView;
-use cognixui::r#async::block_on;
 use cognixui::windowing::WindowManager;
 use cognixui::{
     App, Element, Entity, SingletonEntity, TypedActionView, View, ViewHandle, WindowId,

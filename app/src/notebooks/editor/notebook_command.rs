@@ -9,18 +9,18 @@ use cognix_editor::content::anchor::Anchor;
 use cognix_editor::content::buffer::{Buffer, BufferEvent, EditOrigin};
 use cognix_editor::content::selection_model::BufferSelectionModel;
 use cognix_editor::content::text::{
-    BlockType, BufferBlockStyle, CodeBlockType, CODE_BLOCK_DEFAULT_DISPLAY_LANG,
-    CODE_BLOCK_SHELL_DISPLAY_LANG,
+    BlockType, BufferBlockStyle, CODE_BLOCK_DEFAULT_DISPLAY_LANG, CODE_BLOCK_SHELL_DISPLAY_LANG,
+    CodeBlockType,
 };
 use cognix_editor::editor::RunnableCommandModel;
 use cognix_util::user_input::UserInput;
+use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::elements::{
     Align, Border, Container, CrossAxisAlignment, Empty, Flex, MainAxisAlignment, MouseStateHandle,
     ParentElement, Shrinkable, Text,
 };
 use cognixui::fonts::Properties;
 use cognixui::presenter::ChildView;
-use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{
     AppContext, Element, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity,
     ViewHandle, WeakModelHandle, WindowId,
@@ -36,10 +36,11 @@ use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
 
 use super::interaction_state_model::InteractionStateModel;
-use super::keys::{custom_action_to_display, NotebookKeybindings};
+use super::keys::{NotebookKeybindings, custom_action_to_display};
 use super::model::ChildModelHandle;
 use super::view::EditorViewAction;
-use super::{rich_text_styles, NotebookWorkflow};
+use super::{NotebookWorkflow, rich_text_styles};
+use crate::Assets;
 use crate::appearance::Appearance;
 use crate::completer::SessionAgnosticContext;
 use crate::debounce::debounce;
@@ -48,18 +49,17 @@ use crate::editor::InteractionState;
 use crate::notebooks::styles::block_footer_action_button;
 use crate::notebooks::telemetry::{ActionEntrypoint, BlockInfo};
 use crate::settings::FontSettings;
-use crate::terminal::input::decorations::{
-    parse_current_commands_and_tokens, ParsedTokenData, ParsedTokensSnapshot,
-};
 use crate::terminal::input::DEBOUNCE_INPUT_DECORATION_PERIOD;
+use crate::terminal::input::decorations::{
+    ParsedTokenData, ParsedTokensSnapshot, parse_current_commands_and_tokens,
+};
 use crate::themes::theme::{AnsiColorIdentifier, AnsiColors};
 use crate::ui_components::icons::Icon;
 use crate::util::bindings::CustomAction;
 use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
 use crate::view_components::{Dropdown, DropdownItem};
-use crate::workflows::workflow::Workflow;
 use crate::workflows::WorkflowType;
-use crate::Assets;
+use crate::workflows::workflow::Workflow;
 
 lazy_static! {
     static ref SUPPORTED_LANGUAGES: &'static [&'static str] = &[

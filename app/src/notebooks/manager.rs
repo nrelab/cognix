@@ -1,5 +1,5 @@
-use std::collections::hash_map::Entry;
 use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
 use cognixui::r#async::SpawnedFutureHandle;
@@ -7,10 +7,10 @@ use cognixui::{Entity, EntityId, ModelContext, SingletonEntity, WeakViewHandle, 
 use futures_util::stream::AbortHandle;
 use markdown_parser::markdown_parser::parse_markdown_to_raw_text;
 
-use super::notebook::NotebookView;
 use super::CloudNotebook;
-use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
+use super::notebook::NotebookView;
 use crate::cloud_object::Owner;
+use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
 use crate::drive::OpenCognixDriveObjectSettings;
 use crate::pane_group::{NotebookPane, PaneContent};
 use crate::server::cloud_objects::update_manager::{

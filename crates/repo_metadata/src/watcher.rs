@@ -8,7 +8,7 @@ use std::pin::Pin;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
 #[cfg(feature = "local_fs")]
-use futures::{future::OptionFuture, FutureExt as _};
+use futures::{FutureExt as _, future::OptionFuture};
 
 use crate::repository::SubscriberId;
 use crate::{RepoMetadataError, Repository};
@@ -146,10 +146,11 @@ impl DirectoryWatcher {
             );
             let wt_std = StandardizedPath::from_local_canonicalized(wt_dir.as_path()).ok();
             for repo_handle in self.directories.values() {
-                if let Some(ext) = repo_handle.as_ref(ctx).external_git_directory() {
-                    if wt_std.as_ref() == Some(ext) && !affected.iter().any(|r| r == repo_handle) {
-                        affected.push(repo_handle.clone());
-                    }
+                if let Some(ext) = repo_handle.as_ref(ctx).external_git_directory()
+                    && wt_std.as_ref() == Some(ext)
+                    && !affected.iter().any(|r| r == repo_handle)
+                {
+                    affected.push(repo_handle.clone());
                 }
             }
         } else if is_shared_git_ref(git_path) {
@@ -161,19 +162,18 @@ impl DirectoryWatcher {
             );
             let standardized = StandardizedPath::from_local_canonicalized(git_path).ok();
             if let Some(ref std_path) = standardized {
-                if let Some(repo) = self.find_containing_directory(std_path) {
-                    if !affected.iter().any(|r| r == &repo) {
-                        affected.push(repo);
-                    }
+                if let Some(repo) = self.find_containing_directory(std_path)
+                    && !affected.iter().any(|r| r == &repo)
+                {
+                    affected.push(repo);
                 }
                 for repo_handle in self.directories.values() {
                     let common = repo_handle.read(ctx, |repo, _| repo.common_git_dir());
-                    if let Ok(common_std) = StandardizedPath::try_from_local(common.as_path()) {
-                        if std_path.starts_with(&common_std)
-                            && !affected.iter().any(|r| r == repo_handle)
-                        {
-                            affected.push(repo_handle.clone());
-                        }
+                    if let Ok(common_std) = StandardizedPath::try_from_local(common.as_path())
+                        && std_path.starts_with(&common_std)
+                        && !affected.iter().any(|r| r == repo_handle)
+                    {
+                        affected.push(repo_handle.clone());
                     }
                 }
             }
@@ -185,10 +185,10 @@ impl DirectoryWatcher {
                 git_path.display()
             );
             let standardized = StandardizedPath::from_local_canonicalized(git_path).ok();
-            if let Some(ref std_path) = standardized {
-                if let Some(repo) = self.find_containing_directory(std_path) {
-                    affected.push(repo);
-                }
+            if let Some(ref std_path) = standardized
+                && let Some(repo) = self.find_containing_directory(std_path)
+            {
+                affected.push(repo);
             }
         }
 
@@ -265,7 +265,7 @@ impl DirectoryWatcher {
         &mut self,
         directory_paths: Vec<StandardizedPath>,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = Result<(), RepoMetadataError>> {
+    ) -> impl Future<Output = Result<(), RepoMetadataError>> + use<> {
         let futures: Vec<_> = directory_paths
             .into_iter()
             .map(|path| self.start_watching_directory(&path, ctx))
@@ -287,11 +287,11 @@ impl DirectoryWatcher {
         &mut self,
         directory_path: &StandardizedPath,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = Result<(), RepoMetadataError>> {
+    ) -> impl Future<Output = Result<(), RepoMetadataError>> + use<> {
         let local_path = directory_path.to_local_path();
         let registration_future = if let Some(ref watcher) = self.watcher {
             if let Some(local_path) = local_path.clone() {
-                watcher.update(ctx, |watcher, _ctx| {
+                watcher.update(ctx, move |watcher, _ctx| {
                     use std::sync::Arc;
 
                     use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
@@ -431,14 +431,13 @@ impl DirectoryWatcher {
 
                 // For non-git files, use standard path lookup
                 if let Ok(standardized) = StandardizedPath::from_local_canonicalized(path.as_path())
+                    && let Some(repo_handle) = self.find_containing_directory(&standardized)
                 {
-                    if let Some(repo_handle) = self.find_containing_directory(&standardized) {
-                        let is_ignored =
-                            repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(path));
-                        let target_file = TargetFile::new(path.to_path_buf(), is_ignored);
-                        let repo_update = repo_updates.entry(repo_handle).or_default();
-                        insert(repo_update, target_file);
-                    }
+                    let is_ignored =
+                        repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(path));
+                    let target_file = TargetFile::new(path.to_path_buf(), is_ignored);
+                    let repo_update = repo_updates.entry(repo_handle).or_default();
+                    insert(repo_update, target_file);
                 }
             }
         };
@@ -472,19 +471,17 @@ impl DirectoryWatcher {
             } else {
                 // Because this file will no longer exist, which will fail canonicalization.
                 // We will just try the directory path instead, which hopefully still exists.
-                if let Some(existing_subpath) = Self::find_existing_subpath(path) {
-                    if let Ok(standardized) =
+                if let Some(existing_subpath) = Self::find_existing_subpath(path)
+                    && let Ok(standardized) =
                         StandardizedPath::from_local_canonicalized(existing_subpath.as_path())
-                    {
-                        if let Some(repo_handle) = self.find_containing_directory(&standardized) {
-                            // Gitignore checking is pattern-based and doesn't require file existence
-                            let is_ignored =
-                                repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(path));
-                            let target_file = TargetFile::new(path.to_path_buf(), is_ignored);
-                            let repo_update = repo_updates.entry(repo_handle).or_default();
-                            repo_update.deleted.insert(target_file);
-                        }
-                    }
+                    && let Some(repo_handle) = self.find_containing_directory(&standardized)
+                {
+                    // Gitignore checking is pattern-based and doesn't require file existence
+                    let is_ignored =
+                        repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(path));
+                    let target_file = TargetFile::new(path.to_path_buf(), is_ignored);
+                    let repo_update = repo_updates.entry(repo_handle).or_default();
+                    repo_update.deleted.insert(target_file);
                 }
             }
         }
@@ -514,17 +511,16 @@ impl DirectoryWatcher {
                 }
             } else if let Ok(standardized) =
                 StandardizedPath::from_local_canonicalized(to_path.as_path())
+                && let Some(repo_handle) = self.find_containing_directory(&standardized)
             {
-                if let Some(repo_handle) = self.find_containing_directory(&standardized) {
-                    let to_is_ignored =
-                        repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(to_path));
-                    let from_is_ignored =
-                        repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(from_path));
-                    let to_target = TargetFile::new(to_path.to_path_buf(), to_is_ignored);
-                    let from_target = TargetFile::new(from_path.to_path_buf(), from_is_ignored);
-                    let repo_update = repo_updates.entry(repo_handle).or_default();
-                    repo_update.moved.insert(to_target, from_target);
-                }
+                let to_is_ignored =
+                    repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(to_path));
+                let from_is_ignored =
+                    repo_handle.read(ctx, |repo, _| repo.check_gitignore_status(from_path));
+                let to_target = TargetFile::new(to_path.to_path_buf(), to_is_ignored);
+                let from_target = TargetFile::new(from_path.to_path_buf(), from_is_ignored);
+                let repo_update = repo_updates.entry(repo_handle).or_default();
+                repo_update.moved.insert(to_target, from_target);
             }
         }
 

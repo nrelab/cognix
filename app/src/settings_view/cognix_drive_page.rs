@@ -13,8 +13,8 @@ use cognixui::{
 };
 
 use super::settings_page::{
-    render_body_item, AdditionalInfo, MatchData, PageType, SettingsPageMeta,
-    SettingsPageViewHandle, SettingsWidget,
+    AdditionalInfo, MatchData, PageType, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget,
+    render_body_item,
 };
 use super::{LocalOnlyIconState, SettingsSection, ToggleState};
 use crate::appearance::Appearance;

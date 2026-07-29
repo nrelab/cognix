@@ -9,9 +9,9 @@ use cognixui::elements::{
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
+use crate::Appearance;
 use crate::terminal::model::session::SessionId;
 use crate::ui_components::icons::Icon;
-use crate::Appearance;
 
 #[derive(Clone, Debug)]
 pub enum SshRemoteServerFailedBannerAction {

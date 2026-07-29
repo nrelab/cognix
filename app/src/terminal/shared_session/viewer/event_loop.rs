@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::io::{sink, Sink};
+use std::io::{Sink, sink};
 use std::sync::Arc;
 
 use cognix_session::common::{
@@ -16,7 +16,7 @@ use crate::terminal::event_listener::ChannelEventListener;
 use crate::terminal::model::ansi::{self};
 use crate::terminal::model::block::AgentInteractionMetadata;
 use crate::terminal::shared_session::ai_agent::decode_agent_response_event;
-use crate::terminal::shared_session::{decode_scrollback, SharedSessionStatus};
+use crate::terminal::shared_session::{SharedSessionStatus, decode_scrollback};
 use crate::terminal::{TerminalModel, TerminalView};
 
 /// If we end up buffering more than this many events,

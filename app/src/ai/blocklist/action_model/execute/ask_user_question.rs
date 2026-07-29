@@ -1,7 +1,7 @@
 use ai::agent::action_result::{AskUserQuestionAnswerItem, AskUserQuestionResult};
 use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
-use futures::future::BoxFuture;
 use futures::FutureExt;
+use futures::future::BoxFuture;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::agent::{AIAgentActionResultType, AIAgentActionType};

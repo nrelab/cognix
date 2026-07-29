@@ -21,12 +21,12 @@ use serde_json::Value;
 #[cfg(not(target_arch = "wasm32"))]
 use simple_logger::SimpleLogger;
 
-use crate::config::{lsp_uri_to_path, path_to_lsp_uri, LanguageId};
+use crate::LspServerLogLevel;
+use crate::config::{LanguageId, lsp_uri_to_path, path_to_lsp_uri};
 use crate::types::{
     HoverResult, LspDefinitionLocation, ReferenceLocation, TextDocumentContentChangeEvent,
     TextEdit, WatchedFileChangeEvent,
 };
-use crate::LspServerLogLevel;
 
 /// Tracks the sync state for an open document.
 #[derive(Debug, Clone)]

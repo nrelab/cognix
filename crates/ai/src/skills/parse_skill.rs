@@ -8,7 +8,7 @@ use regex::Regex;
 use thiserror::Error;
 
 use super::parser::parse_markdown_file;
-use super::skill_provider::{get_provider_for_path, get_scope_for_path, SkillProvider, SkillScope};
+use super::skill_provider::{SkillProvider, SkillScope, get_provider_for_path, get_scope_for_path};
 
 const MAX_SKILL_DESCRIPTION_CHARS: usize = 512;
 

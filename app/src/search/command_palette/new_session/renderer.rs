@@ -1,6 +1,6 @@
+use cognixui::Element;
 use cognixui::elements::{Container, Flex, Highlight, ParentElement, Text};
 use cognixui::fonts::{Properties, Weight};
-use cognixui::Element;
 
 use super::new_session_option::NewSessionOption;
 use crate::appearance::Appearance;

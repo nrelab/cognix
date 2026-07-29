@@ -1,5 +1,5 @@
-use cognix_cli::agent::AgentProfileCommand;
 use cognix_cli::GlobalOptions;
+use cognix_cli::agent::AgentProfileCommand;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
 use comfy_table::Cell;
 use serde::Serialize;

@@ -1,12 +1,12 @@
 use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::elements::{Container, CornerRadius, Icon, Radius};
 use cognixui::platform::Cursor;
-use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::ui_components::button::ButtonTooltipPosition;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::{elements, AppContext, Element, SingletonEntity, ViewContext, ViewHandle};
+use cognixui::{AppContext, Element, SingletonEntity, ViewContext, ViewHandle, elements};
 use settings::Setting as _;
 use voice_input::{StartListeningError, VoiceInput, VoiceSessionResult};
 
@@ -79,9 +79,11 @@ impl EditorView {
                 crate::view_components::NewFeaturePopupEvent::Dismissed
             ) {
                 AISettings::handle(ctx).update(ctx, |settings, ctx| {
-                    cognix_core::report_if_error!(settings
-                        .dismissed_voice_input_new_feature_popup
-                        .set_value(true, ctx));
+                    cognix_core::report_if_error!(
+                        settings
+                            .dismissed_voice_input_new_feature_popup
+                            .set_value(true, ctx)
+                    );
                 });
                 ctx.notify();
             }

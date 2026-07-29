@@ -1,5 +1,5 @@
 use cognixui::integration::TestStep;
-use cognixui::{async_assert, async_assert_eq, SingletonEntity};
+use cognixui::{SingletonEntity, async_assert, async_assert_eq};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::{CloudObjectEventEntrypoint, CloudObjectLocation, Space};

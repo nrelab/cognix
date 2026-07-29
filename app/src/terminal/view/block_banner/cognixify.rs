@@ -9,7 +9,7 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::{AppContext, Element};
 use pathfinder_color::ColorU;
 
-use super::{render_block_banner, BLOCK_BANNER_DESCRIPTION_MAX_HEIGHT};
+use super::{BLOCK_BANNER_DESCRIPTION_MAX_HEIGHT, render_block_banner};
 use crate::appearance::Appearance;
 use crate::terminal::ssh::cognixify::cognixify_description;
 use crate::terminal::view::{RememberForCognixification, TerminalAction};

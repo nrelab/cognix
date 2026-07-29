@@ -11,10 +11,10 @@ use cognix_core::send_telemetry_from_ctx;
 use cognix_util::file::FileSaveError;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _, ViewHandle};
 use diff_application::DiffApplicationError;
-pub(crate) use diff_application::{apply_edits, FileReadResult};
+pub(crate) use diff_application::{FileReadResult, apply_edits};
+use futures::FutureExt;
 use futures::channel::oneshot;
 use futures::future::BoxFuture;
-use futures::FutureExt;
 use itertools::Itertools;
 pub(crate) use telemetry::MalformedFinalLineProxyEvent;
 #[allow(unused_imports)]
@@ -23,7 +23,7 @@ pub use telemetry::{
     EditReceivedEvent, EditResolvedEvent, EditStats, RequestFileEditsFormatKind,
     RequestFileEditsTelemetryEvent,
 };
-use vec1::{vec1, Vec1};
+use vec1::{Vec1, vec1};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::agent::conversation::AIConversationId;
@@ -37,9 +37,9 @@ use crate::ai::blocklist::inline_action::code_diff_view::{
 };
 use crate::ai::blocklist::{BlocklistAIPermissions, RequestedEditResolution};
 use crate::ai::paths::host_native_absolute_path;
-use crate::terminal::model::session::active_session::ActiveSession;
 use crate::terminal::model::session::SessionType;
-use crate::{safe_warn, BlocklistAIHistoryModel};
+use crate::terminal::model::session::active_session::ActiveSession;
+use crate::{BlocklistAIHistoryModel, safe_warn};
 
 pub struct RequestFileEditsExecutor {
     active_session: ModelHandle<ActiveSession>,

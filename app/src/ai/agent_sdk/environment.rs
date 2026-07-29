@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
+use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::environment::{EnvironmentCommand, ImageCommand};
 use cognix_cli::scope::ObjectScope;
-use cognix_cli::GlobalOptions;
 use cognix_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
 use cognix_graphql::queries::list_cognix_dev_images::{
     ListCognixDevImages, ListCognixDevImagesResult, ListCognixDevImagesVariables,
@@ -17,6 +17,7 @@ use inquire::error::InquireError;
 use inquire::{Confirm, Select};
 use serde::Serialize;
 
+use crate::CloudObjectTypeAndId;
 use crate::ai::agent_sdk::driver::COGNIX_DRIVE_SYNC_TIMEOUT;
 use crate::ai::agent_sdk::oauth_flow::poll_oauth_until_terminal;
 use crate::ai::agent_sdk::output::{self, TableFormat};
@@ -25,8 +26,8 @@ use crate::ai::cloud_environments::{
     CloudAmbientAgentEnvironmentModel, GithubRepo,
 };
 use crate::auth::UserUid;
-use crate::cloud_object::model::generic_string_model::GenericStringObjectId;
 use crate::cloud_object::CloudObject;
+use crate::cloud_object::model::generic_string_model::GenericStringObjectId;
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
 };
@@ -34,7 +35,6 @@ use crate::server::ids::{ClientId, ServerId, SyncId};
 use crate::server::server_api::ServerApiProvider;
 use crate::util::time_format::format_approx_duration_from_now_utc;
 use crate::workspaces::user_profiles::UserProfiles;
-use crate::CloudObjectTypeAndId;
 
 const COGNIX_DEV_ENVIRONMENTS_REPO: &str = "https://github.com/nrelab/cognix-dev-environments";
 

@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use cocoa::appkit::{NSApp, NSRequestUserAttentionType};
-use cocoa::base::{id, nil, BOOL, NO, YES};
+use cocoa::base::{BOOL, NO, YES, id, nil};
 use cocoa::foundation::NSUInteger;
 use cognixui_core::accessibility::AccessibilityContent;
 use cognixui_core::clipboard::InMemoryClipboard;
@@ -17,16 +17,16 @@ use cognixui_core::platform::{
     Cursor, FilePickerCallback, FilePickerConfiguration, MicrophoneAccessState,
     SendNotificationErrorCallback, TerminationMode,
 };
-use cognixui_core::{platform, ApplicationBundleInfo, WindowId};
+use cognixui_core::{ApplicationBundleInfo, WindowId, platform};
 use objc::{class, msg_send, sel, sel_impl};
 
 use super::app::create_native_platform_modal;
-use super::keycode::{modifier_code, Keycode};
+use super::keycode::{Keycode, modifier_code};
 use super::utils::nsstring_as_str;
-use super::{app, make_nsstring, Clipboard, Window};
+use super::{Clipboard, Window, app, make_nsstring};
 
 // Functions implemented in objC files.
-extern "C" {
+unsafe extern "C" {
     // Requests permissions to send desktop notifications.
     fn requestNotificationPermissions(on_completion_callback: *const c_void);
     // Sends a desktop notification.
@@ -437,7 +437,7 @@ impl platform::Delegate for AppDelegate {
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 /// # Safety
 /// This function is marked unsafe because it retrieves the pointer to the callback
 /// function that we sent down to the Objective-C code.
@@ -454,7 +454,7 @@ pub unsafe extern "C-unwind" fn cognix_on_request_notification_permissions_compl
     }
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 /// # Safety
 /// This function is marked unsafe because it retrieves the pointer to the callback
 /// function that we sent down to the Objective-C code.

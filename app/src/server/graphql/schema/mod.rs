@@ -1,6 +1,6 @@
 pub mod util;
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use cognix_graphql::generic_string_object::GenericStringObjectFormat;
 use cognix_graphql::mutations::update_generic_string_object::{
     GenericStringObjectUpdate, UpdateGenericStringObjectResult,
@@ -11,8 +11,8 @@ use crate::ai::ambient_agents::scheduled::CloudScheduledAmbientAgentModel;
 use crate::ai::cloud_environments::CloudAmbientAgentEnvironmentModel;
 use crate::ai::execution_profiles::CloudAIExecutionProfileModel;
 use crate::ai::facts::CloudAIFactModel;
-use crate::ai::mcp::templatable::CloudTemplatableMCPServerModel;
 use crate::ai::mcp::CloudMCPServerModel;
+use crate::ai::mcp::templatable::CloudTemplatableMCPServerModel;
 use crate::cloud_object::model::generic_string_model::GenericStringObjectId;
 use crate::cloud_object::{
     GenericServerObject, RevisionAndLastEditor, ServerFolder, ServerObject, UpdateCloudObjectResult,

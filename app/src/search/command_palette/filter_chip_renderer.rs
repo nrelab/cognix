@@ -7,8 +7,8 @@ use cognixui::{Element, EventContext};
 use pathfinder_color::ColorU;
 
 use crate::appearance::Appearance;
-use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::drive::DriveObjectType;
+use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::search::{FilterChipRenderer as CommonFilterChipRenderer, QueryFilter};
 use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
 

@@ -2,7 +2,7 @@ use cognixui::elements::{ScrollData, ScrollableElement, ZIndex};
 use cognixui::event::ModifiersState;
 use cognixui::units::{IntoLines, IntoPixels, Pixels};
 use cognixui::{AppContext, Element, EventContext, ModelHandle, SizeConstraint};
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::block_list_element::BlockListMenuSource;
 use super::view::TerminalAction;

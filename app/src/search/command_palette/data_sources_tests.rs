@@ -18,13 +18,13 @@ use crate::search::data_source::Query;
 use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::ids::ServerId;
 use crate::server::ids::SyncId::{self};
+use crate::server::server_api::ServerApiProvider;
 #[cfg(test)]
 use crate::server::server_api::object::MockObjectClient;
 #[cfg(test)]
 use crate::server::server_api::team::MockTeamClient;
 #[cfg(test)]
 use crate::server::server_api::workspace::MockWorkspaceClient;
-use crate::server::server_api::ServerApiProvider;
 use crate::server::sync_queue::SyncQueue;
 use crate::settings::AISettings;
 use crate::system::SystemStats;

@@ -1,5 +1,5 @@
-use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognix_core::ui::Icon;
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::Element;
 
 pub mod conversation_usage_view;

@@ -8,8 +8,8 @@ use futures::channel::oneshot;
 use ignore::gitignore::Gitignore;
 use itertools::Itertools;
 use rayon::prelude::*;
-use repo_metadata::entry::{is_file_parsable, IgnoredPathStrategy};
 use repo_metadata::RepositoryUpdate;
+use repo_metadata::entry::{IgnoredPathStrategy, is_file_parsable};
 use streaming_iterator::StreamingIterator;
 use syntax_tree::TextSlice;
 

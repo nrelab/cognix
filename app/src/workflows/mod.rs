@@ -29,9 +29,9 @@ use crate::cloud_object::{
     GenericCloudObject, GenericServerObject, ObjectType, Revision, ServerCloudObject,
     UpdateCloudObjectResult,
 };
-use crate::drive::items::workflow::CognixDriveWorkflow;
-use crate::drive::items::CognixDriveItem;
 use crate::drive::CloudObjectTypeAndId;
+use crate::drive::items::CognixDriveItem;
+use crate::drive::items::workflow::CognixDriveWorkflow;
 use crate::notebooks::{NotebookId, NotebookLocation};
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;

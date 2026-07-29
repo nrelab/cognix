@@ -1,4 +1,4 @@
-use crate::{load_language, SUPPORTED_LANGUAGES};
+use crate::{SUPPORTED_LANGUAGES, load_language};
 
 /// Validate that every supported language can be loaded successfully.
 /// This catches invalid node types, syntax errors, and other issues in .scm query files

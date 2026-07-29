@@ -7,7 +7,7 @@ use cognixui::prelude::*;
 use cognixui::{AppContext, BlurContext, Element, Entity, SingletonEntity, View, ViewContext};
 pub use lightbox::LightboxImage;
 use pathfinder_geometry::vector::Vector2F;
-use ui_components::{lightbox, Component as _};
+use ui_components::{Component as _, lightbox};
 
 use crate::appearance::Appearance;
 

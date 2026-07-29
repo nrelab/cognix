@@ -8,8 +8,8 @@ use cognixui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::ai::agent_sdk::oauth_flow::poll_oauth_until_terminal;
 use crate::ai::cloud_environments::GithubRepo;
-use crate::server::server_api::ai::AgentListItem;
 use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::ai::AgentListItem;
 
 const MAX_LINE_WIDTH: usize = 90;
 const MAX_AUTH_ATTEMPTS: u32 = 8;

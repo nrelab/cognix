@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use async_process::{Child, ChildStdin, ChildStdout, Stdio};
 use async_trait::async_trait;
-use cognixui_core::r#async::executor::{Background, BackgroundTask};
 use cognixui_core::r#async::Timer;
+use cognixui_core::r#async::executor::{Background, BackgroundTask};
 use command::r#async::Command;
 use futures::future::FutureExt;
 use futures::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader, BufWriter};

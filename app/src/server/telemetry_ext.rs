@@ -2,7 +2,7 @@ use chrono::{DateTime, Utc};
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::execution_mode;
 use cognixui::telemetry::EventPayload;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::telemetry::rudder_message::{
     BatchMessage as RudderBatchMessage, BatchMessageItem as RudderBatchMessageItem,

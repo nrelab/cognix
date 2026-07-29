@@ -1,7 +1,7 @@
 //! Tips for cloud mode loading screen.
 
-use cognixui::keymap::Keystroke;
 use cognixui::AppContext;
+use cognixui::keymap::Keystroke;
 
 use crate::ai::agent_tips::AITip;
 
@@ -42,7 +42,9 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
     vec![
         CloudModeTip::new(
             "Install the Oz Slack integration to trigger agents from any channel or DM.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack",
+            ),
         ),
         CloudModeTip::new(
             "Build programmatic agents using Oz's TypeScript and Python SDKs.",
@@ -58,19 +60,27 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Join any Oz cloud agent run in real-time using Agent Session Sharing.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs",
+            ),
         ),
         CloudModeTip::new(
             "Set up recurring agents that run on cron schedules for automated maintenance.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
+            ),
         ),
         CloudModeTip::new(
             "Create agents that automatically fix bugs when issues are filed in Linear.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/linear"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/linear",
+            ),
         ),
         CloudModeTip::new(
             "Build agents that respond to CI failures and attempt automatic fixes.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions",
+            ),
         ),
         CloudModeTip::new(
             "Run agents from GitHub Actions using the `oz-agent-action`.",
@@ -86,7 +96,9 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Share agent session links with your team for collaborative debugging.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs",
+            ),
         ),
         CloudModeTip::new(
             "Use the `--share` flag with the Oz CLI to enable session sharing from anywhere.",
@@ -94,7 +106,9 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Fork a completed Oz cloud agent session into Cognix to continue the work locally.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs",
+            ),
         ),
         CloudModeTip::new(
             "Build internal tools that use agents to answer questions from your databases.",
@@ -102,11 +116,15 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Create a scheduled agent to clean up stale feature flags every week.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
+            ),
         ),
         CloudModeTip::new(
             "Tag @Oz in Linear issues to automatically investigate and propose fixes.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/linear"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/linear",
+            ),
         ),
         CloudModeTip::new(
             "Run agents on remote dev boxes or CI runners using the Oz CLI.",
@@ -126,15 +144,21 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Build agents that automatically triage and label incoming GitHub issues.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions",
+            ),
         ),
         CloudModeTip::new(
             "Set up an agent to generate daily summaries of newly opened issues.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions",
+            ),
         ),
         CloudModeTip::new(
             "Create an agent that automatically reviews PRs and suggests improvements.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/github-actions",
+            ),
         ),
         CloudModeTip::new(
             "Use `oz environment create` to define reproducible execution contexts.",
@@ -158,19 +182,27 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Create an agent that runs nightly to check for dependency updates.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
+            ),
         ),
         CloudModeTip::new(
             "Build an agent that automatically formats and lints code on a schedule.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
+            ),
         ),
         CloudModeTip::new(
             "Use `oz schedule create` to set up cron-triggered agents.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
+            ),
         ),
         CloudModeTip::new(
             "Pause and resume scheduled agents without deleting them using `oz schedule pause`.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
+            ),
         ),
         CloudModeTip::new(
             "Use `oz mcp list` to see which MCP servers are available to your agents.",
@@ -178,11 +210,15 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
         ),
         CloudModeTip::new(
             "Build an internal Slack bot that delegates coding tasks to Oz agents.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack",
+            ),
         ),
         CloudModeTip::new(
             "Create an agent that responds to @mentions in Slack threads with full context.",
-            Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack"),
+            Some(
+                "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack",
+            ),
         ),
         CloudModeTip::new(
             "Use the Oz TypeScript SDK to build custom automation pipelines.",

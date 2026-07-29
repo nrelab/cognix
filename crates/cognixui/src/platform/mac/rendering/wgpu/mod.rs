@@ -3,7 +3,7 @@ mod renderer_manager;
 
 use std::ptr::NonNull;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cocoa::appkit::NSView;
 use cocoa::base::id;
 use pathfinder_geometry::vector::vec2f;

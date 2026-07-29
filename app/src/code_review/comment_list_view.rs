@@ -3,16 +3,16 @@ use std::path::PathBuf;
 
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors::{
     accent_overlay_2, accent_overlay_3, neutral_1, neutral_3, neutral_4, neutral_6, text_main,
     text_sub,
 };
-use cognix_core::ui::theme::Fill;
 use cognix_editor::model::CoreEditorModel;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::new_scrollable::{NewScrollable, ScrollableAppearance, SingleAxisConfig};
 use cognixui::elements::resizable::{
-    resizable_state_handle, DragBarSide, Resizable, ResizableStateHandle,
+    DragBarSide, Resizable, ResizableStateHandle, resizable_state_handle,
 };
 use cognixui::elements::{
     Border, ChildAnchor, ChildView, Clipped, ClippedScrollStateHandle, ConstrainedBox, Container,
@@ -40,13 +40,13 @@ use crate::ai::AIRequestUsageModel;
 use crate::appearance::Appearance;
 use crate::code::editor::comment_editor::DEFAULT_COMMENT_MAX_WIDTH;
 use crate::code::editor::view::{CodeEditorEvent, CodeEditorView};
+use crate::code_review::CodeReviewTelemetryEvent;
 use crate::code_review::code_review_view::CodeReviewView;
 use crate::code_review::comment_rendering::CommentViewCard;
 use crate::code_review::comments::{
     AttachedReviewComment, AttachedReviewCommentTarget, CommentId, CommentOrigin,
     ReviewCommentBatch, ReviewCommentBatchEvent,
 };
-use crate::code_review::CodeReviewTelemetryEvent;
 use crate::menu::{Event, Menu, MenuItem, MenuItemFields};
 use crate::notebooks::editor::view::{EditorViewEvent, RichTextEditorView};
 use crate::send_telemetry_from_ctx;
@@ -1069,10 +1069,12 @@ impl CommentListView {
         html_url: Option<&str>,
         appearance: &Appearance,
     ) -> Vec<MenuItem<CommentListAction>> {
-        let mut items = vec![MenuItemFields::new("Copy text")
-            .with_icon(Icon::Copy)
-            .with_on_select_action(CommentListAction::CopyCommentText)
-            .into_item()];
+        let mut items = vec![
+            MenuItemFields::new("Copy text")
+                .with_icon(Icon::Copy)
+                .with_on_select_action(CommentListAction::CopyCommentText)
+                .into_item(),
+        ];
 
         let mut edit_item = MenuItemFields::new("Edit")
             .with_icon(Icon::Pencil)

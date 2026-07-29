@@ -5,7 +5,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use super::{
-    run_jq_filter, write_filter_output, write_json, write_json_line, write_list, TableFormat,
+    TableFormat, run_jq_filter, write_filter_output, write_json, write_json_line, write_list,
 };
 
 #[derive(Serialize)]

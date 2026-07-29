@@ -1,6 +1,6 @@
 use cognix_core::ui::Icon;
-use cognixui_core::elements::Align;
 use cognixui_core::Element;
+use cognixui_core::elements::Align;
 use pathfinder_color::ColorU;
 
 use super::onboarding_visual::{IconPct, OnboardingVisual, Pill, RectPct};

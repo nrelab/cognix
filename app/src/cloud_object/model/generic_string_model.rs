@@ -11,8 +11,8 @@ use crate::cloud_object::{
     CreateObjectRequest, GenericCloudObject, GenericServerObject, GenericStringObjectFormat,
     GenericStringObjectUniqueKey, ObjectType, Revision, ServerCloudObject, UpdateCloudObjectResult,
 };
-use crate::drive::items::CognixDriveItem;
 use crate::drive::CloudObjectTypeAndId;
+use crate::drive::items::CognixDriveItem;
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
 use crate::server::ids::{ObjectUid, ServerId, SyncId};

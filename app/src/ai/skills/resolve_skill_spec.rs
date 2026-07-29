@@ -14,12 +14,12 @@
 use std::path::{Path, PathBuf};
 
 use ai::skills::{
-    home_skills_path, parse_skill, ParsedSkill, SkillProvider, SKILL_PROVIDER_DEFINITIONS,
+    ParsedSkill, SKILL_PROVIDER_DEFINITIONS, SkillProvider, home_skills_path, parse_skill,
 };
 use cognix_cli::skill::SkillSpec;
 use cognixui::{AppContext, SingletonEntity as _};
-use command::blocking::Command;
 use command::r#async::Command as AsyncCommand;
+use command::blocking::Command;
 
 use super::SkillManager;
 use crate::cognix_managed_paths_watcher::cognix_managed_skill_dirs;

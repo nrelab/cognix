@@ -17,12 +17,12 @@ use repo_metadata::watcher::{DirectoryWatcher, RepositoryUpdate};
 use strum::IntoEnumIterator;
 use watcher::HomeDirectoryWatcherEvent;
 
-use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
-use crate::ai::mcp::{home_config_file_path, MCPProvider, ParsedTemplatableMCPServerResult};
-use crate::cognix_managed_paths_watcher::{
-    cognix_managed_mcp_config_path, CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent,
-};
 use crate::HomeDirectoryWatcher;
+use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
+use crate::ai::mcp::{MCPProvider, ParsedTemplatableMCPServerResult, home_config_file_path};
+use crate::cognix_managed_paths_watcher::{
+    CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, cognix_managed_mcp_config_path,
+};
 
 static ENV_VAR_REGEX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\$\{([^}]+)\}").expect("Regex is valid"));

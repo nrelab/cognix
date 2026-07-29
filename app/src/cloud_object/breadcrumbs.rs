@@ -1,9 +1,9 @@
 use cognixui::AppContext;
 
 use super::{CloudObject, Space};
+use crate::drive::CloudObjectTypeAndId;
 use crate::drive::folders::CloudFolder;
 use crate::drive::items::CognixDriveItemId;
-use crate::drive::CloudObjectTypeAndId;
 use crate::ui_components::breadcrumb::Breadcrumb;
 
 // Encapsulates an object that can contain other objects, and keeps

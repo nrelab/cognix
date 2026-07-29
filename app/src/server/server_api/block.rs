@@ -17,8 +17,8 @@ use cynic::{MutationBuilder, QueryBuilder};
 #[cfg(test)]
 use mockall::automock;
 
-use super::auth::AuthClient;
 use super::ServerApi;
+use super::auth::AuthClient;
 use crate::ai::generate_block_title::api::{GenerateBlockTitleRequest, GenerateBlockTitleResponse};
 use crate::server::block::{Block, DisplaySetting};
 use crate::server::graphql::{get_request_context, get_user_facing_error_message};

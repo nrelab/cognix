@@ -1,6 +1,6 @@
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use chrono::{DateTime, Duration, Utc};
 use cognix_cli::agent::Harness;
@@ -12,8 +12,8 @@ use persistence::model::AgentConversationData;
 use super::{
     AgentConversationsModel, AgentConversationsModelEvent, AgentManagementFilters,
     AgentRunDisplayStatus, ArtifactFilter, ConversationMetadata, ConversationOrTask,
-    EnvironmentFilter, HarnessFilter, OwnerFilter, StatusFilter, TaskFetchState,
-    MAX_PERSONAL_TASKS, MAX_TEAM_TASKS,
+    EnvironmentFilter, HarnessFilter, MAX_PERSONAL_TASKS, MAX_TEAM_TASKS, OwnerFilter,
+    StatusFilter, TaskFetchState,
 };
 use crate::ai::agent::conversation::{AIConversation, AIConversationId, ConversationStatus};
 use crate::ai::ambient_agents::task::{HarnessConfig, TaskCreatorInfo, TaskStatusMessage};

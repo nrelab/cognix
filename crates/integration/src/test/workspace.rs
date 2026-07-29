@@ -16,12 +16,12 @@ use cognix::integration_testing::workspace::{assert_tab_count, press_native_moda
 use cognix::settings::PaneSettings;
 use cognix::workspace::NEW_TAB_BUTTON_POSITION_ID;
 use cognixui_core::integration::TestStep;
-use cognixui_core::{async_assert, SingletonEntity};
+use cognixui_core::{SingletonEntity, async_assert};
 use settings::Setting as _;
 
 use super::new_builder;
-use crate::util::skip_if_powershell_core_2303;
 use crate::Builder;
+use crate::util::skip_if_powershell_core_2303;
 
 pub fn test_active_session_follows_focus() -> Builder {
     new_builder()

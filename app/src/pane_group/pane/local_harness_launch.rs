@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use crate::ai::agent_sdk::driver::AgentDriverError;
 use crate::ai::agent_sdk::{
-    task_env_vars, validate_cli_installed, ClaudeHarness, ThirdPartyHarness,
+    ClaudeHarness, ThirdPartyHarness, task_env_vars, validate_cli_installed,
 };
 use crate::ai::ambient_agents::task::HarnessConfig;
 use crate::ai::ambient_agents::{AgentConfigSnapshot, AmbientAgentTaskId};

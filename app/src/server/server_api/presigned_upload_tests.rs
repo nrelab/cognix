@@ -118,8 +118,9 @@ fn upload_file_to_target_returns_status_and_body_for_failed_uploads() {
                 .unwrap_err();
 
         mock.assert();
-        assert!(err
-            .to_string()
-            .contains("Artifact upload failed with status 403 Forbidden: denied"));
+        assert!(
+            err.to_string()
+                .contains("Artifact upload failed with status 403 Forbidden: denied")
+        );
     });
 }

@@ -1,8 +1,8 @@
 //! SearchItem implementation for user query menu items.
 
+use cognix_core::ui::Icon;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
-use cognix_core::ui::Icon;
 use cognixui::elements::{ConstrainedBox, Container, Highlight, Shrinkable, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::scene::{CornerRadius, Radius};
@@ -15,8 +15,8 @@ use crate::ai::agent::AIAgentExchangeId;
 use crate::appearance::Appearance;
 use crate::search::{ItemHighlightState, SearchItem};
 use crate::terminal::input::inline_menu::styles::{
-    font_size, icon_color, item_background, menu_background_color, primary_text_color, ICON_MARGIN,
-    ITEM_CORNER_RADIUS, ITEM_HORIZONTAL_PADDING,
+    ICON_MARGIN, ITEM_CORNER_RADIUS, ITEM_HORIZONTAL_PADDING, font_size, icon_color,
+    item_background, menu_background_color, primary_text_color,
 };
 use crate::terminal::input::user_query::data_source::SelectUserQuery;
 

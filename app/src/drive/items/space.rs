@@ -1,11 +1,11 @@
-use cognixui::elements::MouseStateHandle;
 use cognixui::Element;
+use cognixui::elements::MouseStateHandle;
 
 use super::{CognixDriveItem, CognixDriveItemId};
 use crate::appearance::Appearance;
 use crate::cloud_object::{CloudObjectMetadata, Space};
-use crate::drive::index::DriveIndexAction;
 use crate::drive::DriveObjectType;
+use crate::drive::index::DriveIndexAction;
 use crate::themes::theme::Fill;
 
 #[derive(Clone)]

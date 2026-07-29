@@ -1,11 +1,11 @@
-use cognix_terminal::model::grid::cell::{self, LineLength as _};
 use cognix_terminal::model::grid::Dimensions as _;
+use cognix_terminal::model::grid::cell::{self, LineLength as _};
 use cognix_terminal::model::{Point, VisiblePoint, VisibleRow};
 use string_offset::ByteOffset;
 
 use super::GridHandler;
-use crate::terminal::model::grid::Cursor;
 use crate::terminal::SizeInfo;
+use crate::terminal::model::grid::Cursor;
 
 impl GridHandler {
     /// Resize terminal to new dimensions.

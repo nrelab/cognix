@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 #[cfg(not(target_family = "wasm"))]
 use chrono::DateTime;
-use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
 #[cfg(not(target_family = "wasm"))]
 use diesel::{QueryDsl, RunQueryDsl, SqliteConnection};
 use serde::{Deserialize, Serialize};
@@ -20,9 +20,9 @@ use crate::cloud_object::{
     GenericCloudObject, GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType,
     Revision, ServerCloudObject,
 };
-use crate::drive::items::mcp_server::CognixDriveMCPServer;
-use crate::drive::items::CognixDriveItem;
 use crate::drive::CloudObjectTypeAndId;
+use crate::drive::items::CognixDriveItem;
+use crate::drive::items::mcp_server::CognixDriveMCPServer;
 #[cfg(not(target_family = "wasm"))]
 use crate::persistence::model::MCPEnvironmentVariables;
 #[cfg(not(target_family = "wasm"))]

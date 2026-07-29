@@ -20,25 +20,24 @@ use cognix_editor::render::model::LineCount;
 use cognix_util::content_version::ContentVersion;
 use cognix_util::file::{FileLoadError, FileSaveError};
 use cognix_util::path::LineAndColumnArg;
+use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::new_scrollable::{
     NewScrollable, NewScrollableElement, ScrollableAppearance, SingleAxisConfig,
 };
 use cognixui::elements::{
-    resizable_state_handle, Align, Border, ChildAnchor, ChildView, Clipped,
-    ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
-    DispatchEventResult, DragBarSide, Element, Empty, EventHandler, Flex, Hoverable, List,
-    ListState, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
-    ParentElement, ParentOffsetBounds, Percentage, PositionedElementAnchor,
-    PositionedElementOffsetBounds, Radius, Rect, Resizable, ResizableStateHandle, SavePosition,
-    ScrollOffset, ScrollStateHandle, ScrollbarWidth, Shrinkable, Stack, Text,
-    DEFAULT_UI_LINE_HEIGHT_RATIO,
+    Align, Border, ChildAnchor, ChildView, Clipped, ClippedScrollStateHandle, ConstrainedBox,
+    Container, CornerRadius, CrossAxisAlignment, DEFAULT_UI_LINE_HEIGHT_RATIO, DispatchEventResult,
+    DragBarSide, Element, Empty, EventHandler, Flex, Hoverable, List, ListState, MainAxisAlignment,
+    MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
+    ParentOffsetBounds, Percentage, PositionedElementAnchor, PositionedElementOffsetBounds, Radius,
+    Rect, Resizable, ResizableStateHandle, SavePosition, ScrollOffset, ScrollStateHandle,
+    ScrollbarWidth, Shrinkable, Stack, Text, resizable_state_handle,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::keymap::Keystroke;
 use cognixui::platform::Cursor;
-use cognixui::r#async::SpawnedFutureHandle;
-use cognixui::text_layout::{default_compute_baseline_position, ClipConfig};
+use cognixui::text_layout::{ClipConfig, default_compute_baseline_position};
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::units::Pixels;
@@ -51,41 +50,44 @@ use itertools::Itertools;
 #[cfg(feature = "local_fs")]
 use num_traits::SaturatingSub;
 use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
-use rand::distributions::Alphanumeric;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use rand::Rng;
+use rand::distributions::Alphanumeric;
 use string_offset::CharOffset;
 use vec1::Vec1;
 
 use super::code_review_header::CodeReviewHeader;
 use super::comment_list_view::{CommentListDebugState, CommentListEvent, CommentListView};
-use super::comments::{attach_pending_imported_comments, AttachedReviewComment, CommentOrigin};
+use super::comments::{AttachedReviewComment, CommentOrigin, attach_pending_imported_comments};
 use super::diff_size_limits::DiffSize;
 use super::file_invalidation_queue::FileInvalidationTask;
 use super::git_dialog::{GitDialog, GitDialogEvent, GitDialogKind};
 use super::{GlobalCodeReviewEvent, GlobalCodeReviewModel};
+#[cfg(feature = "local_fs")]
+use crate::TelemetryEvent;
 use crate::ai::agent::{
     AIAgentAttachment, AgentReviewCommentBatch, CurrentHead, DiffBase, DiffSetHunk,
 };
 use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
 use crate::appearance::Appearance;
+use crate::code::ShowCommentEditorProvider;
+#[cfg(not(target_family = "wasm"))]
+use crate::code::ShowFindReferencesCard;
 use crate::code::editor::comment_editor::DEFAULT_COMMENT_MAX_WIDTH;
 use crate::code::editor::line::EditorLineLocation;
 use crate::code::editor::view::{CodeEditorEvent, CodeEditorRenderOptions, CodeEditorView};
 use crate::code::editor::{
-    add_color, remove_color, CommentEditor, CommentEditorEvent, EditorCommentsModel,
-    EditorReviewComment, GutterHoverTarget,
+    CommentEditor, CommentEditorEvent, EditorCommentsModel, EditorReviewComment, GutterHoverTarget,
+    add_color, remove_color,
 };
 use crate::code::editor_management::CodeEditorStatus;
 use crate::code::footer::{CodeFooterView, CodeFooterViewEvent};
 use crate::code::global_buffer_model::GlobalBufferModel;
 use crate::code::local_code_editor::{
-    render_unsaved_circle_with_tooltip, LocalCodeEditorEvent, LocalCodeEditorView,
+    LocalCodeEditorEvent, LocalCodeEditorView, render_unsaved_circle_with_tooltip,
 };
 use crate::code::view::PendingSaveIntent;
-use crate::code::ShowCommentEditorProvider;
-#[cfg(not(target_family = "wasm"))]
-use crate::code::ShowFindReferencesCard;
+use crate::code_review::DiffSetScope;
 use crate::code_review::comments::{
     AttachedReviewCommentTarget, CommentId, ReviewCommentBatch, ReviewCommentBatchEvent,
 };
@@ -108,13 +110,12 @@ use crate::code_review::telemetry_event::DiffSetContextScope;
 use crate::code_review::telemetry_event::{
     AddToContextOrigin, CodeReviewContextDestination, CodeReviewTelemetryEvent, PaneStateChange,
 };
-use crate::code_review::DiffSetScope;
 use crate::coding_panel_enablement_state::CodingPanelEnablementState;
 use crate::editor::InteractionState;
 use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields};
-use crate::pane_group::focus_state::{PaneFocusHandle, PaneGroupFocusEvent};
-use crate::pane_group::pane::{view, BackingView, PaneEvent};
 use crate::pane_group::PaneId;
+use crate::pane_group::focus_state::{PaneFocusHandle, PaneGroupFocusEvent};
+use crate::pane_group::pane::{BackingView, PaneEvent, view};
 use crate::quit_warning::UnsavedStateSummary;
 use crate::send_telemetry_from_ctx;
 #[cfg(feature = "local_fs")]
@@ -129,26 +130,24 @@ use crate::terminal::view::{CliAgentRouting, InitProjectModel, TerminalAction, T
 use crate::themes::theme::CognixTheme;
 use crate::ui_components::blended_colors::{neutral_2, neutral_3};
 use crate::ui_components::buttons::icon_button_with_color;
-use crate::ui_components::dialog::{dialog_styles, Dialog};
+use crate::ui_components::dialog::{Dialog, dialog_styles};
 use crate::ui_components::icons::Icon;
-use crate::ui_components::render_file_search_row::{render_file_search_row, FileSearchRowOptions};
-use crate::util::bindings::{custom_tag_to_keystroke, CustomAction};
+use crate::ui_components::render_file_search_row::{FileSearchRowOptions, render_file_search_row};
+use crate::util::bindings::{CustomAction, custom_tag_to_keystroke};
 #[cfg(feature = "local_fs")]
 use crate::util::file::external_editor::EditorSettings;
 #[cfg(feature = "local_fs")]
-use crate::util::openable_file_type::resolve_file_target_with_editor_choice;
-#[cfg(feature = "local_fs")]
 use crate::util::openable_file_type::FileTarget;
+#[cfg(feature = "local_fs")]
+use crate::util::openable_file_type::resolve_file_target_with_editor_choice;
+use crate::view_components::DismissibleToast;
 use crate::view_components::action_button::{
     ActionButton, ActionButtonTheme, AdjoinedSide, ButtonSize, DangerPrimaryTheme, KeystrokeSource,
     NakedTheme, PaneHeaderTheme, SecondaryTheme, TooltipAlignment,
 };
 use crate::view_components::find::{Event as FindViewEvent, Find, FindEvent, FindWithinBlockState};
-use crate::view_components::DismissibleToast;
 use crate::workspace::view::right_panel::{ReviewDestination, ReviewSubmissionResult};
 use crate::workspace::{ToastStack, Workspace, WorkspaceAction};
-#[cfg(feature = "local_fs")]
-use crate::TelemetryEvent;
 
 pub struct CodeReviewHeaderFields {
     pub is_in_split_pane: bool,

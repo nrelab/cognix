@@ -15,15 +15,15 @@ use cognixui::{
 };
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
+use super::SettingsSection;
 use super::platform::{
     CreateApiKeyModal, CreateApiKeyModalEvent, CreateApiKeyModalViewState, ExpireApiKeyButton,
     ExpireApiKeyButtonEvent,
 };
 use super::settings_page::{
-    MatchData, PageType, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget,
-    CONTENT_FONT_SIZE, SUBHEADER_FONT_SIZE,
+    CONTENT_FONT_SIZE, MatchData, PageType, SUBHEADER_FONT_SIZE, SettingsPageMeta,
+    SettingsPageViewHandle, SettingsWidget,
 };
-use super::SettingsSection;
 use crate::appearance::Appearance;
 use crate::auth::AuthStateProvider;
 use crate::modal::{Modal, ModalEvent, ModalViewState};
@@ -375,7 +375,9 @@ impl PlatformPageWidget {
         appearance: &Appearance,
     ) -> Box<dyn Element> {
         let text = vec![
-            FormattedTextFragment::plain_text("Create and manage API keys to allow other Oz cloud agents to access your Cognix account.\nFor more information, visit the "),
+            FormattedTextFragment::plain_text(
+                "Create and manage API keys to allow other Oz cloud agents to access your Cognix account.\nFor more information, visit the ",
+            ),
             FormattedTextFragment::hyperlink("Documentation.", API_KEY_DOCS_URL),
         ];
 

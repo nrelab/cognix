@@ -11,13 +11,13 @@ use cognixui::fonts::{Cache as FontCache, FamilyId, Properties};
 use cognixui::platform::LineStyle;
 use cognixui::text::point::Point;
 use cognixui::text_layout::{
-    self, default_compute_baseline_position_fn, ClipConfig, ComputeBaselinePositionFn, LayoutCache,
-    StyleAndFont, TextAlignment, TextStyle, DEFAULT_TOP_BOTTOM_RATIO,
+    self, ClipConfig, ComputeBaselinePositionFn, DEFAULT_TOP_BOTTOM_RATIO, LayoutCache,
+    StyleAndFont, TextAlignment, TextStyle, default_compute_baseline_position_fn,
 };
 use cognixui::{AppContext, EntityId, ModelHandle};
 use instant::Instant;
 use parking_lot::Mutex;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use rayon::prelude::*;
 use string_offset::ByteOffset;
 

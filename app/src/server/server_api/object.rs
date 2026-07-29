@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use async_channel::Sender;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
@@ -144,12 +144,12 @@ use crate::server::cloud_objects::listener::ObjectUpdateMessage;
 use crate::server::cloud_objects::update_manager::{GetCloudObjectResponse, InitialLoadResponse};
 use crate::server::graphql::{get_request_context, get_user_facing_error_message};
 use crate::server::ids::{ClientId, HashableId, ServerId, ServerIdAndType, SyncId, ToServerId};
-use crate::server::server_api::auth::AuthClient;
 use crate::server::server_api::ServerApi;
+use crate::server::server_api::auth::AuthClient;
 use crate::server::sync_queue::SerializedModel;
 use crate::settings::Preference;
-use crate::workflows::workflow_enum::WorkflowEnum;
 use crate::workflows::WorkflowId;
+use crate::workflows::workflow_enum::WorkflowEnum;
 use crate::workspaces::user_profiles::UserProfileWithUID;
 
 /// Identifies a guest to remove from an object.
@@ -232,7 +232,7 @@ pub trait ObjectClient: 'static + Send + Sync {
     async fn grab_notebook_edit_access(&self, notebook_id: NotebookId) -> Result<ServerMetadata>;
     /// Sets the current editor of the notebook to be null
     async fn give_up_notebook_edit_access(&self, notebook_id: NotebookId)
-        -> Result<ServerMetadata>;
+    -> Result<ServerMetadata>;
 
     /// Gets updates for all Cognix Drive actions.
     async fn get_cognix_drive_updates(

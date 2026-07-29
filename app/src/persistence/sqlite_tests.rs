@@ -18,8 +18,8 @@ use crate::persistence::model::ObjectPermissions;
 use crate::persistence::{BlockCompleted, ModelEvent};
 use crate::server::ids::ClientId;
 use crate::tab::SelectedTabColor;
-use crate::terminal::model::block::SerializedBlock;
 use crate::terminal::ShellLaunchData;
+use crate::terminal::model::block::SerializedBlock;
 
 #[test]
 fn test_deduplicate_snapshots() {

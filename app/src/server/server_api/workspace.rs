@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use cognix_graphql::error::UserFacingErrorInterface;
 use cognix_graphql::mutations::purchase_addon_credits::{
@@ -21,8 +21,8 @@ use cynic::{MutationBuilder, QueryBuilder};
 #[cfg(test)]
 use mockall::{automock, predicate::*};
 
-use super::team::TeamClient;
 use super::ServerApi;
+use super::team::TeamClient;
 use crate::server::graphql::{get_request_context, get_user_facing_error_message};
 use crate::server::ids::ServerId;
 use crate::workspaces::user_workspaces::WorkspacesMetadataResponse;

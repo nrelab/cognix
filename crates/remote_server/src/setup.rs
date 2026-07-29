@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cognix_core::channel::{Channel, ChannelState};
 
 /// State machine for the remote server install → launch → initialize flow.

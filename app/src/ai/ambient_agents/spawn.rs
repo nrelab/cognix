@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use cognix_session::common::SessionId;
-use futures::{select, FutureExt, Stream};
+use futures::{FutureExt, Stream, select};
 
 use super::{AmbientAgentTask, AmbientAgentTaskId, AmbientAgentTaskState};
 use crate::server::server_api::ai::{AIClient, SpawnAgentRequest, TaskStatusMessage};

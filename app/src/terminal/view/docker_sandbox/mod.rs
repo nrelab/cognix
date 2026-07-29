@@ -4,19 +4,19 @@ use std::sync::mpsc::SyncSender;
 #[cfg(not(target_family = "wasm"))]
 use cognix_cli::agent::Harness;
 #[cfg(feature = "local_tty")]
-use cognixui::geometry::vector::Vector2F;
+use cognixui::ModelHandle;
+use cognixui::ViewContext;
 #[cfg(not(target_family = "wasm"))]
 use cognixui::r#async::FutureExt;
 #[cfg(feature = "local_tty")]
-use cognixui::ModelHandle;
-use cognixui::ViewContext;
+use cognixui::geometry::vector::Vector2F;
 #[cfg(not(target_family = "wasm"))]
 use cognixui::{SingletonEntity, View, ViewHandle};
 
 use super::TerminalView;
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::agent_sdk::driver::{
-    environment::prepare_environment, terminal::TerminalDriver, COGNIX_DRIVE_SYNC_TIMEOUT,
+    COGNIX_DRIVE_SYNC_TIMEOUT, environment::prepare_environment, terminal::TerminalDriver,
 };
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::cloud_environments::CloudAmbientAgentEnvironment;
@@ -31,13 +31,13 @@ use crate::server::ids::{ServerId, SyncId};
 #[cfg(feature = "local_tty")]
 use crate::server::server_api::ServerApiProvider;
 #[cfg(feature = "local_tty")]
-use crate::terminal::local_tty::docker_sandbox::resolve_sbx_path_from_user_shell;
+use crate::terminal::TerminalManager;
 #[cfg(not(target_family = "wasm"))]
 use crate::terminal::local_tty::docker_sandbox::DOCKER_SANDBOX_HOME_DIR;
+#[cfg(feature = "local_tty")]
+use crate::terminal::local_tty::docker_sandbox::resolve_sbx_path_from_user_shell;
 #[cfg(all(feature = "local_tty", feature = "remote_tty"))]
 use crate::terminal::remote_tty::TerminalManager as RemoteTtyTerminalManager;
-#[cfg(feature = "local_tty")]
-use crate::terminal::TerminalManager;
 
 /// Default base Docker image used for newly created sandbox shells.
 ///

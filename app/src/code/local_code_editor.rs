@@ -25,8 +25,8 @@ use cognixui::elements::{
     MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius,
     Rect, Shrinkable, Stack, Text,
 };
-use cognixui::keymap::macros::*;
 use cognixui::keymap::FixedBinding;
+use cognixui::keymap::macros::*;
 use cognixui::platform::SaveFilePickerConfiguration;
 use cognixui::text::point::Point;
 use cognixui::ui_components::button::ButtonVariant;
@@ -54,8 +54,8 @@ use vec1::Vec1;
 use vim::vim::{MotionType, VimMode};
 
 use crate::ai::persisted_workspace::{PersistedWorkspace, PersistedWorkspaceEvent};
-use crate::code::editor::model::HoverableLink;
 use crate::code::editor::EditorReviewComment;
+use crate::code::editor::model::HoverableLink;
 use crate::code::footer::{CodeFooterView, CodeFooterViewEvent};
 use crate::code::global_buffer_model::{BufferState, GlobalBufferModel, GlobalBufferModelEvent};
 use crate::code::{SaveOutcome, ShowFindReferencesCardProvider};
@@ -78,13 +78,13 @@ const HOVER_DEBOUNCE_PERIOD: Duration = Duration::from_millis(500);
 
 use cognix_core::send_telemetry_from_ctx;
 
+use super::ImmediateSaveError;
 use super::diff_viewer::DiffViewer;
 use super::editor::scroll::{ScrollPosition, ScrollTrigger};
 use super::editor::view::{CodeEditorEvent, CodeEditorView};
 use super::find_references_view::{FindReferencesView, FindReferencesViewEvent};
 use super::language_server_extension::ProcessedDiagnostic;
 use super::lsp_telemetry::LspTelemetryEvent;
-use super::ImmediateSaveError;
 
 type SaveCallback =
     Box<dyn FnOnce(SaveOutcome, &mut ViewContext<LocalCodeEditorView>) + Send + Sync + 'static>;

@@ -1,15 +1,15 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use cognixui::r#async::Timer;
-use futures::future::Either;
 use futures::StreamExt;
+use futures::future::Either;
 use instant::Instant;
 
-use crate::server::server_api::ai::AgentRunEvent;
 use crate::server::server_api::ServerApi;
+use crate::server::server_api::ai::AgentRunEvent;
 
 pub(crate) const DEFAULT_AGENT_EVENT_RECONNECT_BACKOFF_STEPS: &[u64] = &[1, 2, 5, 10];
 pub(crate) const DEFAULT_AGENT_EVENT_PROACTIVE_RECONNECT: Duration = Duration::from_secs(14 * 60);

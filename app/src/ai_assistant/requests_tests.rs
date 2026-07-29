@@ -6,10 +6,10 @@ use cognixui::App;
 use mockito::{Matcher, Server, ServerOpts};
 
 use super::{RequestStatus, Requests};
-use crate::auth::auth_state::AuthState;
 use crate::auth::AuthStateProvider;
-use crate::server::server_api::ai::AIClient;
+use crate::auth::auth_state::AuthState;
 use crate::server::server_api::ServerApi;
+use crate::server::server_api::ai::AIClient;
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
 use crate::test_util::settings::initialize_settings_for_tests;
 
@@ -343,10 +343,12 @@ fn repeated_ai_request_failures_leave_request_state_consistent() {
                     RequestStatus::NotInFlight
                 ));
                 assert_eq!(requests.transcript().len(), request_index + 1);
-                assert!(requests
-                    .transcript()
-                    .iter()
-                    .all(|part| part.assistant.is_error));
+                assert!(
+                    requests
+                        .transcript()
+                        .iter()
+                        .all(|part| part.assistant.is_error)
+                );
             });
         }
 

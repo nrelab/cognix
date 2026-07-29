@@ -11,7 +11,7 @@ use std::thread;
 use std::time::Duration;
 
 use ai::skills::ParsedSkill;
-use anyhow::{anyhow, Context as _};
+use anyhow::{Context as _, anyhow};
 use cognix_cli::agent::{Harness, OutputFormat};
 use cognix_cli::mcp::MCPSpec;
 use cognix_cli::share::ShareRequest;
@@ -21,9 +21,9 @@ use cognix_graphql::ai::AgentTaskState;
 use cognix_managed_secrets::ManagedSecretValue;
 use cognixui::r#async::{FutureExt, TimeoutError};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
+use futures::FutureExt as _;
 use futures::channel::oneshot;
 use futures::future::{self, Either};
-use futures::FutureExt as _;
 use oneshot::{Canceled, Receiver, Sender};
 use uuid::Uuid;
 
@@ -32,10 +32,10 @@ use crate::ai::agent::{
     AIAgentExchange, AIAgentInput, AIAgentOutput, CancellationReason, RenderableAIError,
 };
 use crate::ai::agent_sdk::driver::harness::{
-    task_env_vars, HarnessKind, HarnessRunner, ResumePayload, SavePoint, ThirdPartyHarness,
+    HarnessKind, HarnessRunner, ResumePayload, SavePoint, ThirdPartyHarness, task_env_vars,
 };
 use crate::ai::ambient_agents::{
-    conversation_output_status_from_conversation, AmbientAgentTaskId, AmbientConversationStatus,
+    AmbientAgentTaskId, AmbientConversationStatus, conversation_output_status_from_conversation,
 };
 use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
 use crate::ai::blocklist::task_status_sync_model::TaskStatusSyncModel;
@@ -47,7 +47,7 @@ use crate::ai::document::ai_document_model::{AIDocumentModel, AIDocumentModelEve
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
 use crate::ai::llms::{LLMId, LLMPreferences};
 use crate::ai::mcp::file_based_manager::{FileBasedMCPManager, FileBasedMCPManagerEvent};
-use crate::ai::mcp::parsing::{normalize_mcp_json, ParsedTemplatableMCPServerResult};
+use crate::ai::mcp::parsing::{ParsedTemplatableMCPServerResult, normalize_mcp_json};
 use crate::ai::mcp::templatable_manager::TemplatableMCPServerManagerEvent;
 use crate::ai::mcp::{
     MCPServerState, TemplatableMCPServerInstallation, TemplatableMCPServerManager,
@@ -56,13 +56,13 @@ use crate::ai::skills::{SkillManager, SkillWatcher};
 use crate::auth::AuthStateProvider;
 use crate::cloud_object::CloudObject;
 use crate::server::ids::{ServerId, SyncId};
+use crate::server::server_api::ServerApiProvider;
 use crate::server::server_api::ai::AIClient;
 use crate::server::server_api::harness_support::{
     HarnessSupportClient, ResolvePromptAttachedSkill, ResolvePromptRequest,
 };
-use crate::server::server_api::ServerApiProvider;
 use crate::terminal::cli_agent_sessions::plugin_manager::{
-    plugin_manager_for, CliAgentPluginManager,
+    CliAgentPluginManager, plugin_manager_for,
 };
 use crate::terminal::cli_agent_sessions::{
     CLIAgentSessionStatus, CLIAgentSessionsModel, CLIAgentSessionsModelEvent,
@@ -222,8 +222,8 @@ pub(super) struct UnresolvedWaitForEventsCall {
 pub(super) fn find_unresolved_wait_for_events_call(
     conversation: &crate::ai::agent::conversation::AIConversation,
 ) -> Option<UnresolvedWaitForEventsCall> {
-    use cognix_multi_agent_api::message::tool_call::Tool;
     use cognix_multi_agent_api::message::Message;
+    use cognix_multi_agent_api::message::tool_call::Tool;
 
     let mut resolved_tool_call_ids: HashSet<String> = HashSet::new();
     let mut latest_unresolved: Option<UnresolvedWaitForEventsCall> = None;
@@ -1656,14 +1656,18 @@ impl AgentDriver {
 
         // Final save after the command finishes.
         log::debug!("Triggering final save of harness conversation data");
-        report_if_error!(runner
-            .save_conversation(SavePoint::Final, foreground)
-            .await
-            .context("Failed to save harness conversation (final)"));
-        report_if_error!(runner
-            .cleanup(foreground)
-            .await
-            .context("Failed to clean up harness runtime state"));
+        report_if_error!(
+            runner
+                .save_conversation(SavePoint::Final, foreground)
+                .await
+                .context("Failed to save harness conversation (final)")
+        );
+        report_if_error!(
+            runner
+                .cleanup(foreground)
+                .await
+                .context("Failed to clean up harness runtime state")
+        );
 
         let exit_code = command_result?;
         log::debug!("Agent harness exited with status {exit_code}");
@@ -2037,27 +2041,29 @@ impl AgentDriver {
 
             let document_id_str = document_id.to_string();
 
-            report_if_error!(output::with_stdout_buffered(|buf| {
-                match me.output_format {
-                    OutputFormat::Json | OutputFormat::Ndjson => {
-                        output::json::plan_artifact_created(
-                            &document_id_str,
-                            &notebook_link,
-                            &document.title,
-                            buf,
-                        )
+            report_if_error!(
+                output::with_stdout_buffered(|buf| {
+                    match me.output_format {
+                        OutputFormat::Json | OutputFormat::Ndjson => {
+                            output::json::plan_artifact_created(
+                                &document_id_str,
+                                &notebook_link,
+                                &document.title,
+                                buf,
+                            )
+                        }
+                        OutputFormat::Text | OutputFormat::Pretty => {
+                            output::text::plan_artifact_created(
+                                &document_id_str,
+                                &notebook_link,
+                                &document.title,
+                                buf,
+                            )
+                        }
                     }
-                    OutputFormat::Text | OutputFormat::Pretty => {
-                        output::text::plan_artifact_created(
-                            &document_id_str,
-                            &notebook_link,
-                            &document.title,
-                            buf,
-                        )
-                    }
-                }
-            })
-            .context("Failed to write artifact_created"));
+                })
+                .context("Failed to write artifact_created")
+            );
         });
 
         // Submit the AI query.
@@ -2301,15 +2307,18 @@ impl AgentDriver {
                             log::debug!(
                                 "Triggering post-turn harness session update from CLI agent event"
                             );
-                            report_if_error!(runner
-                                .handle_session_update(&spawner)
-                                .await
-                                .context("Failed to update harness state from CLI session event"));
+                            report_if_error!(
+                                runner.handle_session_update(&spawner).await.context(
+                                    "Failed to update harness state from CLI session event"
+                                )
+                            );
                             log::debug!("Triggering post-turn save of harness conversation data");
-                            report_if_error!(runner
-                                .save_conversation(SavePoint::PostTurn, &spawner)
-                                .await
-                                .context("Failed to save harness conversation (post-turn)"));
+                            report_if_error!(
+                                runner
+                                    .save_conversation(SavePoint::PostTurn, &spawner)
+                                    .await
+                                    .context("Failed to save harness conversation (post-turn)")
+                            );
                         },
                         |_, _, _| {},
                     );
@@ -2345,10 +2354,12 @@ impl AgentDriver {
                     let session_id = *session_id;
                     ctx.spawn(
                         async move {
-                            report_if_error!(server_api
-                                .update_agent_task(task_id, None, Some(session_id), None, None)
-                                .await
-                                .context("Error setting ambient agent shared session ID"));
+                            report_if_error!(
+                                server_api
+                                    .update_agent_task(task_id, None, Some(session_id), None, None)
+                                    .await
+                                    .context("Error setting ambient agent shared session ID")
+                            );
                         },
                         |_, _, _| {},
                     );
@@ -2481,11 +2492,13 @@ impl SingletonEntity for AgentDriver {}
 
 /// Write the run ID to stdout using the appropriate output format.
 pub(super) fn write_run_started(run_id: &str, output_format: OutputFormat) {
-    report_if_error!(output::with_stdout_buffered(|buf| match output_format {
-        OutputFormat::Json | OutputFormat::Ndjson => output::json::run_started(run_id, buf),
-        OutputFormat::Text | OutputFormat::Pretty => output::text::run_started(run_id, buf),
-    })
-    .context("Failed to write run ID"));
+    report_if_error!(
+        output::with_stdout_buffered(|buf| match output_format {
+            OutputFormat::Json | OutputFormat::Ndjson => output::json::run_started(run_id, buf),
+            OutputFormat::Text | OutputFormat::Pretty => output::text::run_started(run_id, buf),
+        })
+        .context("Failed to write run ID")
+    );
 }
 
 /// Report a driver-level error to the server for the given task.
@@ -2511,14 +2524,16 @@ pub(super) async fn report_driver_error(
 
 /// Write the session URL to stdout using the appropriate output format
 fn write_session_joined(join_url: &str, output_format: OutputFormat) {
-    report_if_error!(output::with_stdout_buffered(|buf| match output_format {
-        OutputFormat::Json | OutputFormat::Ndjson =>
-            output::json::shared_session_established(join_url, buf),
-        OutputFormat::Text | OutputFormat::Pretty => {
-            output::text::shared_session_established(join_url, buf)
-        }
-    })
-    .context("Failed to write shared session event"));
+    report_if_error!(
+        output::with_stdout_buffered(|buf| match output_format {
+            OutputFormat::Json | OutputFormat::Ndjson =>
+                output::json::shared_session_established(join_url, buf),
+            OutputFormat::Text | OutputFormat::Pretty => {
+                output::text::shared_session_established(join_url, buf)
+            }
+        })
+        .context("Failed to write shared session event")
+    );
 }
 
 #[cfg(test)]

@@ -28,7 +28,7 @@ use cognix_editor::content::version::BufferVersion;
 use cognix_editor::decoration::DecorationLayer;
 use cognix_editor::editor::TextDecoration;
 use cognix_editor::model::{CoreEditorModel, PlainTextEditorModel};
-use cognix_editor::multiline::{AnyMultilineString, MultilineString, LF};
+use cognix_editor::multiline::{AnyMultilineString, LF, MultilineString};
 use cognix_editor::render::model::{
     AutoScrollMode, BlockItem, Decoration, LineCount, LineDecoration, RenderEvent,
     RenderLineLocation, RenderState, RichTextStyles, StyleUpdateAction,
@@ -39,18 +39,18 @@ use cognixui::elements::{
     AnchorPair, OffsetPositioning, OffsetType, PositionedElementOffsetBounds, PositioningAxis,
     XAxisAnchor, YAxisAnchor,
 };
-use cognixui::text::point::Point;
 use cognixui::text::TextBuffer;
+use cognixui::text::point::Point;
 use cognixui::units::{IntoPixels, Pixels};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 use itertools::Itertools;
-use languages::{language_by_filename, language_by_name, Language};
+use languages::{Language, language_by_filename, language_by_name};
 use line_ending::LineEnding;
 use num_traits::SaturatingSub;
 use rangemap::{RangeMap, RangeSet};
 use string_offset::CharOffset;
 use syntax_tree::{ColorMap, DecorationStateEvent, SyntaxTreeState};
-use vec1::{vec1, Vec1};
+use vec1::{Vec1, vec1};
 use vim::vim::{
     BracketChar, CharacterMotion, Direction, FindCharMotion, FirstNonWhitespaceMotion,
     InsertPosition, LineMotion, MotionType, TextObjectInclusion, TextObjectType, VimOperator,
@@ -65,13 +65,13 @@ use vim::{
 use super::super::DiffResult;
 use super::comments::{EditorCommentsModel, PendingComment, PendingCommentEvent};
 use super::diff::{
-    add_inline_overlay_color, DiffModel, DiffModelEvent, DiffStatus, RenderableDiffHunk,
+    DiffModel, DiffModelEvent, DiffStatus, RenderableDiffHunk, add_inline_overlay_color,
 };
 use super::line::EditorLineLocation;
 use crate::appearance::Appearance;
 use crate::code::editor::line_iterator::LineIterator;
-use crate::code_review::comments::{CommentId, CommentOrigin, LineDiffContent};
 use crate::code_review::CodeReviewTelemetryEvent;
+use crate::code_review::comments::{CommentId, CommentOrigin, LineDiffContent};
 use crate::editor::InteractionState;
 use crate::notebooks::editor::model::word_unit;
 use crate::themes::theme::AnsiColorIdentifier;

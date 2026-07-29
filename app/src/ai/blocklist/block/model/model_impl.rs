@@ -1,6 +1,6 @@
 use std::marker::PhantomData;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use chrono::{Local, TimeDelta};
 use cognix_session::common::ParticipantId;
 use cognixui::{AppContext, SingletonEntity, View, ViewContext};

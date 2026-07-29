@@ -1,7 +1,7 @@
 use cognix_core::features::FeatureFlag;
+use cognixui::App;
 use cognixui::keymap::Keystroke;
 use cognixui::platform::WindowStyle;
-use cognixui::App;
 use vim::vim::VimMode;
 
 use super::initialize_app;

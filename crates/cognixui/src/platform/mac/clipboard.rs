@@ -2,7 +2,7 @@ use std::ffi::CStr;
 use std::os::raw::{c_uchar, c_void};
 use std::slice;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use cocoa::appkit::{NSPasteboard, NSPasteboardTypeHTML, NSPasteboardTypeString};
 use cocoa::base::{id, nil};
 use cocoa::foundation::{NSArray, NSData, NSString};
@@ -11,7 +11,7 @@ use objc::{class, msg_send, sel, sel_impl};
 
 use super::make_nsstring;
 
-extern "C" {
+unsafe extern "C" {
     fn getFilePathsFromPasteboard() -> id;
 }
 

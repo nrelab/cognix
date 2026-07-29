@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use cognixui::integration::{AssertionCallback, AssertionOutcome, TestStep};
-use cognixui::{async_assert, App, ViewHandle, WindowId};
+use cognixui::{App, ViewHandle, WindowId, async_assert};
 
 use crate::code_review::code_review_view::{CodeReviewView, CodeReviewVisibleAnchorForTest};
 

@@ -3,26 +3,25 @@ use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use cognix_core::channel::ChannelState;
 use cognix_core::SessionId;
+use cognix_core::channel::ChannelState;
 use cognix_files::{FileModel, FileModelEvent};
 use cognix_util::content_version::ContentVersion;
 use cognix_util::file::FileId;
 use cognix_util::standardized_path::StandardizedPath;
-use cognixui::platform::TerminationMode;
 use cognixui::r#async::{Spawnable, SpawnableOutput, SpawnedFutureHandle};
+use cognixui::platform::TerminationMode;
 use cognixui::{Entity, ModelContext, SingletonEntity};
 use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
 use repo_metadata::{RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
 
 use super::proto::{
-    client_message, delete_file_response, run_command_response, server_message,
-    write_file_response, Abort, ClientMessage, DeleteFile, DeleteFileResponse, DeleteFileSuccess,
-    ErrorCode, ErrorResponse, FailedFileRead, FileContextProto, FileOperationError,
-    InitializeResponse, NavigatedToDirectory, NavigatedToDirectoryResponse,
-    ReadFileContextResponse, RunCommandError, RunCommandErrorCode, RunCommandRequest,
-    RunCommandResponse, RunCommandSuccess, ServerMessage, SessionBootstrapped, WriteFile,
-    WriteFileResponse, WriteFileSuccess,
+    Abort, ClientMessage, DeleteFile, DeleteFileResponse, DeleteFileSuccess, ErrorCode,
+    ErrorResponse, FailedFileRead, FileContextProto, FileOperationError, InitializeResponse,
+    NavigatedToDirectory, NavigatedToDirectoryResponse, ReadFileContextResponse, RunCommandError,
+    RunCommandErrorCode, RunCommandRequest, RunCommandResponse, RunCommandSuccess, ServerMessage,
+    SessionBootstrapped, WriteFile, WriteFileResponse, WriteFileSuccess, client_message,
+    delete_file_response, run_command_response, server_message, write_file_response,
 };
 use crate::terminal::shell::ShellType;
 
@@ -33,7 +32,7 @@ pub const GRACE_PERIOD: std::time::Duration = std::time::Duration::from_secs(10 
 pub type ConnectionId = uuid::Uuid;
 use super::protocol::RequestId;
 use crate::ai::agent::FileLocations;
-use crate::ai::blocklist::{read_local_file_context, ReadFileContextResult};
+use crate::ai::blocklist::{ReadFileContextResult, read_local_file_context};
 use crate::terminal::model::session::command_executor::{
     ExecuteCommandOptions, LocalCommandExecutor,
 };

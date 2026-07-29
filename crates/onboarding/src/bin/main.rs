@@ -17,8 +17,8 @@ use cognixui_core::fonts::{Cache, FamilyId, Weight};
 use cognixui_core::presenter::ChildView;
 use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
 use cognixui_core::{
-    platform, AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
-    TypedActionView, View, ViewContext, ViewHandle,
+    AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
+    TypedActionView, View, ViewContext, ViewHandle, platform,
 };
 use onboarding::slides::OnboardingModelInfo;
 use onboarding::{

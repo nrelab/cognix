@@ -8,6 +8,7 @@ use cognixui_core::{Entity, ModelContext, ModelSpawner, SingletonEntity};
 use repo_metadata::RepoMetadataUpdate;
 use serde::Serialize;
 
+use crate::HostId;
 #[cfg(not(target_family = "wasm"))]
 use crate::client::ClientEvent;
 use crate::client::RemoteServerClient;
@@ -15,7 +16,6 @@ use crate::setup::{RemotePlatform, RemoteServerSetupState};
 #[cfg(not(target_family = "wasm"))]
 use crate::transport::Connection;
 use crate::transport::RemoteTransport;
-use crate::HostId;
 
 /// Which phase of the remote server connection flow failed.
 #[derive(Clone, Copy, Debug, Serialize)]

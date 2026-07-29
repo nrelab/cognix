@@ -4,10 +4,10 @@ use cognix::integration_testing::terminal::wait_until_bootstrapped_single_pane_f
 use cognix::integration_testing::view_getters::{pane_group_view, workspace_view};
 use cognix::workspace::WorkspaceAction;
 use cognixui_core::integration::TestStep;
-use cognixui_core::{async_assert, async_assert_eq, App};
+use cognixui_core::{App, async_assert, async_assert_eq};
 use regex::Regex;
 
-use super::{new_builder, Builder};
+use super::{Builder, new_builder};
 use crate::util::write_all_rc_files_for_test;
 
 fn open_file_tree_panel(app: &mut App) {

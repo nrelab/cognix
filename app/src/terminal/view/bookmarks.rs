@@ -1,9 +1,9 @@
+use cognixui::Element;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, Flex, ParentElement, Radius,
 };
 use cognixui::fonts::Weight;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::Element;
 
 use crate::appearance::Appearance;
 use crate::terminal::model::block::Block;

@@ -2,8 +2,8 @@ use std::os::fd::RawFd;
 use std::time::Duration;
 
 use cognixui::{Entity, ModelContext};
-use nix::sys::termios::{self, Termios};
 use nix::Result;
+use nix::sys::termios::{self, Termios};
 
 /// The default amount of time we wait before polling the terminal attributes again.
 const POLL_INTERVAL: Duration = Duration::from_secs(1);

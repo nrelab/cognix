@@ -9,7 +9,7 @@ use cognixui_core::{
     AfterLayoutContext, AppContext, Element, EventContext, LayoutContext, PaintContext,
     SizeConstraint,
 };
-use pathfinder_geometry::vector::{vec2f, Vector2F};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 // Onboarding images live under `app/assets/async/` so they are excluded from the WASM
 // binary (RustEmbed excludes `async/**` on wasm targets). They are still bundled normally

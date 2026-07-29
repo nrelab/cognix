@@ -4,7 +4,7 @@ mod welcome_banner;
 
 use cognix_core::user_preferences::GetUserPreferences;
 use cognixui::AppContext;
-pub use hoa_onboarding_flow::{init, HoaOnboardingFlow, HoaOnboardingFlowEvent, HoaOnboardingStep};
+pub use hoa_onboarding_flow::{HoaOnboardingFlow, HoaOnboardingFlowEvent, HoaOnboardingStep, init};
 
 const HAS_COMPLETED_HOA_ONBOARDING_KEY: &str = "HasCompletedHOAOnboarding";
 

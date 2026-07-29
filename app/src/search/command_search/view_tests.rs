@@ -1,5 +1,5 @@
-use cognixui::platform::WindowStyle;
 use cognixui::App;
+use cognixui::platform::WindowStyle;
 
 use super::*;
 use crate::cloud_object::model::persistence::CloudModel;

@@ -12,9 +12,9 @@ use cognixui::{
     AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle, WindowId,
 };
 
+use super::ImmediateSaveError;
 pub use super::diff_viewer::DisplayMode;
 use super::editor::view::CodeEditorView;
-use super::ImmediateSaveError;
 use crate::code::editor::EditorReviewComment;
 use crate::code_review::comments::CommentId;
 use crate::terminal::TerminalView;

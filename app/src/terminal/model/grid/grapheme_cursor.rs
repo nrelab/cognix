@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
+use cognix_terminal::model::grid::CellType;
 use cognix_terminal::model::grid::cell::{self, Cell};
 use cognix_terminal::model::grid::row::Row;
-use cognix_terminal::model::grid::CellType;
 
 use super::grid_handler::GridHandler;
 use super::{CursorDirection, CursorState, Dimensions as _};

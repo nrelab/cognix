@@ -1,6 +1,6 @@
 //! Provider command for linking third-party services.
-use cognix_cli::provider::{ProviderCommand, ProviderType};
 use cognix_cli::GlobalOptions;
+use cognix_cli::provider::{ProviderCommand, ProviderType};
 use cognix_core::channel::ChannelState;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelContext, SingletonEntity};

@@ -6,9 +6,9 @@ pub mod trigger_state;
 use channel_versions::overrides::TargetOS;
 use cognixui::AssetProvider;
 
+use crate::ASSETS;
 use crate::terminal::model::terminal_model::SubshellInitializationInfo;
 use crate::terminal::shell::ShellType;
-use crate::ASSETS;
 
 #[derive(Debug)]
 pub enum CognixificationSource {
@@ -112,7 +112,10 @@ fn replace_template_chars_with_arguments(
         if let Some(template_i) = template_i {
             templated_bytes.splice(template_i..template_i + 1, argument.into_bytes());
         } else {
-            debug_assert!(false, "Number of arguments does not match number of template chars (%) in hardcoded subshell block bytes.");
+            debug_assert!(
+                false,
+                "Number of arguments does not match number of template chars (%) in hardcoded subshell block bytes."
+            );
         }
     }
     templated_bytes

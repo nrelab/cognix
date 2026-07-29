@@ -15,7 +15,7 @@ use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, Vi
 
 use crate::appearance::Appearance;
 use crate::server::telemetry::TelemetryEvent;
-use crate::settings::{active_theme_kind, ThemeSettings};
+use crate::settings::{ThemeSettings, active_theme_kind};
 use crate::themes::theme::{CognixTheme, ThemeKind};
 use crate::user_config::util::from_yaml;
 use crate::{send_telemetry_from_ctx, user_config};
@@ -85,7 +85,9 @@ impl ThemeDeletionBody {
                             let image_path_in_themes_dir = dir.join(path.as_str());
                             let _ = remove_file(image_path_in_themes_dir);
                         } else {
-                            log::warn!("Attempted to delete a custom theme image with an unexpected image source");
+                            log::warn!(
+                                "Attempted to delete a custom theme image with an unexpected image source"
+                            );
                         }
                     }
 

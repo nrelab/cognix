@@ -17,15 +17,15 @@ use std::time::Duration;
 
 use ::http::header::CONTENT_LENGTH;
 use ai::AIClient;
-use anyhow::{anyhow, Context, Result};
-use auth::{AuthClient, AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER};
-use base64::prelude::BASE64_URL_SAFE;
+use anyhow::{Context, Result, anyhow};
+use auth::{AMBIENT_WORKLOAD_TOKEN_HEADER, AuthClient, CLOUD_AGENT_ID_HEADER};
 use base64::Engine;
+use base64::prelude::BASE64_URL_SAFE;
 use block::BlockClient;
 use channel_versions::ChannelVersions;
 use chrono::{DateTime, FixedOffset};
 use cognix_core::context_flag::ContextFlag;
-use cognix_core::errors::{register_error, AnyhowErrorExt, ErrorExt};
+use cognix_core::errors::{AnyhowErrorExt, ErrorExt, register_error};
 use cognix_core::telemetry::TelemetryEvent;
 use cognix_managed_secrets::client::ManagedSecretsClient;
 use cognixui::r#async::BoxFuture;
@@ -57,7 +57,7 @@ use crate::server::graphql::default_request_options;
 use crate::server::server_api::presigned_upload::HttpStatusError;
 use crate::server::telemetry::TelemetryApi;
 use crate::settings::PrivacySettingsSnapshot;
-use crate::{settings_view, ChannelState};
+use crate::{ChannelState, settings_view};
 
 pub const FETCH_CHANNEL_VERSIONS_TIMEOUT: std::time::Duration = Duration::from_secs(60);
 

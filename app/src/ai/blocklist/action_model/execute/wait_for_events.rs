@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
-use futures::future::BoxFuture;
 use futures::FutureExt;
+use futures::future::BoxFuture;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
@@ -189,8 +189,8 @@ impl WaitForEventsExecutor {
         let Some(pending) = self.pending.remove(&conversation_id) else {
             return;
         };
-        if let Some(gen) = self.conversation_generation.get_mut(&conversation_id) {
-            *gen += 1;
+        if let Some(generation) = self.conversation_generation.get_mut(&conversation_id) {
+            *generation += 1;
         }
         pending.watchdog_handle.abort();
         drop(pending.sender);

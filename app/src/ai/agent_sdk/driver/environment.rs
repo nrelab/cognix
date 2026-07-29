@@ -17,8 +17,8 @@ use futures::channel::oneshot;
 use futures::future::join_all;
 use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
 
-use super::terminal::TerminalDriver;
 use super::AgentDriverError;
+use super::terminal::TerminalDriver;
 use crate::ai::cloud_environments::{AmbientAgentEnvironment, GithubRepo};
 use crate::terminal::model::session::command_executor::shell_escape_single_quotes;
 use crate::terminal::shell::ShellType;

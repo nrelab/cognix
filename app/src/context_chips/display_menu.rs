@@ -5,9 +5,10 @@ use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::MIN_FONT_SIZE;
-use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::editor::NavigationKey;
+use cognixui::r#async::Timer;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::color::ColorU;
 use cognixui::elements::{
@@ -20,14 +21,13 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::keymap::FixedBinding;
-use cognixui::r#async::Timer;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::units::Pixels;
 use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle, WindowId,
 };
-use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 use instant::Instant;
 use pathfinder_geometry::vector::vec2f;
 
@@ -39,8 +39,8 @@ use crate::editor::{
 use crate::server::ids::{ClientId, HashableId, ServerId, SyncId};
 use crate::ui_components::icons::Icon;
 use crate::view_components::copyable_text_field::{
-    render_copyable_text_field, CopyButtonPlacement, CopyableTextFieldConfig,
-    COPY_FEEDBACK_DURATION,
+    COPY_FEEDBACK_DURATION, CopyButtonPlacement, CopyableTextFieldConfig,
+    render_copyable_text_field,
 };
 
 /// Trait for items that can be displayed in a generic menu

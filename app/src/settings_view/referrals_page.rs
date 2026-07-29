@@ -21,10 +21,10 @@ use pathfinder_geometry::vector::Vector2F;
 use thiserror::Error;
 use validator::ValidateEmail;
 
-use super::settings_page::{
-    MatchData, PageType, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget, PAGE_PADDING,
-};
 use super::SettingsSection;
+use super::settings_page::{
+    MatchData, PAGE_PADDING, PageType, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget,
+};
 use crate::appearance::Appearance;
 use crate::auth::AuthStateProvider;
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
@@ -91,10 +91,8 @@ const CLAIMED_REFERRAL_COUNT_LEFT_MARGIN: f32 = 40.;
 const CLAIMED_REFERRAL_CLIP: usize = 999;
 
 const TERMS_LINK_TEXT: &str = "Certain restrictions apply.";
-const TERMS_URL: &str =
-    "https://docs.cognix.khulnasoft.com/support-and-community/community/refer-a-friend#referral-program-terms-and-conditions";
-const TERMS_CONTACT_TEXT: &str =
-    " If you have any questions about the referral program, please contact referrals@cognix.khulnasoft.com.";
+const TERMS_URL: &str = "https://docs.cognix.khulnasoft.com/support-and-community/community/refer-a-friend#referral-program-terms-and-conditions";
+const TERMS_CONTACT_TEXT: &str = " If you have any questions about the referral program, please contact referrals@cognix.khulnasoft.com.";
 
 enum ApiState {
     Loading,

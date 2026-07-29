@@ -13,15 +13,15 @@ use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud}
 
 use super::cloud_preferences_syncer::CloudPreferencesSyncer;
 use crate::ai::blocklist::telemetry_banner::should_collect_ai_ugc_telemetry;
-use crate::auth::auth_state::AuthState;
 use crate::auth::AuthStateProvider;
+use crate::auth::auth_state::AuthState;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::report_error;
 use crate::server::cloud_objects::update_manager::UpdateManager;
+use crate::server::server_api::ServerApiProvider;
 #[cfg(test)]
 use crate::server::server_api::auth::MockAuthClient;
 use crate::server::server_api::auth::{AuthClient, SyncedUserSettings};
-use crate::server::server_api::ServerApiProvider;
 use crate::terminal::safe_mode_settings::SafeModeSettings;
 use crate::workspaces::workspace::EnterpriseSecretRegex;
 
@@ -808,15 +808,21 @@ impl PrivacySettings {
                 // signing up. Without this step, maybe_sync_local_prefs_to_cloud would read
                 // the stale CognixDrivePrivacySettings defaults and push those to the cloud.
                 CognixDrivePrivacySettings::handle(ctx).update(ctx, |settings, ctx| {
-                    report_if_error!(settings
-                        .is_telemetry_enabled
-                        .set_value(self.is_telemetry_enabled, ctx));
-                    report_if_error!(settings
-                        .is_crash_reporting_enabled
-                        .set_value(self.is_crash_reporting_enabled, ctx));
-                    report_if_error!(settings
-                        .is_cloud_conversation_storage_enabled
-                        .set_value(self.is_cloud_conversation_storage_enabled, ctx));
+                    report_if_error!(
+                        settings
+                            .is_telemetry_enabled
+                            .set_value(self.is_telemetry_enabled, ctx)
+                    );
+                    report_if_error!(
+                        settings
+                            .is_crash_reporting_enabled
+                            .set_value(self.is_crash_reporting_enabled, ctx)
+                    );
+                    report_if_error!(
+                        settings
+                            .is_cloud_conversation_storage_enabled
+                            .set_value(self.is_cloud_conversation_storage_enabled, ctx)
+                    );
                 });
                 CloudPreferencesSyncer::handle(ctx).update(ctx, |syncer, ctx| {
                     syncer.maybe_sync_local_prefs_to_cloud(

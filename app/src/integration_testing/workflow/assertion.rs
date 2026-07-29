@@ -1,5 +1,5 @@
 use cognixui::integration::{AssertionCallback, AssertionWithDataCallback};
-use cognixui::{async_assert, async_assert_eq, App, ViewHandle};
+use cognixui::{App, ViewHandle, async_assert, async_assert_eq};
 
 use crate::integration_testing::cloud_object::assert_metadata_revision;
 use crate::integration_testing::view_getters::workflow_view;

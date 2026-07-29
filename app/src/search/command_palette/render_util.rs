@@ -1,6 +1,6 @@
 use cognix_core::ui::theme::Fill;
-use cognixui::elements::{Align, ConstrainedBox, Container, Empty};
 use cognixui::Element;
+use cognixui::elements::{Align, ConstrainedBox, Container, Empty};
 use pathfinder_color::ColorU;
 
 use crate::appearance::Appearance;

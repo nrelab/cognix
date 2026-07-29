@@ -3,8 +3,8 @@
 use ai::LLMId;
 use cognix_core::ui::icons::Icon;
 use cognixui::{AppContext, SingletonEntity};
-use onboarding::slides::OnboardingModelInfo;
 use onboarding::OnboardingAuthState;
+use onboarding::slides::OnboardingModelInfo;
 
 use super::llms::{DisableReason, LLMInfo, LLMPreferences};
 use crate::auth::AuthStateProvider;

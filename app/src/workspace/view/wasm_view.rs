@@ -5,6 +5,7 @@ use cognixui::elements::{ChildView, Element};
 use cognixui::{AppContext, SingletonEntity, ViewContext, ViewHandle};
 
 use super::PanelPosition;
+use crate::BlocklistAIHistoryModel;
 use crate::ai::agent_conversations_model::AgentConversationsModel;
 use crate::ai::conversation_details_panel::{
     ConversationDetailsData, ConversationDetailsPanel, ConversationDetailsPanelEvent,
@@ -18,7 +19,6 @@ use crate::view_components::action_button::{
 use crate::wasm_nux_dialog::{WasmNUXDialog, WasmNUXDialogEvent};
 use crate::workspace::action::WorkspaceAction;
 use crate::workspace::view::{NotebookSource, OpenCognixDriveObjectSettings, Workspace};
-use crate::BlocklistAIHistoryModel;
 
 const TRANSCRIPT_PANEL_WIDTH: f32 = 280.0;
 

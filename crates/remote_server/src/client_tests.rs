@@ -5,8 +5,8 @@ use tokio_util::compat::{TokioAsyncReadCompatExt, TokioAsyncWriteCompatExt};
 
 use super::*;
 use crate::proto::{
-    client_message, run_command_response, server_message, ClientMessage, ErrorCode,
-    InitializeResponse, RunCommandResponse, RunCommandSuccess, ServerMessage,
+    ClientMessage, ErrorCode, InitializeResponse, RunCommandResponse, RunCommandSuccess,
+    ServerMessage, client_message, run_command_response, server_message,
 };
 use crate::protocol;
 

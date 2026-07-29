@@ -8,8 +8,8 @@ mod tests;
 #[cfg(not(target_family = "wasm"))]
 use cognixui::SingletonEntity;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
-use futures::future::BoxFuture;
 use futures::FutureExt;
+use futures::future::BoxFuture;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::terminal::model::session::active_session::ActiveSession;
