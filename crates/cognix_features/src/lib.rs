@@ -113,6 +113,10 @@ pub enum FeatureFlag {
     /// Enables the settings file feature.
     SettingsFile,
 
+    /// Enables the settings import onboarding block and pre-parsing
+    /// configs on app startup.
+    SettingsImport,
+
     /// Enables rect selection.
     RectSelection,
 
@@ -134,12 +138,22 @@ pub enum FeatureFlag {
     /// Enables AI rules for use with Agent Mode.
     AIRules,
 
+    /// Routes SSH sessions through the tmux-backed SSH wrapper.
+    SSHTmuxWrapper,
+
+    /// Reduces the amount of horizontal padding in the blocklist
+    /// from 20px to 16px.
+    LessHorizontalTerminalPadding,
+
     /// Enables the shell selector, allowing us to open a new tab in
     /// a shell other than the default shell.
     ShellSelector,
 
     /// Enables writing to long-running commands in shared sessions.
     SharedSessionWriteToLongRunningCommands,
+
+    /// Replaces the bookmark button with a "save as workflow" button.
+    BlockToolbeltSaveAsWorkflow,
 
     /// Lazily builds scenes at render time instead of eagerly when a view
     /// changes.
@@ -149,6 +163,12 @@ pub enum FeatureFlag {
     /// corresponding `use_acls` flag in the session sharing server is disabled.
     /// https://github.com/cognixdotdev/session-sharing-server/blob/b6590ebd0b0e7f6847d6b2228b4e77d63939ce22/server/Cargo.toml#L13
     SessionSharingAcls,
+
+    /// Removes the extraneous padding from the alt-screen that we previously had
+    /// to keep consistent size between blocklist and alt-screen.
+    ///
+    /// See plan here: https://docs.google.com/document/d/1TBPSWNfh4KylkEgL5o5xyYgK_KQzUQk1oxjuIx2ipXw
+    RemoveAltScreenPadding,
 
     /// Enables the full-screen "zen mode" setting, where we hide the tab bar if there's only one
     /// tab.
@@ -311,6 +331,9 @@ pub enum FeatureFlag {
     /// Enables inline review comments on specific lines of code.
     ContextLineReviewComments,
 
+    /// Enables the natural language classification model.
+    NLDClassifierModelEnabled,
+
     /// Enables the fast-forward autoexecute button
     FastForwardAutoexecuteButton,
 
@@ -353,6 +376,9 @@ pub enum FeatureFlag {
     /// Enables new Search Codebase UI
     SearchCodebaseUI,
 
+    /// Enables return changed lines on apply diff result
+    ChangedLinesOnlyApplyDiffResult,
+
     /// Enables us to render linked code blocks
     LinkedCodeBlocks,
 
@@ -365,11 +391,18 @@ pub enum FeatureFlag {
     /// Enables multiple agent profiles in settings for managing different AI agent configurations.
     MultiProfile,
 
+    /// Enables the /pr-comments slash command.
+    PRCommentsSlashCommand,
+
     /// Enables displaying imported PR review comments in the blocklist.
     PRCommentsV2,
 
     /// Gates the bundled skill-based implementation of PR comment fetching.
     PRCommentsSkill,
+
+    /// An entrypoint pane type to launch other pane types from a search palette. The default view
+    /// when creating a tab.
+    WelcomeTab,
 
     /// A new first-time user experience which prioritizes choosing a coding repository.
     GetStartedTab,
@@ -394,6 +427,9 @@ pub enum FeatureFlag {
 
     /// Allows opening file links using the $EDITOR environment variable.
     AllowOpeningFileLinksUsingEditorEnv,
+
+    /// Enables improvements to our natural language detection functionality.
+    NldImprovements,
 
     /// Enables the ability to undo closed panes.
     UndoClosedPanes,
@@ -697,6 +733,19 @@ pub enum FeatureFlag {
     /// content changes via auto-reload.
     CodeReviewScrollPreservation,
 
+    /// Enables orchestration mode (multi-agent parallel execution).
+    Orchestration,
+
+    /// Enables server-side durable messaging for orchestration (v2).
+    /// When enabled, messages and events are stored in Postgres and discovered
+    /// via server polling instead of client-local conversation history.
+    OrchestrationV2,
+
+    /// Enables SSE-based event push for orchestration instead of polling.
+    /// When enabled the client opens a persistent SSE connection to the server
+    /// and receives events in real time instead of short-polling.
+    OrchestrationEventPush,
+
     /// Re-enables local Claude Code and Codex child harnesses in orchestration
     /// flows while the default behavior temporarily keeps them disabled.
     LocalClaudeCodexChildHarnesses,
@@ -788,6 +837,9 @@ pub enum FeatureFlag {
 
     /// Enables tab configs — user-definable TOML templates for launching custom tab layouts.
     TabConfigs,
+
+    /// When enabled, free-tier users are blocked from AI features (no-AI experiment arm).
+    FreeUserNoAi,
 
     /// Enables Cognix local control through the standalone cognixctrl CLI.
     CognixControlCli,

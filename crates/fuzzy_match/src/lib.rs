@@ -52,8 +52,8 @@
 //! - `*` - Matches zero or more characters
 //! - `?` - Matches exactly one character
 
-use fuzzy_matcher::skim::SkimMatcherV2;
 use fuzzy_matcher::FuzzyMatcher;
+use fuzzy_matcher::skim::SkimMatcherV2;
 
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub struct FuzzyMatchResult {
@@ -204,7 +204,7 @@ pub fn contains_wildcards(query: &str) -> bool {
 ///
 /// This function is optimized for common file search patterns:
 /// - Simple suffix patterns like `*.rs` use O(1) string operations
-/// - Simple prefix patterns like `src/*` use O(1) string operations  
+/// - Simple prefix patterns like `src/*` use O(1) string operations
 /// - Complex patterns use efficient recursive matching without regex
 ///
 /// # Returns
