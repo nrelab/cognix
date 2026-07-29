@@ -47,7 +47,7 @@ NOT_VALIDATED = "was NOT validated"
 FACTORY = """schemaVersion: v1alpha1
 name: demo
 repositories:
-  - owner: cognixdotdev
+  - owner: nrelab
     name: cognix
 agentDefaults:
   model: auto
