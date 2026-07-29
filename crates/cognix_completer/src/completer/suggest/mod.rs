@@ -10,12 +10,12 @@ use std::hash::{Hash, Hasher};
 
 use alias::{AliasExpansionResult, expand_command_aliases};
 use async_recursion::async_recursion;
+use cognix_command_signatures::IconType;
+use cognix_core::ui::theme::AnsiColorIdentifier;
 use imp::*;
 use itertools::Itertools;
 pub use priority::Priority;
 use smol_str::SmolStr;
-use cognix_command_signatures::IconType;
-use cognix_core::ui::theme::AnsiColorIdentifier;
 
 use super::EngineFileType;
 use super::coalesce::coalesce_completion_results;

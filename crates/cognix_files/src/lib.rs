@@ -13,6 +13,12 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use async_channel::Sender;
+use cognix_core::HostId;
+use cognix_util::content_version::ContentVersion;
+use cognix_util::file::{FileId, FileLoadError, FileSaveError};
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui_core::r#async::SpawnedFutureHandle;
+use cognixui_core::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use futures::channel::oneshot;
 use futures::future::BoxFuture;
 use futures::io::{AsyncBufReadExt, BufReader};
@@ -22,12 +28,6 @@ use remote_server::manager::RemoteServerManager;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::repository::{RepositorySubscriber, SubscriberId};
 use repo_metadata::{CanonicalizedPath, Repository, RepositoryUpdate};
-use cognix_core::HostId;
-use cognix_util::content_version::ContentVersion;
-use cognix_util::file::{FileId, FileLoadError, FileSaveError};
-use cognix_util::standardized_path::StandardizedPath;
-use cognixui_core::r#async::SpawnedFutureHandle;
-use cognixui_core::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use watcher::{BulkFilesystemWatcher, BulkFilesystemWatcherEvent};
 
 pub mod text_file_reader;
