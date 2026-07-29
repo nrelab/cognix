@@ -2,7 +2,7 @@
 name = "cognix_ripgrep"
 authors = ["Cognix Team <info@khulnasoft.com>"]
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 description = "Thin wrapper around ripgrep for usage by Cognix CLI"
 publish.workspace = true
 license.workspace = true

@@ -16,16 +16,18 @@ use smol_str::SmolStr;
 
 use super::add_extra_positional;
 use crate::completer::context::call_js_function;
-use crate::completer::engine::path::{sorted_directories_relative_to, sorted_paths_relative_to};
+use crate::completer::engine::path::{
+    sorted_cd_directories, sorted_directories_relative_to, sorted_paths_relative_to,
+};
 use crate::completer::{
     CommandExitStatus, CompleterOptions, CompletionContext, CompletionsFallbackStrategy,
     GeneratorContext, LocationType, MatchStrategy, MatchedSuggestion, Suggestion, SuggestionType,
 };
 use crate::meta::{Span, Spanned};
-use crate::parsers::hir::{self, ShellCommand};
 use crate::parsers::ArgumentError::{
     MissingMandatoryPositional, MissingValueForName, UnexpectedArgument,
 };
+use crate::parsers::hir::{self, ShellCommand};
 use crate::parsers::{ClassifiedCommand, ParseError, ParseErrorReason, ParsedToken};
 use crate::signatures::{
     self, Argument, ArgumentValue, Command, GeneratorCompletionContext, GeneratorFn,
@@ -140,7 +142,7 @@ async fn suggestions_for_parse_error(
                     missing_arg_index,
                 },
         } => {
-            // If there was trailing whitespace in the line, respect the error and try to to complete based
+            // If there was trailing whitespace in the line, respect the error and try to complete based
             // on the missing argument. If there wasn't any trailing whitespace, the user is trying
             // to complete an argument before the one that's missing (such as `git push ori<tab>`) so we
             // treat this as successful parse so that we can parse out the argument correctly.
@@ -193,7 +195,7 @@ async fn suggestions_for_parse_error(
                     positional_index,
                 },
         } => {
-            // If there was ending whitespace in the line respect the error and try to to complete based
+            // If there was ending whitespace in the line respect the error and try to complete based
             // on the missing positional. If there was not an ending whitespace, the user is try trying
             // to complete a positional before the one that's missing such as `git push ori<tab>` so we
             // treat this as successful parse so that we can parse out the positional correctly.
@@ -229,26 +231,28 @@ async fn suggestions_for_parse_error(
         ParseErrorReason::ArgumentError {
             command: _,
             error: UnexpectedArgument(arg),
-        } if arg.span.end() == input.len() => {
-            // The unexpected argument could be a prefix for a subcommand.
-            let prefix = arg.item.as_str();
-            let results = (command_signature.subcommands.iter().filter_map(|subcmd| {
-                options
-                    .match_strategy
-                    .get_match_type(prefix, subcmd.name.as_str())
-                    .map(|match_type| {
-                        let suggestion = Suggestion::with_same_display_and_replacement(
-                            subcmd.name.clone(),
-                            subcmd.description.as_ref().cloned(),
-                            SuggestionType::Subcommand,
-                            subcmd.priority.into(),
-                        );
-                        MatchedSuggestion::new(suggestion, match_type)
-                    })
-            }))
-            .sorted_by(MatchedSuggestion::cmp_by_display)
-            .collect();
-            return (results, false);
+        } => {
+            if arg.span.end() == input.len() {
+                // The unexpected argument could be a prefix for a subcommand.
+                let prefix = arg.item.as_str();
+                let results = (command_signature.subcommands.iter().filter_map(|subcmd| {
+                    options
+                        .match_strategy
+                        .get_match_type(prefix, subcmd.name.as_str())
+                        .map(|match_type| {
+                            let suggestion = Suggestion::with_same_display_and_replacement(
+                                subcmd.name.clone(),
+                                subcmd.description.as_ref().cloned(),
+                                SuggestionType::Subcommand,
+                                subcmd.priority.into(),
+                            );
+                            MatchedSuggestion::new(suggestion, match_type)
+                        })
+                }))
+                .sorted_by(MatchedSuggestion::cmp_by_display)
+                .collect();
+                return (results, false);
+            }
         }
         _ => {}
     }
@@ -272,7 +276,7 @@ async fn suggestions_for_last_argument(
         add_extra_positional(shell_command, cursor);
     }
 
-    // Find the last positional and named value within the the command that the user entered.
+    // Find the last positional and named value within the command that the user entered.
     // Whichever ends last is the value we're trying to complete on.
     let last_positional = shell_command.last_positional();
     let last_named_value = shell_command.last_named_argument();
@@ -512,7 +516,6 @@ async fn generate_suggestions_for_argument(
             .collect()
     } else {
         // These are processed in the order that argument.argument_types is defined
-        // (https://github.com/nrelab/command-signatures/blob/5e89fb22995cd5ca9f5609d75193018a2a194c59/completion-metadata/src/fig_types.rs#L288).
         // That's why we can just flat map here without thinking about order.
         // Even if there are multiple generators, they will appear one after the other and we will
         // simply concatenate their results (extracting the non-default priorities).
@@ -577,10 +580,21 @@ async fn generate_suggestions_for_argument_value(
             type_name: TemplateType::Folders,
             ..
         } => {
+            let is_cd = tokens_without_last_editing
+                .first()
+                .is_some_and(|t| *t == "cd");
             let path_suggestions = match ctx.path_completion_context() {
                 Some(path_completion_context) => {
-                    sorted_directories_relative_to(parsed_token, matcher, path_completion_context)
+                    if is_cd {
+                        sorted_cd_directories(parsed_token, matcher, path_completion_context).await
+                    } else {
+                        sorted_directories_relative_to(
+                            parsed_token,
+                            matcher,
+                            path_completion_context,
+                        )
                         .await
+                    }
                 }
                 None => Vec::new(),
             };

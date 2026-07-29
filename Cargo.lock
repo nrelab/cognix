@@ -6089,7 +6089,7 @@ dependencies = [
 
 [[package]]
 name = "fuzzy_match"
-version = "0.1.0"
+version = "0.0.0"
 dependencies = [
  "fuzzy-matcher",
 ]
@@ -6758,9 +6758,6 @@ dependencies = [
 [[package]]
 name = "handlebars"
 version = "0.0.0"
-dependencies = [
- "cognixui_core",
-]
 
 [[package]]
 name = "hash32"

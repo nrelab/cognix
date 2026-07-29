@@ -19,10 +19,10 @@ use crate::completer::{
     CommandOutput, CompletionContext, Description, EngineDirEntry, EngineFileType,
     GeneratorContext, PathCompletionContext, Suggestion, TopLevelCommandCaseSensitivity,
 };
+use crate::signatures::CommandRegistry;
 use crate::signatures::testing::{
     TEST_ALIAS_COMMAND, TEST_GENERATOR_1_COMMAND, TEST_GENERATOR_2_COMMAND,
 };
-use crate::signatures::CommandRegistry;
 
 impl EngineDirEntry {
     pub fn test_file(file_name: &str) -> Self {
@@ -136,6 +136,7 @@ impl GeneratorContext for MockGeneratorContext {
 #[derive(Debug, Clone)]
 pub struct MockPathCompletionContext {
     home_directory: Option<String>,
+    cdpath: Option<String>,
     pwd: TypedPathBuf,
     directory_to_entries: HashMap<PathBuf, Vec<EngineDirEntry>>,
 }
@@ -144,6 +145,7 @@ impl MockPathCompletionContext {
     pub fn new(pwd: TypedPathBuf) -> Self {
         Self {
             home_directory: TEST_SESSION_HOME_DIR.clone(),
+            cdpath: None,
             pwd,
             directory_to_entries: HashMap::new(),
         }
@@ -151,6 +153,11 @@ impl MockPathCompletionContext {
 
     pub fn with_home_directory(mut self, home_directory: String) -> Self {
         self.home_directory = Some(home_directory);
+        self
+    }
+
+    pub fn with_cdpath(mut self, cdpath: String) -> Self {
+        self.cdpath = Some(cdpath);
         self
     }
 
@@ -226,6 +233,10 @@ impl PathCompletionContext for MockPathCompletionContext {
 
     fn home_directory(&self) -> Option<&str> {
         self.home_directory.as_deref()
+    }
+
+    fn cdpath(&self) -> Option<&str> {
+        self.cdpath.as_deref()
     }
 
     fn pwd(&self) -> TypedPath<'_> {

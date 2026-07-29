@@ -164,6 +164,12 @@ pub trait PathCompletionContext: Send + Sync {
     /// This is used to expand '~' and '$HOME' in user input.
     fn home_directory(&self) -> Option<&str>;
 
+    /// The value of the `CDPATH` environment variable, used to suggest
+    /// directories for `cd` completions. `None` if unset or unsupported.
+    fn cdpath(&self) -> Option<&str> {
+        None
+    }
+
     fn shell_family(&self) -> ShellFamily;
 
     /// The current working directory, which is used to determine how relative path suggestions

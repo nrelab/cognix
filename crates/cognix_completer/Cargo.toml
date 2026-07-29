@@ -2,7 +2,7 @@
 name = "cognix_completer"
 authors = ["Cognix Team <info@khulnasoft.com>"]
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 description = "Cognix completions engine"
 publish.workspace = true
 license.workspace = true
@@ -38,12 +38,14 @@ typed-path.workspace = true
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 # For wasm, we don't use the feature "embed-signatures".
-cognix-command-signatures = {workspace = true}
+cognix-command-signatures = { workspace = true }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 command = { path = "../command" }
 rquickjs = { workspace = true, optional = true }
-cognix-command-signatures = {workspace = true, features = ["embed-signatures"]}
+cognix-command-signatures = { workspace = true, features = [
+    "embed-signatures",
+] }
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 command = { path = "../command", features = ["test-util"] }
