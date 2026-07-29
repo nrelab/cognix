@@ -36,7 +36,7 @@ pub struct Match {
 /// Entry point for the ripgrep subprocess.
 ///
 /// Runs a ripgrep search in-process and writes JSON results to stdout.
-/// The main Cognix process spawns this via the `ripgrep-search` CLI
+/// The main Warp process spawns this via the `ripgrep-search` CLI
 /// subcommand and reads the JSON output.
 pub fn run_search_subprocess(
     patterns: &[String],
@@ -139,9 +139,9 @@ mod process_impl {
     use std::path::PathBuf;
     use std::process::Stdio;
 
+    use futures::StreamExt as _;
     use futures::io::{AsyncBufReadExt as _, BufReader};
     use futures::stream::Stream;
-    use futures::StreamExt as _;
 
     use super::{Match, Submatch};
     use crate::types::RipgrepMessage;
