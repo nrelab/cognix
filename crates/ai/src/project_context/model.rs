@@ -419,14 +419,13 @@ impl ProjectContextModel {
                 continue;
             }
             if let Some(file_name_str) = target_file.path.file_name().and_then(|name| name.to_str())
+                && matches_rules_pattern(file_name_str)
             {
-                if matches_rules_pattern(file_name_str) {
-                    // Remove the rule from existing rules
-                    existing_rules.remove_rule(&target_file.path);
-                    rules_delta.deleted_rules.push(target_file.path.clone());
+                // Remove the rule from existing rules
+                existing_rules.remove_rule(&target_file.path);
+                rules_delta.deleted_rules.push(target_file.path.clone());
 
-                    log::debug!("Removed rule file: {}", target_file.path.display());
-                }
+                log::debug!("Removed rule file: {}", target_file.path.display());
             }
         }
 
@@ -436,27 +435,27 @@ impl ProjectContextModel {
             if to_target.is_ignored || from_target.is_ignored {
                 continue;
             }
-            if let Some(file_name_str) = to_target.path.file_name().and_then(|name| name.to_str()) {
-                if matches_rules_pattern(file_name_str) {
-                    // Find and update the rule with the old path
-                    if let Some(rule) = existing_rules.remove_rule(&from_target.path) {
-                        // Emit deletion event for old path
-                        rules_delta.deleted_rules.push(from_target.path.clone());
+            if let Some(file_name_str) = to_target.path.file_name().and_then(|name| name.to_str())
+                && matches_rules_pattern(file_name_str)
+            {
+                // Find and update the rule with the old path
+                if let Some(rule) = existing_rules.remove_rule(&from_target.path) {
+                    // Emit deletion event for old path
+                    rules_delta.deleted_rules.push(from_target.path.clone());
 
-                        existing_rules.upsert_rule(&to_target.path, rule.content);
+                    existing_rules.upsert_rule(&to_target.path, rule.content);
 
-                        // Emit upsert event for new path
-                        rules_delta.discovered_rules.push(ProjectRulePath {
-                            path: to_target.path.clone(),
-                            project_root: project_root.clone(),
-                        });
+                    // Emit upsert event for new path
+                    rules_delta.discovered_rules.push(ProjectRulePath {
+                        path: to_target.path.clone(),
+                        project_root: project_root.clone(),
+                    });
 
-                        log::debug!(
-                            "Updated rule file path: {} -> {}",
-                            from_target.path.display(),
-                            to_target.path.display()
-                        );
-                    }
+                    log::debug!(
+                        "Updated rule file path: {} -> {}",
+                        from_target.path.display(),
+                        to_target.path.display()
+                    );
                 }
             }
         }
@@ -468,20 +467,19 @@ impl ProjectContextModel {
                 continue;
             }
             if let Some(file_name_str) = target_file.path.file_name().and_then(|name| name.to_str())
+                && matches_rules_pattern(file_name_str)
             {
-                if matches_rules_pattern(file_name_str) {
-                    // Read the content of the rule file
-                    match async_fs::read_to_string(&target_file.path).await {
-                        Ok(content) => {
-                            existing_rules.upsert_rule(&target_file.path, content);
-                        }
-                        Err(e) => {
-                            log::warn!(
-                                "Failed to read updated rule file {}: {}",
-                                target_file.path.display(),
-                                e
-                            );
-                        }
+                // Read the content of the rule file
+                match async_fs::read_to_string(&target_file.path).await {
+                    Ok(content) => {
+                        existing_rules.upsert_rule(&target_file.path, content);
+                    }
+                    Err(e) => {
+                        log::warn!(
+                            "Failed to read updated rule file {}: {}",
+                            target_file.path.display(),
+                            e
+                        );
                     }
                 }
             }
@@ -529,20 +527,20 @@ impl ProjectContextModel {
             let path = &file_metadata.path;
             let file_name = path.file_name();
 
-            if let Some(file_name_str) = file_name {
-                if matches_rules_pattern(file_name_str) {
-                    // Read the content of the rule file
-                    let local_path = file_metadata.path.to_local_path_lossy();
-                    let content = match async_fs::read_to_string(&local_path).await {
-                        Ok(content) => content,
-                        Err(e) => {
-                            log::warn!("Failed to read rule file {}: {e}", file_metadata.path,);
-                            break;
-                        }
-                    };
+            if let Some(file_name_str) = file_name
+                && matches_rules_pattern(file_name_str)
+            {
+                // Read the content of the rule file
+                let local_path = file_metadata.path.to_local_path_lossy();
+                let content = match async_fs::read_to_string(&local_path).await {
+                    Ok(content) => content,
+                    Err(e) => {
+                        log::warn!("Failed to read rule file {}: {e}", file_metadata.path,);
+                        break;
+                    }
+                };
 
-                    rule_files.upsert_rule(&local_path, content);
-                }
+                rule_files.upsert_rule(&local_path, content);
             }
         }
 

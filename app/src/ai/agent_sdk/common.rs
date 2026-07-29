@@ -137,7 +137,7 @@ where
 /// Refresh Cognix Drive before executing an operation.
 pub fn refresh_cognix_drive(
     ctx: &AppContext,
-) -> impl Future<Output = anyhow::Result<()>> + Send + 'static {
+) -> impl Future<Output = anyhow::Result<()>> + use<> + Send + 'static {
     UpdateManager::as_ref(ctx)
         .initial_load_complete()
         .with_timeout(COGNIX_DRIVE_SYNC_TIMEOUT)

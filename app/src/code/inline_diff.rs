@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use std::sync::Arc;
 
 use ai::diff_validation::DiffType;
 #[cfg(not(target_family = "wasm"))]
@@ -29,7 +30,7 @@ pub enum InlineDiffViewEvent {
     FileSaved,
     #[cfg(not(target_family = "wasm"))]
     FailedToSave {
-        error: Rc<FileSaveError>,
+        error: Arc<FileSaveError>,
     },
     DiffAccepted {
         diff: Rc<DiffResult>,

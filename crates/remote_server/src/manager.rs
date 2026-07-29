@@ -907,18 +907,18 @@ impl RemoteServerManager {
 
         // Flush any SessionBootstrapped notification that was stashed before
         // the session reached Connected.
-        if let Some(notif) = self.pending_bootstrapped_notifications.remove(&session_id) {
-            if let Some(client) = self.client_for_session(session_id) {
-                log::info!(
-                    "Flushing stashed SessionBootstrapped notification for session \
+        if let Some(notif) = self.pending_bootstrapped_notifications.remove(&session_id)
+            && let Some(client) = self.client_for_session(session_id)
+        {
+            log::info!(
+                "Flushing stashed SessionBootstrapped notification for session \
                      {session_id:?}"
-                );
-                client.notify_session_bootstrapped(
-                    session_id,
-                    &notif.shell_type,
-                    notif.shell_path.as_deref(),
-                );
-            }
+            );
+            client.notify_session_bootstrapped(
+                session_id,
+                &notif.shell_type,
+                notif.shell_path.as_deref(),
+            );
         }
     }
 

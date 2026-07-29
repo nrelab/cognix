@@ -546,13 +546,13 @@ fn fuzzy_match_file_diffs(
                 // the delta would replace the entire line and drop the unmatched
                 // suffix. Detect this and preserve the suffix in the insertion.
                 let mut insertion = diff.replace.clone();
-                if range.end >= 2 && lines(&search).count() == lines(&insertion).count() {
-                    if let Some(suffix) = lines(&search)
+                if range.end >= 2
+                    && lines(&search).count() == lines(&insertion).count()
+                    && let Some(suffix) = lines(&search)
                         .last()
                         .and_then(|last| unmatched_line_suffix(last, target_lines[range.end - 2]))
-                    {
-                        insertion.push_str(suffix);
-                    }
+                {
+                    insertion.push_str(suffix);
                 }
                 deltas.push(DiffDelta {
                     replacement_line_range: range.start..range.end,

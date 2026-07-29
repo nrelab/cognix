@@ -185,15 +185,13 @@ impl ApiKeyManager {
             }
         };
 
-        let keys = match serde_json::from_str(&key_json) {
+        match serde_json::from_str(&key_json) {
             Ok(keys) => keys,
             Err(e) => {
                 log::error!("Failed to deserialize API keys: {e:#}");
                 ApiKeys::default()
             }
-        };
-
-        keys
+        }
     }
 
     fn write_keys_to_secure_storage(&mut self, ctx: &mut ModelContext<Self>) {

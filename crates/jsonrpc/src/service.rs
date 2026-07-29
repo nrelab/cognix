@@ -285,13 +285,13 @@ impl JsonRpcService {
         notification_subscriptions: &AsyncMutex<HashMap<String, Subscription>>,
     ) {
         let subs = notification_subscriptions.lock().await;
-        if let Some(subscription) = subs.get(method) {
-            if let Err(e) = subscription.try_send(ServerNotificationEvent {
+        if let Some(subscription) = subs.get(method)
+            && let Err(e) = subscription.try_send(ServerNotificationEvent {
                 method: method.to_string(),
                 params,
-            }) {
-                log::error!("Failed to send notification: {e}");
-            }
+            })
+        {
+            log::error!("Failed to send notification: {e}");
         }
     }
 

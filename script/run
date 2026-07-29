@@ -19,47 +19,12 @@ cd "${REPO_ROOT}"
 OS_TYPE="$(uname -s)"
 
 FEATURES="gui"
+INSTALL_COMMON_SKILLS=1
+FORCE_COMMON_SKILLS=0
+COMMON_SKILLS_TARGET="${COGNIX_COMMON_SKILLS_INSTALL_TARGET:-}"
 
-# The `gui` feature enables voice input, which transitively compiles `alsa-sys`.
-# That crate requires the ALSA development headers (alsa.pc) to be present at
-# build time. Fresh Linux environments frequently lack them, so install them
-# here rather than failing halfway through the build.
-ensure_alsa_dev() {
-  if pkg-config --exists alsa; then
-    return 0
-  fi
+./script/install_channel_config || echo "Skipping internal channel config installation (no repo access)."
 
-  echo "ALSA development headers not found; installing them (required by voice input)."
-
-  if command -v apt-get &>/dev/null && [[ "$(source /etc/os-release; echo "$ID $ID_LIKE")" = *debian* ]]; then
-    sudo apt-get update -qq
-    sudo apt-get install -y libasound2-dev
-  elif command -v dnf &>/dev/null; then
-    sudo dnf install -y alsa-lib-devel
-  elif command -v yum &>/dev/null; then
-    sudo yum install -y alsa-lib-devel
-  elif command -v pacman &>/dev/null; then
-    sudo pacman -S --noconfirm alsa-lib
-  else
-    echo "Error: could not detect a supported package manager for ALSA development headers." >&2
-    echo "Install them manually (e.g. 'apt-get install libasound2-dev') and re-run." >&2
-    return 1
-  fi
-
-  if ! pkg-config --exists alsa; then
-    echo "Error: ALSA development headers are still unavailable after installation." >&2
-    return 1
-  fi
-}
-
-if ! ./script/install_channel_config; then
-  if command -v cognix-channel-config &>/dev/null; then
-    echo "Warning: could not refresh cognix-channel-config; using the already-installed binary."
-  else
-    echo "Error: failed to install cognix-channel-config." >&2
-    exit 1
-  fi
-fi
 
 # If cognix_channel_config is on PATH, build the Local channel binary; otherwise build the OSS channel.
 if command -v cognix-channel-config &>/dev/null; then
@@ -102,6 +67,10 @@ while (( "$#" )); do
         exit 1
       fi
       ;;
+    --install-common-skills)
+      FORCE_COMMON_SKILLS=1
+      shift
+      ;;
     --release)
       CARGO_PARAMS+=("$1")
       MAC_ARGS+=("$1")
@@ -125,6 +94,33 @@ while (( "$#" )); do
       ;;
   esac
 done
+
+install_common_skills_or_continue() {
+  if ! ./script/resolve_common_skills install_common_skills -- --repo-root "${REPO_ROOT}" "$@"; then
+    echo "error: unable to install common skills; continuing without them." >&2
+  fi
+}
+if [[ "$INSTALL_COMMON_SKILLS" -eq 1 ]]; then
+  COMMON_SKILLS_ARGS=()
+  if [[ "${COMMON_SKILLS_TARGET}" = "project" || "${COMMON_SKILLS_TARGET}" = "global" ]]; then
+    COMMON_SKILLS_ARGS=("--${COMMON_SKILLS_TARGET}")
+  fi
+  if [[ "${COGNIX_SKIP_COMMON_SKILLS_INSTALL:-}" = "1" ]]; then
+    :
+  elif [[ "$FORCE_COMMON_SKILLS" -eq 1 ]]; then
+    if [[ "${#COMMON_SKILLS_ARGS[@]}" -gt 0 ]]; then
+      install_common_skills_or_continue "${COMMON_SKILLS_ARGS[@]}" --force
+    else
+      install_common_skills_or_continue --force --prompt-for-target
+    fi
+  else
+    if [[ "${#COMMON_SKILLS_ARGS[@]}" -gt 0 ]]; then
+      install_common_skills_or_continue "${COMMON_SKILLS_ARGS[@]}" --if-needed --quiet
+    else
+      install_common_skills_or_continue --if-needed --prompt-for-target --quiet
+    fi
+  fi
+fi
 
 # These cargo features were removed and replaced by environment variables read
 # by cognix-channel-config. Intercept them here so that existing --features
@@ -154,9 +150,6 @@ if [[ "$OS_TYPE" = "Darwin" ]]; then
     exec ./script/macos/run "${MAC_ARGS[@]}"
   fi
 elif [[ "$OS_TYPE" = "Linux" ]] || [[ "$OS_TYPE" =~ ^(MINGW64_NT|MSYS_NT) ]]; then
-  if [[ "$OS_TYPE" = "Linux" ]]; then
-    ensure_alsa_dev
-  fi
   echo "Running cargo run --bin $COGNIX_BIN_NAME --features \"$FEATURES\" ${CARGO_PARAMS[*]}"
   if [[ ${#COGNIX_ARGS[@]} -gt 0 ]]; then
     cargo run --bin "$COGNIX_BIN_NAME" --features "$FEATURES" "${CARGO_PARAMS[@]}" -- "${COGNIX_ARGS[@]}"

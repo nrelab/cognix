@@ -219,7 +219,7 @@ pub enum CodeDiffViewEvent {
         /// the LLM.
         file_contents: Vec<(String, String)>,
         deleted_files: Vec<String>,
-        save_errors: Vec<Rc<FileSaveError>>,
+        save_errors: Vec<Arc<FileSaveError>>,
     },
     Rejected,
     Pane(PaneEvent),
@@ -318,7 +318,7 @@ impl SavingDiffs {
     }
 
     /// Update the diff application save state at the given idx.
-    fn mark_diff_saved(&mut self, idx: usize, save_error: Option<Rc<FileSaveError>>) {
+    fn mark_diff_saved(&mut self, idx: usize, save_error: Option<Arc<FileSaveError>>) {
         if let Some(state) = self.pending_diffs.get_mut(idx) {
             state.save_status = match save_error {
                 None => SaveStatus::Success,
@@ -342,7 +342,7 @@ enum SaveStatus {
     #[default]
     Pending,
     Success,
-    Failed(Rc<FileSaveError>),
+    Failed(Arc<FileSaveError>),
 }
 
 impl SaveStatus {
@@ -2285,7 +2285,7 @@ impl CodeDiffView {
     fn handle_save_completed(
         &mut self,
         file_idx: usize,
-        save_error: Option<Rc<FileSaveError>>,
+        save_error: Option<Arc<FileSaveError>>,
         ctx: &mut ViewContext<Self>,
     ) {
         if let CodeDiffState::Accepted(Some(state)) = &mut self.state {

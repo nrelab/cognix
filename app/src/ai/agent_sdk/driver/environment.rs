@@ -57,7 +57,7 @@ pub fn prepare_environment(
     is_sandbox: bool,
     harness: Harness,
     ctx: &mut ModelContext<TerminalDriver>,
-) -> impl Future<Output = Result<(), PrepareEnvironmentError>> {
+) -> impl Future<Output = Result<(), PrepareEnvironmentError>> + use<> {
     let spawner = ctx.spawner();
     async move {
         let AmbientAgentEnvironment {

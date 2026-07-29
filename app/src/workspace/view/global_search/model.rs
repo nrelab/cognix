@@ -131,8 +131,9 @@ impl GlobalSearch {
             roots_display
         );
 
+        let patterns = [pattern];
         let stream =
-            cognix_ripgrep::search::search_streaming(&[pattern], &roots, ignore_case, multiline)?;
+            cognix_ripgrep::search::search_streaming(&patterns, &roots, ignore_case, multiline)?;
         futures::pin_mut!(stream);
 
         let mut total_match_count: usize = 0;
