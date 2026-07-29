@@ -308,7 +308,7 @@ impl FileModel {
         let watcher =
             ctx.add_model(|ctx| BulkFilesystemWatcher::new(Duration::from_millis(200), ctx));
 
-        ctx.subscribe_to_model(&watcher, |me, _, event, ctx| {
+        ctx.subscribe_to_model(&watcher, |me, event, ctx| {
             me.handle_watcher_event(event, ctx);
         });
 
@@ -740,7 +740,14 @@ impl FileModel {
                 );
             }
             FileBackend::Remote { host_id, path } => {
-                let handle = RemoteServerManager::as_ref(ctx).host_request_handle(host_id);
+                let handle = RemoteServerManager::as_ref(ctx)
+                    .client_for_host(host_id)
+                    .cloned()
+                    .ok_or_else(|| {
+                        FileSaveError::RemoteError(
+                            "No connected remote server client for this host".to_string(),
+                        )
+                    })?;
                 let path = path.as_str().to_string();
                 ctx.spawn(
                     async move { handle.write_file(path, content).await },
@@ -898,7 +905,14 @@ impl FileModel {
                 );
             }
             FileBackend::Remote { host_id, path } => {
-                let handle = RemoteServerManager::as_ref(ctx).host_request_handle(host_id);
+                let handle = RemoteServerManager::as_ref(ctx)
+                    .client_for_host(host_id)
+                    .cloned()
+                    .ok_or_else(|| {
+                        FileSaveError::RemoteError(
+                            "No connected remote server client for this host".to_string(),
+                        )
+                    })?;
                 let path = path.as_str().to_string();
                 ctx.spawn(
                     async move { handle.delete_file(path).await },
@@ -955,7 +969,7 @@ impl FileModel {
 
         // Try to find a repository for this path
         let repository =
-            DetectedRepositories::as_ref(ctx).get_local_watched_repo_for_path(file_path, ctx)?;
+            DetectedRepositories::as_ref(ctx).get_watched_repo_for_path(file_path, ctx)?;
 
         let repo_root = repository.as_ref(ctx).root_dir().to_local_path_lossy();
 
