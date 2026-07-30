@@ -415,8 +415,11 @@ impl App {
     }
 
     #[cfg(test)]
-    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> {
-        self.0.borrow().finish_pending_tasks()
+    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> + 'static + use<> {
+        let state = self.0.borrow();
+        let future = state.finish_pending_tasks();
+        drop(state);
+        future
     }
 
     pub(crate) fn as_mut(&mut self) -> AppContextRefMut<'_> {
@@ -4188,7 +4191,7 @@ impl AppContext {
     }
 
     #[cfg(test)]
-    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> {
+    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> + 'static + use<> {
         let mut pending_tasks = self.task_callbacks.keys().cloned().collect::<HashSet<_>>();
         let task_done = self.task_done.1.clone();
 
