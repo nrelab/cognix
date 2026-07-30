@@ -4,25 +4,26 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "==> Preparing Cognix cloud workspace"
+echo "==> Preparing Cognix development workspace"
 
-# Cargo's source replacement points to ../cognix-vendor/vendor. Keep the
-# checkout beside the repository; do not rewrite the project's .cargo config.
+# Cargo source replacement points to ../cognix-vendor/vendor.
+# Keep the checkout beside the repository; do not rewrite .cargo/config.toml.
 VENDOR_DIR="$(dirname "$ROOT")/cognix-vendor"
-if [[ ! -d "$VENDOR_DIR/.git" ]]; then
+if [[ -d "$VENDOR_DIR/.git" ]]; then
+  echo "Using existing cognix-vendor checkout: $VENDOR_DIR"
+elif [[ -e "$VENDOR_DIR" ]]; then
+  echo "error: $VENDOR_DIR exists but is not a git checkout" >&2
+  exit 1
+else
   git clone --depth 1 --branch develop \
     https://github.com/nrelab/cognix-vendor.git "$VENDOR_DIR"
-else
-  echo "Using existing cognix-vendor checkout: $VENDOR_DIR"
 fi
 
 git lfs install --local
-git lfs pull
+git lfs pull || echo "warning: git lfs pull failed; continuing" >&2
 
-# Reuse the repository's Linux dependency/bootstrap logic. Mark this as a
-# CI-style install so install_cargo_build_deps does not install the local-only
-# Diesel CLI. Internal channel configuration is allowed to fail gracefully.
-sudo apt-get update -y
+# Reuse repository Linux bootstrap. GITHUB_ACTIONS=true avoids local-only
+# Diesel CLI install; install_channel_config is best-effort in script/run.
 GITHUB_ACTIONS=true ./script/linux/install_build_deps
 
 rustup component add rustfmt clippy
@@ -30,6 +31,6 @@ rustup show
 cargo --version
 rustc --version
 
-echo "==> Cognix Codespace is ready."
+echo "==> Cognix workspace is ready."
 echo "Run: cargo check"
 echo "Run: cargo build --workspace --locked"

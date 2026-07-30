@@ -1,5 +1,5 @@
 {
-  "name": "Cognix Cloud Development",
+  "name": "Cognix Development",
   "build": {
     "dockerfile": "Dockerfile"
   },
@@ -16,12 +16,17 @@
         "rust-lang.rust-analyzer",
         "tamasfe.even-better-toml",
         "vadimcn.vscode-lldb",
-        "serayuzgur.crates"
+        "serayuzgur.crates",
+        "GraphQL.vscode-graphql",
+        "GraphQL.vscode-graphql-syntax"
       ],
       "settings": {
         "editor.formatOnSave": true,
         "rust-analyzer.check.command": "clippy",
-        "terminal.integrated.defaultProfile.linux": "bash"
+        "rust-analyzer.cargo.targetDir": true,
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.insertFinalNewline": true,
+        "files.trimFinalNewlines": true
       }
     }
   },
