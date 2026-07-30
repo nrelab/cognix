@@ -1919,31 +1919,29 @@ impl CodePageWidget {
             .with_spacing(8.)
             .with_cross_axis_alignment(CrossAxisAlignment::Center);
 
-        if is_failed {
-            if let Some(server_handle) = server_model.cloned() {
-                let server_for_action = server_handle.clone();
-                let restart_button = ui_builder
-                    .button(ButtonVariant::Secondary, mouse_states.restart)
-                    .with_style(UiComponentStyles {
-                        font_size: Some(12.),
-                        ..Default::default()
-                    })
-                    .with_hovered_styles(UiComponentStyles {
-                        background: Some(theme.surface_3().into()),
-                        ..Default::default()
-                    })
-                    .with_text_label("Restart server".to_owned())
-                    .build()
-                    .with_cursor(Cursor::PointingHand)
-                    .on_click(move |ctx, _, _| {
-                        ctx.dispatch_typed_action(CodeSettingsPageAction::RestartLspServer {
-                            server: server_for_action.clone(),
-                        });
-                    })
-                    .finish();
+        if is_failed && let Some(server_handle) = server_model.cloned() {
+            let server_for_action = server_handle.clone();
+            let restart_button = ui_builder
+                .button(ButtonVariant::Secondary, mouse_states.restart)
+                .with_style(UiComponentStyles {
+                    font_size: Some(12.),
+                    ..Default::default()
+                })
+                .with_hovered_styles(UiComponentStyles {
+                    background: Some(theme.surface_3().into()),
+                    ..Default::default()
+                })
+                .with_text_label("Restart server".to_owned())
+                .build()
+                .with_cursor(Cursor::PointingHand)
+                .on_click(move |ctx, _, _| {
+                    ctx.dispatch_typed_action(CodeSettingsPageAction::RestartLspServer {
+                        server: server_for_action.clone(),
+                    });
+                })
+                .finish();
 
-                right_content.add_child(restart_button);
-            }
+            right_content.add_child(restart_button);
         }
 
         // Show "View logs" when the server has been started (Available, Starting/Busy, or Failed)

@@ -616,14 +616,14 @@ impl RunnableCommandModel for NotebookCommand {
                     custom_action_to_display(CustomAction::Copy),
                 )
                 .on_click(move |ctx, app, _| {
-                    if let Some(command_model) = model.upgrade(app) {
-                        if let Some(block_content) = command_model.as_ref(app).command(app) {
-                            ctx.dispatch_typed_action(EditorViewAction::CopyTextToClipboard {
-                                text: UserInput::new(block_content.trim()),
-                                block: BlockInfo::CodeBlock,
-                                entrypoint: ActionEntrypoint::Button,
-                            });
-                        }
+                    if let Some(command_model) = model.upgrade(app)
+                        && let Some(block_content) = command_model.as_ref(app).command(app)
+                    {
+                        ctx.dispatch_typed_action(EditorViewAction::CopyTextToClipboard {
+                            text: UserInput::new(block_content.trim()),
+                            block: BlockInfo::CodeBlock,
+                            entrypoint: ActionEntrypoint::Button,
+                        });
                     }
                 })
                 .finish(),
@@ -643,10 +643,10 @@ impl RunnableCommandModel for NotebookCommand {
                         NotebookKeybindings::as_ref(ctx).run_commands_keybinding(),
                     )
                     .on_click(move |ctx, app, _| {
-                        if let Some(command_model) = model.upgrade(app) {
-                            if let Some(workflow) = command_model.as_ref(app).to_workflow(app) {
-                                ctx.dispatch_typed_action(EditorViewAction::RunWorkflow(workflow));
-                            }
+                        if let Some(command_model) = model.upgrade(app)
+                            && let Some(workflow) = command_model.as_ref(app).to_workflow(app)
+                        {
+                            ctx.dispatch_typed_action(EditorViewAction::RunWorkflow(workflow));
                         }
                     })
                     .finish(),

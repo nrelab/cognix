@@ -73,20 +73,19 @@ impl CloudModeSetupTextBlock {
                         conversation_id: updated_conversation_id,
                         ..
                     } = event
+                        && *updated_conversation_id == conversation_id
                     {
-                        if *updated_conversation_id == conversation_id {
-                            if me
-                                .ambient_agent_view_model
-                                .as_ref(ctx)
-                                .setup_command_state()
-                                .should_expand()
-                            {
-                                me.ambient_agent_view_model.update(ctx, |model, ctx| {
-                                    model.set_setup_command_visibility(false, ctx);
-                                });
-                            }
-                            ctx.unsubscribe_to_model(&history_model);
+                        if me
+                            .ambient_agent_view_model
+                            .as_ref(ctx)
+                            .setup_command_state()
+                            .should_expand()
+                        {
+                            me.ambient_agent_view_model.update(ctx, |model, ctx| {
+                                model.set_setup_command_visibility(false, ctx);
+                            });
                         }
+                        ctx.unsubscribe_to_model(&history_model);
                     }
                 },
             );

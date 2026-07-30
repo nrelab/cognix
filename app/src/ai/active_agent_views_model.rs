@@ -104,14 +104,13 @@ impl ActiveAgentViewsModel {
         ctx: &mut ModelContext<Self>,
     ) {
         // Skip registering this controller if it is already registered.
-        if let Some(existing) = self.agent_view_handles.get(&terminal_view_id) {
-            if existing
+        if let Some(existing) = self.agent_view_handles.get(&terminal_view_id)
+            && existing
                 .controller
                 .upgrade(ctx)
                 .is_some_and(|c| c.id() == controller.id())
-            {
-                return;
-            }
+        {
+            return;
         }
 
         self.agent_view_handles.insert(
@@ -484,14 +483,13 @@ impl ActiveAgentViewsModel {
 
         // Collect from interactive agent views (expanded).
         for handles in self.agent_view_handles.values() {
-            if let Some(controller) = handles.controller.upgrade(ctx) {
-                if let Some(conversation_id) = controller
+            if let Some(controller) = handles.controller.upgrade(ctx)
+                && let Some(conversation_id) = controller
                     .as_ref(ctx)
                     .agent_view_state()
                     .active_conversation_id()
-                {
-                    ids.insert(ConversationOrTaskId::ConversationId(conversation_id));
-                }
+            {
+                ids.insert(ConversationOrTaskId::ConversationId(conversation_id));
             }
         }
 

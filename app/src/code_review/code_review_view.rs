@@ -1044,11 +1044,10 @@ impl CodeReviewView {
         if let ReviewCommentBatchEvent::Changed {
             should_reposition_comments: true,
         } = event
+            && self.all_editors_loaded()
         {
-            if self.all_editors_loaded() {
-                let diff_mode = self.diff_state_model.as_ref(ctx).diff_mode();
-                self.reposition_comments_in_file(&diff_mode, ctx);
-            }
+            let diff_mode = self.diff_state_model.as_ref(ctx).diff_mode();
+            self.reposition_comments_in_file(&diff_mode, ctx);
         }
     }
 
@@ -1475,15 +1474,13 @@ impl CodeReviewView {
 
     fn open_file_sidebar(&mut self, ctx: &mut ViewContext<Self>) {
         self.file_sidebar_expanded = true;
-        if let Some(containing_pane_id) = self.containing_pane_id {
-            if let Some(pane_width) = ctx
+        if let Some(containing_pane_id) = self.containing_pane_id
+            && let Some(pane_width) = ctx
                 .element_position_by_id(containing_pane_id.position_id())
                 .map(|rect| rect.width())
-            {
-                if let Ok(mut state) = self.ui_state_handles.sidebar_resizable_state.lock() {
-                    state.set_size(pane_width * FILE_SIDEBAR_PANE_WIDTH_PERCENTAGE);
-                }
-            }
+            && let Ok(mut state) = self.ui_state_handles.sidebar_resizable_state.lock()
+        {
+            state.set_size(pane_width * FILE_SIDEBAR_PANE_WIDTH_PERCENTAGE);
         }
     }
 
@@ -1499,14 +1496,14 @@ impl CodeReviewView {
                 self.update_file_nav_button_tooltip(ctx);
                 ctx.notify();
             }
-        } else if !is_maximized {
-            if let Some(was_expanded) = self.file_sidebar_expanded_before_maximize.take() {
-                // Transitioning to minimized: restore saved sidebar state
-                if self.file_sidebar_expanded != was_expanded {
-                    self.file_sidebar_expanded = was_expanded;
-                    self.update_file_nav_button_tooltip(ctx);
-                    ctx.notify();
-                }
+        } else if !is_maximized
+            && let Some(was_expanded) = self.file_sidebar_expanded_before_maximize.take()
+        {
+            // Transitioning to minimized: restore saved sidebar state
+            if self.file_sidebar_expanded != was_expanded {
+                self.file_sidebar_expanded = was_expanded;
+                self.update_file_nav_button_tooltip(ctx);
+                ctx.notify();
             }
         }
     }
@@ -1616,10 +1613,10 @@ impl CodeReviewView {
             if *is_main {
                 continue;
             }
-            if let Some(current_name) = &current_branch_name {
-                if branch_name == current_name {
-                    continue;
-                }
+            if let Some(current_name) = &current_branch_name
+                && branch_name == current_name
+            {
+                continue;
             }
             let is_selected = match &current_mode {
                 DiffMode::OtherBranch(name) => name == branch_name,
@@ -2414,12 +2411,11 @@ impl CodeReviewView {
             DiffStateModelEvent::DiffMetadataChanged(InvalidationBehavior::All(source)) => {
                 // If the invalidation is an index lock change AND we don't have an already pending invalidation,
                 // don't eagerly reload all of the diffs.
-                if matches!(source, InvalidationSource::IndexLockChange) {
-                    if let Some(repo) = self.active_repo.as_mut() {
-                        if !repo.file_invalidation.invalidate_all_pending {
-                            return;
-                        }
-                    }
+                if matches!(source, InvalidationSource::IndexLockChange)
+                    && let Some(repo) = self.active_repo.as_mut()
+                    && !repo.file_invalidation.invalidate_all_pending
+                {
+                    return;
                 }
                 self.fetch_branches_and_setup_dropdown(ctx);
                 self.load_diffs_for_active_repo(false, ctx);
@@ -3235,7 +3231,7 @@ impl CodeReviewView {
             let full_file_path = repo_path.join(&file.file_diff.file_path);
 
             let local_code_view = ctx.add_typed_action_view(|ctx| {
-                let editor = LocalCodeEditorView::new_with_global_buffer(
+                LocalCodeEditorView::new_with_global_buffer(
                     &full_file_path,
                     |buffer_state, ctx| {
                         ctx.add_typed_action_view(|ctx| {
@@ -3284,9 +3280,7 @@ impl CodeReviewView {
                     self_handle.upgrade(app).and_then(|code_review_view| {
                         code_review_view.as_ref(app).terminal_view(app)
                     })
-                }));
-
-                editor
+                }))
             });
 
             let inner_editor = local_code_view.as_ref(ctx).editor().clone();
@@ -3528,16 +3522,15 @@ impl CodeReviewView {
             LocalCodeEditorEvent::DiffStatusUpdated => {}
             LocalCodeEditorEvent::ViewportUpdated => {}
             LocalCodeEditorEvent::LayoutInvalidated => {
-                if let CodeReviewViewState::Loaded(state) = self.state() {
-                    if let Some(index) = state
+                if let CodeReviewViewState::Loaded(state) = self.state()
+                    && let Some(index) = state
                         .file_states
                         .iter()
                         .position(|f| f.1.file_diff.file_path == *diff_file_path)
-                    {
-                        self.viewported_list_state
-                            .invalidate_height_for_index(index);
-                        ctx.notify();
-                    }
+                {
+                    self.viewported_list_state
+                        .invalidate_height_for_index(index);
+                    ctx.notify();
                 }
             }
             #[cfg(not(target_family = "wasm"))]
@@ -3602,10 +3595,10 @@ impl CodeReviewView {
             return;
         };
 
-        if let Some(file_state) = loaded_state.file_states.get_mut(file_path) {
-            if let Some(editor_state) = &mut file_state.editor_state {
-                editor_state.set_loaded();
-            }
+        if let Some(file_state) = loaded_state.file_states.get_mut(file_path)
+            && let Some(editor_state) = &mut file_state.editor_state
+        {
+            editor_state.set_loaded();
         }
 
         if self.all_editors_loaded() {
@@ -4448,24 +4441,23 @@ impl CodeReviewView {
             );
         } else if let Some(repo_path) = self.repo_path() {
             // Check for initialized rules
-            if let Some(rules) = ProjectContextModel::as_ref(app).find_applicable_rules(repo_path) {
-                if let Some(first_rule) = rules.active_rules.first() {
-                    if let Some(file_name) = first_rule.path.file_name().and_then(|n| n.to_str()) {
-                        zero_state_column.add_child(
-                            Container::new(
-                                Text::new(
-                                    format!("Repo is initialized with a {file_name} file."),
-                                    appearance.ui_font_family(),
-                                    12.,
-                                )
-                                .with_color(theme.sub_text_color(theme.surface_2()).into())
-                                .finish(),
-                            )
-                            .with_margin_top(8.)
-                            .finish(),
-                        );
-                    }
-                }
+            if let Some(rules) = ProjectContextModel::as_ref(app).find_applicable_rules(repo_path)
+                && let Some(first_rule) = rules.active_rules.first()
+                && let Some(file_name) = first_rule.path.file_name().and_then(|n| n.to_str())
+            {
+                zero_state_column.add_child(
+                    Container::new(
+                        Text::new(
+                            format!("Repo is initialized with a {file_name} file."),
+                            appearance.ui_font_family(),
+                            12.,
+                        )
+                        .with_color(theme.sub_text_color(theme.surface_2()).into())
+                        .finish(),
+                    )
+                    .with_margin_top(8.)
+                    .finish(),
+                );
             }
         }
 
@@ -5945,12 +5937,12 @@ impl CodeReviewView {
                 ctx.focus_self();
             }
             CodeEditorEvent::HiddenSectionExpanded => {
-                if let CodeReviewViewState::Loaded(LoadedState { file_states, .. }) = self.state() {
-                    if let Some(index) = file_states.get_index_of(&file_path) {
-                        self.viewported_list_state
-                            .invalidate_height_for_index(index);
-                        ctx.notify();
-                    }
+                if let CodeReviewViewState::Loaded(LoadedState { file_states, .. }) = self.state()
+                    && let Some(index) = file_states.get_index_of(&file_path)
+                {
+                    self.viewported_list_state
+                        .invalidate_height_for_index(index);
+                    ctx.notify();
                 }
             }
             CodeEditorEvent::Focused => {
@@ -6556,19 +6548,15 @@ impl CodeReviewView {
     }
 
     fn save_file(&mut self, path: &PathBuf, ctx: &mut ViewContext<CodeReviewView>) {
-        if let CodeReviewViewState::Loaded(state) = self.state() {
-            if let Some(file_state) = state.file_states.get(path) {
-                if let Some(editor) = file_state.editor_state.as_ref().map(|state| state.editor()) {
-                    if let Err(err) =
-                        editor.update(ctx, |local_editor, ctx| local_editor.save_local(ctx))
-                    {
-                        safe_error!(
-                            safe: ("Failed to save file: {err}"),
-                            full: ("Failed to save file {}: {err:?}", path.display())
-                        );
-                    }
-                }
-            }
+        if let CodeReviewViewState::Loaded(state) = self.state()
+            && let Some(file_state) = state.file_states.get(path)
+            && let Some(editor) = file_state.editor_state.as_ref().map(|state| state.editor())
+            && let Err(err) = editor.update(ctx, |local_editor, ctx| local_editor.save_local(ctx))
+        {
+            safe_error!(
+                safe: ("Failed to save file: {err}"),
+                full: ("Failed to save file {}: {err:?}", path.display())
+            );
         }
     }
 
@@ -7005,10 +6993,10 @@ impl CodeReviewView {
         let mut unsaved_paths = Vec::new();
         if let CodeReviewViewState::Loaded(state) = self.state() {
             for file_state in state.file_states.values() {
-                if let Some(model) = &file_state.editor_state {
-                    if model.has_unsaved_changes(app) {
-                        unsaved_paths.push(file_state.file_diff.file_path.clone());
-                    }
+                if let Some(model) = &file_state.editor_state
+                    && model.has_unsaved_changes(app)
+                {
+                    unsaved_paths.push(file_state.file_diff.file_path.clone());
                 }
             }
         }
@@ -7560,7 +7548,7 @@ impl TypedActionView for CodeReviewView {
                     !self.discard_dialog_state.stash_changes_enabled;
                 ctx.notify();
             }
-            CodeReviewAction::ToggleFileSelection(ref file_path) => {
+            CodeReviewAction::ToggleFileSelection(file_path) => {
                 if let Some(selected) = self.discard_dialog_state.selected_files.get_mut(file_path)
                 {
                     *selected = !*selected;

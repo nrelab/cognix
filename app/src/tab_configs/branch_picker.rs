@@ -194,10 +194,10 @@ impl BranchPicker {
 
                 // Add the default as the first item if it isn't already in the list
                 // (e.g. the user typed a branch name that doesn't exist locally yet).
-                if let Some(ref default) = me.default_value {
-                    if !branches.iter().any(|(name, _)| name == default) {
-                        items.insert(0, DropdownItem::new(default.clone(), default.clone()));
-                    }
+                if let Some(ref default) = me.default_value
+                    && !branches.iter().any(|(name, _)| name == default)
+                {
+                    items.insert(0, DropdownItem::new(default.clone(), default.clone()));
                 }
 
                 // Determine which branch to auto-select: explicit default

@@ -85,3 +85,54 @@ fn test_max_point() -> Result<()> {
         Ok(())
     })
 }
+
+/// Regression test for a panic in `FoldMap::apply_edits`: `Edited` events carry
+/// edit deltas computed when the event was emitted, which can be stale by the
+/// time `DisplayMap` handles them (e.g. when an undo batch emits an event after
+/// further edits have already been applied). `DisplayMap` must instead recompute
+/// edits via `edits_since(last_sync)` so the fold map never sees inconsistent
+/// ranges.
+#[test]
+fn test_display_map_stays_in_sync_across_edits_and_undo() -> Result<()> {
+    App::test((), |mut app| async move {
+        let buffer = app.add_model(|_| Buffer::new("cognixwordcognixwordcognix"));
+        let map = app.add_model(|ctx| DisplayMap::new(buffer.clone(), 4, ctx));
+
+        macro_rules! display_text {
+            () => {
+                map.read(&app, |map, ctx| map.text(ctx))
+            };
+        }
+
+        // Multi-range delete, mirroring a multi-cursor backspace.
+        buffer.update(&mut app, |buffer, ctx| {
+            buffer.edit_for_test(
+                vec![
+                    Point::new(0, 0)..Point::new(0, 6),
+                    Point::new(0, 10)..Point::new(0, 16),
+                    Point::new(0, 20)..Point::new(0, 26),
+                ],
+                "",
+                EditOrigin::UserInitiated,
+                ctx,
+            )
+        })?;
+        assert_eq!(display_text!(), "wordword");
+
+        // Undo reverses the delete; the display map must converge back to the
+        // original text rather than applying stale edit deltas.
+        buffer.update(&mut app, |buffer, ctx| {
+            buffer.undo(ctx);
+            Ok::<_, Error>(())
+        })?;
+        assert_eq!(display_text!(), "cognixwordcognixwordcognix");
+
+        buffer.update(&mut app, |buffer, ctx| {
+            buffer.redo(ctx);
+            Ok::<_, Error>(())
+        })?;
+        assert_eq!(display_text!(), "wordword");
+
+        Ok(())
+    })
+}

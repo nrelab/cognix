@@ -44,13 +44,13 @@ impl SessionJoinInfo {
         }
 
         // Fallback to constructing a link from the session_id.
-        if let Some(session_id_str) = task.session_id.as_deref() {
-            if let Ok(session_id) = SessionId::from_str(session_id_str) {
-                return Some(Self {
-                    session_id: Some(session_id),
-                    session_link: shared_session::join_link(&session_id),
-                });
-            }
+        if let Some(session_id_str) = task.session_id.as_deref()
+            && let Ok(session_id) = SessionId::from_str(session_id_str)
+        {
+            return Some(Self {
+                session_id: Some(session_id),
+                session_link: shared_session::join_link(&session_id),
+            });
         }
 
         None

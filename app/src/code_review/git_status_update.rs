@@ -80,10 +80,10 @@ impl GitStatusUpdateModel {
         let repo_path_buf = repo_path.to_path_buf();
 
         // Check the cache for an existing live model.
-        if let Some(weak) = self.repos.get(&repo_path_buf) {
-            if let Some(handle) = weak.upgrade(ctx) {
-                return Ok(handle);
-            }
+        if let Some(weak) = self.repos.get(&repo_path_buf)
+            && let Some(handle) = weak.upgrade(ctx)
+        {
+            return Ok(handle);
         }
 
         // Create a new sub-model.

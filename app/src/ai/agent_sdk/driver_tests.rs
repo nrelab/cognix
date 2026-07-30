@@ -303,12 +303,17 @@ fn task_env_vars_enable_external_parent_listener_for_claude_runs_without_parent_
 #[serial_test::serial]
 fn task_env_vars_propagate_message_listener_state_root_with_legacy_alias() {
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440003".parse().unwrap();
-    std::env::set_var(
-        OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
-        "/tmp/message-listener-root",
-    );
+    // SAFETY: This test is `#[serial_test::serial]`, so no other test mutates
+    // or reads this variable concurrently.
+    unsafe {
+        std::env::set_var(
+            OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
+            "/tmp/message-listener-root",
+        )
+    };
     let env_vars = task_env_vars(Some(&task_id), None, Harness::Claude);
-    std::env::remove_var(OZ_MESSAGE_LISTENER_STATE_ROOT_ENV);
+    // SAFETY: See above.
+    unsafe { std::env::remove_var(OZ_MESSAGE_LISTENER_STATE_ROOT_ENV) };
 
     assert_eq!(
         env_vars.get(&OsString::from(OZ_MESSAGE_LISTENER_STATE_ROOT_ENV)),

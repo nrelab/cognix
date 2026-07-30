@@ -797,19 +797,16 @@ impl TerminalManager {
                     .block_list()
                     .active_block()
                     .is_active_and_long_running()
-                {
-                    if let Some(interaction_state) =
+                    && let Some(interaction_state) =
                         context_update.long_running_command_agent_interaction_state
-                    {
-                        if let Some(view) = weak_view_handle.upgrade(ctx) {
-                            view.update(ctx, |view, ctx| {
-                                view.apply_long_running_command_agent_interaction_state(
-                                    interaction_state,
-                                    ctx,
-                                );
-                            });
-                        }
-                    }
+                    && let Some(view) = weak_view_handle.upgrade(ctx)
+                {
+                    view.update(ctx, |view, ctx| {
+                        view.apply_long_running_command_agent_interaction_state(
+                            interaction_state,
+                            ctx,
+                        );
+                    });
                 }
 
                 if let Some(ref cli_agent_session) = context_update.cli_agent_session {

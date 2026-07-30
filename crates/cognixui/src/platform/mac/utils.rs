@@ -88,11 +88,13 @@ pub fn unicode_char_to_key(char: u16) -> Option<&'static str> {
 ///
 /// This code is only unsafe since it requires interfacing with platform code.
 pub unsafe fn nsstring_as_str<'a>(nsstring: *const Object) -> Result<&'a str, Utf8Error> {
-    const UTF8_ENCODING: usize = 4;
+    unsafe {
+        const UTF8_ENCODING: usize = 4;
 
-    let cstr: *const c_char = msg_send![nsstring, UTF8String];
-    let len: usize = msg_send![nsstring, lengthOfBytesUsingEncoding: UTF8_ENCODING];
-    std::str::from_utf8(slice::from_raw_parts(cstr as *const u8, len))
+        let cstr: *const c_char = msg_send![nsstring, UTF8String];
+        let len: usize = msg_send![nsstring, lengthOfBytesUsingEncoding: UTF8_ENCODING];
+        std::str::from_utf8(slice::from_raw_parts(cstr as *const u8, len))
+    }
 }
 
 pub fn color_u_to_cg_color(color: ColorU) -> CGColor {

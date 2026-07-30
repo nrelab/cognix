@@ -525,8 +525,8 @@ impl NextCommandModel {
                             })
                         });
 
-                        if let Some(autosuggestion) = autosuggestion {
-                            if is_command_valid(&autosuggestion, Some(&completion_context), session_env_vars.as_ref()).await {
+                        if let Some(autosuggestion) = autosuggestion
+                            && is_command_valid(&autosuggestion, Some(&completion_context), session_env_vars.as_ref()).await {
                                 return (
                                     Ok(GenerateAIInputSuggestionsResponseV2 {
                                         commands: vec![autosuggestion.clone()],
@@ -541,7 +541,6 @@ impl NextCommandModel {
                                     next_command_context,
                                 );
                             }
-                        }
                     };
 
                     // Only if we have no commands from history and no completions, use the LLM to generate a partial suggestion.
@@ -662,22 +661,20 @@ async fn is_arg_valid(
                 match arg_type {
                     ArgType::File => {
                         let mut path_arg = PathBuf::from(arg.value().as_str());
-                        if path_arg.is_relative() {
-                            if let Ok(working_dir) = PathBuf::try_from(ctx.current_working_directory.clone()) {
+                        if path_arg.is_relative()
+                            && let Ok(working_dir) = PathBuf::try_from(ctx.current_working_directory.clone()) {
                                 path_arg = working_dir.join(path_arg);
                             }
-                        }
                         if path_arg.is_file() {
                             return true;
                         }
                     }
                     ArgType::Folder => {
                         let mut path_arg = PathBuf::from(arg.value().as_str());
-                        if path_arg.is_relative() {
-                            if let Ok(working_dir) = PathBuf::try_from(ctx.current_working_directory.clone()) {
+                        if path_arg.is_relative()
+                            && let Ok(working_dir) = PathBuf::try_from(ctx.current_working_directory.clone()) {
                                 path_arg = working_dir.join(path_arg);
                             }
-                        }
                         if path_arg.is_dir() {
                             return true;
                         }
@@ -787,10 +784,10 @@ pub async fn is_command_valid(
     }
     if let Some(flags) = shell_command.args.flags {
         for flag in flags.iter() {
-            if let FlagType::Argument { value } = &flag.flag_type {
-                if !is_arg_valid(&expanded_command_line, value, ctx, session_env_vars).await {
-                    return false;
-                }
+            if let FlagType::Argument { value } = &flag.flag_type
+                && !is_arg_valid(&expanded_command_line, value, ctx, session_env_vars).await
+            {
+                return false;
             }
         }
     }

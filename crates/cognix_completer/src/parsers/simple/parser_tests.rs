@@ -5,9 +5,7 @@ use cognix_util::path::EscapeChar;
 use super::super::lexer::Lexer;
 use super::super::{Command, Part};
 use super::*;
-use crate::parsers::simple::{
-    command_without_leading_env_vars, decompose_command, top_level_command,
-};
+use crate::parsers::simple::{decompose_command, top_level_command};
 
 #[test]
 fn test_parse_open_subshell() {
@@ -173,6 +171,18 @@ fn test_decompose_command() {
 
 #[test]
 fn test_command_without_leading_env_vars() {
+    fn command_without_leading_env_vars(source: &str) -> Option<String> {
+        let parser = Parser::new(Lexer::new(source, EscapeChar::Backslash, false));
+        let mut command = parser.parse().commands.into_iter().next()?.item;
+        command.remove_leading_env_vars();
+        let (first, last) = (command.parts.first()?, command.parts.last()?);
+        Some(
+            source[first.span.start()..last.span.end()]
+                .trim()
+                .to_string(),
+        )
+    }
+
     let test_data = vec![
         ("X=1 rm -rf target", Some("rm -rf target")),
         (
@@ -185,7 +195,7 @@ fn test_command_without_leading_env_vars() {
 
     for (input, expected_output) in test_data {
         assert_eq!(
-            command_without_leading_env_vars(input, EscapeChar::Backslash),
+            command_without_leading_env_vars(input),
             expected_output.map(ToString::to_string)
         );
     }

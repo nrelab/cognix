@@ -323,12 +323,11 @@ impl BlocklistAIHistoryModel {
             });
 
             // Convert the persisted conversation to an AIConversation
-            if let Some(persisted_conversation) = persisted_ai_conversation {
-                if let Some(conversation) =
+            if let Some(persisted_conversation) = persisted_ai_conversation
+                && let Some(conversation) =
                     convert_persisted_conversation_to_ai_conversation(persisted_conversation)
-                {
-                    return Some(conversation);
-                }
+            {
+                return Some(conversation);
             }
         }
 
@@ -380,16 +379,15 @@ impl BlocklistAIHistoryModel {
             }
 
             // Update any already-restored conversations that match by server token
-            if let Some(conv_id) = token_to_restored_conv_id.get(server_token_str) {
-                if let Some(conversation) = self.conversations_by_id.get_mut(conv_id) {
-                    if conversation.server_metadata().is_none() {
-                        conversation.set_server_metadata(server_meta.clone());
-                        restored_conversations_updated += 1;
-                        log::debug!(
-                            "Updated server metadata for restored conversation {conv_id} with token {server_token_str}"
-                        );
-                    }
-                }
+            if let Some(conv_id) = token_to_restored_conv_id.get(server_token_str)
+                && let Some(conversation) = self.conversations_by_id.get_mut(conv_id)
+                && conversation.server_metadata().is_none()
+            {
+                conversation.set_server_metadata(server_meta.clone());
+                restored_conversations_updated += 1;
+                log::debug!(
+                    "Updated server metadata for restored conversation {conv_id} with token {server_token_str}"
+                );
             }
 
             if let Some(conv_id) = token_to_conv_id.get(server_token_str) {

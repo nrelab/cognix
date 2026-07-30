@@ -189,16 +189,16 @@ impl TerminalView {
             let mut detail = Some(format!("[{modifier} Click]"));
             #[cfg(feature = "local_fs")]
             {
-                if let GridHighlightedLink::File(file_link) = link {
-                    if let Some(path) = file_link.get_inner().absolute_path() {
-                        open_in_cognix = open_in_cognix_tooltip(
-                            path,
-                            file_link.get_inner().line_and_column_num,
-                            &mut detail,
-                            self.mouse_states.open_in_cognix_tooltip.clone(),
-                            app,
-                        );
-                    }
+                if let GridHighlightedLink::File(file_link) = link
+                    && let Some(path) = file_link.get_inner().absolute_path()
+                {
+                    open_in_cognix = open_in_cognix_tooltip(
+                        path,
+                        file_link.get_inner().line_and_column_num,
+                        &mut detail,
+                        self.mouse_states.open_in_cognix_tooltip.clone(),
+                        app,
+                    );
                 }
             }
 

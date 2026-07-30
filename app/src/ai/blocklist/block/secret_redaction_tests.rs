@@ -391,12 +391,12 @@ fn test_detect_secrets_multiple_secrets() {
                 byte_range: 5..45,
             },
             SecretRange {
-                char_range: 54..89,
-                byte_range: 54..89,
+                char_range: 54..91,
+                byte_range: 54..91,
             },
             SecretRange {
-                char_range: 100..132,
-                byte_range: 100..132,
+                char_range: 102..134,
+                byte_range: 102..134,
             }
         ]
     );

@@ -1331,10 +1331,10 @@ impl TerminalModel {
             return;
         }
 
-        if let Some(tx) = &self.write_to_pty_events_for_shared_session_tx {
-            if let Err(e) = tx.try_send(bytes) {
-                log::warn!("Failed to send write to pty events: {e}");
-            }
+        if let Some(tx) = &self.write_to_pty_events_for_shared_session_tx
+            && let Err(e) = tx.try_send(bytes)
+        {
+            log::warn!("Failed to send write to pty events: {e}");
         }
     }
 
@@ -1378,29 +1378,24 @@ impl TerminalModel {
     }
 
     pub fn send_agent_conversation_replay_started_for_shared_session(&mut self) {
-        if self.shared_session_status().is_sharer() {
-            if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx {
-                if let Err(e) =
-                    tx.try_send(OrderedTerminalEventType::AgentConversationReplayStarted)
-                {
-                    log::warn!(
-                        "Failed to send OrderedTerminalEventType::AgentConversationReplayStarted: {e}"
-                    );
-                }
-            }
+        if self.shared_session_status().is_sharer()
+            && let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx
+            && let Err(e) = tx.try_send(OrderedTerminalEventType::AgentConversationReplayStarted)
+        {
+            log::warn!(
+                "Failed to send OrderedTerminalEventType::AgentConversationReplayStarted: {e}"
+            );
         }
     }
 
     pub fn send_agent_conversation_replay_ended_for_shared_session(&mut self) {
-        if self.shared_session_status().is_sharer() {
-            if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx {
-                if let Err(e) = tx.try_send(OrderedTerminalEventType::AgentConversationReplayEnded)
-                {
-                    log::warn!(
-                        "Failed to send OrderedTerminalEventType::AgentConversationReplayEnded: {e}"
-                    );
-                }
-            }
+        if self.shared_session_status().is_sharer()
+            && let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx
+            && let Err(e) = tx.try_send(OrderedTerminalEventType::AgentConversationReplayEnded)
+        {
+            log::warn!(
+                "Failed to send OrderedTerminalEventType::AgentConversationReplayEnded: {e}"
+            );
         }
     }
 
@@ -1712,13 +1707,13 @@ impl TerminalModel {
 
         // If this is a sharer, send an event to indicate the start of the command execution
         // along with the identity of the participant that ran the command.
-        if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx {
-            if let Err(e) = tx.try_send(OrderedTerminalEventType::CommandExecutionStarted {
+        if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx
+            && let Err(e) = tx.try_send(OrderedTerminalEventType::CommandExecutionStarted {
                 participant_id,
                 ai_metadata: agent_metadata.as_ref().map(Self::ai_metadata_to_protocol),
-            }) {
-                log::warn!("Failed to send OrderedTerminalEventType::CommandExecutionStarted: {e}");
-            }
+            })
+        {
+            log::warn!("Failed to send OrderedTerminalEventType::CommandExecutionStarted: {e}");
         }
     }
 
@@ -1820,7 +1815,7 @@ impl TerminalModel {
     pub fn possible_file_paths_at_point(
         &self,
         point: WithinModel<Point>,
-    ) -> impl Iterator<Item = WithinModel<PossiblePath>> {
+    ) -> impl Iterator<Item = WithinModel<PossiblePath>> + use<> {
         match point {
             WithinModel::AltScreen(inner_point) => Either::Left(
                 self.alt_screen
@@ -1979,12 +1974,12 @@ impl TerminalModel {
         if size_update.rows_or_columns_changed() {
             let num_rows = size_update.new_size.rows();
             let num_cols = size_update.new_size.columns();
-            if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx {
-                if let Err(e) = tx.try_send(OrderedTerminalEventType::Resize {
+            if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx
+                && let Err(e) = tx.try_send(OrderedTerminalEventType::Resize {
                     window_size: cognix_session::common::WindowSize { num_rows, num_cols },
-                }) {
-                    log::warn!("Failed to send OrderedTerminalEventType::Resize: {e}");
-                }
+                })
+            {
+                log::warn!("Failed to send OrderedTerminalEventType::Resize: {e}");
             }
 
             if self.tmux_control_mode_context.is_some() {
@@ -2784,12 +2779,12 @@ impl ansi::Handler for TerminalModel {
         let finished_block_bootstrap_stage = self.block_list().active_block().bootstrap_stage();
         delegate!(self.command_finished(data));
 
-        if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx {
-            if let Err(e) = tx.try_send(OrderedTerminalEventType::CommandExecutionFinished {
+        if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx
+            && let Err(e) = tx.try_send(OrderedTerminalEventType::CommandExecutionFinished {
                 next_block_id: block_id.into(),
-            }) {
-                log::warn!("Failed to send OrderedTerminalEventType::CommandFinished: {e}");
-            }
+            })
+        {
+            log::warn!("Failed to send OrderedTerminalEventType::CommandFinished: {e}");
         }
 
         self.emit_handler_event(HandlerEvent::CommandFinished {
@@ -3100,14 +3095,13 @@ impl ansi::Handler for TerminalModel {
         if let Some(SshLogin {
             notification_state, ..
         }) = &self.notify_on_end_of_ssh_login
-        {
-            if matches!(
+            && matches!(
                 notification_state,
                 SshLoginNotificationState::Monitoring
                     | SshLoginNotificationState::SentInitialNotification
-            ) {
-                self.check_for_end_of_ssh_login(false);
-            }
+            )
+        {
+            self.check_for_end_of_ssh_login(false);
         }
 
         let bytes = input.bytes();
@@ -3120,14 +3114,14 @@ impl ansi::Handler for TerminalModel {
         // both when the frame is flushed and when we initially process the raw bytes (the ordering of the two
         // depends on whether we receive the start and end markers in the same batch of bytes). We only want to send
         // the raw bytes to viewers, not the flushed frame - they'll handle the synchronized output framing themselves.
-        if !input.is_synchronized_output_frame() && self.shared_session_status().is_sharer() {
-            if let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx {
-                if let Err(e) = tx.try_send(OrderedTerminalEventType::PtyBytesRead {
-                    bytes: bytes.to_owned(),
-                }) {
-                    log::warn!("Failed to send OrderedTerminalEventType::PtyBytesRead: {e}");
-                }
-            }
+        if !input.is_synchronized_output_frame()
+            && self.shared_session_status().is_sharer()
+            && let Some(tx) = &self.ordered_terminal_events_for_shared_session_tx
+            && let Err(e) = tx.try_send(OrderedTerminalEventType::PtyBytesRead {
+                bytes: bytes.to_owned(),
+            })
+        {
+            log::warn!("Failed to send OrderedTerminalEventType::PtyBytesRead: {e}");
         }
 
         delegate!(self.on_finish_byte_processing(input))
@@ -3421,10 +3415,10 @@ impl ansi::Handler for TerminalModel {
             Ok(message) => message,
             Err(err) => {
                 log::warn!("{err:?}");
-                if let Some(message_id) = message_id {
-                    if verbosity.send_error() {
-                        let _ = writer.write_all(&create_kitty_error_reply(message_id, err.into()));
-                    }
+                if let Some(message_id) = message_id
+                    && verbosity.send_error()
+                {
+                    let _ = writer.write_all(&create_kitty_error_reply(message_id, err.into()));
                 }
                 return;
             }
@@ -3496,19 +3490,18 @@ impl ansi::Handler for TerminalModel {
 
                 match self.handle_completed_kitty_action(action.clone(), &mut HashMap::new()) {
                     Some(Ok(_)) => {
-                        if let Some(message_id) = message_id {
-                            if verbosity.send_ok() {
-                                let _ = writer.write_all(&create_kitty_ok_reply(message_id));
-                            }
+                        if let Some(message_id) = message_id
+                            && verbosity.send_ok()
+                        {
+                            let _ = writer.write_all(&create_kitty_ok_reply(message_id));
                         }
                     }
                     Some(Err(err)) => {
                         log::warn!("{err:?}");
-                        if let Some(message_id) = message_id {
-                            if verbosity.send_error() {
-                                let _ =
-                                    writer.write_all(&create_kitty_error_reply(message_id, err));
-                            }
+                        if let Some(message_id) = message_id
+                            && verbosity.send_error()
+                        {
+                            let _ = writer.write_all(&create_kitty_error_reply(message_id, err));
                         }
                     }
                     None => {}
@@ -3516,10 +3509,10 @@ impl ansi::Handler for TerminalModel {
             }
             Err(err) => {
                 log::warn!("{err:?}");
-                if let Some(message_id) = message_id {
-                    if verbosity.send_error() {
-                        let _ = writer.write_all(&create_kitty_error_reply(message_id, err));
-                    }
+                if let Some(message_id) = message_id
+                    && verbosity.send_error()
+                {
+                    let _ = writer.write_all(&create_kitty_error_reply(message_id, err));
                 }
             }
         };

@@ -66,13 +66,13 @@ impl TerminalViewZeroStateBlock {
         ctx.subscribe_to_model(
             model_events_dispatcher,
             move |me, model_events_dispatcher, event, ctx| {
-                if let ModelEvent::BlockCompleted(block_completed) = event {
-                    if matches!(block_completed.block_type, BlockType::User(..)) {
-                        me.should_hide = true;
-                        ctx.unsubscribe_to_model(&model_events_dispatcher);
-                        ctx.unsubscribe_to_model(&controller_clone);
-                        ctx.notify();
-                    }
+                if let ModelEvent::BlockCompleted(block_completed) = event
+                    && matches!(block_completed.block_type, BlockType::User(..))
+                {
+                    me.should_hide = true;
+                    ctx.unsubscribe_to_model(&model_events_dispatcher);
+                    ctx.unsubscribe_to_model(&controller_clone);
+                    ctx.notify();
                 }
             },
         );
@@ -84,13 +84,12 @@ impl TerminalViewZeroStateBlock {
                 final_exchange_count,
                 ..
             } = event
+                && original_exchange_count != final_exchange_count
             {
-                if original_exchange_count != final_exchange_count {
-                    me.should_hide = true;
-                    ctx.unsubscribe_to_model(&model_events_clone);
-                    ctx.unsubscribe_to_model(&controller);
-                    ctx.notify()
-                }
+                me.should_hide = true;
+                ctx.unsubscribe_to_model(&model_events_clone);
+                ctx.unsubscribe_to_model(&controller);
+                ctx.notify()
             }
         });
 
@@ -227,24 +226,23 @@ impl View for TerminalViewZeroStateBlock {
             ),
         ];
 
-        if *TabSettings::as_ref(app).show_code_review_button {
-            if let Some(keystroke) =
+        if *TabSettings::as_ref(app).show_code_review_button
+            && let Some(keystroke) =
                 keybinding_name_to_keystroke(TOGGLE_RIGHT_PANEL_BINDING_NAME, app)
-            {
-                items.push(render_standard_message(
-                    Message::new(vec![MessageItem::clickable(
-                        vec![
-                            MessageItem::keystroke(keystroke),
-                            MessageItem::text("open code review"),
-                        ],
-                        |ctx| {
-                            ctx.dispatch_typed_action(WorkspaceAction::ToggleRightPanel);
-                        },
-                        self.state_handles.open_code_review.clone(),
-                    )]),
-                    app,
-                ));
-            }
+        {
+            items.push(render_standard_message(
+                Message::new(vec![MessageItem::clickable(
+                    vec![
+                        MessageItem::keystroke(keystroke),
+                        MessageItem::text("open code review"),
+                    ],
+                    |ctx| {
+                        ctx.dispatch_typed_action(WorkspaceAction::ToggleRightPanel);
+                    },
+                    self.state_handles.open_code_review.clone(),
+                )]),
+                app,
+            ));
         }
 
         if InputModeSettings::handle(app)

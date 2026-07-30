@@ -672,10 +672,10 @@ impl AgentDriverRunner {
         }
         .await;
 
-        if let Err(ref err) = result {
-            if let Some(task_id) = task_id {
-                driver::report_driver_error(task_id, err, &server_api).await;
-            }
+        if let Err(ref err) = result
+            && let Some(task_id) = task_id
+        {
+            driver::report_driver_error(task_id, err, &server_api).await;
         }
         result
     }
@@ -1047,14 +1047,14 @@ impl AgentDriverRunner {
         // extra conversation-metadata roundtrip that would otherwise be needed downstream when the
         // task is linked to an existing conversation, since task harness and conversation harness
         // always match (the task spawned the conversation).
-        if let Some(task_harness) = task_harness {
-            if task_harness != driver_options.selected_harness {
-                return Err(AgentDriverError::TaskHarnessMismatch {
-                    task_id: task_id_str,
-                    expected: task_harness.to_string(),
-                    got: driver_options.selected_harness.to_string(),
-                });
-            }
+        if let Some(task_harness) = task_harness
+            && task_harness != driver_options.selected_harness
+        {
+            return Err(AgentDriverError::TaskHarnessMismatch {
+                task_id: task_id_str,
+                expected: task_harness.to_string(),
+                got: driver_options.selected_harness.to_string(),
+            });
         }
 
         // Set the task ID on the ServerApi so it's sent with all subsequent requests.

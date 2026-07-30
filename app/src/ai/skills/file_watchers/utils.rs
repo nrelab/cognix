@@ -106,14 +106,12 @@ pub fn extract_skill_parent_directory(path: &Path) -> Result<PathBuf, Error> {
     }
     let path_str = path.to_string_lossy();
 
-    if let Some(captures) = SKILL_FILE_PATTERN.captures(&path_str) {
-        if let Some(provider_path) = captures.get(2) {
-            if SKILL_PROVIDER_PATHS.contains(provider_path.as_str()) {
-                if let Some(parent_directory) = captures.get(1) {
-                    return Ok(PathBuf::from(parent_directory.as_str()));
-                }
-            }
-        }
+    if let Some(captures) = SKILL_FILE_PATTERN.captures(&path_str)
+        && let Some(provider_path) = captures.get(2)
+        && SKILL_PROVIDER_PATHS.contains(provider_path.as_str())
+        && let Some(parent_directory) = captures.get(1)
+    {
+        return Ok(PathBuf::from(parent_directory.as_str()));
     }
 
     Err(anyhow::anyhow!("Not a skill path: {}", path.display()))

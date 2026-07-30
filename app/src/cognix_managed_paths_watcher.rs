@@ -36,13 +36,13 @@ pub(crate) fn ensure_cognix_watch_roots_exist() {
     }
 
     let config_local_dir = cognix_core::paths::config_local_dir();
-    if config_local_dir != data_dir {
-        if let Err(err) = fs::create_dir_all(&config_local_dir) {
-            log::warn!(
-                "Failed to create Cognix config directory {}: {err}",
-                config_local_dir.display()
-            );
-        }
+    if config_local_dir != data_dir
+        && let Err(err) = fs::create_dir_all(&config_local_dir)
+    {
+        log::warn!(
+            "Failed to create Cognix config directory {}: {err}",
+            config_local_dir.display()
+        );
     }
 }
 
@@ -262,41 +262,38 @@ impl CognixManagedPathsWatcher {
                     "Cognix config directory",
                 );
             }
-            if let Some(cognix_home_skills_dir) = cognix_home_skills_dir() {
-                if cognix_home_skills_dir.exists()
-                    && !cognix_home_skills_dir.starts_with(&data_dir)
-                    && (!should_register_config_local_dir
-                        || !cognix_home_skills_dir.starts_with(&config_local_dir))
-                {
-                    Self::register_path(
-                        ctx,
-                        &watcher,
-                        cognix_home_skills_dir,
-                        WatchFilter::accept_all(),
-                        RecursiveMode::Recursive,
-                        "Cognix home skills directory",
-                    );
-                }
+            if let Some(cognix_home_skills_dir) = cognix_home_skills_dir()
+                && cognix_home_skills_dir.exists()
+                && !cognix_home_skills_dir.starts_with(&data_dir)
+                && (!should_register_config_local_dir
+                    || !cognix_home_skills_dir.starts_with(&config_local_dir))
+            {
+                Self::register_path(
+                    ctx,
+                    &watcher,
+                    cognix_home_skills_dir,
+                    WatchFilter::accept_all(),
+                    RecursiveMode::Recursive,
+                    "Cognix home skills directory",
+                );
             }
             if let (Some(cognix_home_config_dir), Some(cognix_home_mcp_config_path)) =
                 (cognix_home_config_dir(), cognix_home_mcp_config_file_path())
+                && cognix_home_config_dir.exists()
+                && !cognix_home_config_dir.starts_with(&data_dir)
+                && (!should_register_config_local_dir
+                    || !cognix_home_config_dir.starts_with(&config_local_dir))
             {
-                if cognix_home_config_dir.exists()
-                    && !cognix_home_config_dir.starts_with(&data_dir)
-                    && (!should_register_config_local_dir
-                        || !cognix_home_config_dir.starts_with(&config_local_dir))
-                {
-                    Self::register_path(
-                        ctx,
-                        &watcher,
-                        cognix_home_config_dir,
-                        WatchFilter::with_filter(Arc::new(move |path| {
-                            path == cognix_home_mcp_config_path
-                        })),
-                        RecursiveMode::NonRecursive,
-                        "Cognix home MCP config directory",
-                    );
-                }
+                Self::register_path(
+                    ctx,
+                    &watcher,
+                    cognix_home_config_dir,
+                    WatchFilter::with_filter(Arc::new(move |path| {
+                        path == cognix_home_mcp_config_path
+                    })),
+                    RecursiveMode::NonRecursive,
+                    "Cognix home MCP config directory",
+                );
             }
         }
 

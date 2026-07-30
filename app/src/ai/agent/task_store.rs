@@ -177,11 +177,11 @@ impl TaskStore {
             };
 
             // Check if we should append to the last group or start a new one
-            if let Some((last_task_id, exchanges)) = result.last_mut() {
-                if last_task_id == &exchange_ref.task_id {
-                    exchanges.push(exchange);
-                    continue;
-                }
+            if let Some((last_task_id, exchanges)) = result.last_mut()
+                && last_task_id == &exchange_ref.task_id
+            {
+                exchanges.push(exchange);
+                continue;
             }
 
             // Start a new group
@@ -237,10 +237,9 @@ impl TaskStore {
                 if let Some(subagent_call) = message
                     .tool_call()
                     .and_then(|tc: &api::message::ToolCall| tc.subagent())
+                    && let Some(subtask) = me.get(&TaskId::new(subagent_call.task_id.clone()))
                 {
-                    if let Some(subtask) = me.get(&TaskId::new(subagent_call.task_id.clone())) {
-                        collect_messages_dfs(me, messages, subtask);
-                    }
+                    collect_messages_dfs(me, messages, subtask);
                 }
             }
         }
@@ -301,12 +300,10 @@ impl TaskStore {
                     for output_message in output.get().messages.iter() {
                         if let AIAgentOutputMessageType::Subagent(subagent_call) =
                             &output_message.message
-                        {
-                            if let Some(subtask) =
+                            && let Some(subtask) =
                                 tasks.get(&TaskId::new(subagent_call.task_id.clone()))
-                            {
-                                append_refs_for_task(tasks, refs, subtask);
-                            }
+                        {
+                            append_refs_for_task(tasks, refs, subtask);
                         }
                     }
                 }

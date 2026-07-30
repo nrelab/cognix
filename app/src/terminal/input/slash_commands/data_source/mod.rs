@@ -110,10 +110,9 @@ impl SlashCommandDataSource {
                     terminal_view_id: event_terminal_view_id,
                     ..
                 } = event
+                    && *event_terminal_view_id == terminal_view_id
                 {
-                    if *event_terminal_view_id == terminal_view_id {
-                        me.recompute_active_commands(ctx);
-                    }
+                    me.recompute_active_commands(ctx);
                 }
             },
         );

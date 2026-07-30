@@ -270,28 +270,26 @@ impl CurrentPrompt {
             };
 
             let latest_context = me.latest_context.clone();
-            if let Some(context) = latest_context {
-                if let Some(session_id) = context.active_block_metadata.session_id() {
-                    let session = me
-                        .sessions
-                        .update(ctx, |sessions, _| sessions.get(session_id));
+            if let Some(context) = latest_context
+                && let Some(session_id) = context.active_block_metadata.session_id()
+            {
+                let session = me
+                    .sessions
+                    .update(ctx, |sessions, _| sessions.get(session_id));
 
-                    if let Some(session) = session {
-                        let buffer_text = editor.as_ref(ctx).buffer_text(ctx);
-                        for (kind, state) in me.states.iter_mut() {
-                            state.should_render =
-                                kind.should_render(&buffer_text, session.aliases());
-                        }
-                        ctx.notify();
+                if let Some(session) = session {
+                    let buffer_text = editor.as_ref(ctx).buffer_text(ctx);
+                    for (kind, state) in me.states.iter_mut() {
+                        state.should_render = kind.should_render(&buffer_text, session.aliases());
                     }
+                    ctx.notify();
                 }
             }
         });
     }
 
     pub fn snapshot(&self) -> HashMap<ContextChipKind, Option<ChipValue>> {
-        let cur = self
-            .states
+        self.states
             .iter()
             .filter_map(|(kind, state)| {
                 if state.should_render && !matches!(state.availability, ChipAvailability::Hidden) {
@@ -300,8 +298,7 @@ impl CurrentPrompt {
                     None
                 }
             })
-            .collect();
-        cur
+            .collect()
     }
 
     pub fn on_click_snapshot(&self) -> HashMap<ContextChipKind, Vec<String>> {
@@ -331,12 +328,12 @@ impl CurrentPrompt {
 
     fn update_chip_value(&mut self, chip_kind: &ContextChipKind, value: Option<ChipValue>) {
         log::debug!("Updating prompt value of {chip_kind:?} to {value:?}");
-        if let Some(state) = self.states.get_mut(chip_kind) {
-            if state.last_computed_value != value {
-                state.last_computed_value = value;
-                state.update_status = ChipUpdateStatus::Ready;
-                let _ = self.update_tx.try_send(());
-            }
+        if let Some(state) = self.states.get_mut(chip_kind)
+            && state.last_computed_value != value
+        {
+            state.last_computed_value = value;
+            state.update_status = ChipUpdateStatus::Ready;
+            let _ = self.update_tx.try_send(());
         }
     }
 
@@ -357,11 +354,11 @@ impl CurrentPrompt {
         chip_kind: &ContextChipKind,
         availability: ChipAvailability,
     ) {
-        if let Some(state) = self.states.get_mut(chip_kind) {
-            if state.availability != availability {
-                state.availability = availability;
-                let _ = self.update_tx.try_send(());
-            }
+        if let Some(state) = self.states.get_mut(chip_kind)
+            && state.availability != availability
+        {
+            state.availability = availability;
+            let _ = self.update_tx.try_send(());
         }
     }
 
@@ -699,15 +696,13 @@ impl CurrentPrompt {
             // If the GithubPullRequest chip is disabled because `gh` is missing,
             // transition validation state to Suppressed so future default
             // resolution excludes it.
-            if matches!(chip_kind, ContextChipKind::GithubPullRequest) {
-                if let ChipAvailability::Disabled(ChipDisabledReason::RequiresExecutable {
+            if matches!(chip_kind, ContextChipKind::GithubPullRequest)
+                && let ChipAvailability::Disabled(ChipDisabledReason::RequiresExecutable {
                     ref command,
                 }) = availability
-                {
-                    if command == "gh" {
-                        Self::maybe_suppress_github_pr_default(ctx);
-                    }
-                }
+                && command == "gh"
+            {
+                Self::maybe_suppress_github_pr_default(ctx);
             }
             self.update_chip_value(chip_kind, None);
             self.update_on_click_value(chip_kind, None);
@@ -722,17 +717,15 @@ impl CurrentPrompt {
             return;
         }
 
-        if chip.runtime_policy().suppress_on_failure() {
-            if let Some(state) = self.states.get(chip_kind) {
-                if let Some(current_fp) = &fingerprint {
-                    if state.last_failure_fingerprint.as_ref() == Some(current_fp) {
-                        self.update_chip_value(chip_kind, None);
-                        self.update_on_click_value(chip_kind, None);
-                        self.set_chip_update_status(chip_kind, ChipUpdateStatus::Cached);
-                        return;
-                    }
-                }
-            }
+        if chip.runtime_policy().suppress_on_failure()
+            && let Some(state) = self.states.get(chip_kind)
+            && let Some(current_fp) = &fingerprint
+            && state.last_failure_fingerprint.as_ref() == Some(current_fp)
+        {
+            self.update_chip_value(chip_kind, None);
+            self.update_on_click_value(chip_kind, None);
+            self.set_chip_update_status(chip_kind, ChipUpdateStatus::Cached);
+            return;
         }
 
         match generator {
@@ -799,12 +792,11 @@ impl CurrentPrompt {
                                 if let Some(state) = me.states.get_mut(&chip_kind) {
                                     state.last_failure_fingerprint = current_fingerprint;
                                 }
-                            } else if suppress_on_failure {
-                                if let Some(state) = me.states.get_mut(&chip_kind) {
-                                    if state.last_failure_fingerprint == current_fingerprint {
-                                        state.last_failure_fingerprint = None;
-                                    }
-                                }
+                            } else if suppress_on_failure
+                                && let Some(state) = me.states.get_mut(&chip_kind)
+                                && state.last_failure_fingerprint == current_fingerprint
+                            {
+                                state.last_failure_fingerprint = None;
                             }
                             me.update_chip_value(&chip_kind, None);
                             me.set_chip_update_status(&chip_kind, ChipUpdateStatus::TimedOut);
@@ -854,12 +846,11 @@ impl CurrentPrompt {
                             if let Some(state) = me.states.get_mut(&chip_kind) {
                                 state.last_failure_fingerprint = current_fingerprint;
                             }
-                        } else if suppress_on_failure {
-                            if let Some(state) = me.states.get_mut(&chip_kind) {
-                                if state.last_failure_fingerprint == current_fingerprint {
-                                    state.last_failure_fingerprint = None;
-                                }
-                            }
+                        } else if suppress_on_failure
+                            && let Some(state) = me.states.get_mut(&chip_kind)
+                            && state.last_failure_fingerprint == current_fingerprint
+                        {
+                            state.last_failure_fingerprint = None;
                         }
                         me.update_chip_value(&chip_kind, output.map(ChipValue::Text));
                         me.set_chip_update_status(&chip_kind, status);
@@ -1266,33 +1257,30 @@ impl CurrentPrompt {
     }
 
     fn handle_model_event(&mut self, event: &ModelEvent, ctx: &mut ModelContext<Self>) {
-        if let ModelEvent::AfterBlockCompleted(after_block_completed) = event {
-            if let BlockType::User(UserBlockCompleted { command, .. }) =
+        if let ModelEvent::AfterBlockCompleted(after_block_completed) = event
+            && let BlockType::User(UserBlockCompleted { command, .. }) =
                 &after_block_completed.block_type
-            {
-                if let Some(cmd) = command.split_whitespace().next() {
-                    // Resolve aliases so that e.g. `alias g=git` followed by `g push`
-                    // still triggers invalidation for chips watching "git".
-                    let resolved = self
-                        .latest_context
-                        .as_ref()
-                        .and_then(|context| context.active_block_metadata.session_id())
-                        .and_then(|session_id| self.sessions.as_ref(ctx).get(session_id))
-                        .and_then(|session| session.alias_value(cmd).map(String::from));
-                    let effective_cmd = resolved.as_deref().unwrap_or(cmd);
+            && let Some(cmd) = command.split_whitespace().next()
+        {
+            // Resolve aliases so that e.g. `alias g=git` followed by `g push`
+            // still triggers invalidation for chips watching "git".
+            let resolved = self
+                .latest_context
+                .as_ref()
+                .and_then(|context| context.active_block_metadata.session_id())
+                .and_then(|session_id| self.sessions.as_ref(ctx).get(session_id))
+                .and_then(|session| session.alias_value(cmd).map(String::from));
+            let effective_cmd = resolved.as_deref().unwrap_or(cmd);
 
-                    for (chip_kind, state) in &mut self.states {
-                        if let Some(chip) = chip_kind.to_chip() {
-                            if chip
-                                .runtime_policy()
-                                .invalidate_on_commands()
-                                .iter()
-                                .any(|c| c == effective_cmd)
-                            {
-                                state.invalidating_command_count += 1;
-                            }
-                        }
-                    }
+            for (chip_kind, state) in &mut self.states {
+                if let Some(chip) = chip_kind.to_chip()
+                    && chip
+                        .runtime_policy()
+                        .invalidate_on_commands()
+                        .iter()
+                        .any(|c| c == effective_cmd)
+                {
+                    state.invalidating_command_count += 1;
                 }
             }
         }
@@ -1423,62 +1411,56 @@ impl CurrentPrompt {
         ctx: &mut ModelContext<Self>,
     ) {
         // Unsubscribe from the previous model, if any.
-        if let Some(old_weak) = self.git_repo_status.take() {
-            if let Some(old_strong) = old_weak.upgrade(ctx) {
-                ctx.unsubscribe_from_model(&old_strong);
-            }
+        if let Some(old_weak) = self.git_repo_status.take()
+            && let Some(old_strong) = old_weak.upgrade(ctx)
+        {
+            ctx.unsubscribe_from_model(&old_strong);
         }
 
-        if let Some(weak) = handle {
-            if let Some(strong) = weak.upgrade(ctx) {
-                self.git_repo_status = Some(weak);
-                ctx.subscribe_to_model(&strong, |me, event, ctx| match event {
-                    GitRepoStatusEvent::MetadataChanged => {
-                        let metadata = me
-                            .git_repo_status
-                            .as_ref()
-                            .and_then(|w| w.upgrade(ctx))
-                            .and_then(|h| h.as_ref(ctx).metadata().cloned());
+        if let Some(weak) = handle
+            && let Some(strong) = weak.upgrade(ctx)
+        {
+            self.git_repo_status = Some(weak);
+            ctx.subscribe_to_model(&strong, |me, event, ctx| match event {
+                GitRepoStatusEvent::MetadataChanged => {
+                    let metadata = me
+                        .git_repo_status
+                        .as_ref()
+                        .and_then(|w| w.upgrade(ctx))
+                        .and_then(|h| h.as_ref(ctx).metadata().cloned());
 
-                        let Some(metadata) = metadata else {
-                            return;
-                        };
+                    let Some(metadata) = metadata else {
+                        return;
+                    };
 
-                        // Update ShellGitBranch.
-                        let new_branch = ChipValue::Text(metadata.current_branch_name.clone());
-                        let current_branch = me
-                            .latest_chip_value(&ContextChipKind::ShellGitBranch)
-                            .cloned();
-                        if current_branch.as_ref() != Some(&new_branch) {
-                            me.update_chip_value(
-                                &ContextChipKind::ShellGitBranch,
-                                Some(new_branch),
-                            );
-                            // Refresh the branch dropdown so it stays in sync.
-                            let chip_kind = ContextChipKind::ShellGitBranch;
-                            if let Some(chip) = chip_kind.to_chip() {
-                                if let Some(on_click_gen) = chip.on_click_generator().cloned() {
-                                    me.refresh_on_click_values(&chip_kind, on_click_gen, ctx);
-                                }
-                            }
-                        }
-
-                        // Update GitDiffStats with structured data directly.
-                        let new_diff_stats = ChipValue::GitDiffStats(
-                            GitLineChanges::from_diff_stats(&metadata.stats_against_head),
-                        );
-                        let current_diff_stats = me
-                            .latest_chip_value(&ContextChipKind::GitDiffStats)
-                            .cloned();
-                        if current_diff_stats.as_ref() != Some(&new_diff_stats) {
-                            me.update_chip_value(
-                                &ContextChipKind::GitDiffStats,
-                                Some(new_diff_stats),
-                            );
+                    // Update ShellGitBranch.
+                    let new_branch = ChipValue::Text(metadata.current_branch_name.clone());
+                    let current_branch = me
+                        .latest_chip_value(&ContextChipKind::ShellGitBranch)
+                        .cloned();
+                    if current_branch.as_ref() != Some(&new_branch) {
+                        me.update_chip_value(&ContextChipKind::ShellGitBranch, Some(new_branch));
+                        // Refresh the branch dropdown so it stays in sync.
+                        let chip_kind = ContextChipKind::ShellGitBranch;
+                        if let Some(chip) = chip_kind.to_chip()
+                            && let Some(on_click_gen) = chip.on_click_generator().cloned()
+                        {
+                            me.refresh_on_click_values(&chip_kind, on_click_gen, ctx);
                         }
                     }
-                });
-            }
+
+                    // Update GitDiffStats with structured data directly.
+                    let new_diff_stats = ChipValue::GitDiffStats(GitLineChanges::from_diff_stats(
+                        &metadata.stats_against_head,
+                    ));
+                    let current_diff_stats = me
+                        .latest_chip_value(&ContextChipKind::GitDiffStats)
+                        .cloned();
+                    if current_diff_stats.as_ref() != Some(&new_diff_stats) {
+                        me.update_chip_value(&ContextChipKind::GitDiffStats, Some(new_diff_stats));
+                    }
+                }
+            });
         }
     }
 

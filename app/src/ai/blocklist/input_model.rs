@@ -672,16 +672,15 @@ impl BlocklistAIInputModel {
                     // If we have history entries (i.e., a live session), check for
                     // close matches to short-circuit as shell input.
                     // TODO(vorporeal): decide if we still want to do this with NldImprovements.
-                    if let Some(history_entries) = history_entries {
-                        if has_any_close_matches(
+                    if let Some(history_entries) = history_entries
+                        && has_any_close_matches(
                             &buffer_cloned,
                             history_entries.iter().map(AsRef::as_ref),
                             HISTORY_ENTRY_MATCH_CUTOFF,
                         )
                         .await
-                        {
-                            return InputType::Shell;
-                        }
+                    {
+                        return InputType::Shell;
                     }
 
                     // Yield so that an attempt to abort the classification is handled.  We do this periodically

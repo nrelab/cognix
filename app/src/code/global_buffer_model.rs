@@ -21,7 +21,7 @@ use vec1::vec1;
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {
         use lsp::LspManagerModelEvent;
-        use cognix_files::{FileModelEvent, FileModel};
+        use cognix_files::{FileModelEvent, FileModel, SaveFuture};
         use cognix_editor::content::text::IndentBehavior;
         use cognix_editor::content::text::IndentUnit;
         use cognix_editor::content::buffer::EditOrigin;
@@ -438,10 +438,10 @@ impl GlobalBufferModel {
 
                             // Abort any pending diff parse since the buffer has
                             // user edits that we must not overwrite.
-                            if let Some(state) = self.buffers.get_mut(id) {
-                                if let Some(pending) = state.pending_diff_parse.take() {
-                                    pending.abort_handle.abort();
-                                }
+                            if let Some(state) = self.buffers.get_mut(id)
+                                && let Some(pending) = state.pending_diff_parse.take()
+                            {
+                                pending.abort_handle.abort();
                             }
 
                             if internal_base_version != Some(*base_version) {
@@ -486,7 +486,7 @@ impl GlobalBufferModel {
         content: String,
         version: ContentVersion,
         ctx: &mut ModelContext<Self>,
-    ) -> Result<(), FileSaveError> {
+    ) -> Result<SaveFuture, FileSaveError> {
         FileModel::handle(ctx).update(ctx, |file_model, ctx| {
             file_model.save(file_id, content, version, ctx)
         })
@@ -501,7 +501,7 @@ impl GlobalBufferModel {
         content: String,
         version: ContentVersion,
         ctx: &mut ModelContext<Self>,
-    ) -> Result<(), FileSaveError> {
+    ) -> Result<SaveFuture, FileSaveError> {
         FileModel::handle(ctx).update(ctx, |file_model, ctx| {
             file_model.rename_and_save(file_id, new_path, content, version, ctx)
         })
@@ -514,7 +514,7 @@ impl GlobalBufferModel {
         file_id: FileId,
         version: ContentVersion,
         ctx: &mut ModelContext<Self>,
-    ) -> Result<(), FileSaveError> {
+    ) -> Result<SaveFuture, FileSaveError> {
         FileModel::handle(ctx).update(ctx, |file_model, ctx| {
             file_model.delete(file_id, version, ctx)
         })
@@ -707,10 +707,10 @@ impl GlobalBufferModel {
                     .and_then(|id| me.buffers.get(&id))
                     .and_then(|state| state.latest_buffer_version);
 
-                if let Some(id) = fid {
-                    if let Some(state) = me.buffers.get_mut(&id) {
-                        state.latest_buffer_version = Some(buffer_version.as_usize());
-                    }
+                if let Some(id) = fid
+                    && let Some(state) = me.buffers.get_mut(&id)
+                {
+                    state.latest_buffer_version = Some(buffer_version.as_usize());
                 }
 
                 if matches!(origin, EditOrigin::SystemEdit) && version_matches_initial {
@@ -752,17 +752,17 @@ impl GlobalBufferModel {
     pub fn open(&mut self, path: PathBuf, ctx: &mut ModelContext<Self>) -> BufferState {
         if let Some(id) = self.path_to_id.get_by_left(&path).cloned() {
             debug_assert!(self.buffers.contains_key(&id));
-            if let Some(state) = self.buffers.get(&id) {
-                if let Some(handle) = state.buffer.upgrade(ctx) {
-                    // Only emit buffer loaded if the base content version is set.
-                    if state.base_content_version.is_some() {
-                        ctx.emit(GlobalBufferModelEvent::BufferLoaded {
-                            file_id: id,
-                            content_version: handle.as_ref(ctx).version(),
-                        });
-                    }
-                    return BufferState::new(id, handle.clone());
+            if let Some(state) = self.buffers.get(&id)
+                && let Some(handle) = state.buffer.upgrade(ctx)
+            {
+                // Only emit buffer loaded if the base content version is set.
+                if state.base_content_version.is_some() {
+                    ctx.emit(GlobalBufferModelEvent::BufferLoaded {
+                        file_id: id,
+                        content_version: handle.as_ref(ctx).version(),
+                    });
                 }
+                return BufferState::new(id, handle.clone());
             }
         }
 
@@ -843,10 +843,10 @@ impl GlobalBufferModel {
 
                 // Always update the latest buffer version when we receive a ContentUpdated event,
                 // even if we early return. This ensures we track versioning correctly.
-                if let Some(id) = file_id {
-                    if let Some(state) = me.buffers.get_mut(&id) {
-                        state.latest_buffer_version = Some(buffer_version.as_usize());
-                    }
+                if let Some(id) = file_id
+                    && let Some(state) = me.buffers.get_mut(&id)
+                {
+                    state.latest_buffer_version = Some(buffer_version.as_usize());
                 }
 
                 // If this is a system edit AND the current buffer version matches the initial version
@@ -893,12 +893,12 @@ impl GlobalBufferModel {
     }
 
     fn log_lsp_sync_debug(&self, path: &Path, message: String, ctx: &mut ModelContext<Self>) {
-        if cfg!(debug_assertions) {
-            if let Some(server) = self.lsp_server_for_path(path, ctx) {
-                server
-                    .as_ref(ctx)
-                    .log_to_server_log(LspServerLogLevel::Info, message);
-            }
+        if cfg!(debug_assertions)
+            && let Some(server) = self.lsp_server_for_path(path, ctx)
+        {
+            server
+                .as_ref(ctx)
+                .log_to_server_log(LspServerLogLevel::Info, message);
         }
     }
 

@@ -230,17 +230,16 @@ impl AIDocumentView {
                     }
 
                     // Auto-set pending document ID when document becomes dirty
-                    if status.is_dirty() {
-                        if let Some(terminal_view) = &me.original_terminal_view {
-                            terminal_view.update(ctx, |terminal_view, ctx| {
-                                terminal_view.ai_context_model().update(
-                                    ctx,
-                                    |context_model, ctx| {
-                                        context_model.set_pending_document(Some(document_id), ctx);
-                                    },
-                                );
-                            });
-                        }
+                    if status.is_dirty()
+                        && let Some(terminal_view) = &me.original_terminal_view
+                    {
+                        terminal_view.update(ctx, |terminal_view, ctx| {
+                            terminal_view
+                                .ai_context_model()
+                                .update(ctx, |context_model, ctx| {
+                                    context_model.set_pending_document(Some(document_id), ctx);
+                                });
+                        });
                     }
 
                     me.update_header_buttons(ctx);
@@ -262,10 +261,10 @@ impl AIDocumentView {
                         terminal_view_id, ..
                     } => {
                         // Check if this is our terminal view
-                        if let Some(tv) = &me.original_terminal_view {
-                            if tv.id() == *terminal_view_id {
-                                me.update_header_buttons(ctx);
-                            }
+                        if let Some(tv) = &me.original_terminal_view
+                            && tv.id() == *terminal_view_id
+                        {
+                            me.update_header_buttons(ctx);
                         }
                     }
                     BlocklistAIHistoryEvent::RestoredConversations {
@@ -479,14 +478,13 @@ impl AIDocumentView {
 
         // Search for the terminal view by ID
         let window_id = ctx.window_id();
-        if let Some(terminal_views) = ctx.views_of_type::<TerminalView>(window_id) {
-            if let Some(terminal_view) = terminal_views
+        if let Some(terminal_views) = ctx.views_of_type::<TerminalView>(window_id)
+            && let Some(terminal_view) = terminal_views
                 .into_iter()
                 .find(|tv| tv.id() == terminal_view_id)
-            {
-                self.original_terminal_view = Some(terminal_view);
-                ctx.notify();
-            }
+        {
+            self.original_terminal_view = Some(terminal_view);
+            ctx.notify();
         }
     }
 
@@ -980,10 +978,10 @@ impl AIDocumentView {
 
         ctx.open_save_file_picker(
             move |path_opt: Option<String>, _me: &mut Self, _ctx: &mut ViewContext<Self>| {
-                if let Some(path) = path_opt {
-                    if let Err(e) = std::fs::write(&path, &markdown) {
-                        log::error!("Failed to export AI document: {e}");
-                    }
+                if let Some(path) = path_opt
+                    && let Err(e) = std::fs::write(&path, &markdown)
+                {
+                    log::error!("Failed to export AI document: {e}");
                 }
             },
             config,
@@ -1163,12 +1161,11 @@ impl TypedActionView for AIDocumentView {
             AIDocumentAction::ShowInCognixDrive => {
                 if let Some(document) =
                     AIDocumentModel::as_ref(ctx).get_current_document(&self.document_id)
+                    && let Some(sync_id) = document.sync_id
                 {
-                    if let Some(sync_id) = document.sync_id {
-                        ctx.emit(AIDocumentEvent::ViewInCognixDrive(
-                            CognixDriveItemId::Object(CloudObjectTypeAndId::Notebook(sync_id)),
-                        ));
-                    }
+                    ctx.emit(AIDocumentEvent::ViewInCognixDrive(
+                        CognixDriveItemId::Object(CloudObjectTypeAndId::Notebook(sync_id)),
+                    ));
                 }
             }
             AIDocumentAction::AttachToActiveSession => {

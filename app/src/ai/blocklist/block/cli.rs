@@ -1111,30 +1111,33 @@ impl View for CLISubagentView {
                             .as_ref(app)
                             .get_action_status(&action.id)
                             .is_some_and(|status| status.is_cancelled());
-                        if blocked_action.is_none() && !is_cancelled && !should_hide_responses {
-                            if let Some(rendered_action) = render_action(action.action.clone(), app)
-                            {
-                                result.add_child(
-                                    render_scrollable_container(
-                                        ScrollableContainerProps {
-                                            scroll_state: self
-                                                .state_handles
-                                                .action_scroll_state
-                                                .clone(),
-                                            child: rendered_action,
-                                            background_color: internal_colors::neutral_2(
-                                                appearance.theme(),
-                                            ),
-                                            border: Some(Border::all(1.).with_border_fill(
+                        if blocked_action.is_none()
+                            && !is_cancelled
+                            && !should_hide_responses
+                            && let Some(rendered_action) = render_action(action.action.clone(), app)
+                        {
+                            result.add_child(
+                                render_scrollable_container(
+                                    ScrollableContainerProps {
+                                        scroll_state: self
+                                            .state_handles
+                                            .action_scroll_state
+                                            .clone(),
+                                        child: rendered_action,
+                                        background_color: internal_colors::neutral_2(
+                                            appearance.theme(),
+                                        ),
+                                        border: Some(
+                                            Border::all(1.).with_border_fill(
                                                 internal_colors::neutral_3(theme),
-                                            )),
-                                        },
-                                        app,
-                                    )
-                                    .with_margin_bottom(8.)
-                                    .finish(),
-                                );
-                            }
+                                            ),
+                                        ),
+                                    },
+                                    app,
+                                )
+                                .with_margin_bottom(8.)
+                                .finish(),
+                            );
                         }
                     }
                     AIAgentOutputMessageType::WebSearch(WebSearchStatus::Searching { query })
@@ -2101,19 +2104,19 @@ fn render_blocked_action(props: BlockedActionProps<'_>, app: &AppContext) -> Box
             .finish(),
     );
 
-    if props.is_allow_menu_open {
-        if let Some(allow_menu) = props.allow_menu {
-            stack.add_positioned_child(
-                ChildView::new(allow_menu).finish(),
-                OffsetPositioning::offset_from_save_position_element(
-                    ALLOW_ACTION_POSITION_ID.to_string(),
-                    vec2f(0., 8.),
-                    PositionedElementOffsetBounds::WindowByPosition,
-                    PositionedElementAnchor::BottomRight,
-                    ChildAnchor::TopRight,
-                ),
-            );
-        }
+    if props.is_allow_menu_open
+        && let Some(allow_menu) = props.allow_menu
+    {
+        stack.add_positioned_child(
+            ChildView::new(allow_menu).finish(),
+            OffsetPositioning::offset_from_save_position_element(
+                ALLOW_ACTION_POSITION_ID.to_string(),
+                vec2f(0., 8.),
+                PositionedElementOffsetBounds::WindowByPosition,
+                PositionedElementAnchor::BottomRight,
+                ChildAnchor::TopRight,
+            ),
+        );
     }
 
     Expanded::new(

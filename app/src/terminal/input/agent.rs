@@ -99,14 +99,13 @@ impl Input {
 
         if FeatureFlag::ImageAsContext.is_enabled()
             && matches!(ai_input_model.input_type(), InputType::AI)
+            && let Some(images) = self.render_attachment_chips(appearance)
         {
-            if let Some(images) = self.render_attachment_chips(appearance) {
-                column.add_child(
-                    Container::new(images)
-                        .with_margin_top(spacing::UDI_CHIP_MARGIN)
-                        .finish(),
-                );
-            }
+            column.add_child(
+                Container::new(images)
+                    .with_margin_top(spacing::UDI_CHIP_MARGIN)
+                    .finish(),
+            );
         }
 
         let show_harness_row = FeatureFlag::CloudMode.is_enabled()
@@ -155,15 +154,14 @@ impl Input {
         ));
 
         if let Some(selected_workflow_state) = self.workflows_state.selected_workflow_state.as_ref()
+            && selected_workflow_state.should_show_more_info_view
         {
-            if selected_workflow_state.should_show_more_info_view {
-                add_workflow_info_overlay(
-                    &mut stack,
-                    selected_workflow_state,
-                    self.size_info(app).pane_height_px().as_f32(),
-                    menu_positioning,
-                );
-            }
+            add_workflow_info_overlay(
+                &mut stack,
+                selected_workflow_state,
+                self.size_info(app).pane_height_px().as_f32(),
+                menu_positioning,
+            );
         }
 
         if self.is_voltron_open && self.is_pane_focused(app) {
@@ -382,15 +380,14 @@ impl Input {
         }
 
         if let Some(selected_workflow_state) = self.workflows_state.selected_workflow_state.as_ref()
+            && selected_workflow_state.should_show_more_info_view
         {
-            if selected_workflow_state.should_show_more_info_view {
-                add_workflow_info_overlay(
-                    &mut stack,
-                    selected_workflow_state,
-                    self.size_info(app).pane_height_px().as_f32(),
-                    menu_positioning,
-                );
-            }
+            add_workflow_info_overlay(
+                &mut stack,
+                selected_workflow_state,
+                self.size_info(app).pane_height_px().as_f32(),
+                menu_positioning,
+            );
         }
         if self.is_voltron_open && self.is_pane_focused(app) {
             add_voltron_overlay(&mut stack, &self.voltron_view, menu_positioning);
@@ -505,16 +502,14 @@ impl Input {
         let ai_input_model = self.ai_input_model.as_ref(app);
         let show_chips = FeatureFlag::ImageAsContext.is_enabled()
             && matches!(ai_input_model.input_type(), InputType::AI);
-        if show_chips {
-            if let Some(chips) = self.render_attachment_chips(appearance) {
-                editor_column.add_child(
-                    Container::new(chips)
-                        .with_padding_top(CLOUD_MODE_V2_CHIPS_ROW_TOP_PADDING)
-                        .with_padding_left(CLOUD_MODE_V2_INPUT_HORIZONTAL_PADDING)
-                        .with_padding_right(CLOUD_MODE_V2_INPUT_HORIZONTAL_PADDING)
-                        .finish(),
-                );
-            }
+        if show_chips && let Some(chips) = self.render_attachment_chips(appearance) {
+            editor_column.add_child(
+                Container::new(chips)
+                    .with_padding_top(CLOUD_MODE_V2_CHIPS_ROW_TOP_PADDING)
+                    .with_padding_left(CLOUD_MODE_V2_INPUT_HORIZONTAL_PADDING)
+                    .with_padding_right(CLOUD_MODE_V2_INPUT_HORIZONTAL_PADDING)
+                    .finish(),
+            );
         }
 
         editor_column.add_child(

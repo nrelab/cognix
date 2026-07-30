@@ -347,10 +347,10 @@ pub fn get_app_state(app: &AppContext) -> AppState {
 
     for (index, window_id) in app.window_ids().enumerate() {
         // Determine index of active window
-        if let Some(active_window_id) = active_window_id {
-            if active_window_id == window_id {
-                active_window_index = Some(index);
-            }
+        if let Some(active_window_id) = active_window_id
+            && active_window_id == window_id
+        {
+            active_window_index = Some(index);
         }
 
         if let Some(first_workspace) = app

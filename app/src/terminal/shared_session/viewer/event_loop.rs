@@ -159,14 +159,14 @@ impl EventLoop {
                 } => {
                     // When a non-agent command starts, clear the loading state and input buffer.
                     // We don't clear for agent commands because the viewer may be typing a follow-up.
-                    if ai_metadata.is_none() {
-                        if let Some(view) = self.terminal_view.upgrade(ctx) {
-                            view.update(ctx, |view, ctx| {
-                                view.input().update(ctx, |input, ctx| {
-                                    input.unfreeze_and_clear_agent_input(ctx);
-                                });
+                    if ai_metadata.is_none()
+                        && let Some(view) = self.terminal_view.upgrade(ctx)
+                    {
+                        view.update(ctx, |view, ctx| {
+                            view.input().update(ctx, |input, ctx| {
+                                input.unfreeze_and_clear_agent_input(ctx);
                             });
-                        }
+                        });
                     }
 
                     // If we have AI metadata, map the tool_call_id back to the owning conversation
@@ -222,21 +222,19 @@ impl EventLoop {
                     // Notify the action model that the action is now executing on the sharer's side
                     // This allows the viewer's UI to show the command as running rather than queued
                     // (which is essential for long running commands to be expandable in the UI).
-                    if let Some(ai_metadata) = reconstructed_ai_metadata {
-                        if let Some(view) = self.terminal_view.upgrade(ctx) {
-                            if let Some(action_id) = ai_metadata.requested_command_action_id() {
-                                view.update(ctx, |view, ctx| {
-                                    view.ai_controller().update(ctx, |controller, ctx| {
-                                        controller
-                                            .mark_action_as_remotely_executing_in_shared_session(
-                                                action_id,
-                                                *ai_metadata.conversation_id(),
-                                                ctx,
-                                            );
-                                    });
-                                });
-                            }
-                        }
+                    if let Some(ai_metadata) = reconstructed_ai_metadata
+                        && let Some(view) = self.terminal_view.upgrade(ctx)
+                        && let Some(action_id) = ai_metadata.requested_command_action_id()
+                    {
+                        view.update(ctx, |view, ctx| {
+                            view.ai_controller().update(ctx, |controller, ctx| {
+                                controller.mark_action_as_remotely_executing_in_shared_session(
+                                    action_id,
+                                    *ai_metadata.conversation_id(),
+                                    ctx,
+                                );
+                            });
+                        });
                     }
                 }
                 OrderedTerminalEventType::Resize { window_size } => {
@@ -300,20 +298,20 @@ impl EventLoop {
                 OrderedTerminalEventType::CloudModeSetupPhaseEnded => (),
             }
 
-            if Some(self.next_event_no) == self.catching_up_to_event_no {
-                if let Some(view) = self.terminal_view.upgrade(ctx) {
-                    // TODO (suraj): reconsider how we query the role here.
-                    if let Some(presence_manager) =
-                        view.read(ctx, |view, _| view.shared_session_presence_manager())
-                    {
-                        // Role is set to the presence manager's role to stay as up-to-date as possible.
-                        // This avoids a race condition if a viewer gets a new role before catching up,
-                        // by ensuring we're not overwritting the new role.
-                        if let Some(role) = presence_manager.as_ref(ctx).role() {
-                            self.terminal_model.lock().set_shared_session_status(
-                                SharedSessionStatus::ActiveViewer { role },
-                            );
-                        }
+            if Some(self.next_event_no) == self.catching_up_to_event_no
+                && let Some(view) = self.terminal_view.upgrade(ctx)
+            {
+                // TODO (suraj): reconsider how we query the role here.
+                if let Some(presence_manager) =
+                    view.read(ctx, |view, _| view.shared_session_presence_manager())
+                {
+                    // Role is set to the presence manager's role to stay as up-to-date as possible.
+                    // This avoids a race condition if a viewer gets a new role before catching up,
+                    // by ensuring we're not overwritting the new role.
+                    if let Some(role) = presence_manager.as_ref(ctx).role() {
+                        self.terminal_model
+                            .lock()
+                            .set_shared_session_status(SharedSessionStatus::ActiveViewer { role });
                     }
                 }
             }

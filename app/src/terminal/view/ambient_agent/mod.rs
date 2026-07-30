@@ -65,13 +65,12 @@ pub fn create_cloud_mode_view(
     let view_model = terminal_view.as_ref(ctx).ambient_agent_view_model().clone();
     terminal_manager.update(ctx, |_, ctx| {
         ctx.subscribe_to_model(&view_model, move |manager, event, ctx| {
-            if let AmbientAgentViewModelEvent::SessionReady { session_id } = event {
-                if let Some(manager) = manager
+            if let AmbientAgentViewModelEvent::SessionReady { session_id } = event
+                && let Some(manager) = manager
                     .as_any_mut()
                     .downcast_mut::<shared_session::viewer::TerminalManager>()
-                {
-                    manager.connect_to_session(*session_id, ctx);
-                }
+            {
+                manager.connect_to_session(*session_id, ctx);
             };
         });
     });

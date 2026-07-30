@@ -426,11 +426,9 @@ impl RequestedCommandView {
                         conversation_id: event_conversation_id,
                         ..
                     } = event
-                    {
-                        if *event_conversation_id == conversation_id {
+                        && *event_conversation_id == conversation_id {
                             ctx.notify();
                         }
-                    }
                 },
             );
         }
@@ -883,10 +881,10 @@ impl RequestedCommandView {
         if !is_view_only {
             return;
         }
-        if let Some(command) = action_result.result.command_str() {
-            if !command.is_empty() {
-                self.command_text = command.to_string();
-            }
+        if let Some(command) = action_result.result.command_str()
+            && !command.is_empty()
+        {
+            self.command_text = command.to_string();
         }
     }
 
@@ -952,10 +950,10 @@ impl RequestedCommandView {
     /// Returns the currently selected text.
     pub fn selected_text(&self, ctx: &AppContext) -> Option<String> {
         // Check MCP content selection first, then fall back to editor selection.
-        if let Ok(mcp_selection) = self.mcp_content_selected_text.read() {
-            if mcp_selection.is_some() {
-                return mcp_selection.clone();
-            }
+        if let Ok(mcp_selection) = self.mcp_content_selected_text.read()
+            && mcp_selection.is_some()
+        {
+            return mcp_selection.clone();
         }
         self.editor
             .as_ref()

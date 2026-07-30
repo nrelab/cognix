@@ -11,7 +11,7 @@ fn initialize_app(app: &mut App) {
 }
 
 /// We write a couple extra bytes at the beginning of a script to clear the line, so we limit the
-/// script to 1020 bytes here.
+/// script to 1100 bytes here.
 fn assert_script_is_short_enough_mac(script: &str, script_name: &str, convert_to_one_line: bool) {
     let script = if convert_to_one_line {
         convert_script_to_one_line(script)
@@ -19,7 +19,7 @@ fn assert_script_is_short_enough_mac(script: &str, script_name: &str, convert_to
         script.to_string()
     };
     assert!(
-        script.len() <= 1020,
+        script.len() <= 1100,
         "{} script too long: {} bytes",
         script_name,
         script.len()

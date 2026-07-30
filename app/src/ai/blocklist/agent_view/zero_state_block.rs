@@ -105,15 +105,14 @@ impl AgentViewZeroStateBlock {
                 if let BlocklistAIHistoryEvent::AppendedExchange {
                     conversation_id, ..
                 } = event
+                    && *conversation_id == me.conversation_id
                 {
-                    if *conversation_id == me.conversation_id {
-                        me.should_hide = true;
-                        ctx.unsubscribe_to_model(&model_events_clone);
-                        ctx.unsubscribe_to_model(&history_model);
-                        ctx.unsubscribe_to_model(&cloud_agent_view_model_clone);
-                        ctx.notify();
-                        return;
-                    }
+                    me.should_hide = true;
+                    ctx.unsubscribe_to_model(&model_events_clone);
+                    ctx.unsubscribe_to_model(&history_model);
+                    ctx.unsubscribe_to_model(&cloud_agent_view_model_clone);
+                    ctx.notify();
+                    return;
                 }
 
                 match event {
@@ -405,19 +404,19 @@ impl View for AgentViewZeroStateBlock {
             .with_main_axis_size(MainAxisSize::Min)
             .with_children(render_title_and_description(header_props, app));
 
-        if !self.origin.is_cloud_agent() {
-            if let Some(oz_updates_section) = render_oz_updates(
+        if !self.origin.is_cloud_agent()
+            && let Some(oz_updates_section) = render_oz_updates(
                 OzUpdatesProps {
                     is_expanded: self.is_oz_updates_expanded,
                     state_handles: &self.state_handles,
                 },
                 app,
-            ) {
-                content.add_children([Container::new(oz_updates_section)
-                    .with_margin_top(8.)
-                    .with_margin_bottom(16.)
-                    .finish()]);
-            }
+            )
+        {
+            content.add_children([Container::new(oz_updates_section)
+                .with_margin_top(8.)
+                .with_margin_bottom(16.)
+                .finish()]);
         }
 
         let active_session = self.active_session(app);

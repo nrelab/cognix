@@ -453,11 +453,10 @@ impl BlocklistAIContextModel {
             if FeatureFlag::AgentViewBlockContext.is_enabled() {
                 for block_id in &self.auto_attached_agent_view_user_block_ids {
                     // Skip if already in pending_context_block_ids to avoid duplicates
-                    if !self.pending_context_block_ids.contains(block_id) {
-                        if let Some(block_context) = self.transform_block_to_context(block_id, true)
-                        {
-                            context.push(block_context);
-                        }
+                    if !self.pending_context_block_ids.contains(block_id)
+                        && let Some(block_context) = self.transform_block_to_context(block_id, true)
+                    {
+                        context.push(block_context);
                     }
                 }
             }
@@ -681,12 +680,12 @@ impl BlocklistAIContextModel {
         ctx: &mut ModelContext<Self>,
     ) {
         self.set_pending_query_state(PendingQueryState::Existing { conversation_id }, ctx);
-        if FeatureFlag::AgentView.is_enabled() {
-            if let Err(e) = self.agent_view_controller.update(ctx, |controller, ctx| {
+        if FeatureFlag::AgentView.is_enabled()
+            && let Err(e) = self.agent_view_controller.update(ctx, |controller, ctx| {
                 controller.try_enter_agent_view(Some(conversation_id), origin, ctx)
-            }) {
-                log::error!("Failed to enter agent view for existing conversation: {e}");
-            }
+            })
+        {
+            log::error!("Failed to enter agent view for existing conversation: {e}");
         }
     }
 
@@ -699,12 +698,12 @@ impl BlocklistAIContextModel {
     ) {
         self.set_pending_query_state(PendingQueryState::default(), ctx);
 
-        if FeatureFlag::AgentView.is_enabled() {
-            if let Err(e) = self.agent_view_controller.update(ctx, |controller, ctx| {
+        if FeatureFlag::AgentView.is_enabled()
+            && let Err(e) = self.agent_view_controller.update(ctx, |controller, ctx| {
                 controller.try_enter_agent_view(None, origin, ctx)
-            }) {
-                log::error!("Failed to enter agent view for new conversation: {e}");
-            }
+            })
+        {
+            log::error!("Failed to enter agent view for new conversation: {e}");
         }
     }
 

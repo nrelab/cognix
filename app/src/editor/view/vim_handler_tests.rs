@@ -2097,7 +2097,7 @@ fn test_vim_delete_word_dge() {
 
         editor.update(&mut app, |view, view_ctx| {
             view.select_ranges(
-                vec![DisplayPoint::new(0, 20)..DisplayPoint::new(0, 20)],
+                vec![DisplayPoint::new(0, 22)..DisplayPoint::new(0, 22)],
                 view_ctx,
             )
             .unwrap();
@@ -2108,7 +2108,7 @@ fn test_vim_delete_word_dge() {
             assert_eq!(view.buffer_text(app_ctx), "echo hello-hi cognixev");
             assert_eq!(
                 view.selected_ranges(app_ctx),
-                vec![DisplayPoint::new(0, 18)..DisplayPoint::new(0, 18)]
+                vec![DisplayPoint::new(0, 20)..DisplayPoint::new(0, 20)]
             );
         });
 
@@ -3088,7 +3088,7 @@ fn test_vim_change_word_cge() {
 
         editor.update(&mut app, |view, view_ctx| {
             view.select_ranges(
-                vec![DisplayPoint::new(0, 20)..DisplayPoint::new(0, 20)],
+                vec![DisplayPoint::new(0, 22)..DisplayPoint::new(0, 22)],
                 view_ctx,
             )
             .unwrap();
@@ -3099,7 +3099,7 @@ fn test_vim_change_word_cge() {
             assert_eq!(view.buffer_text(app_ctx), "echo hello-hi cognixev");
             assert_eq!(
                 view.selected_ranges(app_ctx),
-                vec![DisplayPoint::new(0, 18)..DisplayPoint::new(0, 18)]
+                vec![DisplayPoint::new(0, 20)..DisplayPoint::new(0, 20)]
             );
             assert_eq!(view.vim_mode(app_ctx), Some(VimMode::Insert));
         });
@@ -3110,7 +3110,7 @@ fn test_vim_change_word_cge() {
         });
 
         editor.read(&app, |view, app_ctx| {
-            assert_eq!(view.buffer_text(app_ctx), "echo hello-hpev");
+            assert_eq!(view.buffer_text(app_ctx), "echo hello-hxev");
             assert_eq!(
                 view.selected_ranges(app_ctx),
                 vec![DisplayPoint::new(0, 12)..DisplayPoint::new(0, 12)]
@@ -3124,7 +3124,7 @@ fn test_vim_change_word_cge() {
         });
 
         editor.read(&app, |view, app_ctx| {
-            assert_eq!(view.buffer_text(app_ctx), "echhpev");
+            assert_eq!(view.buffer_text(app_ctx), "echhxev");
             assert_eq!(
                 view.selected_ranges(app_ctx),
                 vec![DisplayPoint::new(0, 3)..DisplayPoint::new(0, 3)]

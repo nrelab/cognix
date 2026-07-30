@@ -1526,17 +1526,17 @@ impl BlockList {
             if let RemovableBlocklistItem::RichContent(view_id) = item {
                 let mut cursor = self.block_heights.cursor::<TotalIndex, ()>();
                 cursor.seek(index, SeekBias::Right);
-                if let Some(BlockHeightItem::RichContent(rich_content)) = cursor.item() {
-                    if rich_content.content_type.is_some_and(|content_type| {
+                if let Some(BlockHeightItem::RichContent(rich_content)) = cursor.item()
+                    && rich_content.content_type.is_some_and(|content_type| {
                         matches!(
                             content_type,
                             RichContentType::AIBlock
                                 | RichContentType::EnterAgentView
                                 | RichContentType::InlineAgentViewHeader
                         )
-                    }) {
-                        self.dirty_rich_content_items.insert(*view_id);
-                    }
+                    })
+                {
+                    self.dirty_rich_content_items.insert(*view_id);
                 }
             }
         }
@@ -1566,10 +1566,9 @@ impl BlockList {
                     origin_conversation_id,
                     ..
                 } = block.agent_view_visibility()
+                    && *origin_conversation_id == conversation_id
                 {
-                    if *origin_conversation_id == conversation_id {
-                        continue;
-                    }
+                    continue;
                 }
                 block.add_pending_conversation_id(conversation_id);
                 modified_blocks.push((block_id.clone(), block.agent_view_visibility().clone()));
@@ -1590,10 +1589,9 @@ impl BlockList {
                 origin_conversation_id,
                 ..
             } = block.agent_view_visibility()
+                && *origin_conversation_id == conversation_id
             {
-                if *origin_conversation_id == conversation_id {
-                    continue;
-                }
+                continue;
             }
             block.add_attached_conversation_id(conversation_id);
         }
@@ -1611,10 +1609,10 @@ impl BlockList {
     ) -> Vec<(BlockId, AgentViewVisibility)> {
         let mut modified_blocks = Vec::new();
         for block_id in block_ids {
-            if let Some(block) = self.mut_block_from_id(block_id) {
-                if block.remove_pending_conversation_id(conversation_id) {
-                    modified_blocks.push((block_id.clone(), block.agent_view_visibility().clone()));
-                }
+            if let Some(block) = self.mut_block_from_id(block_id)
+                && block.remove_pending_conversation_id(conversation_id)
+            {
+                modified_blocks.push((block_id.clone(), block.agent_view_visibility().clone()));
             }
         }
         modified_blocks
@@ -2384,7 +2382,7 @@ impl BlockList {
     pub fn possible_file_paths_at_point(
         &self,
         point: WithinBlock<Point>,
-    ) -> impl Iterator<Item = WithinBlock<PossiblePath>> {
+    ) -> impl Iterator<Item = WithinBlock<PossiblePath>> + use<> {
         let block_grid = if point.is_in_command_content() {
             self.blocks[point.block_index.0].prompt_and_command_grid()
         } else {
@@ -2484,18 +2482,18 @@ impl BlockList {
         if let Some(is_local) = restored_block_was_local {
             block.set_restored_block_was_local(is_local);
         }
-        if !self.blocks.is_empty() && self.active_block().is_for_in_band_command {
-            if let Some(CachedPromptData {
+        if !self.blocks.is_empty()
+            && self.active_block().is_for_in_band_command
+            && let Some(CachedPromptData {
                 prompt_grid,
                 rprompt_grid,
                 ..
             }) = &self.cached_prompt_data
-            {
-                let prompt_grid = prompt_grid.clone();
-                let rprompt_grid = rprompt_grid.clone();
-                log::debug!("Initializing new block using cached prompt grids");
-                block.set_prompt_grids_from_cached_data(prompt_grid, rprompt_grid);
-            }
+        {
+            let prompt_grid = prompt_grid.clone();
+            let rprompt_grid = rprompt_grid.clone();
+            log::debug!("Initializing new block using cached prompt grids");
+            block.set_prompt_grids_from_cached_data(prompt_grid, rprompt_grid);
         }
 
         if self.is_executing_oz_environment_startup_commands {
@@ -2927,11 +2925,11 @@ impl BlockList {
         // Set the completed_ts to the saved completed_ts _after_ `finish`ing the block (which would have set its own completed_ts).
         self.active_block_mut().override_completed_ts(completed_ts);
 
-        if let Some(prompt_snapshot) = &block.prompt_snapshot {
-            if let Ok(prompt_snapshot) = serde_json::from_str(prompt_snapshot) {
-                log::debug!("Restored prompt: {prompt_snapshot:?}");
-                self.active_block_mut().set_prompt_snapshot(prompt_snapshot);
-            }
+        if let Some(prompt_snapshot) = &block.prompt_snapshot
+            && let Ok(prompt_snapshot) = serde_json::from_str(prompt_snapshot)
+        {
+            log::debug!("Restored prompt: {prompt_snapshot:?}");
+            self.active_block_mut().set_prompt_snapshot(prompt_snapshot);
         }
     }
 

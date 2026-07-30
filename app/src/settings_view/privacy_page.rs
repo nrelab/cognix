@@ -539,26 +539,26 @@ impl TypedActionView for PrivacyPageView {
                             .filter(|r| !current_patterns.contains(&r.pattern))
                             .collect();
 
-                    if let Some(regex) = recommended_regexes.get(*idx) {
-                        if let Ok(pattern) = Regex::new(regex.pattern) {
-                            let mut new_user_secret_regex_list =
-                                privacy_settings.user_secret_regex_list.to_vec();
-                            new_user_secret_regex_list.push(CustomSecretRegex {
-                                pattern,
-                                name: Some(regex.name.to_string()),
-                            });
+                    if let Some(regex) = recommended_regexes.get(*idx)
+                        && let Ok(pattern) = Regex::new(regex.pattern)
+                    {
+                        let mut new_user_secret_regex_list =
+                            privacy_settings.user_secret_regex_list.to_vec();
+                        new_user_secret_regex_list.push(CustomSecretRegex {
+                            pattern,
+                            name: Some(regex.name.to_string()),
+                        });
 
-                            if privacy_settings
-                                .user_secret_regex_list
-                                .set_value(new_user_secret_regex_list, ctx)
-                                .is_err()
-                            {
-                                log::error!(
-                                    "Failed to add recommended regex to custom secret regex list"
-                                );
-                            }
-                            ctx.notify();
+                        if privacy_settings
+                            .user_secret_regex_list
+                            .set_value(new_user_secret_regex_list, ctx)
+                            .is_err()
+                        {
+                            log::error!(
+                                "Failed to add recommended regex to custom secret regex list"
+                            );
                         }
+                        ctx.notify();
                     }
                 });
             }

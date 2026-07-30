@@ -203,12 +203,11 @@ impl WorkingDirectoriesModel {
                 .repository_roots
                 .values()
                 .all(|tab| !tab.contains(&repo_path))
+                && let Some(model) = self.diff_state_models.remove(&repo_path)
             {
-                if let Some(model) = self.diff_state_models.remove(&repo_path) {
-                    model.update(ctx, |model, ctx| {
-                        model.stop_active_watcher(ctx);
-                    });
-                }
+                model.update(ctx, |model, ctx| {
+                    model.stop_active_watcher(ctx);
+                });
             }
         }
     }
@@ -447,11 +446,11 @@ impl WorkingDirectoriesModel {
         if let Some(focused_id) = focused_terminal_id {
             let mut repos_to_insert = Vec::new();
             for (dir, terminal_id) in &new_root_to_terminal {
-                if *terminal_id == focused_id {
-                    if let Some(repo_root) = self.get_repo_root_for_path(dir, ctx) {
-                        repos_to_insert.push((repo_root.clone(), focused_id));
-                        focused_repo = Some(repo_root);
-                    }
+                if *terminal_id == focused_id
+                    && let Some(repo_root) = self.get_repo_root_for_path(dir, ctx)
+                {
+                    repos_to_insert.push((repo_root.clone(), focused_id));
+                    focused_repo = Some(repo_root);
                 }
             }
             for (repo_root, focused_id) in repos_to_insert {

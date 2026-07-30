@@ -1148,25 +1148,25 @@ impl ansi::Handler for HeaderGrid {
     }
 
     fn precmd(&mut self, data: PrecmdValue) {
-        if let Some(honor_ps1) = data.honor_ps1 {
-            if honor_ps1 != self.honor_ps1 {
-                log::debug!(
-                    "Honor PS1 value changed from {} to {}",
-                    self.honor_ps1,
-                    honor_ps1
-                );
-                // We send a terminal event which will result in bindkeys being issued to the shell session, to
-                // switch the prompt mode via the $COGNIX_HONOR_PS1 environment variable.
-                self.event_proxy
-                    .send_terminal_event(Event::HonorPS1OutOfSync);
+        if let Some(honor_ps1) = data.honor_ps1
+            && honor_ps1 != self.honor_ps1
+        {
+            log::debug!(
+                "Honor PS1 value changed from {} to {}",
+                self.honor_ps1,
+                honor_ps1
+            );
+            // We send a terminal event which will result in bindkeys being issued to the shell session, to
+            // switch the prompt mode via the $COGNIX_HONOR_PS1 environment variable.
+            self.event_proxy
+                .send_terminal_event(Event::HonorPS1OutOfSync);
 
-                // We synchronize the state of our `honor_ps1` setting with the value passed from the shell.
-                // Note that we ALWAYS want this to be synced properly since the shell determines the prompt
-                // to be emitted. This may be de-synced from Cognix settings in particular niche cases (which are
-                // bugs), however, we still want consistent behavior for the prompt in the blocklist (we want to
-                // avoid double prompt or empty prompt issues).
-                self.honor_ps1 = honor_ps1;
-            }
+            // We synchronize the state of our `honor_ps1` setting with the value passed from the shell.
+            // Note that we ALWAYS want this to be synced properly since the shell determines the prompt
+            // to be emitted. This may be de-synced from Cognix settings in particular niche cases (which are
+            // bugs), however, we still want consistent behavior for the prompt in the blocklist (we want to
+            // avoid double prompt or empty prompt issues).
+            self.honor_ps1 = honor_ps1;
         }
 
         if let Some(ps1) = data.ps1 {

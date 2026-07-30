@@ -279,12 +279,12 @@ pub fn app_group_container_path() -> Option<PathBuf> {
         // We have to double-check that the path points to a directory we can actually use. In addition to
         // macOS returning a path that may not exist, processes may list the container directory without
         // having permissions to read to or write from it.
-        if let Some(url) = fm.containerURLForSecurityApplicationGroupIdentifier(&group_id) {
-            if let Some(ns_path) = url.path() {
-                let path = PathBuf::from(ns_path.to_string());
-                if tempfile::tempfile_in(&path).is_ok() {
-                    return Some(path);
-                }
+        if let Some(url) = fm.containerURLForSecurityApplicationGroupIdentifier(&group_id)
+            && let Some(ns_path) = url.path()
+        {
+            let path = PathBuf::from(ns_path.to_string());
+            if tempfile::tempfile_in(&path).is_ok() {
+                return Some(path);
             }
         }
 

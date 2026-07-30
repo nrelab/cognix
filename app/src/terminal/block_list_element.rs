@@ -1359,34 +1359,34 @@ impl BlockListElement {
             let model = self.model.lock();
             let viewport = self.viewport_state_after_layout(model.block_list());
 
-            if let Some(blocklist_point) = blocklist_point {
-                if let Some(block_index) = viewport.block_index_from_point(blocklist_point) {
-                    let on_long_running_block = model
-                        .block_list()
-                        .block_at(block_index)
-                        .is_some_and(|block| block.is_active_and_long_running());
+            if let Some(blocklist_point) = blocklist_point
+                && let Some(block_index) = viewport.block_index_from_point(blocklist_point)
+            {
+                let on_long_running_block = model
+                    .block_list()
+                    .block_at(block_index)
+                    .is_some_and(|block| block.is_active_and_long_running());
 
-                    if on_long_running_block && !should_intercept_scroll(&model, app) {
-                        // Send scroll event to PTY as mouse wheel action.
-                        // Convert Lines to i32 by rounding to nearest non-zero integer.
-                        let delta = round_nonzero(delta_lines.as_f64());
-                        if delta != 0 {
-                            let mouse_state = MouseState::new(
-                                MouseButton::Wheel,
-                                MouseAction::Scrolled { delta },
-                                Default::default(),
-                            );
-                            let grid_point = IndexPoint::new(
-                                blocklist_point.row.as_f64().round() as usize,
-                                blocklist_point.column,
-                            );
+                if on_long_running_block && !should_intercept_scroll(&model, app) {
+                    // Send scroll event to PTY as mouse wheel action.
+                    // Convert Lines to i32 by rounding to nearest non-zero integer.
+                    let delta = round_nonzero(delta_lines.as_f64());
+                    if delta != 0 {
+                        let mouse_state = MouseState::new(
+                            MouseButton::Wheel,
+                            MouseAction::Scrolled { delta },
+                            Default::default(),
+                        );
+                        let grid_point = IndexPoint::new(
+                            blocklist_point.row.as_f64().round() as usize,
+                            blocklist_point.column,
+                        );
 
-                            drop(model);
-                            ctx.dispatch_typed_action(TerminalAction::AltMouseAction(
-                                mouse_state.set_point(grid_point),
-                            ));
-                            return true;
-                        }
+                        drop(model);
+                        ctx.dispatch_typed_action(TerminalAction::AltMouseAction(
+                            mouse_state.set_point(grid_point),
+                        ));
+                        return true;
                     }
                 }
             }
@@ -1710,7 +1710,7 @@ impl BlockListElement {
             ctx.dispatch_typed_action(TerminalAction::BlockTextSelect(BlockTextSelectAction::End));
         }
 
-        let handled = if self.is_mouse_position_within_bounds(position) {
+        if self.is_mouse_position_within_bounds(position) {
             if let Some(point) = self.coord_to_point(
                 SnackbarPoint::within_snackbar(position),
                 ClampingMode::ReturnNoneIfNotInGrid,
@@ -1777,9 +1777,7 @@ impl BlockListElement {
             true
         } else {
             false
-        };
-
-        handled
+        }
     }
 
     /// Handle a mouse move event when we've determined the mouse is over the block list (and not
@@ -1968,20 +1966,20 @@ impl BlockListElement {
             let side = self
                 .size_info
                 .get_mouse_side(position - vec2f(bounds.origin().x(), snackbar_bottom));
-            if !is_selecting_blocks {
-                if let Some(point) = self.coord_to_point(
+            if !is_selecting_blocks
+                && let Some(point) = self.coord_to_point(
                     SnackbarPoint::underneath_snackbar(position),
                     ClampingMode::ClampToGrid,
-                ) {
-                    ctx.dispatch_typed_action(TerminalAction::BlockTextSelect(
-                        BlockTextSelectAction::Update {
-                            point,
-                            delta: delta_y.into_lines(),
-                            side,
-                            position,
-                        },
-                    ));
-                }
+                )
+            {
+                ctx.dispatch_typed_action(TerminalAction::BlockTextSelect(
+                    BlockTextSelectAction::Update {
+                        point,
+                        delta: delta_y.into_lines(),
+                        side,
+                        position,
+                    },
+                ));
             }
 
             if let Some(point) = self.coord_to_point(
@@ -2388,13 +2386,12 @@ impl BlockListElement {
         }
 
         let mut did_render_ai_stripe = false;
-        if !FeatureFlag::AgentView.is_enabled() {
-            if let Some(ai_context_stripe_color) =
+        if !FeatureFlag::AgentView.is_enabled()
+            && let Some(ai_context_stripe_color) =
                 ai_render_context.context_color_for_block(block, cognix_theme)
-            {
-                draw_flag_pole(grid_origin, block_height, ai_context_stripe_color, ctx);
-                did_render_ai_stripe = true;
-            }
+        {
+            draw_flag_pole(grid_origin, block_height, ai_context_stripe_color, ctx);
+            did_render_ai_stripe = true;
         }
 
         if block.has_failed() {
@@ -3752,16 +3749,15 @@ impl Element for BlockListElement {
         let mut visible_selected_blocks = HashSet::new();
         let mut start_of_continuous_selected_blocks = HashSet::new();
         let mut end_of_continuous_selected_blocks = HashSet::new();
-        if let Some(visible_blocks) = &self.visible_blocks {
-            if !visible_blocks.is_empty() {
-                let visible_blocks_inclusive_range =
-                    visible_blocks.start..=(visible_blocks.end - 1.into());
-                for range in self.selected_blocks.ranges() {
-                    visible_selected_blocks
-                        .extend(range.intersection(&visible_blocks_inclusive_range));
-                    start_of_continuous_selected_blocks.insert(range.start());
-                    end_of_continuous_selected_blocks.insert(range.end());
-                }
+        if let Some(visible_blocks) = &self.visible_blocks
+            && !visible_blocks.is_empty()
+        {
+            let visible_blocks_inclusive_range =
+                visible_blocks.start..=(visible_blocks.end - 1.into());
+            for range in self.selected_blocks.ranges() {
+                visible_selected_blocks.extend(range.intersection(&visible_blocks_inclusive_range));
+                start_of_continuous_selected_blocks.insert(range.start());
+                end_of_continuous_selected_blocks.insert(range.end());
             }
         }
 
@@ -4085,10 +4081,9 @@ impl Element for BlockListElement {
 
                     if let Some(snackbar_toggle_button_origin) =
                         self.compute_snackbar_toggle_button_draw_location(&block_grid_params)
+                        && let Some(snackbar_toggle_button) = self.snackbar_toggle_button.as_mut()
                     {
-                        if let Some(snackbar_toggle_button) = self.snackbar_toggle_button.as_mut() {
-                            snackbar_toggle_button.paint(snackbar_toggle_button_origin, ctx, app);
-                        }
+                        snackbar_toggle_button.paint(snackbar_toggle_button_origin, ctx, app);
                     }
 
                     // The block buttons might overlap with the prompt. If that's the case,
@@ -4181,12 +4176,11 @@ impl Element for BlockListElement {
                             ask_ai_assistant_button.paint(ask_ai_assistant_button_origin, ctx, app);
                         }
 
-                        if FeatureFlag::BlockToolbeltSaveAsWorkflow.is_enabled() {
-                            if let Some(save_as_workflow_button) =
+                        if FeatureFlag::BlockToolbeltSaveAsWorkflow.is_enabled()
+                            && let Some(save_as_workflow_button) =
                                 self.save_as_workflow_button.as_mut()
-                            {
-                                save_as_workflow_button.paint(bookmark_button_origin, ctx, app);
-                            }
+                        {
+                            save_as_workflow_button.paint(bookmark_button_origin, ctx, app);
                         }
                     }
 
@@ -4784,33 +4778,33 @@ where
         };
         let mut stack = Stack::new().with_child(container.finish());
 
-        if let Some(tooltip_info) = tooltip_info {
-            if state.is_hovered() {
-                let tool_tip = ui_builder.tool_tip(tooltip_info.label).build().finish();
-                // Adjust the position of the tooltip depending on whether it is showing on the snackbar header
-                let (parent_anchor, child_anchor, offset) = if tooltip_info.tool_tip_below_button {
-                    (
-                        ParentAnchor::BottomRight,
-                        ChildAnchor::TopRight,
-                        vec2f(0., 5.),
-                    )
-                } else {
-                    (
-                        ParentAnchor::TopRight,
-                        ChildAnchor::BottomRight,
-                        vec2f(0., -5.),
-                    )
-                };
-                stack.add_positioned_overlay_child(
-                    tool_tip,
-                    OffsetPositioning::offset_from_parent(
-                        offset,
-                        ParentOffsetBounds::Unbounded,
-                        parent_anchor,
-                        child_anchor,
-                    ),
-                );
-            }
+        if let Some(tooltip_info) = tooltip_info
+            && state.is_hovered()
+        {
+            let tool_tip = ui_builder.tool_tip(tooltip_info.label).build().finish();
+            // Adjust the position of the tooltip depending on whether it is showing on the snackbar header
+            let (parent_anchor, child_anchor, offset) = if tooltip_info.tool_tip_below_button {
+                (
+                    ParentAnchor::BottomRight,
+                    ChildAnchor::TopRight,
+                    vec2f(0., 5.),
+                )
+            } else {
+                (
+                    ParentAnchor::TopRight,
+                    ChildAnchor::BottomRight,
+                    vec2f(0., -5.),
+                )
+            };
+            stack.add_positioned_overlay_child(
+                tool_tip,
+                OffsetPositioning::offset_from_parent(
+                    offset,
+                    ParentOffsetBounds::Unbounded,
+                    parent_anchor,
+                    child_anchor,
+                ),
+            );
         }
 
         stack.finish()

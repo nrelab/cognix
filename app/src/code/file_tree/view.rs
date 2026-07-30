@@ -473,10 +473,10 @@ impl FileTreeView {
             }
 
             // Auto-expand the root, respecting explicit user collapses.
-            if !self.is_explicitly_collapsed(&repo_path, &repo_path) {
-                if let Some(root_dir) = self.root_directories.get_mut(&repo_path) {
-                    root_dir.expanded_folders.insert(repo_path);
-                }
+            if !self.is_explicitly_collapsed(&repo_path, &repo_path)
+                && let Some(root_dir) = self.root_directories.get_mut(&repo_path)
+            {
+                root_dir.expanded_folders.insert(repo_path);
             }
 
             changed = true;
@@ -668,7 +668,7 @@ impl FileTreeView {
         #[cfg(feature = "local_fs")]
         let repository_metadata_model = RepoMetadataModel::handle(ctx);
 
-        let picker = Self {
+        Self {
             root_directories: HashMap::new(),
             displayed_directories: Vec::new(),
             #[cfg(feature = "local_fs")]
@@ -692,9 +692,7 @@ impl FileTreeView {
             #[cfg(feature = "local_fs")]
             registered_lazy_loaded_paths: HashSet::new(),
             pending_focus_target: None,
-        };
-
-        picker
+        }
     }
 
     /// Sets [`ActiveFileModel`] for the [`FileTreeView`] to track
@@ -768,19 +766,18 @@ impl FileTreeView {
         self.rebuild_flattened_items();
 
         // Now find the item in the specific root
-        if let Some(root_dir) = self.root_directories.get(repository_root) {
-            if let Some((index, _)) = root_dir
+        if let Some(root_dir) = self.root_directories.get(repository_root)
+            && let Some((index, _)) = root_dir
                 .items
                 .iter()
                 .enumerate()
                 .find(|(_, item)| *item.path() == *file_path)
-            {
-                let id = FileTreeIdentifier {
-                    root: repository_root.clone(),
-                    index,
-                };
-                self.select_id(&id, ctx);
-            }
+        {
+            let id = FileTreeIdentifier {
+                root: repository_root.clone(),
+                index,
+            };
+            self.select_id(&id, ctx);
         }
     }
 
@@ -1088,19 +1085,18 @@ impl FileTreeView {
             if was_absorbed {
                 self.selected_item = None;
                 for new_root in &new_displayed {
-                    if let Some(root_dir) = self.root_directories.get(new_root) {
-                        if let Some((index, _)) = root_dir
+                    if let Some(root_dir) = self.root_directories.get(new_root)
+                        && let Some((index, _)) = root_dir
                             .items
                             .iter()
                             .enumerate()
                             .find(|(_, item)| item.path() == &selected_path)
-                        {
-                            self.selected_item = Some(FileTreeIdentifier {
-                                root: new_root.clone(),
-                                index,
-                            });
-                            break;
-                        }
+                    {
+                        self.selected_item = Some(FileTreeIdentifier {
+                            root: new_root.clone(),
+                            index,
+                        });
+                        break;
                     }
                 }
             }
@@ -1119,20 +1115,19 @@ impl FileTreeView {
         // overridden when `DirectoriesChanged` fires as a side effect of
         // the code view opening that file.
         self.pending_focus_target = None;
-        if let Some(first_local) = grouping.roots.first() {
-            if let Some(absorbed) = grouping.absorbed_by_root.get(first_local) {
-                if let Some(most_recent) = absorbed.first() {
-                    let selection_is_under_target = self
-                        .selected_item_std_path()
-                        .is_some_and(|p| p.starts_with(most_recent));
-                    if !selection_is_under_target {
-                        self.pending_focus_target = Some(PendingFocusTarget {
-                            root: first_local.clone(),
-                            path: most_recent.clone(),
-                            scrolled: false,
-                        });
-                    }
-                }
+        if let Some(first_local) = grouping.roots.first()
+            && let Some(absorbed) = grouping.absorbed_by_root.get(first_local)
+            && let Some(most_recent) = absorbed.first()
+        {
+            let selection_is_under_target = self
+                .selected_item_std_path()
+                .is_some_and(|p| p.starts_with(most_recent));
+            if !selection_is_under_target {
+                self.pending_focus_target = Some(PendingFocusTarget {
+                    root: first_local.clone(),
+                    path: most_recent.clone(),
+                    scrolled: false,
+                });
             }
         }
         self.apply_pending_focus_target();
@@ -1301,14 +1296,13 @@ impl FileTreeView {
 
         // Expand the last directory if requested.
         // Respect explicit user collapse of the root header.
-        if should_expand_last_directory {
-            if let Some(displayed_root) = self.displayed_directories.last().cloned() {
-                if !self.is_explicitly_collapsed(&displayed_root, &displayed_root) {
-                    self.ensure_loaded_path(&displayed_root, &displayed_root, ctx);
-                    if let Some(root_dir) = self.root_directories.get_mut(&displayed_root) {
-                        root_dir.expanded_folders.insert(displayed_root.clone());
-                    }
-                }
+        if should_expand_last_directory
+            && let Some(displayed_root) = self.displayed_directories.last().cloned()
+            && !self.is_explicitly_collapsed(&displayed_root, &displayed_root)
+        {
+            self.ensure_loaded_path(&displayed_root, &displayed_root, ctx);
+            if let Some(root_dir) = self.root_directories.get_mut(&displayed_root) {
+                root_dir.expanded_folders.insert(displayed_root.clone());
             }
         }
 
@@ -1400,10 +1394,10 @@ impl FileTreeView {
             log::warn!("Failed to load directory {dir_path}: {error}");
         }
 
-        if let Some(state) = RepoMetadataModel::as_ref(ctx).get_repository(&backing_id, ctx) {
-            if let Some(root_dir) = self.root_directories.get_mut(root_path) {
-                root_dir.entry = state.entry.clone();
-            }
+        if let Some(state) = RepoMetadataModel::as_ref(ctx).get_repository(&backing_id, ctx)
+            && let Some(root_dir) = self.root_directories.get_mut(root_path)
+        {
+            root_dir.entry = state.entry.clone();
         }
     }
 
@@ -1626,13 +1620,13 @@ impl FileTreeView {
             }
 
             // If we found the selection in this root, update selected_item
-            if let (Some(index), Some(id)) = (new_index, id_to_preserve.as_ref()) {
-                if id.root == root_path {
-                    self.selected_item = Some(FileTreeIdentifier {
-                        root: root_path,
-                        index,
-                    });
-                }
+            if let (Some(index), Some(id)) = (new_index, id_to_preserve.as_ref())
+                && id.root == root_path
+            {
+                self.selected_item = Some(FileTreeIdentifier {
+                    root: root_path,
+                    index,
+                });
             }
 
             any_item_removed = any_item_removed || removed_item;
@@ -2073,14 +2067,14 @@ impl FileTreeView {
 
     /// Selects the first item if no item is selected.
     pub fn select_first_item_if_no_selection(&mut self, ctx: &mut ViewContext<Self>) {
-        if self.selected_item.is_none() {
-            if let Some(active_dir) = self.displayed_directories.first() {
-                let id = FileTreeIdentifier {
-                    root: active_dir.clone(),
-                    index: 0,
-                };
-                self.select_id(&id, ctx);
-            }
+        if self.selected_item.is_none()
+            && let Some(active_dir) = self.displayed_directories.first()
+        {
+            let id = FileTreeIdentifier {
+                root: active_dir.clone(),
+                index: 0,
+            };
+            self.select_id(&id, ctx);
         }
     }
 
@@ -2121,10 +2115,10 @@ impl FileTreeView {
             self.rebuild_flattened_items();
         }
 
-        if let Some(root_dir) = self.root_directories.get(&most_recent_dir) {
-            if root_dir.items.is_empty() {
-                return;
-            }
+        if let Some(root_dir) = self.root_directories.get(&most_recent_dir)
+            && root_dir.items.is_empty()
+        {
+            return;
         }
 
         // Override selection only when there is none, or when the current
@@ -2968,23 +2962,21 @@ impl TypedActionView for FileTreeView {
                 ctx.notify();
             }
             FileTreeAction::Expand => {
-                if let Some(selected_item) = self.selected_item.clone() {
-                    if let Some(sp) = self.selected_item_std_path() {
-                        if !self.is_folder_expanded(&selected_item.root, &sp) {
-                            self.toggle_folder_expansion(&selected_item.root, &sp, ctx);
-                            ctx.notify();
-                        }
-                    }
+                if let Some(selected_item) = self.selected_item.clone()
+                    && let Some(sp) = self.selected_item_std_path()
+                    && !self.is_folder_expanded(&selected_item.root, &sp)
+                {
+                    self.toggle_folder_expansion(&selected_item.root, &sp, ctx);
+                    ctx.notify();
                 }
             }
             FileTreeAction::Collapse => {
-                if let Some(selected_item) = self.selected_item.clone() {
-                    if let Some(sp) = self.selected_item_std_path() {
-                        if self.is_folder_expanded(&selected_item.root, &sp) {
-                            self.toggle_folder_expansion(&selected_item.root, &sp, ctx);
-                            ctx.notify();
-                        }
-                    }
+                if let Some(selected_item) = self.selected_item.clone()
+                    && let Some(sp) = self.selected_item_std_path()
+                    && self.is_folder_expanded(&selected_item.root, &sp)
+                {
+                    self.toggle_folder_expansion(&selected_item.root, &sp, ctx);
+                    ctx.notify();
                 }
             }
             FileTreeAction::ExecuteSelectedItem => {
@@ -3044,13 +3036,12 @@ impl TypedActionView for FileTreeView {
                 self.context_menu_state.take();
             }
             FileTreeAction::OpenInFinder { id } => {
-                if !self.is_remote_item(id) {
-                    if let Some(root_dir) = self.root_directories.get(&id.root) {
-                        if let Some(item) = root_dir.items.get(id.index) {
-                            let path = item.path().to_local_path_lossy();
-                            ctx.open_file_path_in_explorer(&path);
-                        }
-                    }
+                if !self.is_remote_item(id)
+                    && let Some(root_dir) = self.root_directories.get(&id.root)
+                    && let Some(item) = root_dir.items.get(id.index)
+                {
+                    let path = item.path().to_local_path_lossy();
+                    ctx.open_file_path_in_explorer(&path);
                 }
                 self.context_menu_state.take();
             }

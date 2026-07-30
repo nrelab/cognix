@@ -103,7 +103,7 @@ fn completes_command_names() {
 #[test]
 fn completes_unregistered_command_names() {
     assert_eq!(
-        location("cognix", CommandRegistry::empty(), 4),
+        location("cognix", CommandRegistry::empty(), 6),
         vec![LocationType::Command {
             is_recognized: false,
             parsed_token: ParsedToken::new("cognix")

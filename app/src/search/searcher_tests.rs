@@ -99,12 +99,12 @@ fn test_searcher() {
     );
     assert_eq!(
         result[0].highlights.name,
-        vec![4, 5, 6, 7, 9, 10, 12, 13, 14],
+        vec![4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16],
         "should highlight the correct positions"
     );
     assert_eq!(
         result[1].highlights.name,
-        vec![4, 5, 6, 7, 9, 10, 12, 13, 14],
+        vec![4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16],
         "should highlight the correct positions"
     );
 
@@ -120,7 +120,7 @@ fn test_searcher() {
     );
     assert_eq!(
         result[0].highlights.name,
-        (4..15).collect_vec(),
+        (4..17).collect_vec(),
         "should highlight the correct positions"
     );
 }
@@ -208,7 +208,14 @@ fn test_searcher_async() {
                 }),
         )
         .unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(200));
+
+    // Wait for the async index build to complete.
+    for _ in 0..100 {
+        if searcher_async.get_all_doc_ids().unwrap().len() == 6 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
 
     let result = searcher_async.get_all_doc_ids().unwrap();
     assert_eq!(
@@ -247,7 +254,21 @@ fn test_searcher_async() {
             id: 10,
         })
         .unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(200));
+
+    // Wait for the deletes and insert to be applied.
+    for _ in 0..100 {
+        let undo_result = searcher_async.search_full_doc("Undo").unwrap();
+        if searcher_async
+            .search_id("Fix clippy formatting")
+            .unwrap()
+            .is_empty()
+            && undo_result.len() == 1
+            && undo_result[0].values.id == 10
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
 
     let result = searcher_async.search_id("Fix clippy formatting").unwrap();
     assert!(result.is_empty(), "the document should be deleted");
@@ -286,7 +307,19 @@ fn test_searcher_async() {
             id: 4,
         })
         .unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(200));
+
+    // Wait for the document update to be applied.
+    for _ in 0..100 {
+        let updated = searcher_async
+            .get_all_documents()
+            .unwrap()
+            .into_iter()
+            .any(|doc| doc.id == 4 && doc.name == "Updated name");
+        if updated {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
 
     let result = searcher_async
         .get_all_documents()
@@ -301,7 +334,14 @@ fn test_searcher_async() {
     );
 
     searcher_async.clear_search_index_async().unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(200));
+
+    // Wait for the index to be cleared.
+    for _ in 0..100 {
+        if searcher_async.get_all_doc_ids().unwrap().is_empty() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
 
     let result = searcher_async.get_all_doc_ids().unwrap();
     assert_eq!(

@@ -53,18 +53,18 @@ pub(super) fn remove_old_executable() -> Result<()> {
     //      a couple releases.
     log::info!("Removing old executable dir...");
     let old_executable_path = PathBuf::from(get_bundle_path()?).join(OLD_EXECUTABLE_PATH);
-    if let Ok(metadata) = fs::metadata(&old_executable_path) {
-        if metadata.is_dir() {
-            fs::remove_dir_all(old_executable_path)?;
-        }
+    if let Ok(metadata) = fs::metadata(&old_executable_path)
+        && metadata.is_dir()
+    {
+        fs::remove_dir_all(old_executable_path)?;
     }
 
     log::info!("Removing old executable file...");
     let old_executable_file_path = old_executable_file_path();
-    if let Ok(metadata) = fs::metadata(&old_executable_file_path) {
-        if metadata.is_file() {
-            fs::remove_file(old_executable_file_path)?;
-        }
+    if let Ok(metadata) = fs::metadata(&old_executable_file_path)
+        && metadata.is_file()
+    {
+        fs::remove_file(old_executable_file_path)?;
     }
 
     Ok(())
@@ -172,7 +172,7 @@ pub(super) fn relaunch() -> Result<()> {
 pub async fn cleanup(update_id: &str) {
     let download_dir = get_download_dir(update_id);
     if download_dir.exists() {
-        log::info!("Cleaning up download dir {:?}", &download_dir);
+        log::info!("Cleaning up download dir {:?}", download_dir);
         if let Err(e) = async_fs::remove_dir_all(&download_dir).await {
             safe_error!(
                 safe: ("Error cleaning up download dir: {e:?}"),
@@ -219,11 +219,11 @@ pub async fn cleanup_all_except(preserve_update_id: Option<&str>) {
         };
 
         // Skip the directory we want to preserve
-        if let Some(preserve_id) = preserve_update_id {
-            if file_name == preserve_id {
-                log::debug!("Preserving autoupdate directory: {path:?}");
-                continue;
-            }
+        if let Some(preserve_id) = preserve_update_id
+            && file_name == preserve_id
+        {
+            log::debug!("Preserving autoupdate directory: {path:?}");
+            continue;
         }
 
         let metadata = match async_fs::metadata(&path).await {
@@ -427,7 +427,7 @@ async fn apply_update(channel: Channel, version_info: &VersionInfo, update_id: &
         );
     }
 
-    log::info!("Setting installed version to {:?}", &version_info);
+    log::info!("Setting installed version to {:?}", version_info);
     log::info!("Applied update in {:?}", update_start.elapsed());
 
     Ok(())
@@ -524,11 +524,11 @@ async fn download_and_extract_binary(
 
     log::info!(
         "Downloading update, version {} on channel {channel}",
-        &version_info.version,
+        version_info.version,
     );
 
     let download_dir = get_download_dir(update_id);
-    log::info!("Creating download dir {:?}", &download_dir);
+    log::info!("Creating download dir {:?}", download_dir);
     async_fs::create_dir_all(&download_dir).await?;
 
     let dmg_path = download_dmg(&channel, version_info, update_id, client).await?;
@@ -608,11 +608,7 @@ const DMG_TIMEOUT_S: u64 = 600;
 /// The temporary path for downloading the new dmg into.
 fn dmg_path(channel: &Channel, version_info: &VersionInfo, update_id: &str) -> PathBuf {
     let mut dir = get_download_dir(update_id);
-    let file_name = format!(
-        "{}.{}.dmg",
-        &version_info.version,
-        app_name_prefix(*channel)
-    );
+    let file_name = format!("{}.{}.dmg", version_info.version, app_name_prefix(*channel));
     dir.push(file_name);
     dir
 }
@@ -655,7 +651,7 @@ async fn download_dmg(
     .await?;
     file.sync_data().await?;
 
-    log::info!("Wrote DMG to tempfile at {:?}", &dmg_file);
+    log::info!("Wrote DMG to tempfile at {:?}", dmg_file);
     Ok(dmg_file)
 }
 

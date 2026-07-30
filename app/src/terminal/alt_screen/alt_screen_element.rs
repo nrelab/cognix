@@ -676,10 +676,10 @@ impl Element for AltScreenElement {
         self.scroll_top = self.scroll_top.min(self.max_scroll_top.unwrap());
 
         // We want to make sure to call after_layout on each of the elements that were actually laid out.
-        if let Some(cli_subagent_view) = &mut self.cli_subagent_view {
-            if cli_subagent_view.size().is_some() {
-                cli_subagent_view.after_layout(ctx, app);
-            }
+        if let Some(cli_subagent_view) = &mut self.cli_subagent_view
+            && cli_subagent_view.size().is_some()
+        {
+            cli_subagent_view.after_layout(ctx, app);
         }
     }
 
@@ -720,14 +720,13 @@ impl Element for AltScreenElement {
             get_secret_obfuscation_mode(app).and(&grid.get_secret_obfuscation());
 
         let mut sampler = model.alt_screen().bg_color_sampler.lock();
-        if let Some(bg_color) = sampler.most_common() {
-            if !bg_color.is_fully_transparent() {
-                if let Some(bounds) = self.bounds {
-                    ctx.scene
-                        .draw_rect_without_hit_recording(bounds)
-                        .with_background(Fill::Solid(bg_color));
-                }
-            }
+        if let Some(bg_color) = sampler.most_common()
+            && !bg_color.is_fully_transparent()
+            && let Some(bounds) = self.bounds
+        {
+            ctx.scene
+                .draw_rect_without_hit_recording(bounds)
+                .with_background(Fill::Solid(bg_color));
         }
         sampler.reset();
 
@@ -842,10 +841,10 @@ impl Element for AltScreenElement {
         ctx: &mut EventContext,
         app: &AppContext,
     ) -> bool {
-        if let Some(cli_subagent_view) = &mut self.cli_subagent_view {
-            if cli_subagent_view.dispatch_event(event, ctx, app) {
-                return true;
-            }
+        if let Some(cli_subagent_view) = &mut self.cli_subagent_view
+            && cli_subagent_view.dispatch_event(event, ctx, app)
+        {
+            return true;
         }
 
         let bounds = self
