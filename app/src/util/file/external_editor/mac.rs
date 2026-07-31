@@ -339,10 +339,10 @@ pub fn open_file_path_with_line_and_col(
                 .and_then(Editor::new_from_identifier)
         };
 
-        if let Some(editor) = editor {
-            if editor.open(line_column_number, full_path, ctx) {
-                return;
-            }
+        if let Some(editor) = editor
+            && editor.open(line_column_number, full_path, ctx)
+        {
+            return;
         }
     }
     ctx.open_file_path(full_path);
@@ -355,16 +355,18 @@ pub fn open_file_path_with_line_and_col(
 // one we pass in via `make_nsstring`) are drained before we return, and copy
 // the UTF-8 bytes out into an owned `String` so no dangling pointer escapes.
 unsafe fn default_app_to_open_path(file_path: &Path) -> Option<String> {
-    let pool = NSAutoreleasePool::new(nil);
-    let bundle_id = get_default_app_bundle_for_file(make_nsstring(file_path.to_string_lossy()));
-    let result = if bundle_id == nil {
-        None
-    } else {
-        let cstr = bundle_id.UTF8String() as *const u8;
-        std::str::from_utf8(slice::from_raw_parts(cstr, bundle_id.len()))
-            .ok()
-            .map(ToOwned::to_owned)
-    };
-    pool.drain();
-    result
+    unsafe {
+        let pool = NSAutoreleasePool::new(nil);
+        let bundle_id = get_default_app_bundle_for_file(make_nsstring(file_path.to_string_lossy()));
+        let result = if bundle_id == nil {
+            None
+        } else {
+            let cstr = bundle_id.UTF8String() as *const u8;
+            std::str::from_utf8(slice::from_raw_parts(cstr, bundle_id.len()))
+                .ok()
+                .map(ToOwned::to_owned)
+        };
+        pool.drain();
+        result
+    }
 }

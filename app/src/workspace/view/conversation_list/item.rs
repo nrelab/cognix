@@ -179,19 +179,17 @@ pub fn render_item(props: ItemProps<'_>, app: &AppContext) -> Box<dyn Element> {
     let mut title_text = Text::new_inline(conversation.title(app), font_family, title_font_size)
         .with_color(theme.main_text_color(theme.background()).into());
 
-    if let Some(indices) = highlight_indices {
-        if !indices.is_empty() {
-            let highlight = Highlight::new()
-                .with_properties(Properties::default().weight(Weight::Bold))
-                .with_text_style(
-                    TextStyle::new()
-                        .with_foreground_color(theme.main_text_color(theme.background()).into())
-                        .with_background_color(
-                            internal_colors::accent_overlay_3(theme).into_solid(),
-                        ),
-                );
-            title_text = title_text.with_single_highlight(highlight, indices.clone());
-        }
+    if let Some(indices) = highlight_indices
+        && !indices.is_empty()
+    {
+        let highlight = Highlight::new()
+            .with_properties(Properties::default().weight(Weight::Bold))
+            .with_text_style(
+                TextStyle::new()
+                    .with_foreground_color(theme.main_text_color(theme.background()).into())
+                    .with_background_color(internal_colors::accent_overlay_3(theme).into_solid()),
+            );
+        title_text = title_text.with_single_highlight(highlight, indices.clone());
     }
 
     let status_element_size = font_size + STATUS_ELEMENT_PADDING * 2.;

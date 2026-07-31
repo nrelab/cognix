@@ -90,7 +90,7 @@ impl WaitForEventsExecutor {
         &mut self,
         input: ExecuteActionInput,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Into<AnyActionExecution> {
+    ) -> impl Into<AnyActionExecution> + use<> {
         let AIAgentActionType::WaitForEvents {
             tool_call_id,
             idle_timeout_seconds,

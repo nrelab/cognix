@@ -55,13 +55,17 @@ mod mac {
             // Set the LANG variable to suggest (but not require) use of the
             // given locale.  This avoids errors when ssh-ing into a remote
             // machine which doesn't have the given locale available.
-            env::set_var("LANG", system_locale);
+            // SAFETY: Called during single-threaded startup before the tokio
+            // runtime or other threads are spawned.
+            unsafe { env::set_var("LANG", system_locale) };
         } else {
             // Use fallback locale.
             log::debug!("Using fallback locale ({FALLBACK_LOCALE}) for LC_CTYPE");
 
             // When using a fallback, only set LC_CTYPE.
-            env::set_var("LC_CTYPE", FALLBACK_LOCALE);
+            // SAFETY: Called during single-threaded startup before the tokio
+            // runtime or other threads are spawned.
+            unsafe { env::set_var("LC_CTYPE", FALLBACK_LOCALE) };
         }
     }
 
@@ -102,7 +106,8 @@ mod mac {
                 msg_send![locale, respondsToSelector: sel!(languageCode)];
             let is_country_code_supported: bool =
                 msg_send![locale, respondsToSelector: sel!(countryCode)];
-            let locale_id = if is_language_code_supported && is_country_code_supported {
+
+            if is_language_code_supported && is_country_code_supported {
                 let language_code: *const Object = msg_send![locale, languageCode];
                 let language_code_str = nsstring_as_str(language_code)
                     .expect("should always be valid UTF-8 string")
@@ -115,7 +120,7 @@ mod mac {
                     .to_owned();
                 let _: () = msg_send![country_code, release];
 
-                format!("{}_{}.UTF-8", &language_code_str, &country_code_str)
+                format!("{}_{}.UTF-8", language_code_str, country_code_str)
             } else {
                 let identifier: *const Object = msg_send![locale, localeIdentifier];
                 let identifier_str = nsstring_as_str(identifier)
@@ -124,9 +129,7 @@ mod mac {
                 let _: () = msg_send![identifier, release];
 
                 identifier_str + ".UTF-8"
-            };
-
-            locale_id
+            }
         }
     }
 }

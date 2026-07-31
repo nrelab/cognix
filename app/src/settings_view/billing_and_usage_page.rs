@@ -905,25 +905,21 @@ impl TypedActionView for BillingAndUsagePageView {
                     let team_uid = user_workspaces.current_team_uid();
                     if let Some((workspace, team_uid)) =
                         user_workspaces.current_workspace().zip(team_uid)
-                    {
-                        if workspace
+                        && workspace
                             .settings
                             .addon_credits_settings
                             .auto_reload_enabled
-                        {
-                            if let Some(option) = self
-                                .addon_credits_options
-                                .get(self.selected_addon_denomination)
-                            {
-                                user_workspaces.update_addon_credits_settings(
-                                    team_uid,
-                                    None,
-                                    None,
-                                    Some(option.credits),
-                                    ctx,
-                                );
-                            }
-                        }
+                        && let Some(option) = self
+                            .addon_credits_options
+                            .get(self.selected_addon_denomination)
+                    {
+                        user_workspaces.update_addon_credits_settings(
+                            team_uid,
+                            None,
+                            None,
+                            Some(option.credits),
+                            ctx,
+                        );
                     }
                 });
                 ctx.notify();
@@ -2255,9 +2251,10 @@ impl UsageWidget {
         let show_alert = workspace_is_delinquent_due_to_payment_issue
             || matches!(divisor, Some(Divisor::Limit(limit)) if used >= limit);
 
-        if let Some(info) = prorated_request_limits_info {
-            if info.is_request_limit_prorated {
-                row.add_child(render_info_icon(
+        if let Some(info) = prorated_request_limits_info
+            && info.is_request_limit_prorated
+        {
+            row.add_child(render_info_icon(
                 appearance,
                 AdditionalInfo::<BillingAndUsagePageAction> {
                     mouse_state: info.mouse_state,
@@ -2269,7 +2266,6 @@ impl UsageWidget {
                     },
                 },
             ))
-            }
         }
 
         if show_alert {
@@ -2933,20 +2929,19 @@ impl UsageWidget {
 
         // For enterprise plan users with base limit = 0, show a limited usage reporting callout
         // as this is not applicable to them
-        if let Some(t) = team {
-            if t.billing_metadata.customer_type == CustomerType::Enterprise
-                && t.billing_metadata
-                    .tier
-                    .cognix_ai_policy
-                    .is_some_and(|p| p.limit == 0)
-            {
-                usage.add_child(self.render_enterprise_usage_card(
-                    t.uid,
-                    has_admin_permissions,
-                    appearance,
-                ));
-                return usage.finish();
-            }
+        if let Some(t) = team
+            && t.billing_metadata.customer_type == CustomerType::Enterprise
+            && t.billing_metadata
+                .tier
+                .cognix_ai_policy
+                .is_some_and(|p| p.limit == 0)
+        {
+            usage.add_child(self.render_enterprise_usage_card(
+                t.uid,
+                has_admin_permissions,
+                appearance,
+            ));
+            return usage.finish();
         }
 
         // Show a summed "Team total" row first.
@@ -3250,27 +3245,27 @@ impl UsageWidget {
         );
 
         let workspaces = UserWorkspaces::as_ref(app);
-        if let Some(team) = workspaces.current_team() {
-            if team.billing_metadata.is_usage_based_pricing_toggleable() {
-                let usage_based_pricing_settings = workspaces.usage_based_pricing_settings();
+        if let Some(team) = workspaces.current_team()
+            && team.billing_metadata.is_usage_based_pricing_toggleable()
+        {
+            let usage_based_pricing_settings = workspaces.usage_based_pricing_settings();
 
-                let enabled = view
-                    .usage_based_pricing_toggle_override
-                    .unwrap_or(usage_based_pricing_settings.enabled);
+            let enabled = view
+                .usage_based_pricing_toggle_override
+                .unwrap_or(usage_based_pricing_settings.enabled);
 
-                usage.add_child(
-                    Container::new(self.render_usage_based_pricing_section(
-                        enabled,
-                        team,
-                        appearance,
-                        app,
-                        has_admin_permissions,
-                        view.usage_based_pricing_toggle_loading,
-                    ))
-                    .with_margin_bottom(16.)
-                    .finish(),
-                );
-            }
+            usage.add_child(
+                Container::new(self.render_usage_based_pricing_section(
+                    enabled,
+                    team,
+                    appearance,
+                    app,
+                    has_admin_permissions,
+                    view.usage_based_pricing_toggle_loading,
+                ))
+                .with_margin_bottom(16.)
+                .finish(),
+            );
         }
 
         usage.finish()

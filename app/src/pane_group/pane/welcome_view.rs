@@ -218,10 +218,10 @@ fn update_workspace<F>(window_id: WindowId, ctx: &mut AppContext, update_fn: F)
 where
     F: FnOnce(&mut Workspace, &mut ViewContext<Workspace>),
 {
-    if let Some(workspaces) = ctx.views_of_type::<Workspace>(window_id) {
-        if let Ok(workspace) = workspaces.into_iter().exactly_one() {
-            workspace.update(ctx, update_fn);
-        }
+    if let Some(workspaces) = ctx.views_of_type::<Workspace>(window_id)
+        && let Ok(workspace) = workspaces.into_iter().exactly_one()
+    {
+        workspace.update(ctx, update_fn);
     }
 }
 

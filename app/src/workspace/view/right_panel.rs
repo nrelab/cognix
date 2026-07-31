@@ -186,10 +186,10 @@ impl CodeReviewState {
         self.update_repo_dropdown(ctx);
 
         // Auto-select first repo if we have one and no selection yet
-        if self.selected_repo_path.is_none() {
-            if let Some(first_repo) = self.available_repos.first() {
-                self.set_selected_repo(first_repo.clone(), ctx);
-            }
+        if self.selected_repo_path.is_none()
+            && let Some(first_repo) = self.available_repos.first()
+        {
+            self.set_selected_repo(first_repo.clone(), ctx);
         }
     }
 
@@ -508,10 +508,10 @@ impl RightPanelView {
                     .and_then(|s| s.selected_repo_path.clone());
 
                 // Only close the old view if the selection actually changed.
-                if old_selected != new_selected {
-                    if let Some(old_path) = &old_selected {
-                        self.close_code_review_view(*pane_group_id, old_path, ctx);
-                    }
+                if old_selected != new_selected
+                    && let Some(old_path) = &old_selected
+                {
+                    self.close_code_review_view(*pane_group_id, old_path, ctx);
                 }
 
                 if let Some(path) = &new_selected {
@@ -1479,19 +1479,18 @@ impl RightPanelView {
         };
 
         // Try the focused terminal first.
-        if let Some(tv) = focused_terminal {
-            if is_available(tv) {
-                return Some(tv.clone());
-            }
+        if let Some(tv) = focused_terminal
+            && is_available(tv)
+        {
+            return Some(tv.clone());
         }
 
         // Try the preferred (repo-mapped) terminal next.
-        if let Some(preferred_id) = preferred_terminal_id {
-            if let Some(tv) = terminal_views.iter().find(|tv| tv.id() == preferred_id) {
-                if is_available(tv) {
-                    return Some(tv.clone());
-                }
-            }
+        if let Some(preferred_id) = preferred_terminal_id
+            && let Some(tv) = terminal_views.iter().find(|tv| tv.id() == preferred_id)
+            && is_available(tv)
+        {
+            return Some(tv.clone());
         }
 
         // Fallback: any terminal in the repo that is available.
@@ -1607,25 +1606,21 @@ impl RightPanelView {
             if working_directories_model
                 .most_recent_repositories_for_pane_group(pane_group_id)
                 .is_some_and(|mut repos| repos.contains(repo_path))
-            {
-                if let Some(terminal_view) =
+                && let Some(terminal_view) =
                     ctx.view_with_id::<TerminalView>(ctx.window_id(), terminal_view_id)
-                {
-                    if let Some(view) = self.create_code_review_view(
-                        repo_path,
-                        diff_state_model,
-                        pane_group_id,
-                        terminal_view.downgrade(),
-                        ctx,
-                    ) {
-                        if is_panel_open {
-                            let repo_path = repo_path.to_path_buf();
-                            view.update(ctx, |view, ctx| {
-                                view.on_open(Some(repo_path), ctx);
-                            });
-                        }
-                    }
-                }
+                && let Some(view) = self.create_code_review_view(
+                    repo_path,
+                    diff_state_model,
+                    pane_group_id,
+                    terminal_view.downgrade(),
+                    ctx,
+                )
+                && is_panel_open
+            {
+                let repo_path = repo_path.to_path_buf();
+                view.update(ctx, |view, ctx| {
+                    view.on_open(Some(repo_path), ctx);
+                });
             }
         }
     }
@@ -1642,20 +1637,19 @@ impl TypedActionView for RightPanelView {
     fn handle_action(&mut self, action: &Self::Action, ctx: &mut ViewContext<Self>) {
         match action {
             RightPanelAction::ToggleFileSidebar => {
-                if let Some(state) = &self.code_review_state {
-                    if let Some(repo_path) = &state.selected_repo_path {
-                        if let Some(pane_group) = &self.active_pane_group {
-                            let pane_group_id = pane_group.id();
-                            let working_directories_model = self.working_directories_model.clone();
-                            if let Some(code_review_view) = working_directories_model
-                                .as_ref(ctx)
-                                .get_code_review_view(pane_group_id, repo_path)
-                            {
-                                code_review_view.update(ctx, |view, ctx| {
-                                    view.handle_action(&CodeReviewAction::ToggleFileSidebar, ctx);
-                                });
-                            }
-                        }
+                if let Some(state) = &self.code_review_state
+                    && let Some(repo_path) = &state.selected_repo_path
+                    && let Some(pane_group) = &self.active_pane_group
+                {
+                    let pane_group_id = pane_group.id();
+                    let working_directories_model = self.working_directories_model.clone();
+                    if let Some(code_review_view) = working_directories_model
+                        .as_ref(ctx)
+                        .get_code_review_view(pane_group_id, repo_path)
+                    {
+                        code_review_view.update(ctx, |view, ctx| {
+                            view.handle_action(&CodeReviewAction::ToggleFileSidebar, ctx);
+                        });
                     }
                 }
             }

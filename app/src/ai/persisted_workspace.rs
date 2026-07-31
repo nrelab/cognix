@@ -511,18 +511,17 @@ impl PersistedWorkspace {
         // When skip_cached is true (initial startup), always scan to pick up new server types.
         let mut paths_to_scan = Vec::new();
         for workspace_path in workspace_paths {
-            if !skip_cached {
-                if let Some(workspace) = self.workspaces.get(&workspace_path) {
-                    if !workspace.language_servers.is_empty() {
-                        let servers: Vec<LSPServerType> =
-                            workspace.language_servers.keys().copied().collect();
-                        ctx.emit(PersistedWorkspaceEvent::AvailableServersDetected {
-                            workspace_path,
-                            servers,
-                        });
-                        continue;
-                    }
-                }
+            if !skip_cached
+                && let Some(workspace) = self.workspaces.get(&workspace_path)
+                && !workspace.language_servers.is_empty()
+            {
+                let servers: Vec<LSPServerType> =
+                    workspace.language_servers.keys().copied().collect();
+                ctx.emit(PersistedWorkspaceEvent::AvailableServersDetected {
+                    workspace_path,
+                    servers,
+                });
+                continue;
             }
             paths_to_scan.push(workspace_path);
         }
@@ -647,10 +646,10 @@ impl PersistedWorkspace {
             // Auto-index working directory ONLY if the user has "Read files" set to "Always allow" OR this directory is in the allowlist.
             let auto_indexing_enabled = *CodeSettings::as_ref(ctx).auto_indexing_enabled;
 
-            if auto_indexing_enabled {
-                if let Some(root) = DetectedRepositories::as_ref(ctx).get_root_for_path(&dir) {
-                    manager.index_directory(root, ctx);
-                }
+            if auto_indexing_enabled
+                && let Some(root) = DetectedRepositories::as_ref(ctx).get_root_for_path(&dir)
+            {
+                manager.index_directory(root, ctx);
             }
         }
     }

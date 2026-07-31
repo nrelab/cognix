@@ -1520,22 +1520,22 @@ impl AgentManagementView {
                 .with_corner_radius(CornerRadius::with_all(Radius::Percentage(50.)));
 
             let mut stack = Stack::new().with_child(container.finish());
-            if state.is_hovered() {
-                if let Some(tooltip_text) = tooltip_text_opt {
-                    let tooltip = ui_builder
-                        .tool_tip(tooltip_text.to_string())
-                        .build()
-                        .finish();
-                    stack.add_positioned_overlay_child(
-                        tooltip,
-                        OffsetPositioning::offset_from_parent(
-                            vec2f(0., -4.),
-                            ParentOffsetBounds::WindowByPosition,
-                            ParentAnchor::TopMiddle,
-                            ChildAnchor::BottomMiddle,
-                        ),
-                    );
-                }
+            if state.is_hovered()
+                && let Some(tooltip_text) = tooltip_text_opt
+            {
+                let tooltip = ui_builder
+                    .tool_tip(tooltip_text.to_string())
+                    .build()
+                    .finish();
+                stack.add_positioned_overlay_child(
+                    tooltip,
+                    OffsetPositioning::offset_from_parent(
+                        vec2f(0., -4.),
+                        ParentOffsetBounds::WindowByPosition,
+                        ParentAnchor::TopMiddle,
+                        ChildAnchor::BottomMiddle,
+                    ),
+                );
             }
             stack.finish()
         })
@@ -1806,13 +1806,13 @@ impl AgentManagementView {
             metadata_parts.push(format!("Source: {}", source.display_name()));
         }
 
-        if FeatureFlag::AgentHarness.is_enabled() {
-            if let Some(harness) = card_data.harness() {
-                metadata_parts.push(format!(
-                    "Harness: {}",
-                    harness_display::display_name(harness)
-                ));
-            }
+        if FeatureFlag::AgentHarness.is_enabled()
+            && let Some(harness) = card_data.harness()
+        {
+            metadata_parts.push(format!(
+                "Harness: {}",
+                harness_display::display_name(harness)
+            ));
         }
 
         if let Some(run_time) = card_data.run_time() {

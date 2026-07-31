@@ -149,10 +149,10 @@ impl TerminalView {
                     .presence_manager()
                     .as_ref(ctx)
                     .viewer_role(participant_id);
-                if let Some(old_role) = viewer_role {
-                    if old_role == *role {
-                        return;
-                    }
+                if let Some(old_role) = viewer_role
+                    && old_role == *role
+                {
+                    return;
                 }
 
                 let should_confirm_shared_session_edit_access =
@@ -686,10 +686,10 @@ impl TerminalView {
             self.insert_conversation_ended_tombstone(ctx);
         }
         // Ensure inactivity timer is aborted for sharer
-        if let Some(sharer) = self.shared_session_sharer_mut() {
-            if let Some(old_abort_handle) = sharer.inactivity_timer_abort_handle.take() {
-                old_abort_handle.abort();
-            }
+        if let Some(sharer) = self.shared_session_sharer_mut()
+            && let Some(old_abort_handle) = sharer.inactivity_timer_abort_handle.take()
+        {
+            old_abort_handle.abort();
         }
         #[cfg(not(target_arch = "wasm32"))]
         if self.active_viewer_driven_size.is_some() {
@@ -834,10 +834,10 @@ impl TerminalView {
         // session due to inactivity. Clear any existing timer and return early so
         // the session stays open until explicitly closed.
         if self.model.lock().is_shared_ambient_agent_session() {
-            if let Some(sharer) = self.shared_session_sharer_mut() {
-                if let Some(old_abort_handle) = sharer.inactivity_timer_abort_handle.take() {
-                    old_abort_handle.abort();
-                }
+            if let Some(sharer) = self.shared_session_sharer_mut()
+                && let Some(old_abort_handle) = sharer.inactivity_timer_abort_handle.take()
+            {
+                old_abort_handle.abort();
             }
             return;
         }
@@ -1053,11 +1053,9 @@ impl TerminalView {
 
         // If we the participant has block(s) selected, scroll to the block where the avatar is.
         // Otherwise, if the participant has block text selected, scroll so the cursor is in view.
-        if let Some(block_index) = {
-            let index =
-                participant.get_selected_block_index_for_avatar(self.model.lock().block_list());
-            index
-        } {
+        if let Some(block_index) =
+            { participant.get_selected_block_index_for_avatar(self.model.lock().block_list()) }
+        {
             self.update_scroll_position_locking(
                 ScrollPositionUpdate::ScrollToTopOfBlockWithBuffer {
                     block_index,
@@ -1302,12 +1300,12 @@ impl TerminalView {
         role_request_response: RoleRequestResponse,
         ctx: &mut ViewContext<Self>,
     ) {
-        if let Some(shared_session) = self.shared_session.as_mut() {
-            if let RoleRequestResponse::Approved { new_role } = role_request_response {
-                let self_id = shared_session.presence_manager().as_ref(ctx).id();
-                shared_session.update_participant_role(&self_id, new_role, ctx);
-                self.on_self_role_updated(new_role, ctx);
-            }
+        if let Some(shared_session) = self.shared_session.as_mut()
+            && let RoleRequestResponse::Approved { new_role } = role_request_response
+        {
+            let self_id = shared_session.presence_manager().as_ref(ctx).id();
+            shared_session.update_participant_role(&self_id, new_role, ctx);
+            self.on_self_role_updated(new_role, ctx);
         }
 
         self.update_shared_session_pane_header(ctx);

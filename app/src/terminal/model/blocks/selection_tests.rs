@@ -755,12 +755,12 @@ fn test_smart_selection_in_single_block() {
             // Start a selection at the "a" in "about" and drag to the "e" in "hello";
             // this spans the 4th and 5th lines of the command grid.
             block_list.start_selection(
-                BlockListPoint::new(command_grid_offset + 3.0, 1),
+                BlockListPoint::new(command_grid_offset + 5.0, 0),
                 SelectionType::Semantic,
                 Side::Left,
             );
             block_list.update_selection(
-                BlockListPoint::new(command_grid_offset + 4.0, 1),
+                BlockListPoint::new(command_grid_offset + 6.0, 0),
                 Side::Right,
             );
 
@@ -773,12 +773,12 @@ fn test_smart_selection_in_single_block() {
             // Start a selection at the "e" in "hello" and drag to the "o" in "about";
             // this goes from the 5th line of the command grid back to the 4th.
             block_list.start_selection(
-                BlockListPoint::new(command_grid_offset + 4.0, 1),
+                BlockListPoint::new(command_grid_offset + 6.0, 0),
                 SelectionType::Semantic,
                 Side::Left,
             );
             block_list.update_selection(
-                BlockListPoint::new(command_grid_offset + 3.0, 3),
+                BlockListPoint::new(command_grid_offset + 5.0, 2),
                 Side::Right,
             );
 
@@ -845,7 +845,7 @@ fn test_smart_selection_in_multiple_blocks() {
             // to the third line of the command grid) to the "6" in the "168" in
             // the 2nd output.
             block_list.start_selection(
-                BlockListPoint::new(first_command_grid_offset + 4.0, 1),
+                BlockListPoint::new(first_command_grid_offset + 6.0, 0),
                 SelectionType::Semantic,
                 Side::Left,
             );
@@ -863,21 +863,21 @@ fn test_smart_selection_in_multiple_blocks() {
     );
             block_list.clear_selection();
 
-            // Start a selection at "0" in the 2nd command to the "e" in "dev" in the
-            // 1st output (which has wrapped to the third line of the output grid).
+            // Start a selection at "0" in the 2nd command to the "m" in "com" in the
+            // 1st output (which has wrapped to the fifth line of the output grid).
             block_list.start_selection(
                 BlockListPoint::new(second_command_grid_offset, 5),
                 SelectionType::Semantic,
                 Side::Left,
             );
             block_list.update_selection(
-                BlockListPoint::new(first_output_grid_offset + 2., 0),
+                BlockListPoint::new(first_output_grid_offset + 4., 0),
                 Side::Right,
             );
 
             assert_eq!(
                 block_list.selection_to_string(&semantic_selection, false, ctx),
-                Some("dev/about hello/world.js\necho 192.168.0.1".to_string())
+                Some("com/about hello/world.js\necho 192.168.0.1".to_string())
             );
             block_list.clear_selection();
         })
@@ -936,7 +936,7 @@ fn test_smart_selection_override() {
 
             // the override wraps "https://cognix.khulnasoft.com/about hello/world"
             block_list.set_smart_select_override(WithinBlock::new(
-                Point::new(0, 5)..=Point::new(5, 3),
+                Point::new(0, 5)..=Point::new(7, 3),
                 block_index,
                 GridType::PromptAndCommand,
             ));

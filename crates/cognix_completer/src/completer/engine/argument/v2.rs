@@ -51,41 +51,41 @@ pub async fn complete(
 
     // True if and only if we called the complete function.
     let mut arg_has_spec = false;
-    if let Some(found_signature) = found_signature {
-        if let hir::Command::Classified(mut shell_command) = classified_command.command {
-            suggestions = match classified_command.error {
-                Some(error) => {
-                    let (results, complete_called) = suggestions_for_parse_error(
-                        input,
-                        tokens_without_last_editing,
-                        &location.span,
-                        error,
-                        &mut shell_command,
-                        found_signature,
-                        session_env_vars,
-                        options,
-                        ctx,
-                    )
-                    .await;
-                    arg_has_spec = complete_called;
-                    results
-                }
-                None => {
-                    let (results, complete_called) = suggestions_for_last_argument(
-                        tokens_without_last_editing,
-                        &mut shell_command,
-                        &location.span,
-                        found_signature,
-                        session_env_vars,
-                        options,
-                        ctx,
-                    )
-                    .await;
-                    arg_has_spec = complete_called;
-                    results
-                }
+    if let Some(found_signature) = found_signature
+        && let hir::Command::Classified(mut shell_command) = classified_command.command
+    {
+        suggestions = match classified_command.error {
+            Some(error) => {
+                let (results, complete_called) = suggestions_for_parse_error(
+                    input,
+                    tokens_without_last_editing,
+                    &location.span,
+                    error,
+                    &mut shell_command,
+                    found_signature,
+                    session_env_vars,
+                    options,
+                    ctx,
+                )
+                .await;
+                arg_has_spec = complete_called;
+                results
             }
-        }
+            None => {
+                let (results, complete_called) = suggestions_for_last_argument(
+                    tokens_without_last_editing,
+                    &mut shell_command,
+                    &location.span,
+                    found_signature,
+                    session_env_vars,
+                    options,
+                    ctx,
+                )
+                .await;
+                arg_has_spec = complete_called;
+                results
+            }
+        };
     }
 
     // If we were unsuccessful in getting completions *and* there was not
@@ -96,15 +96,14 @@ pub async fn complete(
             options.fallback_strategy,
             CompletionsFallbackStrategy::FilePaths
         )
+        && let Some(path_completion_context) = ctx.path_completion_context()
     {
-        if let Some(path_completion_context) = ctx.path_completion_context() {
-            suggestions = sorted_paths_relative_to(
-                parsed_argument,
-                options.match_strategy,
-                path_completion_context,
-            )
-            .await;
-        }
+        suggestions = sorted_paths_relative_to(
+            parsed_argument,
+            options.match_strategy,
+            path_completion_context,
+        )
+        .await;
     }
 
     suggestions
@@ -231,28 +230,26 @@ async fn suggestions_for_parse_error(
         ParseErrorReason::ArgumentError {
             command: _,
             error: UnexpectedArgument(arg),
-        } => {
-            if arg.span.end() == input.len() {
-                // The unexpected argument could be a prefix for a subcommand.
-                let prefix = arg.item.as_str();
-                let results = (command_signature.subcommands.iter().filter_map(|subcmd| {
-                    options
-                        .match_strategy
-                        .get_match_type(prefix, subcmd.name.as_str())
-                        .map(|match_type| {
-                            let suggestion = Suggestion::with_same_display_and_replacement(
-                                subcmd.name.clone(),
-                                subcmd.description.as_ref().cloned(),
-                                SuggestionType::Subcommand,
-                                subcmd.priority.into(),
-                            );
-                            MatchedSuggestion::new(suggestion, match_type)
-                        })
-                }))
-                .sorted_by(MatchedSuggestion::cmp_by_display)
-                .collect();
-                return (results, false);
-            }
+        } if arg.span.end() == input.len() => {
+            // The unexpected argument could be a prefix for a subcommand.
+            let prefix = arg.item.as_str();
+            let results = (command_signature.subcommands.iter().filter_map(|subcmd| {
+                options
+                    .match_strategy
+                    .get_match_type(prefix, subcmd.name.as_str())
+                    .map(|match_type| {
+                        let suggestion = Suggestion::with_same_display_and_replacement(
+                            subcmd.name.clone(),
+                            subcmd.description.as_ref().cloned(),
+                            SuggestionType::Subcommand,
+                            subcmd.priority.into(),
+                        );
+                        MatchedSuggestion::new(suggestion, match_type)
+                    })
+            }))
+            .sorted_by(MatchedSuggestion::cmp_by_display)
+            .collect();
+            return (results, false);
         }
         _ => {}
     }
@@ -402,35 +399,35 @@ async fn complete_positional(
     // command.
     let mut should_suggest_subcommands = true;
 
-    if let Some(positionals) = &shell_command.args.positionals.as_ref() {
-        if !arguments.is_empty() {
-            let positional_index = positionals.len() - 1;
+    if let Some(positionals) = &shell_command.args.positionals.as_ref()
+        && !arguments.is_empty()
+    {
+        let positional_index = positionals.len() - 1;
 
-            let arg = match arguments
-                .iter()
-                .enumerate()
-                .find(|(idx, arg)| idx <= &positional_index && arg.is_variadic())
-            {
-                None => arguments.get(positionals.len() - 1),
-                Some((_, arg)) => {
-                    // If the argument is optional, it's possible the user is actually trying to
-                    // enter a subcommand.
-                    should_suggest_subcommands = arg.optional;
-                    Some(arg)
-                }
-            };
-
-            if let Some(arg) = arg {
-                suggestions = generate_suggestions_for_argument(
-                    arg,
-                    parsed_token,
-                    tokens_without_last_editing,
-                    session_env_vars,
-                    options,
-                    ctx,
-                )
-                .await;
+        let arg = match arguments
+            .iter()
+            .enumerate()
+            .find(|(idx, arg)| idx <= &positional_index && arg.is_variadic())
+        {
+            None => arguments.get(positionals.len() - 1),
+            Some((_, arg)) => {
+                // If the argument is optional, it's possible the user is actually trying to
+                // enter a subcommand.
+                should_suggest_subcommands = arg.optional;
+                Some(arg)
             }
+        };
+
+        if let Some(arg) = arg {
+            suggestions = generate_suggestions_for_argument(
+                arg,
+                parsed_token,
+                tokens_without_last_editing,
+                session_env_vars,
+                options,
+                ctx,
+            )
+            .await;
         }
     }
 

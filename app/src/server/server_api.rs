@@ -777,12 +777,11 @@ impl ServerApi {
         let response_text = response.text().await.unwrap_or_default();
 
         // Check for AT_CAPACITY error code header.
-        if is_at_capacity {
-            if let Ok(capacity_error) =
+        if is_at_capacity
+            && let Ok(capacity_error) =
                 serde_json::from_str::<CloudAgentCapacityError>(&response_text)
-            {
-                return capacity_error.into();
-            }
+        {
+            return capacity_error.into();
         }
         if status == StatusCode::TOO_MANY_REQUESTS && is_out_of_credits {
             return AIApiError::QuotaLimit.into();
@@ -1126,7 +1125,7 @@ impl ServerApi {
         }
 
         let output_stream = request.eventsource().filter_map(|event| async {
-            let result = match event {
+            match event {
                 Ok(reqwest_eventsource::Event::Message(message_event)) => {
                     match BASE64_URL_SAFE.decode(message_event.data.trim_matches('"')) {
                         Ok(decoded_data) => {
@@ -1147,8 +1146,7 @@ impl ServerApi {
             }
             // Wrap errors in an Arc so that they're cloneable by downstream event
             // handlers.
-            .map(|item| item.map_err(Arc::new));
-            result
+            .map(|item| item.map_err(Arc::new))
         });
 
         cfg_if::cfg_if! {

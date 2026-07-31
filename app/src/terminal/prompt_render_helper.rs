@@ -245,21 +245,21 @@ impl PromptRenderHelper {
 
         // If a remote server setup is in progress for the pending session,
         // show a stage-specific message instead of the generic "Starting shell...".
-        if let Some(pending_session_id) = model.pending_session_id() {
-            if let Some(state) = sessions.remote_server_setup_state(pending_session_id) {
-                return match state {
-                    RemoteServerSetupState::Checking => "Starting shell...".to_string(),
-                    RemoteServerSetupState::Installing {
-                        progress_percent: Some(p),
-                    } => format!("Installing Cognix SSH tools... ({p}%)"),
-                    RemoteServerSetupState::Installing {
-                        progress_percent: None,
-                    } => "Installing Cognix SSH tools...".to_string(),
-                    RemoteServerSetupState::Initializing => "Initializing...".to_string(),
-                    RemoteServerSetupState::Ready => "Starting shell...".to_string(),
-                    RemoteServerSetupState::Failed { .. } => "Starting shell...".to_string(),
-                };
-            }
+        if let Some(pending_session_id) = model.pending_session_id()
+            && let Some(state) = sessions.remote_server_setup_state(pending_session_id)
+        {
+            return match state {
+                RemoteServerSetupState::Checking => "Starting shell...".to_string(),
+                RemoteServerSetupState::Installing {
+                    progress_percent: Some(p),
+                } => format!("Installing Cognix SSH tools... ({p}%)"),
+                RemoteServerSetupState::Installing {
+                    progress_percent: None,
+                } => "Installing Cognix SSH tools...".to_string(),
+                RemoteServerSetupState::Initializing => "Initializing...".to_string(),
+                RemoteServerSetupState::Ready => "Starting shell...".to_string(),
+                RemoteServerSetupState::Failed { .. } => "Starting shell...".to_string(),
+            };
         }
 
         if !sessions.is_empty() {

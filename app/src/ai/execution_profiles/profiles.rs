@@ -201,26 +201,29 @@ impl AIExecutionProfilesModel {
         // (say, we switch between local and staging servers). When that happens the default profile starts as synced but
         // then the profile is deleted when initial load returns. To fix that, we listen for the deletion of the default
         // profile and reset the model state when that happens.
-        if ChannelState::channel().is_dogfood() {
-            if let DefaultProfileState::Synced { id } = &default_profile_state {
-                let sync_id_of_default_profile = *profile_id_to_sync_id
-                    .get(id)
-                    .expect("default profile is synced but no sync id found");
-                ctx.subscribe_to_model(&CloudModel::handle(ctx), move |me, event, _| {
+        if ChannelState::channel().is_dogfood()
+            && let DefaultProfileState::Synced { id } = &default_profile_state
+        {
+            let sync_id_of_default_profile = *profile_id_to_sync_id
+                .get(id)
+                .expect("default profile is synced but no sync id found");
+            ctx.subscribe_to_model(&CloudModel::handle(ctx), move |me, event, _| {
                 if let CloudModelEvent::ObjectDeleted {
-                    type_and_id: CloudObjectTypeAndId::GenericStringObject {
-                        id: deleted_sync_id,
-                        ..
-                    },
+                    type_and_id:
+                        CloudObjectTypeAndId::GenericStringObject {
+                            id: deleted_sync_id,
+                            ..
+                        },
                     ..
-                } = event {
-                    if *deleted_sync_id == sync_id_of_default_profile {
-                        log::info!("Resetting execution profile model because default profile was deleted.");
-                        me.reset();
-                    }
+                } = event
+                    && *deleted_sync_id == sync_id_of_default_profile
+                {
+                    log::info!(
+                        "Resetting execution profile model because default profile was deleted."
+                    );
+                    me.reset();
                 }
             });
-            }
         }
 
         log::info!("Initialized execution profile model with state: {default_profile_state}",);
@@ -1154,64 +1157,59 @@ impl AIExecutionProfilesModel {
         ctx: &mut ModelContext<Self>,
     ) {
         // We don't yet support editing the default profile for the CLI.
-        if let DefaultProfileState::Cli { id, .. } = &self.default_profile_state {
-            if *id == profile_id {
-                log::warn!("Attempted to edit CLI default profile, which is not yet supported.");
-                return;
-            }
+        if let DefaultProfileState::Cli { id, .. } = &self.default_profile_state
+            && *id == profile_id
+        {
+            log::warn!("Attempted to edit CLI default profile, which is not yet supported.");
+            return;
         }
 
         // Case: this might be an edit to a not-yet-created default profile object. If so, we need to create
         // a cloud object to back the default profile.
-        if let DefaultProfileState::Unsynced { id, profile } = &self.default_profile_state {
-            if *id == profile_id {
-                let mut new_profile = profile.clone();
-                // If the edit function didn't make any changes to the profile, it's still the default profile, so we don't need to sync it
-                let value_changed = edit_fn(&mut new_profile);
-                if !value_changed {
-                    return;
-                }
-
-                if let Some(owner) = UserWorkspaces::as_ref(ctx).personal_drive(ctx) {
-                    let update_manager = UpdateManager::handle(ctx);
-                    let client_id = ClientId::default();
-                    update_manager.update(ctx, |update_manager, ctx| {
-                        update_manager.create_ai_execution_profile(
-                            new_profile,
-                            client_id,
-                            owner,
-                            ctx,
-                        );
-                    });
-
-                    // For forever on, the default profile state is synced.
-                    let sync_id = SyncId::ClientId(client_id);
-                    self.default_profile_state = DefaultProfileState::Synced { id: profile_id };
-                    self.profile_id_to_sync_id.insert(profile_id, sync_id);
-
-                    log::info!(
-                        "Creating a cloud object for the default execution profile: {profile_id:?}"
-                    );
-                } else {
-                    // The user isn't logged in yet (or personal drive isn't available),
-                    // so we can't create a cloud object. Persist the edit locally on the
-                    // Unsynced profile so it isn't silently dropped; it will be promoted
-                    // to a Synced cloud object the next time an edit runs after login.
-                    // Without this, onboarding-driven edits (e.g. autonomy permissions
-                    // written by `apply_agent_settings`) disappear when onboarding is
-                    // completed before login.
-                    self.default_profile_state = DefaultProfileState::Unsynced {
-                        id: profile_id,
-                        profile: new_profile,
-                    };
-
-                    log::info!(
-                        "Updated local unsynced default execution profile (no personal drive yet): {profile_id:?}"
-                    );
-                }
-                ctx.emit(AIExecutionProfilesModelEvent::ProfileUpdated(profile_id));
+        if let DefaultProfileState::Unsynced { id, profile } = &self.default_profile_state
+            && *id == profile_id
+        {
+            let mut new_profile = profile.clone();
+            // If the edit function didn't make any changes to the profile, it's still the default profile, so we don't need to sync it
+            let value_changed = edit_fn(&mut new_profile);
+            if !value_changed {
                 return;
             }
+
+            if let Some(owner) = UserWorkspaces::as_ref(ctx).personal_drive(ctx) {
+                let update_manager = UpdateManager::handle(ctx);
+                let client_id = ClientId::default();
+                update_manager.update(ctx, |update_manager, ctx| {
+                    update_manager.create_ai_execution_profile(new_profile, client_id, owner, ctx);
+                });
+
+                // For forever on, the default profile state is synced.
+                let sync_id = SyncId::ClientId(client_id);
+                self.default_profile_state = DefaultProfileState::Synced { id: profile_id };
+                self.profile_id_to_sync_id.insert(profile_id, sync_id);
+
+                log::info!(
+                    "Creating a cloud object for the default execution profile: {profile_id:?}"
+                );
+            } else {
+                // The user isn't logged in yet (or personal drive isn't available),
+                // so we can't create a cloud object. Persist the edit locally on the
+                // Unsynced profile so it isn't silently dropped; it will be promoted
+                // to a Synced cloud object the next time an edit runs after login.
+                // Without this, onboarding-driven edits (e.g. autonomy permissions
+                // written by `apply_agent_settings`) disappear when onboarding is
+                // completed before login.
+                self.default_profile_state = DefaultProfileState::Unsynced {
+                    id: profile_id,
+                    profile: new_profile,
+                };
+
+                log::info!(
+                    "Updated local unsynced default execution profile (no personal drive yet): {profile_id:?}"
+                );
+            }
+            ctx.emit(AIExecutionProfilesModelEvent::ProfileUpdated(profile_id));
+            return;
         }
 
         if let Some(sync_id) = self.profile_id_to_sync_id.get(&profile_id) {
@@ -1318,16 +1316,16 @@ impl AIExecutionProfilesModel {
             .collect();
 
         // Transition Unsynced -> Synced if cloud has a default profile.
-        if let DefaultProfileState::Unsynced { id, .. } = self.default_profile_state {
-            if let Some((sync_id, _)) = all_profiles.iter().find(|(_, is_default)| *is_default) {
-                self.default_profile_state = DefaultProfileState::Synced { id };
-                self.profile_id_to_sync_id.insert(id, *sync_id);
-                log::info!(
-                    "Reconciled default execution profile with cloud after initial load: \
+        if let DefaultProfileState::Unsynced { id, .. } = self.default_profile_state
+            && let Some((sync_id, _)) = all_profiles.iter().find(|(_, is_default)| *is_default)
+        {
+            self.default_profile_state = DefaultProfileState::Synced { id };
+            self.profile_id_to_sync_id.insert(id, *sync_id);
+            log::info!(
+                "Reconciled default execution profile with cloud after initial load: \
                      profile_id={id:?}, sync_id={sync_id:?}"
-                );
-                ctx.emit(AIExecutionProfilesModelEvent::ProfileUpdated(id));
-            }
+            );
+            ctx.emit(AIExecutionProfilesModelEvent::ProfileUpdated(id));
         }
 
         // Register any non-default profiles from cloud that we aren't

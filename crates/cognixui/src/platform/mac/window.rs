@@ -838,15 +838,17 @@ impl Window {
     /// # Safety
     /// This code is unsafe since it requires interfacing with platform code.
     unsafe fn find_window_with_id(window_id: WindowId) -> Option<id> {
-        let windows: id = msg_send![NSApp(), windows];
-        (0..windows.count())
-            .find(|i| {
-                let window: id = windows.objectAtIndex(*i);
-                let is_ours: bool = is_cognix_window(window) == YES;
+        unsafe {
+            let windows: id = msg_send![NSApp(), windows];
+            (0..windows.count())
+                .find(|i| {
+                    let window: id = windows.objectAtIndex(*i);
+                    let is_ours: bool = is_cognix_window(window) == YES;
 
-                is_ours && get_window_state(&*window).window_id == window_id
-            })
-            .map(|idx| windows.objectAtIndex(idx))
+                    is_ours && get_window_state(&*window).window_id == window_id
+                })
+                .map(|idx| windows.objectAtIndex(idx))
+        }
     }
 
     pub fn close_window_async(window_id: WindowId, termination_mode: TerminationMode) {
@@ -1537,10 +1539,12 @@ pub extern "C-unwind" fn cognix_app_window_moved(this: id, rect: NSRect) {
 /// pointer within the object, and returns the reference-counted pointer to the
 /// state.
 unsafe fn remove_state_ivar_from_object(object: &mut Object) -> Rc<WindowState> {
-    let wrapper_ptr: *mut c_void = *object.get_ivar(WINDOW_STATE_IVAR);
-    let state = Ivar::take_state(wrapper_ptr);
-    object.set_ivar(WINDOW_STATE_IVAR, ptr::null::<c_void>());
-    state
+    unsafe {
+        let wrapper_ptr: *mut c_void = *object.get_ivar(WINDOW_STATE_IVAR);
+        let state = Ivar::take_state(wrapper_ptr);
+        object.set_ivar(WINDOW_STATE_IVAR, ptr::null::<c_void>());
+        state
+    }
 }
 
 // dealloc is called by AppKit when our NSWindow subclass is deallocating,
@@ -1571,8 +1575,10 @@ pub extern "C-unwind" fn cognix_dealloc_window(native_window: &mut Object) {
 }
 
 pub unsafe fn get_window_state(object: &Object) -> &Rc<WindowState> {
-    let wrapper_ptr: *mut c_void = *object.get_ivar(WINDOW_STATE_IVAR);
-    Ivar::get_state(wrapper_ptr)
+    unsafe {
+        let wrapper_ptr: *mut c_void = *object.get_ivar(WINDOW_STATE_IVAR);
+        Ivar::get_state(wrapper_ptr)
+    }
 }
 
 fn schedule_synthetic_drag(
@@ -1587,16 +1593,16 @@ fn schedule_synthetic_drag(
         .executor
         .spawn(async move {
             Timer::at(instant).await;
-            if let Some(window_state) = weak_window_state.upgrade() {
-                if window_state.synthetic_drag_counter.get() == drag_id {
-                    schedule_synthetic_drag(&window_state, position, modifiers);
-                    app::callback_dispatcher()
-                        .for_window(&Window(window_state))
-                        .dispatch_event(Event::LeftMouseDragged {
-                            position,
-                            modifiers,
-                        });
-                }
+            if let Some(window_state) = weak_window_state.upgrade()
+                && window_state.synthetic_drag_counter.get() == drag_id
+            {
+                schedule_synthetic_drag(&window_state, position, modifiers);
+                app::callback_dispatcher()
+                    .for_window(&Window(window_state))
+                    .dispatch_event(Event::LeftMouseDragged {
+                        position,
+                        modifiers,
+                    });
             }
         })
         .detach();
@@ -1656,6 +1662,8 @@ fn transform_origin_from_rect_coord_to_frame_coord(origin: Vector2F, size: Vecto
 
 /// Converts an Objective-C `Object` into a `String`
 unsafe fn to_string(value: *mut Object) -> String {
-    let slice = slice::from_raw_parts(value.UTF8String() as *const c_uchar, value.len());
-    str::from_utf8_unchecked(slice).to_string()
+    unsafe {
+        let slice = slice::from_raw_parts(value.UTF8String() as *const c_uchar, value.len());
+        str::from_utf8_unchecked(slice).to_string()
+    }
 }

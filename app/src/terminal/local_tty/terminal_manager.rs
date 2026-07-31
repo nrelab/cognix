@@ -292,12 +292,14 @@ impl TerminalManager {
         // If this session should be a shared-session creator, configure its initial
         // shared-session state before we construct the view, so that bootstrap
         // events can observe the correct pending status and source type.
-        if FeatureFlag::CreatingSharedSessions.is_enabled() {
-            if let IsSharedSessionCreator::Yes { source_type } = is_shared_session_creator {
-                model.lock().set_shared_session_status(
-                    SharedSessionStatus::SharePendingPreBootstrap { source_type },
-                );
-            }
+        if FeatureFlag::CreatingSharedSessions.is_enabled()
+            && let IsSharedSessionCreator::Yes { source_type } = is_shared_session_creator
+        {
+            model
+                .lock()
+                .set_shared_session_status(SharedSessionStatus::SharePendingPreBootstrap {
+                    source_type,
+                });
         }
 
         // Initialize the PtyController.
@@ -736,7 +738,7 @@ impl TerminalManager {
             session_sharer,
         };
 
-        let terminal_manager_model = ctx.add_model(|ctx| {
+        ctx.add_model(|ctx| {
             let terminal_manager: Box<dyn crate::terminal::TerminalManager> =
                 Box::new(terminal_manager);
 
@@ -772,9 +774,7 @@ impl TerminalManager {
             );
 
             terminal_manager
-        });
-
-        terminal_manager_model
+        })
     }
 
     /// Callback invoked upon determining the shell to be spawned when starting the event loop.
@@ -1159,12 +1159,13 @@ impl TerminalManager {
                     let is_navigated_away_from_window =
                         ctx.windows().active_window() != Some(view.window_id(ctx));
                     let password_notification_setting_on = show_password_notifications(ctx);
-                    if is_navigated_away_from_window && password_notification_setting_on {
-                        if let Some(block_index) = block_index_clone.borrow_mut().take() {
-                            view.update(ctx, |view, ctx| {
-                                view.maybe_send_password_notification(block_index, ctx);
-                            });
-                        }
+                    if is_navigated_away_from_window
+                        && password_notification_setting_on
+                        && let Some(block_index) = block_index_clone.borrow_mut().take()
+                    {
+                        view.update(ctx, |view, ctx| {
+                            view.maybe_send_password_notification(block_index, ctx);
+                        });
                     }
 
                     // TODO: this stops the notification stream for a single command
@@ -1238,14 +1239,13 @@ impl TerminalManager {
         ai_context_model: &ModelHandle<BlocklistAIContextModel>,
         ctx: &mut AppContext,
     ) {
-        if let Some(network) = session_sharer.borrow().as_ref() {
-            if let Some(update) =
+        if let Some(network) = session_sharer.borrow().as_ref()
+            && let Some(update) =
                 build_selected_conversation_update(agent_view_controller, ai_context_model, ctx)
-            {
-                network.update(ctx, |network, _| {
-                    network.send_universal_developer_input_context_update(update)
-                });
-            }
+        {
+            network.update(ctx, |network, _| {
+                network.send_universal_developer_input_context_update(update)
+            });
         }
     }
 
@@ -2060,8 +2060,7 @@ impl TerminalManager {
                     .block_list()
                     .active_block()
                     .is_active_and_long_running()
-                {
-                    if let Some(interaction_state) =
+                    && let Some(interaction_state) =
                         context_update.long_running_command_agent_interaction_state
                     {
                         terminal_view.update(ctx, |view, ctx| {
@@ -2071,7 +2070,6 @@ impl TerminalManager {
                             );
                         });
                     }
-                }
             }
         });
 

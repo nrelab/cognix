@@ -1023,10 +1023,10 @@ fn test_vim_delete_word_dge() {
         initialize_code_editor_app(&mut app);
         let editor = add_code_editor("echo hello-hi cognix-dev", &mut app);
 
-        set_cursor_position(&editor, 1, 20, &mut app);
+        set_cursor_position(&editor, 1, 22, &mut app);
         vim_user_insert(&editor, "dge", &mut app);
         assert_eq!(buffer_text(&editor, &app), "echo hello-hi cognixev");
-        assert_eq!(cursor_position(&editor, &app), (1, 18));
+        assert_eq!(cursor_position(&editor, &app), (1, 20));
 
         vim_user_insert(&editor, "dge", &mut app);
         assert_eq!(buffer_text(&editor, &app), "echo hello-hev");

@@ -8,6 +8,15 @@ use serde_json::json;
 
 use super::{command_requires_auth, command_to_telemetry_event};
 
+fn set_oz_harness_env(value: Option<&str>) {
+    // SAFETY: Every test that mutates `OZ_HARNESS` is `#[serial_test::serial]`,
+    // so no other test reads or writes it concurrently.
+    match value {
+        Some(value) => unsafe { std::env::set_var("OZ_HARNESS", value) },
+        None => unsafe { std::env::remove_var("OZ_HARNESS") },
+    }
+}
+
 #[test]
 fn logout_does_not_require_auth() {
     assert!(!command_requires_auth(&CliCommand::Logout));
@@ -64,7 +73,7 @@ fn artifact_upload_requires_auth() {
 #[test]
 #[serial_test::serial]
 fn run_message_send_telemetry_uses_canonical_harness_from_env() {
-    std::env::set_var("OZ_HARNESS", "  CLAUDE  ");
+    set_oz_harness_env(Some("  CLAUDE  "));
     let event = command_to_telemetry_event(&CliCommand::Run(TaskCommand::Message(
         MessageCommand::Send(MessageSendArgs {
             to: vec!["run-456".to_string()],
@@ -73,7 +82,7 @@ fn run_message_send_telemetry_uses_canonical_harness_from_env() {
             sender_run_id: "run-123".to_string(),
         }),
     )));
-    std::env::remove_var("OZ_HARNESS");
+    set_oz_harness_env(None);
 
     assert_eq!(event.payload(), Some(json!({ "harness": "claude" })));
 }
@@ -81,7 +90,7 @@ fn run_message_send_telemetry_uses_canonical_harness_from_env() {
 #[test]
 #[serial_test::serial]
 fn run_message_send_telemetry_supports_claude_code_alias() {
-    std::env::set_var("OZ_HARNESS", "CLAUDE_CODE");
+    set_oz_harness_env(Some("CLAUDE_CODE"));
     let event = command_to_telemetry_event(&CliCommand::Run(TaskCommand::Message(
         MessageCommand::Send(MessageSendArgs {
             to: vec!["run-456".to_string()],
@@ -90,7 +99,7 @@ fn run_message_send_telemetry_supports_claude_code_alias() {
             sender_run_id: "run-123".to_string(),
         }),
     )));
-    std::env::remove_var("OZ_HARNESS");
+    set_oz_harness_env(None);
 
     assert_eq!(event.payload(), Some(json!({ "harness": "claude" })));
 }
@@ -98,7 +107,7 @@ fn run_message_send_telemetry_supports_claude_code_alias() {
 #[test]
 #[serial_test::serial]
 fn run_message_send_telemetry_supports_opencode_harness() {
-    std::env::set_var("OZ_HARNESS", "opencode");
+    set_oz_harness_env(Some("opencode"));
     let event = command_to_telemetry_event(&CliCommand::Run(TaskCommand::Message(
         MessageCommand::Send(MessageSendArgs {
             to: vec!["run-456".to_string()],
@@ -107,7 +116,7 @@ fn run_message_send_telemetry_supports_opencode_harness() {
             sender_run_id: "run-123".to_string(),
         }),
     )));
-    std::env::remove_var("OZ_HARNESS");
+    set_oz_harness_env(None);
 
     assert_eq!(event.payload(), Some(json!({ "harness": "opencode" })));
 }
@@ -115,7 +124,7 @@ fn run_message_send_telemetry_supports_opencode_harness() {
 #[test]
 #[serial_test::serial]
 fn run_message_send_telemetry_defaults_to_unknown_harness() {
-    std::env::remove_var("OZ_HARNESS");
+    set_oz_harness_env(None);
     let event = command_to_telemetry_event(&CliCommand::Run(TaskCommand::Message(
         MessageCommand::Send(MessageSendArgs {
             to: vec!["run-456".to_string()],
@@ -131,7 +140,7 @@ fn run_message_send_telemetry_defaults_to_unknown_harness() {
 #[test]
 #[serial_test::serial]
 fn run_message_watch_telemetry_defaults_to_unknown_harness() {
-    std::env::remove_var("OZ_HARNESS");
+    set_oz_harness_env(None);
     let event = command_to_telemetry_event(&CliCommand::Run(TaskCommand::Message(
         MessageCommand::Watch(MessageWatchArgs {
             run_id: "run-123".to_string(),

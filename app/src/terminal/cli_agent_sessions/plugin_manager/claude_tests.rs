@@ -114,9 +114,12 @@ fn is_installed_via_trait_with_claude_home_env() {
     )
     .unwrap();
 
-    std::env::set_var("CLAUDE_HOME", dir.path());
+    // SAFETY: This test is `#[serial_test::serial]`, so no other test mutates
+    // or reads `CLAUDE_HOME` concurrently.
+    unsafe { std::env::set_var("CLAUDE_HOME", dir.path()) };
     let result = ClaudeCodePluginManager::new(None, None, None).is_installed();
-    std::env::remove_var("CLAUDE_HOME");
+    // SAFETY: See above.
+    unsafe { std::env::remove_var("CLAUDE_HOME") };
 
     assert!(result);
 }
@@ -126,9 +129,12 @@ fn is_installed_via_trait_with_claude_home_env() {
 fn not_installed_via_trait_when_claude_home_empty() {
     let dir = tempfile::tempdir().unwrap();
 
-    std::env::set_var("CLAUDE_HOME", dir.path());
+    // SAFETY: This test is `#[serial_test::serial]`, so no other test mutates
+    // or reads `CLAUDE_HOME` concurrently.
+    unsafe { std::env::set_var("CLAUDE_HOME", dir.path()) };
     let result = ClaudeCodePluginManager::new(None, None, None).is_installed();
-    std::env::remove_var("CLAUDE_HOME");
+    // SAFETY: See above.
+    unsafe { std::env::remove_var("CLAUDE_HOME") };
 
     assert!(!result);
 }

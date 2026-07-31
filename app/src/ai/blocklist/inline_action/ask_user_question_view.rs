@@ -964,14 +964,14 @@ impl AskUserQuestionView {
             return None;
         }
 
-        if draft.is_some_and(|draft| draft.is_other_input_active) {
-            if let Some(input) = other_text_input {
-                return Some(number_shortcut_buttons::inline_input_shortcut_button(
-                    number,
-                    input.clone(),
-                    MouseStateHandle::default(),
-                ));
-            }
+        if draft.is_some_and(|draft| draft.is_other_input_active)
+            && let Some(input) = other_text_input
+        {
+            return Some(number_shortcut_buttons::inline_input_shortcut_button(
+                number,
+                input.clone(),
+                MouseStateHandle::default(),
+            ));
         }
 
         let accepted_text = draft

@@ -336,11 +336,9 @@ impl Sessions {
                 session_info.session_type,
                 BootstrapSessionType::CognixifiedRemote
             )
+            && let Some(host_id) = RemoteServerManager::as_ref(ctx).host_id_for_session(session_id)
         {
-            if let Some(host_id) = RemoteServerManager::as_ref(ctx).host_id_for_session(session_id)
-            {
-                session.set_remote_host_id(Some(host_id.clone()));
-            }
+            session.set_remote_host_id(Some(host_id.clone()));
         }
 
         let bootstrap_duration_seconds =
@@ -445,12 +443,11 @@ impl Sessions {
         event: ExecutedExecutorCommandEvent,
     ) {
         if let Some(in_band_command_output_tx) = self.in_band_command_output_tx_map.get(&session_id)
+            && let Err(e) = in_band_command_output_tx.try_send(event)
         {
-            if let Err(e) = in_band_command_output_tx.try_send(event) {
-                log::error!(
-                    "Failed to send ExecutedExecutorCommandEvent to InBandCommandExecutor: {e:?}"
-                );
-            }
+            log::error!(
+                "Failed to send ExecutedExecutorCommandEvent to InBandCommandExecutor: {e:?}"
+            );
         }
     }
 
@@ -1425,11 +1422,11 @@ impl Session {
                     );
                     return vec![];
                 };
-                let res = output_string
+
+                output_string
                     .lines()
                     .map(|s| s.trim().to_string())
-                    .collect();
-                res
+                    .collect()
             }
             _ => {
                 log::warn!("failed to get git_branches_for_command_corrections");

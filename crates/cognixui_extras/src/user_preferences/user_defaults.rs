@@ -12,11 +12,13 @@ use objc::{class, msg_send, sel, sel_impl};
 unsafe fn nsstring_as_str<'a>(
     nsstring: *const objc::runtime::Object,
 ) -> Result<&'a str, std::str::Utf8Error> {
-    const UTF8_ENCODING: usize = 4;
+    unsafe {
+        const UTF8_ENCODING: usize = 4;
 
-    let cstr: *const std::os::raw::c_char = msg_send![nsstring, UTF8String];
-    let len: usize = msg_send![nsstring, lengthOfBytesUsingEncoding: UTF8_ENCODING];
-    std::str::from_utf8(std::slice::from_raw_parts(cstr as *const u8, len))
+        let cstr: *const std::os::raw::c_char = msg_send![nsstring, UTF8String];
+        let len: usize = msg_send![nsstring, lengthOfBytesUsingEncoding: UTF8_ENCODING];
+        std::str::from_utf8(std::slice::from_raw_parts(cstr as *const u8, len))
+    }
 }
 
 /// A user preferences store backed by macOS user defaults (`NSUserDefaults`).

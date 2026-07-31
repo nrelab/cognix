@@ -90,7 +90,7 @@ impl ColorSampler {
     pub fn most_common(&self) -> Option<ColorU> {
         self.counts
             .iter()
-            .max_by_key(|(_, &count)| count)
+            .max_by_key(|(_, count)| **count)
             .map(|(&color, _)| color)
     }
 
@@ -771,21 +771,20 @@ fn render_grid_without_ligatures<'a>(
                 has_seen_cell_in_link = true;
             }
 
-            if obfuscate_secrets.should_redact_secret() {
-                if let Some((handle, secret)) =
+            if obfuscate_secrets.should_redact_secret()
+                && let Some((handle, secret)) =
                     grid.secret_at_displayed_point(Point::new(offset_row, col))
-                {
-                    let range = secret.range();
-                    if row_idx == range.start().row && col == range.start().col {
-                        first_cell_in_secret = FirstCellInSecret::Yes { handle };
-                    }
-                    cell_type.secret = Some(Secret {
-                        hovered: hovered_secret_range
-                            .as_ref()
-                            .is_some_and(|r| r.contains(&Point::new(row_idx, col))),
-                        is_obfuscated: secret.is_obfuscated(),
-                    });
+            {
+                let range = secret.range();
+                if row_idx == range.start().row && col == range.start().col {
+                    first_cell_in_secret = FirstCellInSecret::Yes { handle };
                 }
+                cell_type.secret = Some(Secret {
+                    hovered: hovered_secret_range
+                        .as_ref()
+                        .is_some_and(|r| r.contains(&Point::new(row_idx, col))),
+                    is_obfuscated: secret.is_obfuscated(),
+                });
             }
 
             // Don't apply cursor contrast colouring when hide_cursor_cell
@@ -1299,21 +1298,20 @@ fn render_grid_with_ligatures<'a>(
                 has_seen_cell_in_link = true;
             }
 
-            if obfuscate_secrets.should_redact_secret() {
-                if let Some((handle, secret)) =
+            if obfuscate_secrets.should_redact_secret()
+                && let Some((handle, secret)) =
                     grid.secret_at_displayed_point(Point::new(offset_row, col))
-                {
-                    let range = secret.range();
-                    if row_idx == range.start().row && col == range.start().col {
-                        first_cell_in_secret = FirstCellInSecret::Yes { handle };
-                    }
-                    cell_type.secret = Some(Secret {
-                        hovered: hovered_secret_range
-                            .as_ref()
-                            .is_some_and(|r| r.contains(&Point::new(row_idx, col))),
-                        is_obfuscated: secret.is_obfuscated(),
-                    });
+            {
+                let range = secret.range();
+                if row_idx == range.start().row && col == range.start().col {
+                    first_cell_in_secret = FirstCellInSecret::Yes { handle };
                 }
+                cell_type.secret = Some(Secret {
+                    hovered: hovered_secret_range
+                        .as_ref()
+                        .is_some_and(|r| r.contains(&Point::new(row_idx, col))),
+                    is_obfuscated: secret.is_obfuscated(),
+                });
             }
 
             // Don't apply cursor contrast colouring when hide_cursor_cell

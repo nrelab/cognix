@@ -211,14 +211,14 @@ impl AmbientAgentViewModel {
     /// Validates the environment ID after Cognix Drive initial load completes.
     /// If the environment no longer exists, clears the selection.
     fn validate_environment_after_initial_load(&mut self, ctx: &mut ModelContext<Self>) {
-        if let Some(id) = &self.environment_id {
-            if CloudAmbientAgentEnvironment::get_by_id(id, ctx).is_none() {
-                log::warn!(
-                    "Environment {id:?} no longer exists after initial load, clearing selection"
-                );
-                self.environment_id = None;
-                ctx.emit(AmbientAgentViewModelEvent::EnvironmentSelected);
-            }
+        if let Some(id) = &self.environment_id
+            && CloudAmbientAgentEnvironment::get_by_id(id, ctx).is_none()
+        {
+            log::warn!(
+                "Environment {id:?} no longer exists after initial load, clearing selection"
+            );
+            self.environment_id = None;
+            ctx.emit(AmbientAgentViewModelEvent::EnvironmentSelected);
         }
     }
 
@@ -283,11 +283,11 @@ impl AmbientAgentViewModel {
         environment_id: Option<SyncId>,
         ctx: &mut ModelContext<Self>,
     ) {
-        if let Some(id) = &environment_id {
-            if CloudAmbientAgentEnvironment::get_by_id(id, ctx).is_none() {
-                log::warn!("Tried to select unknown environment {id:?}");
-                return;
-            }
+        if let Some(id) = &environment_id
+            && CloudAmbientAgentEnvironment::get_by_id(id, ctx).is_none()
+        {
+            log::warn!("Tried to select unknown environment {id:?}");
+            return;
         }
         self.environment_id = environment_id;
         ctx.emit(AmbientAgentViewModelEvent::EnvironmentSelected);
@@ -706,8 +706,8 @@ impl AmbientAgentViewModel {
 
                     // Check if this is a ClientError with an auth_url
                     use crate::server::server_api::ClientError;
-                    if let Some(client_error) = err.downcast_ref::<ClientError>() {
-                        if let Some(auth_url) = &client_error.auth_url {
+                    if let Some(client_error) = err.downcast_ref::<ClientError>()
+                        && let Some(auth_url) = &client_error.auth_url {
                             me.handle_needs_github_auth(
                                 auth_url.clone(),
                                 client_error.error.clone(),
@@ -715,7 +715,6 @@ impl AmbientAgentViewModel {
                             );
                             return;
                         }
-                    }
                     if let Some(capacity_error) = err.downcast_ref::<CloudAgentCapacityError>() {
                         me.handle_spawn_error(capacity_error.error.clone(), ctx);
                         ctx.emit(AmbientAgentViewModelEvent::ShowCloudAgentCapacityModal);

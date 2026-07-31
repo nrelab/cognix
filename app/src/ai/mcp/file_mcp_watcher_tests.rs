@@ -4,7 +4,8 @@ use super::substitute_env_vars;
 
 fn cleanup_env_vars(vars: &[&str]) {
     for var in vars {
-        env::remove_var(var);
+        // SAFETY: Test-only env mutation; these tests only touch their own vars.
+        unsafe { env::remove_var(var) };
     }
 }
 
@@ -13,9 +14,12 @@ fn test_substitute_env_vars_success() {
     let test_vars = ["FOO", "BAZ", "REPEATED"];
 
     // Setup environment variables
-    env::set_var("FOO", "bar");
-    env::set_var("BAZ", "qux");
-    env::set_var("REPEATED", "value");
+    // SAFETY: Test-only env mutation; these tests only touch their own vars.
+    unsafe {
+        env::set_var("FOO", "bar");
+        env::set_var("BAZ", "qux");
+        env::set_var("REPEATED", "value");
+    }
 
     // Test 1: Single variable substitution
     let input = r#"{"key": "${FOO}"}"#;
@@ -49,7 +53,8 @@ fn test_substitute_env_vars_success() {
 fn test_substitute_env_vars_missing_or_empty() {
     // Test 1: Missing variable
     // Ensure MISSING_VAR is not set
-    env::remove_var("MISSING_VAR");
+    // SAFETY: Test-only env mutation; these tests only touch their own vars.
+    unsafe { env::remove_var("MISSING_VAR") };
 
     let input = r#"{"key": "${MISSING_VAR}"}"#;
     let result = substitute_env_vars(input);
@@ -60,7 +65,8 @@ fn test_substitute_env_vars_missing_or_empty() {
     );
 
     // Test 2: Empty variable
-    env::set_var("EMPTY_VAR", "");
+    // SAFETY: Test-only env mutation; these tests only touch their own vars.
+    unsafe { env::set_var("EMPTY_VAR", "") };
 
     let input = r#"{"key": "${EMPTY_VAR}"}"#;
     let result = substitute_env_vars(input);

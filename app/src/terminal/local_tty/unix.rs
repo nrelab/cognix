@@ -666,10 +666,12 @@ impl ToWinsize for &SizeInfo {
 }
 
 unsafe fn set_nonblocking(fd: c_int) {
-    use libc::{F_GETFL, F_SETFL, O_NONBLOCK, fcntl};
+    unsafe {
+        use libc::{F_GETFL, F_SETFL, O_NONBLOCK, fcntl};
 
-    let res = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
-    assert_eq!(res, 0);
+        let res = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
+        assert_eq!(res, 0);
+    }
 }
 
 /// Spawn the PTY for a Docker sandbox session.

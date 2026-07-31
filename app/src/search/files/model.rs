@@ -43,25 +43,25 @@ impl FileSearchModel {
                 RepoMetadataEvent::FileTreeUpdated { ids } => {
                     let mut cache = me.repo_contents_cache.borrow_mut();
                     for id in ids {
-                        if let repo_metadata::RepositoryIdentifier::Local(path) = id {
-                            if let Some(local) = path.to_local_path() {
-                                cache.remove(&local);
-                            }
+                        if let repo_metadata::RepositoryIdentifier::Local(path) = id
+                            && let Some(local) = path.to_local_path()
+                        {
+                            cache.remove(&local);
                         }
                     }
                 }
                 RepoMetadataEvent::RepositoryRemoved { id } => {
-                    if let repo_metadata::RepositoryIdentifier::Local(path) = id {
-                        if let Some(local) = path.to_local_path() {
-                            me.repo_contents_cache.borrow_mut().remove(&local);
-                        }
+                    if let repo_metadata::RepositoryIdentifier::Local(path) = id
+                        && let Some(local) = path.to_local_path()
+                    {
+                        me.repo_contents_cache.borrow_mut().remove(&local);
                     }
                 }
                 RepoMetadataEvent::RepositoryUpdated { id } => {
-                    if let repo_metadata::RepositoryIdentifier::Local(path) = id {
-                        if let Some(local) = path.to_local_path() {
-                            me.repo_contents_cache.borrow_mut().remove(&local);
-                        }
+                    if let repo_metadata::RepositoryIdentifier::Local(path) = id
+                        && let Some(local) = path.to_local_path()
+                    {
+                        me.repo_contents_cache.borrow_mut().remove(&local);
                     }
                 }
                 RepoMetadataEvent::FileTreeEntryUpdated { .. }
@@ -418,20 +418,20 @@ impl FileSearchModel {
         if !query_path.is_absolute() {
             return None;
         }
-        if let Some(root) = repo_root {
-            if let Ok(rel) = query_path.strip_prefix(root) {
-                let s = rel.to_string_lossy().to_string();
-                if !s.is_empty() {
-                    return Some(s);
-                }
+        if let Some(root) = repo_root
+            && let Ok(rel) = query_path.strip_prefix(root)
+        {
+            let s = rel.to_string_lossy().to_string();
+            if !s.is_empty() {
+                return Some(s);
             }
         }
-        if let Some(cwd) = working_dir {
-            if let Ok(rel) = query_path.strip_prefix(cwd) {
-                let s = rel.to_string_lossy().to_string();
-                if !s.is_empty() {
-                    return Some(s);
-                }
+        if let Some(cwd) = working_dir
+            && let Ok(rel) = query_path.strip_prefix(cwd)
+        {
+            let s = rel.to_string_lossy().to_string();
+            if !s.is_empty() {
+                return Some(s);
             }
         }
         None

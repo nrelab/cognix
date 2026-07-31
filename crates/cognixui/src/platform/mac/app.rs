@@ -230,8 +230,10 @@ impl AppExt for AppBuilder {
 }
 
 unsafe fn get_app(object: &mut Object) -> &mut App {
-    let wrapper_ptr: *mut c_void = *object.get_ivar(RUST_WRAPPER_IVAR_NAME);
-    &mut *(wrapper_ptr as *mut App)
+    unsafe {
+        let wrapper_ptr: *mut c_void = *object.get_ivar(RUST_WRAPPER_IVAR_NAME);
+        &mut *(wrapper_ptr as *mut App)
+    }
 }
 
 pub(super) fn callback_dispatcher() -> &'static mut AppCallbackDispatcher {
@@ -271,34 +273,36 @@ pub(crate) extern "C-unwind" fn cognix_app_send_global_keybinding(
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C-unwind" fn cognix_app_will_finish_launching(this: &mut Object) {
-    log::info!("application will finish launching");
+    unsafe {
+        log::info!("application will finish launching");
 
-    let app = get_app(this);
+        let app = get_app(this);
 
-    if app.activate_on_launch {
-        let _: () = msg_send![NSApp(), activateIgnoringOtherApps: YES];
-    }
+        if app.activate_on_launch {
+            let _: () = msg_send![NSApp(), activateIgnoringOtherApps: YES];
+        }
 
-    if let Some(init_fn) = app.init_fn.take() {
-        app.callbacks.initialize_app(init_fn);
-    }
+        if let Some(init_fn) = app.init_fn.take() {
+            app.callbacks.initialize_app(init_fn);
+        }
 
-    let app_delegate: id = msg_send![NSApp(), delegate];
+        let app_delegate: id = msg_send![NSApp(), delegate];
 
-    if app.callbacks.has_internet_reachability_changed_callback() {
-        let _: () = msg_send![app_delegate, setReachabilityListener];
-    }
+        if app.callbacks.has_internet_reachability_changed_callback() {
+            let _: () = msg_send![app_delegate, setReachabilityListener];
+        }
 
-    if let Some(menu_bar_builder) = app.menu_bar_builder.take() {
-        let menu_bar = app.callbacks.with_mutable_app_context(menu_bar_builder);
-        let nsmenu = make_main_menu(menu_bar);
-        let () = msg_send![NSApp(), setMainMenu: nsmenu];
-    }
+        if let Some(menu_bar_builder) = app.menu_bar_builder.take() {
+            let menu_bar = app.callbacks.with_mutable_app_context(menu_bar_builder);
+            let nsmenu = make_main_menu(menu_bar);
+            let () = msg_send![NSApp(), setMainMenu: nsmenu];
+        }
 
-    if let Some(dock_menu_builder) = app.dock_menu_builder.take() {
-        let dock_menu = app.callbacks.with_mutable_app_context(dock_menu_builder);
-        let nsmenu = make_dock_menu(dock_menu);
-        let _: () = msg_send![app_delegate, setDockMenu: nsmenu];
+        if let Some(dock_menu_builder) = app.dock_menu_builder.take() {
+            let dock_menu = app.callbacks.with_mutable_app_context(dock_menu_builder);
+            let nsmenu = make_dock_menu(dock_menu);
+            let _: () = msg_send![app_delegate, setDockMenu: nsmenu];
+        }
     }
 }
 

@@ -143,10 +143,10 @@ impl<T: Send + 'static> IdleTimeoutSender<T> {
 
     /// End the run by sending `value` immediately.
     fn end_run_now(&self, value: T) {
-        if let Ok(mut guard) = self.tx_cell.lock() {
-            if let Some(sender) = guard.take() {
-                let _ = sender.send(value);
-            }
+        if let Ok(mut guard) = self.tx_cell.lock()
+            && let Some(sender) = guard.take()
+        {
+            let _ = sender.send(value);
         }
     }
 
@@ -168,11 +168,11 @@ impl<T: Send + 'static> IdleTimeoutSender<T> {
             if generation.load(Ordering::SeqCst) != current_gen {
                 return;
             }
-            if let Ok(mut guard) = tx_cell.lock() {
-                if let Some(sender) = guard.take() {
-                    // Send the value after the idle timeout expires.
-                    let _ = sender.send(value);
-                }
+            if let Ok(mut guard) = tx_cell.lock()
+                && let Some(sender) = guard.take()
+            {
+                // Send the value after the idle timeout expires.
+                let _ = sender.send(value);
             }
         });
     }
@@ -722,7 +722,7 @@ impl AgentDriver {
         &mut self,
         task: Task,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = Result<(), AgentDriverError>> {
+    ) -> impl Future<Output = Result<(), AgentDriverError>> + use<> {
         let (tx, rx) = oneshot::channel();
         let foreground = ctx.spawner();
         let server_api = ServerApiProvider::as_ref(ctx).get_ai_client();
@@ -734,8 +734,8 @@ impl AgentDriver {
                 // Mark the task as IN_PROGRESS before starting work. This covers
                 // the gap during environment setup, MCP startup, etc. — before any
                 // conversation exists and TaskStatusSyncModel can fire.
-                if let Some(task_id) = task_id {
-                    if let Err(e) = server_api
+                if let Some(task_id) = task_id
+                    && let Err(e) = server_api
                         .update_agent_task(
                             task_id,
                             Some(AgentTaskState::InProgress),
@@ -744,9 +744,8 @@ impl AgentDriver {
                             None,
                         )
                         .await
-                    {
-                        log::error!("Failed to update agent task state to InProgress: {e}");
-                    }
+                {
+                    log::error!("Failed to update agent task state to InProgress: {e}");
                 }
                 let result = Self::run_internal(task, foreground.clone()).await;
 
@@ -1137,8 +1136,7 @@ impl AgentDriver {
                 repo_path,
                 server_uuids,
             } = event
-            {
-                if pending_repos.remove(repo_path) {
+                && pending_repos.remove(repo_path) {
                     collected_uuids.extend(server_uuids.iter().copied());
                     log::info!(
                         "Found file-based MCP server UUIDs in repo {repo_path:?}: {server_uuids:?}"
@@ -1154,7 +1152,6 @@ impl AgentDriver {
                         ctx.unsubscribe_from_model(&manager_clone);
                     }
                 }
-            }
         });
 
         rx
@@ -1815,8 +1812,8 @@ impl AgentDriver {
                     // Track whether we should spawn an async task to update the server.
                     let mut pending_conversation_update: Option<String> = None;
 
-                    if !written_conversation_id {
-                        if let Some(token) = token_opt {
+                    if !written_conversation_id
+                        && let Some(token) = token_opt {
                             report_if_error!(output::with_stdout_buffered(|buf| match me.output_format {
                                 OutputFormat::Json | OutputFormat::Ndjson => output::json::conversation_started(&token, buf),
                                 OutputFormat::Text | OutputFormat::Pretty => output::text::conversation_started(&token, buf),
@@ -1832,7 +1829,6 @@ impl AgentDriver {
                                 }
                             }
                         }
-                    }
 
                     // Once the outputs are fully streamed from the server, write them to stdout.
                     if exchange.output_status.is_finished() {

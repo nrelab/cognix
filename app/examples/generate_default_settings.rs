@@ -107,10 +107,10 @@ fn main() {
         }
 
         // Skip settings whose feature flag is not active for this channel.
-        if let Some(flag) = entry.feature_flag {
-            if !active_flags.contains(&flag) {
-                continue;
-            }
+        if let Some(flag) = entry.feature_flag
+            && !active_flags.contains(&flag)
+        {
+            continue;
         }
 
         let default_json = (entry.file_default_value_fn)();

@@ -1,5 +1,5 @@
-# Cognix development container. Rust itself is installed by the repository's
-# pinned bootstrap script so rust-toolchain.toml remains the source of truth.
+# Cognix development container. Rust is installed by the repository's pinned
+# bootstrap script so rust-toolchain.toml remains the source of truth.
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -7,6 +7,8 @@ ENV CARGO_HOME=/home/vscode/.cargo
 ENV RUSTUP_HOME=/home/vscode/.rustup
 ENV PATH=/home/vscode/.cargo/bin:${PATH}
 
+# Base system packages used by Linux builds and common dev tooling.
+# script/linux/install_build_deps remains the authoritative bootstrap.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash-completion \

@@ -47,14 +47,12 @@ fn agent_display_name_from_id(
     if orchestrator_agent_id.is_some_and(|id| id == agent_id) {
         return "Orchestrator agent".to_string();
     }
-    if let Some(conversation_id) = conversation_id_for_agent_id(agent_id, app) {
-        if let Some(conversation) =
+    if let Some(conversation_id) = conversation_id_for_agent_id(agent_id, app)
+        && let Some(conversation) =
             BlocklistAIHistoryModel::as_ref(app).conversation(&conversation_id)
-        {
-            if let Some(agent_name) = conversation.agent_name() {
-                return agent_name.to_string();
-            }
-        }
+        && let Some(agent_name) = conversation.agent_name()
+    {
+        return agent_name.to_string();
     }
     "Unknown agent".to_string()
 }

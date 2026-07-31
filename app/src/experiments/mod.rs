@@ -302,15 +302,15 @@ pub trait Experiment<T: Experiment<T>>: FromStr {
 
         // Check for user override. Only used in local and dev builds or if the
         // this experiment allows overrides.
-        if Self::can_use_user_override(ChannelState::channel()) {
-            if let Some(variant) = USER_OVERRIDES.get(Self::name()) {
-                match T::from_str(&variant) {
-                    Ok(group) => assigned_group = Some(group),
-                    Err(e) => {
-                        log::error!("{INVALID_USER_OVERRIDE_ERR}: {e:?}");
-                    }
-                };
-            }
+        if Self::can_use_user_override(ChannelState::channel())
+            && let Some(variant) = USER_OVERRIDES.get(Self::name())
+        {
+            match T::from_str(&variant) {
+                Ok(group) => assigned_group = Some(group),
+                Err(e) => {
+                    log::error!("{INVALID_USER_OVERRIDE_ERR}: {e:?}");
+                }
+            };
         }
 
         // If there was no override, derive the assignment from the user's anonymous id.

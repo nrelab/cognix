@@ -524,10 +524,10 @@ impl CodeEditorModel {
     }
 
     pub fn maybe_click_on_hovered_link(&self, offset: &CharOffset, ctx: &mut ModelContext<Self>) {
-        if let Some(link) = self.hovered_symbol_range() {
-            if link.range().contains(offset) {
-                link.trigger_on_click(ctx);
-            }
+        if let Some(link) = self.hovered_symbol_range()
+            && link.range().contains(offset)
+        {
+            link.trigger_on_click(ctx);
         }
     }
 
@@ -1705,7 +1705,7 @@ impl CodeEditorModel {
         &self,
         config: &SearchConfig,
         ctx: &AppContext,
-    ) -> anyhow::Result<impl Future<Output = SearchResults>> {
+    ) -> anyhow::Result<impl Future<Output = SearchResults> + use<>> {
         let buffer = self.content().as_ref(ctx);
         let search_future = buffer.search(buffer.prepare_search(config)?);
 
@@ -2699,14 +2699,13 @@ impl CodeEditorModel {
                         // `db` will traverse *but not delete* a newline if the count is 1 and
                         // the cursor starts on column zero and the line above is not empty.
                         let mut actual_start = start_offset;
-                        if *bound == WordBound::Start && word_count == 1 {
-                            if let Ok(mut char_iter) = buffer.chars_rev_at(start_offset) {
-                                if char_iter.next().is_some_and(|c| c == '\n')
-                                    && char_iter.next().is_some_and(|c| c != '\n')
-                                {
-                                    actual_start -= 1;
-                                }
-                            }
+                        if *bound == WordBound::Start
+                            && word_count == 1
+                            && let Ok(mut char_iter) = buffer.chars_rev_at(start_offset)
+                            && char_iter.next().is_some_and(|c| c == '\n')
+                            && char_iter.next().is_some_and(|c| c != '\n')
+                        {
+                            actual_start -= 1;
                         }
                         (target_pos, actual_start)
                     }

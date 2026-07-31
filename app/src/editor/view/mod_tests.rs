@@ -534,7 +534,7 @@ fn test_smart_select_with_drag() {
                 ctx,
             );
             editor.select_word(&DisplayPoint::new(0, 8), ctx);
-            editor.update_selection(DisplayPoint::new(0, 34), Vector2F::zero(), ctx);
+            editor.update_selection(DisplayPoint::new(0, 36), Vector2F::zero(), ctx);
             assert_eq!(
                 editor.selected_text(ctx),
                 "~/.cognix/themes/foo-bar.yaml andy"
@@ -3140,7 +3140,7 @@ fn test_add_next_occurrence() {
                 ctx,
             );
             editor
-                .select_ranges(vec![DisplayPoint::new(0, 0)..DisplayPoint::new(0, 4)], ctx)
+                .select_ranges(vec![DisplayPoint::new(0, 0)..DisplayPoint::new(0, 6)], ctx)
                 .unwrap();
             // Select three occurrences of "word"
             editor.add_next_occurrence(ctx);
@@ -3331,7 +3331,7 @@ fn test_autocomplete_symbols() {
                 .select_ranges(
                     vec![
                         DisplayPoint::new(0, 1)..DisplayPoint::new(0, 1),
-                        DisplayPoint::new(0, 11)..DisplayPoint::new(0, 11),
+                        DisplayPoint::new(0, 13)..DisplayPoint::new(0, 13),
                     ],
                     ctx,
                 )

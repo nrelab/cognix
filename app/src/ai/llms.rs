@@ -562,10 +562,10 @@ impl LLMPreferences {
     ) -> &LLMInfo {
         if let Some(terminal_view_id) = terminal_view_id {
             let raw_override = self.base_llm_for_terminal_view.get(&terminal_view_id);
-            if let Some(llm_id) = raw_override {
-                if let Some(llm_info) = self.models_by_feature.agent_mode.info_for_id(llm_id) {
-                    return llm_info;
-                }
+            if let Some(llm_id) = raw_override
+                && let Some(llm_info) = self.models_by_feature.agent_mode.info_for_id(llm_id)
+            {
+                return llm_info;
             }
         }
 
@@ -818,14 +818,13 @@ impl LLMPreferences {
     }
 
     pub fn mark_new_choices_popup_as_shown(&self, view_id: EntityId) {
-        if let Some(update) = self.last_update.as_ref() {
-            if matches!(
+        if let Some(update) = self.last_update.as_ref()
+            && matches!(
                 &*update.popup_visibility_state.lock(),
                 UpdatePopupVisibilityState::WaitingToBeShown
-            ) {
-                *update.popup_visibility_state.lock() =
-                    UpdatePopupVisibilityState::Visible(view_id);
-            }
+            )
+        {
+            *update.popup_visibility_state.lock() = UpdatePopupVisibilityState::Visible(view_id);
         }
     }
 
@@ -922,43 +921,39 @@ impl LLMPreferences {
         profiles_model.update(ctx, |profiles, ctx| {
             for profile_id in profiles.get_all_profile_ids() {
                 if let Some(profile) = profiles.get_profile_by_id(profile_id, ctx) {
-                    if let Some(preferred_llm_id) = &profile.data().base_model {
-                        if self
+                    if let Some(preferred_llm_id) = &profile.data().base_model
+                        && self
                             .models_by_feature
                             .agent_mode
                             .info_for_id(preferred_llm_id)
                             .is_none()
-                        {
-                            profiles.set_base_model(profile_id, None, ctx);
-                        }
+                    {
+                        profiles.set_base_model(profile_id, None, ctx);
                     }
-                    if let Some(preferred_llm_id) = &profile.data().coding_model {
-                        if self
+                    if let Some(preferred_llm_id) = &profile.data().coding_model
+                        && self
                             .models_by_feature
                             .coding
                             .info_for_id(preferred_llm_id)
                             .is_none()
-                        {
-                            profiles.set_coding_model(profile_id, None, ctx);
-                        }
+                    {
+                        profiles.set_coding_model(profile_id, None, ctx);
                     }
-                    if let Some(preferred_llm_id) = &profile.data().cli_agent_model {
-                        if self
+                    if let Some(preferred_llm_id) = &profile.data().cli_agent_model
+                        && self
                             .get_cli_agent_available()
                             .info_for_id(preferred_llm_id)
                             .is_none()
-                        {
-                            profiles.set_cli_agent_model(profile_id, None, ctx);
-                        }
+                    {
+                        profiles.set_cli_agent_model(profile_id, None, ctx);
                     }
-                    if let Some(preferred_llm_id) = &profile.data().computer_use_model {
-                        if self
+                    if let Some(preferred_llm_id) = &profile.data().computer_use_model
+                        && self
                             .get_computer_use_available()
                             .info_for_id(preferred_llm_id)
                             .is_none()
-                        {
-                            profiles.set_computer_use_model(profile_id, None, ctx);
-                        }
+                    {
+                        profiles.set_computer_use_model(profile_id, None, ctx);
                     }
                 }
             }

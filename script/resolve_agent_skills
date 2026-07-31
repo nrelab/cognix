@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+
+set -eo pipefail
+
+AGENT_SKILLS_REPO="nrelab/agent-skills"
+AGENT_SKILLS_REF="${COGNIX_AGENT_SKILLS_REF:-main}"
+RAW_BASE_URL="${COGNIX_AGENT_SKILLS_RAW_BASE_URL:-https://raw.githubusercontent.com/${AGENT_SKILLS_REPO}/${AGENT_SKILLS_REF}/scripts}"
+RESOLVER_NAME="resolve_agent_skills"
+
+execute_resolver_from_dir() {
+  local script_path="${COGNIX_AGENT_SKILLS_SCRIPTS_DIR%/}/${RESOLVER_NAME}"
+
+  if [[ -x "${script_path}" ]]; then
+    exec "${script_path}" "$@"
+  fi
+
+  if [[ -f "${script_path}" ]]; then
+    exec bash "${script_path}" "$@"
+  fi
+
+  echo "error: could not execute ${RESOLVER_NAME} from COGNIX_AGENT_SKILLS_SCRIPTS_DIR=${COGNIX_AGENT_SKILLS_SCRIPTS_DIR}" >&2
+  exit 1
+}
+
+execute_resolver_from_remote() {
+  local raw_url="${RAW_BASE_URL%/}/${RESOLVER_NAME}"
+  local temp_script=""
+  local status=0
+
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "error: curl is required to fetch ${raw_url}" >&2
+    return 1
+  fi
+
+  temp_script="$(mktemp "${TMPDIR:-/tmp}/agent-skills-resolver.XXXXXX")"
+  if curl -fsSL "${raw_url}" -o "${temp_script}"; then
+    :
+  else
+    status=$?
+    rm -f "${temp_script}"
+    return "${status}"
+  fi
+
+  if bash "${temp_script}" "$@"; then
+    status=0
+  else
+    status=$?
+  fi
+  rm -f "${temp_script}"
+  return "${status}"
+}
+
+if [[ -n "${COGNIX_AGENT_SKILLS_SCRIPTS_DIR:-}" ]]; then
+  execute_resolver_from_dir "$@"
+fi
+
+execute_resolver_from_remote "$@"

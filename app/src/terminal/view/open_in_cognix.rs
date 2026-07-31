@@ -74,13 +74,13 @@ impl TerminalView {
                     .await
                 },
                 move |view, maybe_match, ctx| {
-                    if let Some(openable_path) = maybe_match {
-                        if matches!(
+                    if let Some(openable_path) = maybe_match
+                        && matches!(
                             openable_path.file_type,
                             OpenableFileType::Markdown | OpenableFileType::Code
-                        ) {
-                            view.suggest_open_in_cognix(openable_path, session, ctx);
-                        }
+                        )
+                    {
+                        view.suggest_open_in_cognix(openable_path, session, ctx);
                     }
                 },
             );

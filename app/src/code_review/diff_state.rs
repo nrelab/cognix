@@ -865,12 +865,10 @@ impl DiffStateModel {
                             }
                         }
 
-                        if let Err(e) = fs::remove_file(repo_path.join(file_path)) {
-                            if e.kind() != std::io::ErrorKind::NotFound {
-                                log::warn!(
-                                    "Failed to remove file '{file_path}' from filesystem: {e}"
-                                );
-                            }
+                        if let Err(e) = fs::remove_file(repo_path.join(file_path))
+                            && e.kind() != std::io::ErrorKind::NotFound
+                        {
+                            log::warn!("Failed to remove file '{file_path}' from filesystem: {e}");
                         }
                     }
                     Ok(())
@@ -1103,12 +1101,12 @@ impl DiffStateModel {
         use std::time::Duration;
 
         use crate::throttle::throttle;
-        if let Some(old_repository) = &self.repository {
-            if let Some(subscriber_id) = self.subscriber_id {
-                old_repository.update(ctx, |old_repository, ctx| {
-                    old_repository.stop_watching(subscriber_id, ctx);
-                })
-            }
+        if let Some(old_repository) = &self.repository
+            && let Some(subscriber_id) = self.subscriber_id
+        {
+            old_repository.update(ctx, |old_repository, ctx| {
+                old_repository.stop_watching(subscriber_id, ctx);
+            })
         }
 
         let new_repository_root = new_repository.as_ref(ctx).root_dir().to_local_path_lossy();
@@ -1284,12 +1282,12 @@ impl DiffStateModel {
     /// `DirectoryWatcher` can be cleaned up.
     #[cfg(feature = "local_fs")]
     pub fn stop_active_watcher(&mut self, ctx: &mut ModelContext<Self>) {
-        if let Some(repository) = &self.repository {
-            if let Some(subscriber_id) = self.subscriber_id.take() {
-                repository.update(ctx, |repo, ctx| {
-                    repo.stop_watching(subscriber_id, ctx);
-                });
-            }
+        if let Some(repository) = &self.repository
+            && let Some(subscriber_id) = self.subscriber_id.take()
+        {
+            repository.update(ctx, |repo, ctx| {
+                repo.stop_watching(subscriber_id, ctx);
+            });
         }
     }
 
@@ -1433,12 +1431,11 @@ impl DiffStateModel {
         repo_path: PathBuf,
     ) -> impl Future<Output = Option<GitDiffData>> {
         // Check if we have the data already loaded for this mode
-        if let InternalDiffState::Loaded(diffs) = &self.state {
-            if self.mode == mode {
-                if let Ok(data) = &diffs.changes {
-                    return Either::Left(future::ready(Some(data.clone())));
-                }
-            }
+        if let InternalDiffState::Loaded(diffs) = &self.state
+            && self.mode == mode
+            && let Ok(data) = &diffs.changes
+        {
+            return Either::Left(future::ready(Some(data.clone())));
         }
 
         // Data not cached - need to load it

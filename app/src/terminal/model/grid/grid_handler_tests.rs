@@ -88,7 +88,7 @@ fn regex_right() {
     ");
 
     // Check regex across wrapped and unwrapped lines.
-    let dfas = RegexDFAs::new("Wa.*123").unwrap();
+    let dfas = RegexDFAs::new("Co.*123").unwrap();
     let start = Point::new(1, 0);
     let end = Point::new(4, 2);
     let match_start = Point::new(1, 0);
@@ -113,7 +113,7 @@ fn regex_left() {
     ");
 
     // Check regex across wrapped and unwrapped lines.
-    let dfas = RegexDFAs::new("Wa.*123").unwrap();
+    let dfas = RegexDFAs::new("Co.*123").unwrap();
     let start = Point::new(4, 2);
     let end = Point::new(1, 0);
     let match_start = Point::new(1, 0);
@@ -137,7 +137,7 @@ fn nested_regex() {
     // Greedy stopped at linebreak.
     let dfas = RegexDFAs::new("Wa.*rp").unwrap();
     let start = Point::new(0, 0);
-    let end = Point::new(0, 15);
+    let end = Point::new(0, 17);
     assert_eq!(
         blockgrid
             .grid_handler
@@ -146,14 +146,14 @@ fn nested_regex() {
     );
 
     // Greedy stopped at dead state.
-    let dfas = RegexDFAs::new("Wa[^y]*rp").unwrap();
+    let dfas = RegexDFAs::new("Wa[^y]*Cog").unwrap();
     let start = Point::new(0, 0);
     let end = Point::new(0, 9);
     assert_eq!(
         blockgrid
             .grid_handler
             .regex_search_rightwards(&dfas, start, end),
-        Some(start..=end)
+        Some(start..=Point::new(0, 8))
     );
 }
 
@@ -562,17 +562,17 @@ fn test_secrets_serialization() {
     let mut blockgrid = mock_blockgrid("foo zach@cognix.khulnasoft.com bar");
     blockgrid.maybe_enable_secret_obfuscation(ObfuscateSecrets::Yes);
     blockgrid.grid_handler_mut().mark_secret_range(
-        Point::new(0, 4)..=Point::new(0, 16),
+        Point::new(0, 4)..=Point::new(0, 29),
         IsObfuscated::Yes,
         "zach@cognix.khulnasoft.com".to_string(),
         SecretLevel::User,
     );
 
     assert_eq!(
-        "foo ************* bar",
+        "foo ************************** bar",
         blockgrid.grid_handler.bounds_to_string(
             Point::new(0, 0),
-            Point::new(0, 21),
+            Point::new(0, 33),
             false,
             RespectObfuscatedSecrets::Yes,
             false, /* force_secrets_obfuscated */
@@ -594,7 +594,7 @@ fn test_secrets_serialization() {
         "foo zach@cognix.khulnasoft.com bar",
         blockgrid.grid_handler.bounds_to_string(
             Point::new(0, 0),
-            Point::new(0, 21),
+            Point::new(0, 33),
             false,
             RespectObfuscatedSecrets::Yes,
             false, /* force_secrets_obfuscated */
@@ -688,7 +688,7 @@ fn test_find_url_with_delimiter() {
             .grid_handler
             .url_at_point(Point { row: 0, col: 0 }),
         Some(Link {
-            range: Point { row: 0, col: 0 }..=Point { row: 0, col: 31 },
+            range: Point { row: 0, col: 0 }..=Point { row: 0, col: 33 },
             is_empty: false
         })
     );
@@ -729,14 +729,14 @@ fn test_find_url_omits_trailing_periods() {
             .grid_handler
             .url_at_point(Point { row: 0, col: 10 }),
         Some(Link {
-            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 46 },
+            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 44 },
             is_empty: false
         })
     );
     assert_eq!(
         blockgrid
             .grid_handler
-            .url_at_point(Point { row: 0, col: 47 }),
+            .url_at_point(Point { row: 0, col: 45 }),
         None
     );
 
@@ -747,14 +747,14 @@ fn test_find_url_omits_trailing_periods() {
             .grid_handler
             .url_at_point(Point { row: 0, col: 10 }),
         Some(Link {
-            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 46 },
+            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 44 },
             is_empty: false
         })
     );
     assert_eq!(
         blockgrid
             .grid_handler
-            .url_at_point(Point { row: 0, col: 48 }),
+            .url_at_point(Point { row: 0, col: 46 }),
         None
     );
 
@@ -765,7 +765,7 @@ fn test_find_url_omits_trailing_periods() {
             .grid_handler
             .url_at_point(Point { row: 0, col: 10 }),
         Some(Link {
-            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 44 },
+            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 59 },
             is_empty: false
         })
     );
@@ -774,7 +774,7 @@ fn test_find_url_omits_trailing_periods() {
             .grid_handler
             .url_at_point(Point { row: 0, col: 33 }),
         Some(Link {
-            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 44 },
+            range: Point { row: 0, col: 6 }..=Point { row: 0, col: 59 },
             is_empty: false
         })
     );

@@ -885,12 +885,12 @@ where
                         .map(|x| str::from_utf8(x))
                         .collect::<Result<Vec<_>, _>>()
                         .map(|parts| parts.join(";").trim().to_owned());
-                    if let Ok(body) = body {
-                        if !body.is_empty() {
-                            log::info!("Received OSC 9 notification: {}", body);
-                            self.handler.pluggable_notification(None, body);
-                            return;
-                        }
+                    if let Ok(body) = body
+                        && !body.is_empty()
+                    {
+                        log::info!("Received OSC 9 notification: {}", body);
+                        self.handler.pluggable_notification(None, body);
+                        return;
                     }
                 }
                 unhandled(params);
@@ -898,35 +898,35 @@ where
 
             // Get/set Foreground, Background, Cursor colors.
             b"10" | b"11" | b"12" => {
-                if params.len() >= 2 {
-                    if let Some(mut dynamic_code) = parse_number(params[0]) {
-                        for param in &params[1..] {
-                            // 10 is the first dynamic color, also the foreground.
-                            let offset = dynamic_code as usize - 10;
-                            let index = color_index::FOREGROUND + offset;
+                if params.len() >= 2
+                    && let Some(mut dynamic_code) = parse_number(params[0])
+                {
+                    for param in &params[1..] {
+                        // 10 is the first dynamic color, also the foreground.
+                        let offset = dynamic_code as usize - 10;
+                        let index = color_index::FOREGROUND + offset;
 
-                            // End of setting dynamic colors.
-                            if index > color_index::CURSOR {
-                                unhandled(params);
-                                break;
-                            }
-
-                            if let Some(color) = xparse_color(param) {
-                                self.handler.set_color(index, color);
-                            } else if param == b"?" {
-                                self.handler.dynamic_color_sequence(
-                                    writer,
-                                    dynamic_code,
-                                    index,
-                                    terminator,
-                                );
-                            } else {
-                                unhandled(params);
-                            }
-                            dynamic_code += 1;
+                        // End of setting dynamic colors.
+                        if index > color_index::CURSOR {
+                            unhandled(params);
+                            break;
                         }
-                        return;
+
+                        if let Some(color) = xparse_color(param) {
+                            self.handler.set_color(index, color);
+                        } else if param == b"?" {
+                            self.handler.dynamic_color_sequence(
+                                writer,
+                                dynamic_code,
+                                index,
+                                terminator,
+                            );
+                        } else {
+                            unhandled(params);
+                        }
+                        dynamic_code += 1;
                     }
+                    return;
                 }
                 unhandled(params);
             }

@@ -10,7 +10,7 @@ pub use fold_map::BufferRows;
 use fold_map::FoldMap;
 use string_offset::CharOffset;
 
-use super::buffer::{self, Anchor, Buffer, Edit, StylizedChar, ToCharOffset, ToPoint};
+use super::buffer::{self, Anchor, Buffer, Edit, Global, StylizedChar, ToCharOffset, ToPoint};
 use crate::editor::soft_wrap::{self, DisplayPointAndClampDirection, SoftWrapPoint, SoftWrapState};
 
 #[derive(Copy, Clone)]
@@ -24,6 +24,11 @@ pub struct DisplayMap {
     fold_map: FoldMap,
     soft_wrap_state: SoftWrapState,
     tab_size: usize,
+    /// The buffer version that `fold_map`'s transforms are synced to. Buffer
+    /// `Edited` events carry edits computed when the event was emitted, but
+    /// they may be handled after further edits have already been applied, so
+    /// we recompute the edits ourselves from this version instead.
+    last_sync: Global,
 }
 
 pub struct MovementResult {
@@ -58,9 +63,10 @@ impl DisplayMap {
 
         DisplayMap {
             buffer: buffer.clone(),
-            fold_map: FoldMap::new(buffer, ctx),
+            fold_map: FoldMap::new(buffer.clone(), ctx),
             soft_wrap_state: Default::default(),
             tab_size,
+            last_sync: buffer.as_ref(ctx).versions(),
         }
     }
 
@@ -326,12 +332,21 @@ impl DisplayMap {
     }
 
     pub fn apply_edits(&mut self, edits: &[Edit], ctx: &AppContext) -> Result<()> {
-        self.fold_map.apply_edits(edits, ctx)
+        self.fold_map.apply_edits(edits, ctx)?;
+        self.last_sync = self.buffer.as_ref(ctx).versions();
+        Ok(())
     }
 
     fn handle_buffer_event(&mut self, event: &buffer::Event, ctx: &mut ModelContext<Self>) {
         match event {
-            buffer::Event::Edited { edits, .. } => self.apply_edits(edits, ctx).unwrap(),
+            buffer::Event::Edited { .. } => {
+                let edits = self
+                    .buffer
+                    .as_ref(ctx)
+                    .edits_since(self.last_sync.clone())
+                    .collect::<Vec<_>>();
+                self.apply_edits(&edits, ctx).unwrap();
+            }
             buffer::Event::StylesUpdated
             | buffer::Event::UpdatePeers { .. }
             | buffer::Event::SelectionsChanged => {}

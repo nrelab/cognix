@@ -260,10 +260,9 @@ fn test_index_directory_upgrades_lazy_loaded_path_to_repo() {
                         event,
                         RepositoryMetadataEvent::RepositoryUpdated { path }
                             if path.to_local_path().as_ref() == Some(&repo_root_for_event)
-                    ) {
-                        if let Some(tx) = upgrade_completed_for_event.borrow_mut().take() {
-                            let _ = tx.send(());
-                        }
+                    ) && let Some(tx) = upgrade_completed_for_event.borrow_mut().take()
+                    {
+                        let _ = tx.send(());
                     }
                 });
             });

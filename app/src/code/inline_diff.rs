@@ -221,7 +221,7 @@ impl InlineDiffView {
             file_model.save(file_id, content, version, ctx)
         }) {
             ctx.emit(InlineDiffViewEvent::FailedToSave {
-                error: Rc::new(err),
+                error: Arc::new(err),
             });
         }
     }
@@ -307,6 +307,7 @@ impl DiffViewer for InlineDiffView {
                     .update(_ctx, |file_model, ctx| {
                         file_model.delete(file_id, version, ctx)
                     })
+                    .map(|_| ())
                     .map_err(|e| format!("Failed to delete file: {e:?}"))?;
                 return Ok(());
             }
@@ -328,6 +329,7 @@ impl DiffViewer for InlineDiffView {
                 .update(_ctx, |file_model, ctx| {
                     file_model.save(file_id, base_content, version, ctx)
                 })
+                .map(|_| ())
                 .map_err(|e| format!("Failed to save file: {e:?}"))?;
         }
 

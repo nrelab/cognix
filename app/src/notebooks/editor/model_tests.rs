@@ -2768,7 +2768,7 @@ fn test_multiselect_pasting() {
 
         editor.update(&mut app, |editor, ctx| {
             editor.cursor_at(CharOffset::from(1), ctx);
-            editor.add_cursor_at(49.into(), ctx);
+            editor.add_cursor_at(75.into(), ctx);
         });
 
         // Pasting into text and code block should paste plain text only.
