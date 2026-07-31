@@ -174,6 +174,16 @@ impl ApiKeyManager {
         }
     }
 
+    /// Reloads keys from secure storage, e.g. when another process updates them.
+    pub fn reload_keys_from_secure_storage(&mut self, ctx: &mut ModelContext<Self>) {
+        let keys = Self::load_keys_from_secure_storage(ctx);
+        if self.keys == keys {
+            return;
+        }
+        self.keys = keys;
+        ctx.emit(ApiKeyManagerEvent::KeysUpdated);
+    }
+
     fn load_keys_from_secure_storage(ctx: &mut ModelContext<Self>) -> ApiKeys {
         let key_json = match ctx.secure_storage().read_value(SECURE_STORAGE_KEY) {
             Ok(json) => json,
