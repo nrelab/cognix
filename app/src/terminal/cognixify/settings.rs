@@ -101,6 +101,7 @@ settings::macros::implement_setting_for_enum!(
     CognixifySettings,
     SupportedPlatforms::ALL,
     SyncToCloud::Globally(RespectUserSyncSetting::Yes),
+    surface: settings::SettingSurfaces::GUI,
     private: false,
     toml_path: "cognixify.ssh.ssh_extension_install_mode",
     description: "Controls SSH extension installation behavior.",

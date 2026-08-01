@@ -1,5 +1,6 @@
 pub(super) mod user_persistence;
 
+use std::collections::VecDeque;
 use std::result::Result as StdResult;
 use std::sync::Arc;
 use std::time::Duration;
@@ -95,7 +96,14 @@ pub struct AuthManager {
     auth_client: Arc<dyn AuthClient>,
     /// A generated state token that the web app must provide back to the client.
     pending_auth_state: Option<String>,
+    /// Recently consumed state tokens, used to recognize duplicate deliveries of
+    /// the same auth redirect (e.g. the OS re-delivering a custom-scheme URL).
+    /// Bounded so it can't grow without limit over a long session.
+    recently_consumed_auth_states: VecDeque<String>,
 }
+
+/// Maximum number of consumed auth states to remember for duplicate detection.
+const MAX_RECENTLY_CONSUMED_AUTH_STATES: usize = 8;
 
 impl AuthManager {
     /// Creates a new instance of the AuthManager. The auth state must already be initialized through
@@ -112,6 +120,7 @@ impl AuthManager {
             server_api,
             auth_client,
             pending_auth_state: None,
+            recently_consumed_auth_states: VecDeque::new(),
         }
     }
 
@@ -127,6 +136,7 @@ impl AuthManager {
             server_api: server_api.clone(),
             auth_client: server_api,
             pending_auth_state: None,
+            recently_consumed_auth_states: VecDeque::new(),
         }
     }
 
@@ -148,6 +158,10 @@ impl AuthManager {
 
         if let Some(received_state) = &state {
             if !self.consume_auth_state(received_state) {
+                if self.recently_consumed_auth_states.contains(received_state) {
+                    log::info!("Dropping duplicate auth redirect with already-consumed state");
+                    return;
+                }
                 if self.should_silently_ignore_stale_redirect(&user_uid) {
                     log::info!(
                         "Dropping auth redirect with stale state for already-logged-in user"
@@ -551,6 +565,7 @@ impl AuthManager {
         // completed before this logout, so it can't be replayed against the next session
         // in the same process.
         self.pending_auth_state = None;
+        self.recently_consumed_auth_states.clear();
         self.set_and_persist(None, None, ctx);
     }
 
@@ -826,6 +841,11 @@ impl AuthManager {
     fn consume_auth_state(&mut self, received_state: &str) -> bool {
         if self.pending_auth_state.as_deref() == Some(received_state) {
             self.pending_auth_state = None;
+            self.recently_consumed_auth_states
+                .push_back(received_state.to_owned());
+            while self.recently_consumed_auth_states.len() > MAX_RECENTLY_CONSUMED_AUTH_STATES {
+                self.recently_consumed_auth_states.pop_front();
+            }
             true
         } else {
             false

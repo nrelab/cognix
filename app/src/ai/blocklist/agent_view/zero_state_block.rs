@@ -48,9 +48,9 @@ use crate::util::time_format::format_approx_duration_from_now_utc;
 
 const CLOUD_AGENT_DOCS_URL: &str =
     "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/overview";
-const OZ_UPDATES_SECTION_HEADER: &str = "What's new in Oz";
+const COGNIX_UPDATES_SECTION_HEADER: &str = "What's new in Cognix";
 
-// The maximum number of Oz updates from the changelog rendered in-line in the 'What's new in Oz section'.
+// The maximum number of `cognix_updates` entries from the changelog rendered in-line in the 'What's new in Cognix' section.
 const MAX_OZ_UPDATE_COUNT: usize = 4;
 
 const MAX_RECENT_CONVERSATION_COUNT: usize = 3;
@@ -62,7 +62,7 @@ struct StateHandles {
     switch_model: MouseStateHandle,
     exit: MouseStateHandle,
     init_callout: MouseStateHandle,
-    oz_updates: MouseStateHandle,
+    cognix_updates: MouseStateHandle,
     changelog_link: MouseStateHandle,
     recent_conversations: [MouseStateHandle; MAX_RECENT_CONVERSATION_COUNT],
     update_hyperlinks: Vec<HighlightedHyperlink>,
@@ -81,7 +81,7 @@ pub struct AgentViewZeroStateBlock {
     should_show_init_callout: bool,
     has_parent_terminal: bool,
     state_handles: StateHandles,
-    is_oz_updates_expanded: bool,
+    is_cognix_updates_expanded: bool,
 }
 
 impl AgentViewZeroStateBlock {
@@ -192,7 +192,7 @@ impl AgentViewZeroStateBlock {
             if let changelog_model::Event::ChangelogRequestComplete { .. } = event {
                 let oz_update_count = changelog_model
                     .as_ref(ctx)
-                    .oz_updates
+                    .cognix_updates
                     .len()
                     .min(MAX_OZ_UPDATE_COUNT);
                 if oz_update_count != me.state_handles.update_hyperlinks.len() {
@@ -203,14 +203,14 @@ impl AgentViewZeroStateBlock {
             }
         });
         ctx.subscribe_to_model(&AISettings::handle(ctx), |me, _, event, ctx| {
-            let should_rerender_for_oz_updates_visibility = !me.origin.is_cloud_agent()
+            let should_rerender_for_cognix_updates_visibility = !me.origin.is_cloud_agent()
                 && matches!(
                     event,
-                    AISettingsChangedEvent::ShouldShowOzUpdatesInZeroState { .. }
+                    AISettingsChangedEvent::ShouldShowCognixUpdatesInZeroState { .. }
                 )
-                && FeatureFlag::OzChangelogUpdates.is_enabled()
-                && !ChangelogModel::as_ref(ctx).oz_updates.is_empty();
-            if should_rerender_for_oz_updates_visibility {
+                && FeatureFlag::ChangelogUpdates.is_enabled()
+                && !ChangelogModel::as_ref(ctx).cognix_updates.is_empty();
+            if should_rerender_for_cognix_updates_visibility {
                 ctx.notify();
             }
         });
@@ -219,7 +219,7 @@ impl AgentViewZeroStateBlock {
         state_handles.update_hyperlinks.resize(
             changelog_model
                 .as_ref(ctx)
-                .oz_updates
+                .cognix_updates
                 .len()
                 .min(MAX_OZ_UPDATE_COUNT),
             Default::default(),
@@ -247,8 +247,8 @@ impl AgentViewZeroStateBlock {
             should_show_init_callout,
             has_parent_terminal,
             state_handles,
-            is_oz_updates_expanded: !origin.is_cloud_agent()
-                && *AISettings::handle(ctx).as_ref(ctx).should_expand_oz_updates,
+            is_cognix_updates_expanded: !origin.is_cloud_agent()
+                && *AISettings::handle(ctx).as_ref(ctx).should_expand_cognix_updates,
         }
     }
 
@@ -378,7 +378,7 @@ impl View for AgentViewZeroStateBlock {
 
         let header_props = if self.origin.is_cloud_agent() {
             HeaderProps {
-                title: "New Oz cloud agent conversation".into(),
+                title: "New cloud agent conversation".into(),
                 description: AgentViewDescription::CloudModeWithDocsLink,
                 icon: Icon::OzCloud,
             }
@@ -394,7 +394,7 @@ impl View for AgentViewZeroStateBlock {
             }
 
             HeaderProps {
-                title: "New Oz agent conversation".into(),
+                title: "New agent conversation".into(),
                 description: AgentViewDescription::PlainText(vec![local_description.into()]),
                 icon: Icon::Oz,
             }
@@ -405,15 +405,15 @@ impl View for AgentViewZeroStateBlock {
             .with_children(render_title_and_description(header_props, app));
 
         if !self.origin.is_cloud_agent()
-            && let Some(oz_updates_section) = render_oz_updates(
-                OzUpdatesProps {
-                    is_expanded: self.is_oz_updates_expanded,
+            && let Some(cognix_updates_section) = render_cognix_updates(
+                CognixUpdatesProps {
+                    is_expanded: self.is_cognix_updates_expanded,
                     state_handles: &self.state_handles,
                 },
                 app,
             )
         {
-            content.add_children([Container::new(oz_updates_section)
+            content.add_children([Container::new(cognix_updates_section)
                 .with_margin_top(8.)
                 .with_margin_bottom(16.)
                 .finish()]);
@@ -474,7 +474,7 @@ impl Entity for AgentViewZeroStateBlock {
 #[derive(Debug, Clone)]
 pub enum AgentViewZeroStateAction {
     ClickedInitCallout,
-    ToggleOzUpdates,
+    ToggleCognixUpdates,
     OpenConversation { conversation_id: AIConversationId },
 }
 
@@ -486,14 +486,14 @@ impl TypedActionView for AgentViewZeroStateBlock {
             AgentViewZeroStateAction::ClickedInitCallout => {
                 ctx.emit(AgentViewZeroStateEvent::ClickedInitCallout);
             }
-            AgentViewZeroStateAction::ToggleOzUpdates => {
-                let is_expanded = self.is_oz_updates_expanded;
-                self.is_oz_updates_expanded = !is_expanded;
+            AgentViewZeroStateAction::ToggleCognixUpdates => {
+                let is_expanded = self.is_cognix_updates_expanded;
+                self.is_cognix_updates_expanded = !is_expanded;
 
                 AISettings::handle(ctx).update(ctx, |settings, ctx| {
                     report_if_error!(
                         settings
-                            .should_expand_oz_updates
+                            .should_expand_cognix_updates
                             .set_value(!is_expanded, ctx)
                     );
                 });
@@ -962,32 +962,32 @@ fn render_recent_conversations_section(
     )
 }
 
-struct OzUpdatesProps<'a> {
+struct CognixUpdatesProps<'a> {
     is_expanded: bool,
     state_handles: &'a StateHandles,
 }
-fn should_render_oz_updates_section(
+fn should_render_cognix_updates_section(
     is_oz_changelog_updates_enabled: bool,
-    should_show_oz_updates: bool,
-    has_oz_updates: bool,
+    should_show_cognix_updates: bool,
+    has_cognix_updates: bool,
 ) -> bool {
-    is_oz_changelog_updates_enabled && should_show_oz_updates && has_oz_updates
+    is_oz_changelog_updates_enabled && should_show_cognix_updates && has_cognix_updates
 }
 
-fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<dyn Element>> {
+fn render_cognix_updates(props: CognixUpdatesProps<'_>, app: &AppContext) -> Option<Box<dyn Element>> {
     let changelog_model = ChangelogModel::as_ref(app);
-    let should_show_oz_updates = *AISettings::as_ref(app)
-        .should_show_oz_updates_in_zero_state
+    let should_show_cognix_updates = *AISettings::as_ref(app)
+        .should_show_cognix_updates_in_zero_state
         .value();
-    if !should_render_oz_updates_section(
-        FeatureFlag::OzChangelogUpdates.is_enabled(),
-        should_show_oz_updates,
-        !changelog_model.oz_updates.is_empty(),
+    if !should_render_cognix_updates_section(
+        FeatureFlag::ChangelogUpdates.is_enabled(),
+        should_show_cognix_updates,
+        !changelog_model.cognix_updates.is_empty(),
     ) {
         return None;
     }
 
-    let OzUpdatesProps {
+    let CognixUpdatesProps {
         is_expanded,
         state_handles,
     } = props;
@@ -1028,7 +1028,7 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
                         .with_child(
                             Container::new(
                                 Text::new(
-                                    OZ_UPDATES_SECTION_HEADER,
+                                    COGNIX_UPDATES_SECTION_HEADER,
                                     appearance.ui_font_family(),
                                     appearance.monospace_font_size() - 2.,
                                 )
@@ -1042,13 +1042,13 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
                         .with_child(
                             Container::new(
                                 Text::new(
-                                    if changelog_model.oz_updates.len() == 1 {
+                                    if changelog_model.cognix_updates.len() == 1 {
                                         "1 update".to_owned()
                                     } else {
                                         format!(
                                             "{} updates",
                                             changelog_model
-                                                .oz_updates
+                                                .cognix_updates
                                                 .len()
                                                 .min(MAX_OZ_UPDATE_COUNT)
                                         )
@@ -1142,7 +1142,7 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
 
     if is_expanded {
         for (i, update) in changelog_model
-            .oz_updates
+            .cognix_updates
             .iter()
             .enumerate()
             .take(MAX_OZ_UPDATE_COUNT)
@@ -1167,7 +1167,7 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
             .with_line_height_ratio(1.2)
             .finish();
 
-            if i < changelog_model.oz_updates.len().min(MAX_OZ_UPDATE_COUNT) - 1 {
+            if i < changelog_model.cognix_updates.len().min(MAX_OZ_UPDATE_COUNT) - 1 {
                 text = Container::new(text).with_margin_bottom(8.).finish();
             }
             body.add_child(text);
@@ -1175,7 +1175,7 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
     }
 
     Some(
-        Hoverable::new(state_handles.oz_updates.clone(), |_| {
+        Hoverable::new(state_handles.cognix_updates.clone(), |_| {
             Container::new(body.finish())
                 .with_vertical_padding(8.)
                 .with_horizontal_padding(12.)
@@ -1187,7 +1187,7 @@ fn render_oz_updates(props: OzUpdatesProps<'_>, app: &AppContext) -> Option<Box<
         .with_reset_cursor_after_click()
         .with_defer_events_to_children()
         .on_click(|ctx, _, _| {
-            ctx.dispatch_typed_action(AgentViewZeroStateAction::ToggleOzUpdates);
+            ctx.dispatch_typed_action(AgentViewZeroStateAction::ToggleCognixUpdates);
         })
         .finish(),
     )

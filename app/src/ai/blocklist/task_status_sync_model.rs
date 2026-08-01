@@ -20,7 +20,7 @@ use crate::terminal::cli_agent_sessions::{
 /// individual call-sites (driver, controller, etc.) no longer need to
 /// call `update_agent_task` for state transitions.
 ///
-/// For Oz harness conversations, status is derived from
+/// For built-in harness conversations, status is derived from
 /// `BlocklistAIHistoryEvent::UpdatedConversationStatus` and the `task_id`
 /// is read from the `AIConversation`.
 ///

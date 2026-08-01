@@ -126,7 +126,7 @@ case "$CARGO_PROFILE" in
 esac
 BUILT_BINARY="$OUTPUT_DIR/$COGNIX_BIN"
 
-echo "==> Building Oz CLI for $TARGET (profile=$CARGO_PROFILE)"
+echo "==> Building cognix binary for $TARGET (profile=$CARGO_PROFILE)"
 echo "    Binary: $COGNIX_BIN -> $BINARY_NAME"
 echo "    Features: $FEATURES"
 echo ""

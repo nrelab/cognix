@@ -425,6 +425,7 @@ settings::macros::implement_setting_for_enum!(
     SessionSettings,
     SupportedPlatforms::ALL,
     SyncToCloud::Never,
+    surface: settings::SettingSurfaces::GUI,
     private: false,
     toml_path: "session.working_directory_config",
     max_table_depth: 1,

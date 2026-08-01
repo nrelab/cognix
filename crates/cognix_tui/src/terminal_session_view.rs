@@ -2947,7 +2947,7 @@ impl TuiTerminalSessionView {
             .is_some_and(|id| id.surface_id() == self.terminal_surface_id)
     }
 
-    /// Restores an Oz conversation into the TUI's sole conversation surface.
+    /// Restores a Cognix conversation into the TUI's sole conversation surface.
     pub(crate) fn restore_conversation(
         &mut self,
         target: TuiConversationRestoreTarget,
@@ -3022,7 +3022,7 @@ impl TuiTerminalSessionView {
             Some(CloudConversationData::CLIAgent(_)) => {
                 self.fail_conversation_restore(
                     request_id,
-                    "Cognix Agent CLI only supports Oz/Cognix conversations.".to_owned(),
+                    "Cognix Agent CLI only supports Cognix conversations.".to_owned(),
                     ctx,
                 );
                 return;

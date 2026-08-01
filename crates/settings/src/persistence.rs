@@ -8,13 +8,13 @@ use std::fmt::Debug;
 use std::ops::Deref;
 
 use anyhow::{Context, Result};
-use serde::Serialize;
-use serde::de::DeserializeOwned;
-use settings_value::SettingsValue;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognixui_core::{AppContext, SingletonEntity};
 use cognixui_extras::user_preferences::UserPreferences;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use settings_value::SettingsValue;
 
 use crate::{PrivatePreferences, PublicPreferences, Setting};
 

@@ -21,7 +21,7 @@ use crate::ai::cloud_environments::AwsProviderConfig;
 /// set this to the current maximum task duration.
 const IDENTITY_TOKEN_DURATION: Duration = Duration::from_hours(3);
 
-/// AWS STS audience for Cognix Oz OIDC federation.
+/// AWS STS audience for Cognix OIDC federation.
 const AWS_AUDIENCE: &str = "sts.amazonaws.com";
 
 /// Provides AWS Web Identity credentials for the agent session.
@@ -39,7 +39,7 @@ impl AwsCloudProvider {
     pub fn new(config: &AwsProviderConfig, run_id: &str) -> Result<Self> {
         // The `tempfile` crate defaults to creating temporary files with user-only permissions.
         let token_file = Builder::new()
-            .prefix(&format!("oz_aws_oidc_{run_id}_"))
+            .prefix(&format!("cognix_aws_oidc_{run_id}_"))
             .suffix(".token")
             .tempfile()
             .context("Failed to create temporary AWS OIDC token file")

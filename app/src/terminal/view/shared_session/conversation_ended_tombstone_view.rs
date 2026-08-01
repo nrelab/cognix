@@ -130,7 +130,7 @@ impl TombstoneDisplayData {
         }
         if let Some(config) = &task.agent_config_snapshot {
             self.skill_name = config.name.clone();
-            // Default to Oz when the snapshot exists but has no explicit harness.
+            // Default to the built-in harness when the snapshot exists but has no explicit harness.
             self.harness = Some(
                 config
                     .harness

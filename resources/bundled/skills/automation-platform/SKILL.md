@@ -1,11 +1,11 @@
 ---
-name: oz-platform
-description: Use Cognix's REST API and command line to run, configure, and inspect Oz cloud agents
+name: automation-platform
+description: Use Cognix's REST API and command line to run, configure, and inspect cloud agents
 ---
 
-# oz-platform
+# automation-platform
 
-Use the Oz REST API and CLI to:
+Use the Cognix Platform API and CLI to:
 * Spawn cloud agents
 * Get the status of a cloud agent
 * Schedule cloud agents to run repeatedly
@@ -57,7 +57,7 @@ $ {{cognix_cli_binary_name}} secret create JIRA_API_KEY --team --value-file jira
 
 ## REST API
 
-Oz has a REST API for starting and inspecting cloud agents.
+The Cognix Platform API provides REST endpoints for starting and inspecting cloud agents.
 
 All API requests require authentication using an API key. The user can generate API keys in their Cognix settings, on the `Platform` page (accessible via `{{cognix_url_scheme}}://settings/platform`).
 
@@ -101,7 +101,7 @@ curl -L -X GET {{cognix_server_url}}/api/v1/agent/runs/5972cca4-a410-42af-930a-e
 
 ## GitHub Actions Integration
 
-You can trigger Oz cloud agents from GitHub Actions workflows. This enables automation like:
+You can trigger cloud agents from GitHub Actions workflows. This enables automation like:
 * Triaging issues when they're created or labeled
 * Running checks on pull requests
 * Scheduling periodic tasks via workflow dispatch
@@ -120,7 +120,7 @@ The action outputs `agent_output` with the agent's response.
 ### Minimal Workflow Example
 
 ```yaml
-name: Run Oz Agent
+name: Run Cloud Agent
 on:
   issues:
     types: [opened, labeled]
@@ -175,7 +175,7 @@ Cloud environments DO NOT store secret values, like API keys. Use the `{{cognix_
 
 ## Using Third-Party Coding CLIs
 
-Oz environments support running third-party coding agent CLIs such as Claude Code, Codex, Gemini CLI, Amp, Copilot CLI, and OpenCode. The `-agents` tagged variants of prebuilt Oz Docker images (e.g. `nrelab/dev-rust:1.85-agents`) come with the most popular CLIs preinstalled. Base tags (without `-agents`) do not include coding agent CLIs.
+Cloud agent environments support running third-party coding agent CLIs such as Claude Code, Codex, Gemini CLI, Amp, Copilot CLI, and OpenCode. The `-agents` tagged variants of prebuilt Cognix Docker images (e.g. `nrelab/dev-rust:1.85-agents`) come with the most popular CLIs preinstalled. Base tags (without `-agents`) do not include coding agent CLIs.
 
 For detailed per-CLI documentation (installation, authentication, non-interactive flags, and artifact reporting), see [references/third-party-clis.md](./references/third-party-clis.md).
 
@@ -205,16 +205,16 @@ When you are an interactive agent launching a cloud agent to use a third-party C
    ```sh
    {{cognix_cli_binary_name}} agent run-cloud \
        --environment <ENV_ID> \
-       --prompt 'Read the oz-platform skill for instructions on using [CLI name] to solve: <task description>'
+       --prompt 'Read the automation-platform skill for instructions on using [CLI name] to solve: <task description>'
    ```
 
-   **Do not** include the CLI command syntax in the prompt. The cloud agent will read the oz-platform skill and follow those instructions.
+   **Do not** include the CLI command syntax in the prompt. The cloud agent will read the automation-platform skill and follow those instructions.
 
 **Example**:
 ```sh
 $ {{cognix_cli_binary_name}} agent run-cloud \
     --environment <ENV_ID> \
-    --prompt 'Read the oz-platform skill for instructions on using Claude Code to solve: Summarize the architecture of this project'
+    --prompt 'Read the automation-platform skill for instructions on using Claude Code to solve: Summarize the architecture of this project'
 ```
 
 ### For Cloud Agents: Invoking Third-Party CLIs
@@ -223,7 +223,7 @@ When you are a cloud agent instructed to use a third-party CLI:
 
 1. **Environment**: You are already running in an environment with the CLI preinstalled (if it's in an `-agents` image).
 
-2. **Authentication**: API keys are available as environment variables (e.g. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`). These were configured as Oz secrets by the user.
+2. **Authentication**: API keys are available as environment variables (e.g. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`). These were configured as Cognix-managed secrets by the user.
 
 3. **Task Delegation (IMPORTANT)**: The user's task should be completed **entirely by the third-party CLI**. Do NOT use Cognix's built-in tools to complete the task yourself:
    - Do NOT use `edit_files`, `read_files`, `grep`, `codebase_semantic_search`, or other Cognix coding tools to perform the user's task

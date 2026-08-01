@@ -450,7 +450,7 @@ use crate::workspace::view::free_tier_limit_hit_modal::{
     FreeTierLimitHitModal, FreeTierLimitHitModalEvent,
 };
 use crate::workspace::view::global_search::view::GlobalSearchEntryFocus;
-use crate::workspace::view::launch_modal::{LaunchModal, LaunchModalEvent, OzLaunchSlide};
+use crate::workspace::view::launch_modal::{LaunchModal, LaunchModalEvent, CloudAgentLaunchSlide};
 use crate::workspace::view::left_panel::{
     LeftPanelAction, LeftPanelEvent, LeftPanelView, ToolPanelView,
 };
@@ -750,7 +750,7 @@ pub enum BannerSeverity {
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 enum BannerButtonVariant {
     /// No fill, no border, just text (and optional icon). Used for the primary
-    /// action in the Figma design (e.g. "Fix with Oz").
+    /// action in the Figma design (e.g. "Fix with agent").
     Naked,
     /// Border-only, no fill (e.g. "Open file").
     Outlined,
@@ -918,7 +918,7 @@ pub struct Workspace {
     theme_deletion_modal: ViewHandle<ThemeDeletionModal>,
     suggested_agent_mode_workflow_modal: ViewHandle<SuggestedAgentModeWorkflowModal>,
     suggested_rule_modal: ViewHandle<SuggestedRuleModal>,
-    oz_launch_modal: ModalWithTab<LaunchModal<OzLaunchSlide>>,
+    cloud_agent_launch_modal: ModalWithTab<LaunchModal<CloudAgentLaunchSlide>>,
     opencognix_launch_modal: ViewHandle<OpenCognixLaunchModal>,
     enable_auto_reload_modal: ViewHandle<EnableAutoReloadModal>,
     build_plan_migration_modal: ViewHandle<BuildPlanMigrationModal>,
@@ -2028,7 +2028,7 @@ impl Workspace {
         // Save and open the tab config. The user's `default_session_mode`
         // is intentionally left untouched: creating a tab config should not
         // change the global default for new tabs.
-        // Agent view entry for Oz is handled by PaneMode::Agent in the tab config,
+        // Agent view entry for the Cognix agent is handled by PaneMode::Agent in the tab config,
         // so no manual enter_agent_view call is needed.
         let dir = crate::user_config::tab_configs_dir();
         if let Err(e) = write_tab_config(&config, &dir, "startup_config") {
@@ -2138,11 +2138,11 @@ impl Workspace {
     }
 
     pub(crate) fn show_session_config_modal(&mut self, ctx: &mut ViewContext<Self>) {
-        // Configure the modal to hide Oz when AI is disabled.
-        let show_oz = AISettings::as_ref(ctx).is_any_ai_enabled(ctx);
+        // Configure the modal to hide the agent section when AI is disabled.
+        let show_agent_section = AISettings::as_ref(ctx).is_any_ai_enabled(ctx);
         self.session_config_modal.view.update(ctx, |modal, ctx| {
             modal.body().update(ctx, |body, ctx| {
-                body.configure(show_oz);
+                body.configure(show_agent_section);
                 ctx.notify();
             });
         });
@@ -2618,9 +2618,9 @@ impl Workspace {
 
         let suggested_rule_modal = Self::build_suggested_rule_modal(ctx);
 
-        let oz_launch_view = ctx.add_typed_action_view(LaunchModal::<OzLaunchSlide>::new);
-        ctx.subscribe_to_view(&oz_launch_view, |me, _, event, ctx| {
-            me.handle_oz_launch_modal_event(event, ctx);
+        let cloud_agent_launch_view = ctx.add_typed_action_view(LaunchModal::<CloudAgentLaunchSlide>::new);
+        ctx.subscribe_to_view(&cloud_agent_launch_view, |me, _, event, ctx| {
+            me.handle_cloud_agent_launch_modal_event(event, ctx);
         });
 
         let opencognix_launch_view = ctx.add_typed_action_view(OpenCognixLaunchModal::new);
@@ -2958,8 +2958,8 @@ impl Workspace {
                 // The model has already determined which window should show the modal.
                 let model_ref = model.as_ref(ctx);
                 if model_ref.target_window_id() == Some(ctx.window_id()) {
-                    if model_ref.is_oz_launch_modal_open() {
-                        me.open_tab_and_focus_oz_launch_modal(ctx);
+                    if model_ref.is_cloud_agent_launch_modal_open() {
+                        me.open_tab_and_focus_cloud_agent_launch_modal(ctx);
                     } else if model_ref.is_opencognix_launch_modal_open() {
                         me.focus_opencognix_launch_modal(ctx);
                     } else if model_ref.is_hoa_onboarding_open() {
@@ -3089,8 +3089,8 @@ impl Workspace {
             #[cfg(target_family = "wasm")]
             transcript_details_panel,
             tab_fixed_width: None,
-            oz_launch_modal: ModalWithTab {
-                view: oz_launch_view,
+            cloud_agent_launch_modal: ModalWithTab {
+                view: cloud_agent_launch_view,
                 tab_pane_group_id: None,
             },
             opencognix_launch_modal: opencognix_launch_view,
@@ -5950,7 +5950,7 @@ impl Workspace {
     /// Builds the unified new-session menu items
     /// tab bar chevron and the vertical tab bar `+` button.
     ///
-    /// Order: Agent → Terminal (sidecar) → Cloud Oz → [tab configs] → separator → New worktree config (sidecar) → New tab config.
+    /// Order: Agent → Terminal (sidecar) → Cloud Agent → [tab configs] → separator → New worktree config (sidecar) → New tab config.
     fn unified_new_session_menu_items(
         &self,
         ctx: &mut ViewContext<Self>,
@@ -6030,12 +6030,12 @@ impl Workspace {
             }
         }
 
-        // 3. Cloud Oz (if flags enabled)
+        // 3. Cloud Agent (if flags enabled)
         if is_any_ai_enabled
             && FeatureFlag::AgentView.is_enabled()
             && FeatureFlag::CloudMode.is_enabled()
         {
-            let mut cloud_item = MenuItemFields::new("Cloud Oz")
+            let mut cloud_item = MenuItemFields::new("Cloud Agent")
                 .with_on_select_action(WorkspaceAction::AddAmbientAgentTab)
                 .with_icon(icons::Icon::LayoutAlt01);
             if effective_default == DefaultSessionMode::CloudAgent {
@@ -11462,7 +11462,7 @@ impl Workspace {
 
         ctx.spawn(future, move |workspace, source_conversation, ctx| {
             let Some(CloudConversationData::Oz(source_conversation)) = source_conversation else {
-                log::error!("Failed to load Oz conversation {conversation_id} for forking.");
+                log::error!("Failed to load agent conversation {conversation_id} for forking.");
                 WorkspaceToastStack::handle(ctx).update(ctx, |toast_stack, ctx| {
                     let toast = DismissibleToast::error(
                         "Failed to load conversation for forking.".to_owned(),
@@ -15741,7 +15741,7 @@ impl Workspace {
         }
     }
 
-    fn handle_oz_launch_modal_event(
+    fn handle_cloud_agent_launch_modal_event(
         &mut self,
         event: &LaunchModalEvent,
         ctx: &mut ViewContext<Self>,
@@ -15749,11 +15749,11 @@ impl Workspace {
         match event {
             LaunchModalEvent::Close => {
                 OneTimeModalModel::handle(ctx).update(ctx, |model, ctx| {
-                    model.mark_oz_launch_modal_dismissed(ctx);
+                    model.mark_cloud_agent_launch_modal_dismissed(ctx);
                 });
 
-                // Clear the "Introducing Oz" custom tab name so normal tab naming rules apply.
-                if let Some(pane_group_id) = self.oz_launch_modal.tab_pane_group_id.take()
+                // Clear the "Introducing cloud agents" custom tab name so normal tab naming rules apply.
+                if let Some(pane_group_id) = self.cloud_agent_launch_modal.tab_pane_group_id.take()
                     && let Some(tab) = self
                         .tabs
                         .iter()
@@ -18207,8 +18207,8 @@ impl Workspace {
             AISettings::as_ref(app)
                 .is_any_ai_enabled(app)
                 .then(|| WorkspaceBannerButtonDetails {
-                    text: "Fix with Oz".to_owned(),
-                    action: WorkspaceAction::FixSettingsWithOz {
+                    text: "Fix with agent".to_owned(),
+                    action: WorkspaceAction::FixSettingsWithAgent {
                         error_description: error.to_string(),
                     },
                     variant: BannerButtonVariant::Naked,
@@ -19261,10 +19261,10 @@ impl Workspace {
                 .insert(flags::SHARED_BLOCK_TITLE_GENERATION_FLAG);
         }
 
-        if *ai_settings.should_show_oz_updates_in_zero_state.value() {
+        if *ai_settings.should_show_cognix_updates_in_zero_state.value() {
             context
                 .set
-                .insert(flags::SHOW_OZ_UPDATES_IN_ZERO_STATE_FLAG);
+                .insert(flags::SHOW_COGNIX_UPDATES_IN_ZERO_STATE_FLAG);
         }
 
         if *ai_settings
@@ -19455,8 +19455,8 @@ impl Workspace {
         ctx.focus(&self.opencognix_launch_modal);
     }
 
-    fn open_tab_and_focus_oz_launch_modal(&mut self, ctx: &mut ViewContext<Self>) {
-        // Create a new tab with one terminal session titled "Introducing Oz"
+    fn open_tab_and_focus_cloud_agent_launch_modal(&mut self, ctx: &mut ViewContext<Self>) {
+        // Create a new tab with one terminal session titled "Introducing cloud agents"
         self.add_tab_with_pane_layout(
             PanesLayout::SingleTerminal(Box::new(NewTerminalOptions {
                 shell: None,
@@ -19465,14 +19465,14 @@ impl Workspace {
                 ..Default::default()
             })),
             Arc::new(HashMap::new()),
-            Some("Introducing Oz".to_string()),
+            Some("Introducing cloud agents".to_string()),
             ctx,
         );
-        self.oz_launch_modal.tab_pane_group_id = self
+        self.cloud_agent_launch_modal.tab_pane_group_id = self
             .tabs
             .get(self.active_tab_index)
             .map(|tab| tab.pane_group.id());
-        ctx.focus(&self.oz_launch_modal.view);
+        ctx.focus(&self.cloud_agent_launch_modal.view);
     }
 
     fn focus_build_plan_migration_modal(&mut self, ctx: &mut ViewContext<Self>) {
@@ -19863,7 +19863,7 @@ impl TypedActionView for Workspace {
             OpenNetworkLogPane => {
                 self.open_network_log_pane(ctx);
             }
-            FixSettingsWithOz { error_description } => {
+            FixSettingsWithAgent { error_description } => {
                 use crate::ai::skills::SkillManager;
                 let modify_settings_skill = SkillManager::as_ref(ctx)
                     .active_bundled_skill("modify-settings", ctx)
@@ -20753,7 +20753,7 @@ impl TypedActionView for Workspace {
             }
             RunAISuggestedCommand(code) => {
                 let command = code.trim().to_string();
-                let workflow = Workflow::new("Command from Oz", command);
+                let workflow = Workflow::new("Command from Cognix AI", command);
                 self.run_workflow_in_active_input(
                     &WorkflowType::AIGenerated {
                         workflow,
@@ -21216,31 +21216,31 @@ impl TypedActionView for Workspace {
                 log::info!("AWS Bedrock login banner dismissed state has been reset");
             }
             #[cfg(debug_assertions)]
-            OpenOzLaunchModal => {
-                // Force open the Oz launch modal for debugging
+            OpenCloudAgentLaunchModal => {
+                // Force open the cloud agent launch modal for debugging
                 OneTimeModalModel::handle(ctx).update(ctx, |model, ctx| {
-                    model.force_open_oz_launch_modal(ctx);
+                    model.force_open_cloud_agent_launch_modal(ctx);
                 });
                 ctx.notify();
             }
             #[cfg(debug_assertions)]
-            ResetOzLaunchModalState => {
-                // Reset the Oz launch modal dismissed state for debugging
-                let old_value = *AISettings::as_ref(ctx).did_check_to_trigger_oz_launch_modal;
+            ResetCloudAgentLaunchModalState => {
+                // Reset the cloud agent launch modal dismissed state for debugging
+                let old_value = *AISettings::as_ref(ctx).did_check_to_trigger_cloud_agent_launch_modal;
                 AISettings::handle(ctx).update(ctx, |ai_settings, ctx| {
                     if let Err(e) = ai_settings
-                        .did_check_to_trigger_oz_launch_modal
+                        .did_check_to_trigger_cloud_agent_launch_modal
                         .set_value(false, ctx)
                     {
-                        log::warn!("Failed to reset Oz launch modal dismissed setting: {e}");
+                        log::warn!("Failed to reset cloud agent launch modal dismissed setting: {e}");
                     }
                 });
-                let new_value = *AISettings::as_ref(ctx).did_check_to_trigger_oz_launch_modal;
+                let new_value = *AISettings::as_ref(ctx).did_check_to_trigger_cloud_agent_launch_modal;
                 log::info!(
-                    "Oz launch modal state: old={}, new={}, feature_flag_enabled={}",
+                    "cloud agent launch modal state: old={}, new={}, feature_flag_enabled={}",
                     old_value,
                     new_value,
-                    FeatureFlag::OzLaunchModal.is_enabled()
+                    FeatureFlag::CloudAgentLaunchModal.is_enabled()
                 );
             }
             #[cfg(debug_assertions)]
@@ -22181,7 +22181,7 @@ impl View for Workspace {
                 }
             }
 
-            // Action sidecar for actionable items (Terminal, Agent, Cloud Oz, tab configs).
+            // Action sidecar for actionable items (Terminal, Agent, Cloud Agent, tab configs).
             if let Some(sidecar_item) = &self.tab_config_action_sidecar_item {
                 let anchor_label = self.new_session_dropdown_menu.read(app, |menu, _| {
                     menu.hovered_index().and_then(|idx| {
@@ -22445,8 +22445,8 @@ impl View for Workspace {
         let one_time_modal_model = OneTimeModalModel::as_ref(app);
         let should_show_modal = one_time_modal_model.target_window_id() == Some(self.window_id);
 
-        if should_show_modal && one_time_modal_model.is_oz_launch_modal_open() {
-            stack.add_child(ChildView::new(&self.oz_launch_modal.view).finish());
+        if should_show_modal && one_time_modal_model.is_cloud_agent_launch_modal_open() {
+            stack.add_child(ChildView::new(&self.cloud_agent_launch_modal.view).finish());
         }
 
         if should_show_modal && one_time_modal_model.is_opencognix_launch_modal_open() {

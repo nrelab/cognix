@@ -64,7 +64,7 @@ agentDefaults:
     - DEPLOY_TOKEN
 ```
 
-## Agent on a non-Oz harness
+## Agent on a third-party harness
 ```markdown
 ---
 description: Implements approved specs.
@@ -81,7 +81,7 @@ runner: linux-standard
 Implement the approved spec. Keep the change scoped to what the spec describes.
 ```
 
-The Oz shorthand is a single field, and is mutually exclusive with `harness`:
+The built-in harness shorthand is a single field, and is mutually exclusive with `harness`:
 
 ```markdown
 ---
@@ -296,7 +296,7 @@ Review the change you are given.
   denies the action and lets the run continue. A `preToolUse` hook that answers
   `ask` from an entry that is not `strict` counts as no answer, as in Cursor, so
   `fail_run` does not apply to it.
-- Hooks run only on the Oz harness. The server rejects hooks on an agent that
+- Hooks run only on the `oz` harness. The server rejects hooks on an agent that
   uses another harness.
 - Hooks load only in runs the server starts. Starting a run by hand with the
   CLI's `agent run --task-id` and no execution id loads none.

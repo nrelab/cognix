@@ -680,12 +680,12 @@ pub enum FeatureFlag {
     ///
     /// Skills are loaded from `.agents/skills/`, `.cognix/skills/`, `.claude/skills/`, and `.codex/skills/`
     /// directories to provide base prompts for agent runs.
-    OzPlatformSkills,
-    /// Enables Oz identity federation commands.
-    OzIdentityFederation,
+    PlatformSkills,
+    /// Enables identity federation commands.
+    IdentityFederation,
 
-    /// Gates populating/reading oz updates from channel versions in the changelog model.
-    OzChangelogUpdates,
+    /// Gates populating/reading `cognix_updates` (serialized as `oz_updates`) from channel versions in the changelog model.
+    ChangelogUpdates,
 
     /// Enables image upload for ambient agents.
     AmbientAgentsImageUpload,
@@ -696,8 +696,8 @@ pub enum FeatureFlag {
     /// Enables loading and returning bundled skills in the SkillManager.
     BundledSkills,
 
-    /// Enables the Oz launch modal for introducing cloud agent features.
-    OzLaunchModal,
+    /// Enables the launch modal introducing cloud agent features.
+    CloudAgentLaunchModal,
 
     /// Enables the OpenCognix launch modal announcing Cognix going open-source.
     /// When enabled, the HOA onboarding flow is suppressed.
@@ -752,7 +752,7 @@ pub enum FeatureFlag {
 
     /// On `wait_for_events`, confirms parent status against the server and
     /// registers an orchestrator for the owner-side ancestor stream so it
-    /// receives events for children created out-of-band (Oz CLI / web API).
+    /// receives events for children created out-of-band (`oz` CLI / web API).
     WaitForEventsParentRegistration,
 
     /// Shows a pending user query indicator during summarization when a follow-up
@@ -809,7 +809,7 @@ pub enum FeatureFlag {
     /// - Subsequent executions download the prior execution's handoff snapshot attachments.
     /// - Third-party harness conversations hydrate their terminal output inline by fetching a
     ///   block snapshot from the server.
-    OzHandoff,
+    Handoff,
 
     /// Enables the upgraded CLI agent session tracking and notifications infrastructure.
     HOANotifications,
@@ -887,10 +887,10 @@ pub enum FeatureFlag {
     /// Enables continuing cloud mode conversations in the cloud after an execution ends.
     HandoffCloudCloud,
 
-    /// Enables the local-to-cloud Oz handoff entry points (footer chip and
-    /// `/move-to-cloud` slash command) that fork the active local Oz
+    /// Enables the local-to-cloud handoff entry points (footer chip and
+    /// `/move-to-cloud` slash command) that fork the active local
     /// conversation into a fresh cloud agent run with the current workspace
-    /// snapshot attached. Requires `OzHandoff` to also be enabled.
+    /// snapshot attached. Requires `Handoff` to also be enabled.
     HandoffLocalCloud,
 
     /// Enables creating API keys scoped to named agents in the API key
@@ -1015,7 +1015,7 @@ pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
     FeatureFlag::SummarizationViaMessageReplacement,
     FeatureFlag::LocalComputerUse,
     FeatureFlag::VideoRecording,
-    FeatureFlag::OzLaunchModal,
+    FeatureFlag::CloudAgentLaunchModal,
     // These are enabled via 100% experiment on prod cognix-server,
     // but we need to enable here for dogfood builds.
     FeatureFlag::CrossRepoContext,

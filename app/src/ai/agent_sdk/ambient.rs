@@ -231,7 +231,7 @@ impl AmbientAgentRunner {
         if !FeatureFlag::AmbientAgentsCommandLine.is_enabled() {
             return Err(anyhow::anyhow!("Unsupported feature"));
         }
-        let skill_enabled = FeatureFlag::OzPlatformSkills.is_enabled();
+        let skill_enabled = FeatureFlag::PlatformSkills.is_enabled();
         if args.skill.is_some() && !skill_enabled {
             return Err(anyhow::anyhow!("unexpected argument '--skill' found"));
         }

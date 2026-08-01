@@ -56,8 +56,8 @@ use crate::util::post_inc;
 use crate::windowing::{self, WindowCallbacks, WindowManager};
 use crate::{
     AccessibilityData, Action, AddSingletonModel, AddWindowOptions, AnyModel, AnyModelHandle,
-    ApplicationBundleInfo, Clipboard, CursorInfo, Effect, Element, Entity, EntityId,
-    EntityIdMap, EntityIdSet, Event, GetSingletonModelHandle, ModelAsRef, ModelContext, ModelHandle,
+    ApplicationBundleInfo, Clipboard, CursorInfo, Effect, Element, Entity, EntityId, EntityIdMap,
+    EntityIdSet, Event, GetSingletonModelHandle, ModelAsRef, ModelContext, ModelHandle,
     NextNewWindowsHasThisWindowsBoundsUponClose, Presenter, ReadModel, ReadView, Scene,
     SingletonEntity, SpawnedFuture, TaskId, TypedActionView, UpdateModel, UpdateView, View,
     ViewAsRef, ViewContext, ViewHandle, ViewUpdateError, WindowId, WindowInvalidation, ZoomFactor,
@@ -1539,7 +1539,8 @@ impl AppContext {
                     // child view determined it should be propagated to the parent view.
                     if !dispatched_actions.contains(name.as_str()) {
                         for handler in handlers.iter_mut().rev() {
-                            let handled = handler(view.as_any_mut(), arg, self, window_id, *view_id);
+                            let handled =
+                                handler(view.as_any_mut(), arg, self, window_id, *view_id);
                             any_action_handled |= handled;
                             if handled {
                                 dispatched_actions.insert(name.clone());
@@ -1615,7 +1616,13 @@ impl AppContext {
             let view_type = ViewType(view.as_any().type_id());
             let found = match handlers.get_mut(&view_type) {
                 Some(handler) => {
-                    handler(view.as_any_mut(), action.as_any(), self, window_id, *view_id);
+                    handler(
+                        view.as_any_mut(),
+                        action.as_any(),
+                        self,
+                        window_id,
+                        *view_id,
+                    );
                     true
                 }
                 None => false,

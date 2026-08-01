@@ -25,15 +25,15 @@ mod rect;
 pub mod resizable;
 mod scrollable;
 mod selectable_area;
-pub mod shimmer_math;
-#[cfg(feature = "tui")]
-pub mod tui;
 pub mod shared_scrollbar;
+pub mod shimmer_math;
 pub mod shimmering_text;
 mod size_constraint_switch;
 mod stack;
 pub mod table;
 mod text;
+#[cfg(feature = "tui")]
+pub mod tui;
 mod uniform_list;
 mod viewported_list;
 

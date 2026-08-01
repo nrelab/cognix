@@ -4,13 +4,13 @@
 //! `CreateAgent` and waits for a frontend to materialize the child. In the
 //! GUI that materializer is `TerminalView` → `PaneGroup`'s hidden child
 //! panes; in the TUI, [`crate::session_registry::TuiSessions`] owns
-//! materialization. This singleton prepares native Oz children, requests
+//! materialization. This singleton prepares native built-in children, requests
 //! background session lifecycle changes, tracks the session dimension of the
 //! orchestration tree, and projects that tree into the single visible tab bar.
 //! Conversation lineage and ordering policy stay in `BlocklistAIHistoryModel`
 //! and the shared topology helpers.
 //!
-//! Native local and remote Oz children run in retained TUI sessions. Local
+//! Native local and remote built-in children run in retained TUI sessions. Local
 //! CLI-harness requests resolve with an explicit failure.
 
 use std::collections::{HashMap, HashSet};
@@ -83,7 +83,7 @@ pub(crate) struct TuiOrchestrationSnapshot {
     /// leading glyph. `None` while multi-level is disabled.
     pub(crate) anchor_status: Option<ConversationStatus>,
     /// Whether the anchor maps to a retained, focusable session. A leaf's
-    /// parent can be loaded but sessionless (e.g. a restored non-Oz child);
+    /// parent can be loaded but sessionless (e.g. a restored non-built-in child);
     /// its tab still frames the level but cannot be selected.
     pub(crate) anchor_navigable: bool,
     /// Ancestor chips rendered before the anchor: the tree root, plus the
@@ -132,7 +132,7 @@ pub(crate) enum TuiOrchestrationEvent {
         conversation_id: AIConversationId,
     },
     RemoveChildSession(TuiSessionId),
-    /// Materialize a restored local Oz child on a fresh background terminal
+    /// Materialize a restored local built-in child on a fresh background terminal
     /// session hosted by `root_session_id`, without relaunching it.
     RestoreLocalChildSession {
         root_session_id: TuiSessionId,
@@ -1030,7 +1030,7 @@ impl TuiOrchestrationModel {
     /// Classifies a resolved child conversation and requests the matching
     /// restore-session materialization. Unsupported kinds are skipped with
     /// diagnostics so the rest of the tree still restores: shared-session
-    /// viewers and explicit local non-Oz harnesses have no matching TUI view,
+    /// viewers and explicit local non-built-in harnesses have no matching TUI view,
     /// and a remote child without stable task/run identity cannot be shown.
     fn emit_restore_child_session(
         &mut self,
@@ -1064,7 +1064,7 @@ impl TuiOrchestrationModel {
             return;
         }
         // A local child with no explicit harness predates orchestration-harness
-        // stamping and is treated as legacy Oz.
+        // stamping and is treated as legacy built-in.
         match conversation.orchestration_harness() {
             None | Some(Harness::Oz) => {
                 ctx.emit(TuiOrchestrationEvent::RestoreLocalChildSession {
@@ -1081,14 +1081,14 @@ impl TuiOrchestrationModel {
                 | Harness::Unknown),
             ) => {
                 log::debug!(
-                    "TUI restore: skipping local non-Oz child {conversation_id:?} \
+                    "TUI restore: skipping local non-built-in child {conversation_id:?} \
                      (harness {harness:?}); the TUI has no matching retained view."
                 );
             }
         }
     }
 
-    /// Registers a restored local Oz child after its session was materialized
+    /// Registers a restored local built-in child after its session was materialized
     /// and its transcript restored by the session registry.
     pub(crate) fn register_restored_local_oz_child_session(
         &mut self,

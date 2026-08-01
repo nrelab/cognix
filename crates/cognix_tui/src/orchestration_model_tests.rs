@@ -1346,7 +1346,7 @@ fn sessionless_parents_are_filtered_from_chips_and_marked_non_navigable() {
         let root_session_id = add_dispatching_session(&mut app, &fixture, true);
         let root_id = read_active_conversation_id(&app, root_session_id);
 
-        // A loaded but sessionless intermediate (e.g. a restored non-Oz local
+        // A loaded but sessionless intermediate (e.g. a restored non-built-in local
         // child the TUI cannot materialize).
         let sessionless_parent_id = app.update(|ctx| {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
@@ -1746,7 +1746,7 @@ fn restore_skips_unsupported_or_malformed_children() {
                 id
             })
         });
-        // An explicit local non-Oz harness child the TUI cannot display.
+        // An explicit local non-built-in harness child the TUI cannot display.
         let non_oz_id = app.update(|ctx| {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
                 history.start_new_child_conversation(
@@ -1855,7 +1855,7 @@ fn restored_local_oz_child_materializes_terminal_session_without_relaunch() {
         let parent_session_id = add_dispatching_session(&mut app, &fixture, true);
         let parent_conversation_id = read_active_conversation_id(&app, parent_session_id);
 
-        // Seed a hydrated local Oz child (no retained session yet).
+        // Seed a hydrated local built-in child (no retained session yet).
         let child_id = app.update(|ctx| {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
                 history.start_new_child_conversation(

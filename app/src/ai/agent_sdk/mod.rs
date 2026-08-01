@@ -174,7 +174,7 @@ fn dispatch_command(
             secret::run(ctx, global_options, secret_cmd)
         }
         CliCommand::Federate(federate_cmd) => {
-            if !FeatureFlag::OzIdentityFederation.is_enabled() {
+            if !FeatureFlag::IdentityFederation.is_enabled() {
                 return Err(anyhow::anyhow!("invalid value 'federate'"));
             }
             federate::run(ctx, global_options, federate_cmd)
@@ -243,7 +243,7 @@ fn run_agent(
                     "unexpected argument '--conversation' found"
                 ));
             }
-            if args.skill.is_some() && !FeatureFlag::OzPlatformSkills.is_enabled() {
+            if args.skill.is_some() && !FeatureFlag::PlatformSkills.is_enabled() {
                 return Err(anyhow::anyhow!("unexpected argument '--skill' found"));
             }
             if args.harness != Harness::Oz && !FeatureFlag::AgentHarness.is_enabled() {
@@ -704,7 +704,7 @@ impl AgentDriverRunner {
         args: &RunAgentArgs,
         working_dir: &Path,
     ) -> Result<Option<ResolvedSkill>, AgentDriverError> {
-        if !FeatureFlag::OzPlatformSkills.is_enabled() {
+        if !FeatureFlag::PlatformSkills.is_enabled() {
             return Ok(None);
         }
         let Some(skill_spec) = args.skill.clone() else {
@@ -955,7 +955,7 @@ impl AgentDriverRunner {
         let handoff_snapshot_server_api = server_api.clone();
         let handoff_snapshot_download_dir = attachments_download_dir.clone();
         let handoff_snapshot = async move {
-            if !FeatureFlag::OzHandoff.is_enabled() {
+            if !FeatureFlag::Handoff.is_enabled() {
                 return Ok(None);
             }
             let Some(task_id_parsed) = parsed_task_id else {
@@ -1185,7 +1185,7 @@ impl AgentDriverRunner {
             })
             .await??;
 
-        if FeatureFlag::OzIdentityFederation.is_enabled() {
+        if FeatureFlag::IdentityFederation.is_enabled() {
             let run_id = driver_options
                 .task_id
                 .map(|id| id.to_string())

@@ -6,10 +6,10 @@
 
 use std::any::Any;
 
+use cognix_errors::report_error;
 use futures::FutureExt;
 use futures::channel::oneshot;
 use futures::future::{AbortHandle, Abortable, Aborted};
-use cognix_errors::report_error;
 
 use super::TaskCallback;
 use crate::r#async::{BoxFuture, SpawnableOutput, SpawnedFutureHandle};

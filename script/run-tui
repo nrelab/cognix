@@ -88,9 +88,15 @@ done
 # the packaged TUI is built in script/macos/bundle). Without it, the app can't
 # locate its bundled skills when run outside a `.app` bundle. Keep voice input
 # enabled for local macOS development while leaving Linux builds free of ALSA.
-TUI_FEATURES="standalone"
+TUI_FEATURES="cognix/standalone"
+# Equivalent feature set for the `cognix` package itself, used when generating
+# the settings schema via `--manifest-path app/Cargo.toml`. `tui` is enabled
+# implicitly by cognix_tui's dependency spec, so it must be listed explicitly
+# here to keep Cargo's feature unification (and build fingerprints) identical.
+SCHEMA_FEATURES="tui,standalone"
 if [[ "$(uname -s)" = "Darwin" ]]; then
-  TUI_FEATURES="$TUI_FEATURES,voice_input"
+  TUI_FEATURES="$TUI_FEATURES,cognix/voice_input"
+  SCHEMA_FEATURES="$SCHEMA_FEATURES,voice_input"
 fi
 CARGO_ARGS+=(--features "$TUI_FEATURES")
 
@@ -120,7 +126,8 @@ prepare_tui_bundled_resources() {
   echo "Preparing bundled resources at ${BUILD_DIR}/resources (channel: ${CHANNEL})..."
   NO_LICENSES=1 SETTINGS_SCHEMA_EXECUTABLE="${BUILD_DIR}/${BIN}" \
     "${REPO_ROOT}/script/prepare_bundled_resources" \
-    "${BUILD_DIR}/resources" "${CHANNEL}"
+    "${BUILD_DIR}/resources" "${CHANNEL}" "${PROFILE_DIR}" \
+    "${SCHEMA_FEATURES}" "${TARGET_TRIPLE}"
 }
 
 if [[ "$(uname -s)" = "Darwin" ]]; then

@@ -91,7 +91,7 @@ Use the CLI to:
 * Launch and inspect cloud agents
 * Schedule cloud agents to run in the future
 * Manage the environments that cloud agents run in
-* Upload secrets to Oz's secure storage"#
+* Upload secrets to Cognix's secure storage"#
 )]
 #[clap(args_conflicts_with_subcommands = true)]
 pub struct Args {
@@ -216,7 +216,7 @@ impl Args {
                     }
                 }
 
-                if !FeatureFlag::OzIdentityFederation.is_enabled() {
+                if !FeatureFlag::IdentityFederation.is_enabled() {
                     let args: Vec<String> = env::args().collect();
                     if args.len() > 1 && args[1] == "federate" {
                         eprintln!("error: unrecognized subcommand 'federate'\n");
@@ -309,7 +309,7 @@ impl Args {
         }
 
         // Hide the federate subcommand from help text.
-        if !FeatureFlag::OzIdentityFederation.is_enabled() {
+        if !FeatureFlag::IdentityFederation.is_enabled() {
             command = command.mut_subcommand("federate", |c| c.hide(true));
         }
 
@@ -467,7 +467,7 @@ pub enum WorkerCommand {
 /// but it allows scripting some Cognix functionality.
 #[derive(Debug, Clone, Subcommand)]
 pub enum CliCommand {
-    /// Interact with Oz.
+    /// Interact with Cognix.
     #[command(subcommand)]
     Agent(crate::agent::AgentCommand),
 
@@ -502,7 +502,7 @@ pub enum CliCommand {
     #[command(subcommand)]
     Integration(crate::integration::IntegrationCommand),
 
-    /// Create and manage scheduled Oz agents. Scheduled agents run a user-defined task periodically, according to a cron schedule.
+    /// Create and manage scheduled agents. Scheduled agents run a user-defined task periodically, according to a cron schedule.
     ///
     /// As a shorthand, the `schedule` command behaves identically to `schedule create`.
     Schedule(crate::schedule::ScheduleCommand),
@@ -515,7 +515,7 @@ pub enum CliCommand {
     #[command(subcommand)]
     Federate(crate::federate::FederateCommand),
 
-    /// Support commands for agent harnesses to integrate with Oz.
+    /// Support commands for agent harnesses to integrate with Cognix.
     #[command(hide = true)]
     HarnessSupport(crate::harness_support::HarnessSupportArgs),
 

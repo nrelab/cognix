@@ -102,7 +102,7 @@ pub fn init(app: &mut AppContext) {
     crate::tab_configs::remove_confirmation_dialog::init(app);
     hoa_onboarding::init(app);
     tab_configs::session_config_modal::init(app);
-    view::launch_modal::oz_launch::init(app);
+    view::launch_modal::cloud_agent_launch::init(app);
     view::opencognix_launch_modal::init(app);
     view::cloud_agent_capacity_modal::init(app);
     view::codex_modal::init(app);
@@ -195,15 +195,15 @@ pub fn init(app: &mut AppContext) {
                 )
                 .with_context_predicate(id!("Workspace")),
                 EditableBinding::new(
-                    "workspace:open_oz_launch_modal",
-                    "[Debug] Open Oz Launch Modal",
-                    WorkspaceAction::OpenOzLaunchModal,
+                    "workspace:open_cloud_agent_launch_modal",
+                    "[Debug] Open Cloud Agent Launch Modal",
+                    WorkspaceAction::OpenCloudAgentLaunchModal,
                 )
                 .with_context_predicate(id!("Workspace")),
                 EditableBinding::new(
-                    "workspace:reset_oz_launch_modal_state",
-                    "[Debug] Reset Oz Launch Modal State",
-                    WorkspaceAction::ResetOzLaunchModalState,
+                    "workspace:reset_cloud_agent_launch_modal_state",
+                    "[Debug] Reset Cloud Agent Launch Modal State",
+                    WorkspaceAction::ResetCloudAgentLaunchModalState,
                 )
                 .with_context_predicate(id!("Workspace")),
                 EditableBinding::new(
@@ -1500,7 +1500,7 @@ fn add_overflow_menu_items_as_editable_binding(app: &mut AppContext) {
         EditableBinding::new(
             "workspace:send_feedback",
             BindingDescription::new("Send feedback (opens external link)").with_dynamic_override(
-                |ctx| is_feedback_skill_available(ctx).then(|| "Send feedback with Oz".into()),
+                |ctx| is_feedback_skill_available(ctx).then(|| "Send feedback".into()),
             ),
             WorkspaceAction::SendFeedback,
         )

@@ -1,7 +1,7 @@
 use ai::api_keys::ApiKeyManager;
 use anyhow::Context as _;
-use uuid::Uuid;
 use cognixui::{ModelContext, SingletonEntity as _};
+use uuid::Uuid;
 
 use crate::cognix_managed_paths_watcher::{
     CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, repository_update_touches_path,
@@ -35,7 +35,7 @@ impl TuiApiKeyRefresher for ApiKeyManager {
     fn subscribe_to_tui_api_key_changes(&mut self, ctx: &mut ModelContext<Self>) {
         ctx.subscribe_to_model(
             &CognixManagedPathsWatcher::handle(ctx),
-            |manager, _, event, ctx| {
+            |manager, event, ctx| {
                 let CognixManagedPathsWatcherEvent::FilesChanged(update) = event;
                 if repository_update_touches_path(update, &revision_file_path()) {
                     manager.reload_keys_from_secure_storage(ctx);

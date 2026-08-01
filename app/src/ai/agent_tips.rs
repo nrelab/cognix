@@ -264,7 +264,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Use the `oz` command to run an Oz agent in headless mode, useful for remote machines.".to_string(),
+            description: "Use the `oz` command to run an agent in headless mode, useful for remote machines.".to_string(),
             link: Some("https://docs.cognix.khulnasoft.com/reference/cli".to_string()),
             binding_name: None,
             action: None,
@@ -292,7 +292,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "Cognixify a remote SSH session to enable Oz inside that environment.".to_string(),
+            description: "Cognixify a remote SSH session to enable the Cognix agent inside that environment.".to_string(),
             link: Some("https://docs.cognix.khulnasoft.com/terminal/cognixify".to_string()),
             binding_name: None,
             action: None,

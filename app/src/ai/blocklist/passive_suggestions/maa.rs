@@ -448,16 +448,16 @@ impl PassiveSuggestionsModel {
             return;
         }
 
-        // Startup commands run while bootstrapping an Oz cloud environment, so we skip
+        // Startup commands run while bootstrapping a cloud environment, so we skip
         // passive prompt suggestion generation for them to avoid unnecessary requests.
-        let is_oz_environment_startup_command = FeatureFlag::CloudModeSetupV2.is_enabled()
+        let is_cloud_environment_startup_command = FeatureFlag::CloudModeSetupV2.is_enabled()
             && self
                 .terminal_model
                 .lock()
                 .block_list()
                 .block_at(block_completed.index)
-                .is_some_and(|block| block.is_oz_environment_startup_command());
-        if is_oz_environment_startup_command {
+                .is_some_and(|block| block.is_cloud_environment_startup_command());
+        if is_cloud_environment_startup_command {
             return;
         }
         let is_prompt_suggestions_enabled = is_prompt_suggestions_enabled(ctx);

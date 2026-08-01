@@ -122,7 +122,7 @@ fn render_session(app: &mut App, fixture: &Fixture) -> TuiBuffer {
 
 #[test]
 fn slash_menu_selection_inserts_handoff_for_optional_prompt_composition() {
-    let _oz_handoff = FeatureFlag::OzHandoff.override_enabled(true);
+    let _handoff = FeatureFlag::Handoff.override_enabled(true);
     let _local_cloud = FeatureFlag::HandoffLocalCloud.override_enabled(true);
     App::test((), |mut app| async move {
         let fixture = fixture(&mut app);
@@ -135,7 +135,7 @@ fn slash_menu_selection_inserts_handoff_for_optional_prompt_composition() {
 
 #[test]
 fn no_environment_card_has_top_padding_and_ctrl_c_restores_prompt_and_images() {
-    let _oz_handoff = FeatureFlag::OzHandoff.override_enabled(true);
+    let _handoff = FeatureFlag::Handoff.override_enabled(true);
     let _local_cloud = FeatureFlag::HandoffLocalCloud.override_enabled(true);
     App::test((), |mut app| async move {
         let fixture = fixture(&mut app);
@@ -242,7 +242,7 @@ fn no_environment_card_has_top_padding_and_ctrl_c_restores_prompt_and_images() {
 
 #[test]
 fn settings_invalidation_restores_the_draft_and_repeated_submission_keeps_one_card() {
-    let _oz_handoff = FeatureFlag::OzHandoff.override_enabled(true);
+    let _handoff = FeatureFlag::Handoff.override_enabled(true);
     let _local_cloud = FeatureFlag::HandoffLocalCloud.override_enabled(true);
     App::test((), |mut app| async move {
         let fixture = fixture(&mut app);
@@ -276,7 +276,7 @@ fn settings_invalidation_restores_the_draft_and_repeated_submission_keeps_one_ca
 
 #[test]
 fn privacy_invalidation_restores_the_draft_and_removes_handoff_from_commands() {
-    let _oz_handoff = FeatureFlag::OzHandoff.override_enabled(true);
+    let _handoff = FeatureFlag::Handoff.override_enabled(true);
     let _local_cloud = FeatureFlag::HandoffLocalCloud.override_enabled(true);
     App::test((), |mut app| async move {
         let fixture = fixture(&mut app);
@@ -307,7 +307,7 @@ fn privacy_invalidation_restores_the_draft_and_removes_handoff_from_commands() {
 
 #[test]
 fn long_running_command_rejection_preserves_the_full_local_draft() {
-    let _oz_handoff = FeatureFlag::OzHandoff.override_enabled(true);
+    let _handoff = FeatureFlag::Handoff.override_enabled(true);
     let _local_cloud = FeatureFlag::HandoffLocalCloud.override_enabled(true);
     App::test((), |mut app| async move {
         let fixture = fixture(&mut app);

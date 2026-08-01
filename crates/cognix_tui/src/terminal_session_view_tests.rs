@@ -6514,7 +6514,7 @@ fn copy_debugging_id_available_in_active_commands_at_zero_state() {
 #[test]
 fn handoff_is_available_at_zero_state() {
     App::test((), |mut app| async move {
-        let _oz_handoff = FeatureFlag::OzHandoff.override_enabled(true);
+        let _handoff = FeatureFlag::Handoff.override_enabled(true);
         let _local_cloud = FeatureFlag::HandoffLocalCloud.override_enabled(true);
         let fixture = focus_test_fixture(&mut app);
         let (view, _) = add_focus_test_session(&mut app, &fixture, true);

@@ -17,7 +17,7 @@ use crate::server::server_api::ServerApi;
 pub struct ChangelogModel {
     pub changelog: ChangelogState,
     pub parsed_changelog: HashMap<String, FormattedText>,
-    pub oz_updates: Vec<FormattedText>,
+    pub cognix_updates: Vec<FormattedText>,
     pub server_api: Arc<ServerApi>,
     pub image: Option<AssetSource>,
 }
@@ -27,7 +27,7 @@ impl ChangelogModel {
         Self {
             changelog: ChangelogState::None,
             parsed_changelog: HashMap::new(),
-            oz_updates: Vec::new(),
+            cognix_updates: Vec::new(),
             server_api,
             image: None,
         }
@@ -76,9 +76,9 @@ impl ChangelogModel {
     ) {
         match changelog {
             Ok(Some(changelog)) => {
-                if FeatureFlag::OzChangelogUpdates.is_enabled() {
-                    self.oz_updates = changelog
-                        .oz_updates
+                if FeatureFlag::ChangelogUpdates.is_enabled() {
+                    self.cognix_updates = changelog
+                        .cognix_updates
                         .iter()
                         .filter_map(|update_markdown| parse_markdown(update_markdown).ok())
                         .collect();

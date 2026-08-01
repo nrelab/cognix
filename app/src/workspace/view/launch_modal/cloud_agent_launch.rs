@@ -14,16 +14,16 @@ use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::workspaces::workspace::{AdminEnablementSetting, UgcCollectionEnablementSetting};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum OzLaunchSlide {
+pub enum CloudAgentLaunchSlide {
     CloudAgents,
     AgentAutomations,
     AgentManagement,
     LaunchCredits,
 }
 
-impl Slide for OzLaunchSlide {
+impl Slide for CloudAgentLaunchSlide {
     fn modal_title(&self) -> String {
-        "Introducing Oz".to_string()
+        "Introducing cloud agents".to_string()
     }
 
     fn modal_subtext_paragraphs(&self) -> Vec<FormattedTextLine> {
@@ -35,53 +35,53 @@ impl Slide for OzLaunchSlide {
     }
 
     fn first() -> Self {
-        OzLaunchSlide::CloudAgents
+        CloudAgentLaunchSlide::CloudAgents
     }
 
     fn next(&self) -> Option<Self> {
         match self {
-            OzLaunchSlide::CloudAgents => Some(OzLaunchSlide::AgentAutomations),
-            OzLaunchSlide::AgentAutomations => Some(OzLaunchSlide::AgentManagement),
-            OzLaunchSlide::AgentManagement => Some(OzLaunchSlide::LaunchCredits),
-            OzLaunchSlide::LaunchCredits => None,
+            CloudAgentLaunchSlide::CloudAgents => Some(CloudAgentLaunchSlide::AgentAutomations),
+            CloudAgentLaunchSlide::AgentAutomations => Some(CloudAgentLaunchSlide::AgentManagement),
+            CloudAgentLaunchSlide::AgentManagement => Some(CloudAgentLaunchSlide::LaunchCredits),
+            CloudAgentLaunchSlide::LaunchCredits => None,
         }
     }
 
     fn prev(&self) -> Option<Self> {
         match self {
-            OzLaunchSlide::CloudAgents => None,
-            OzLaunchSlide::AgentAutomations => Some(OzLaunchSlide::CloudAgents),
-            OzLaunchSlide::AgentManagement => Some(OzLaunchSlide::AgentAutomations),
-            OzLaunchSlide::LaunchCredits => Some(OzLaunchSlide::AgentManagement),
+            CloudAgentLaunchSlide::CloudAgents => None,
+            CloudAgentLaunchSlide::AgentAutomations => Some(CloudAgentLaunchSlide::CloudAgents),
+            CloudAgentLaunchSlide::AgentManagement => Some(CloudAgentLaunchSlide::AgentAutomations),
+            CloudAgentLaunchSlide::LaunchCredits => Some(CloudAgentLaunchSlide::AgentManagement),
         }
     }
 
     fn display_text(&self) -> Option<&'static str> {
         Some(match self {
-            OzLaunchSlide::CloudAgents => "Cloud agents",
-            OzLaunchSlide::AgentAutomations => "Agent automations",
-            OzLaunchSlide::AgentManagement => "Agent management",
-            OzLaunchSlide::LaunchCredits => "A little gift",
+            CloudAgentLaunchSlide::CloudAgents => "Cloud agents",
+            CloudAgentLaunchSlide::AgentAutomations => "Agent automations",
+            CloudAgentLaunchSlide::AgentManagement => "Agent management",
+            CloudAgentLaunchSlide::LaunchCredits => "A little gift",
         })
     }
 
     fn short_label(&self) -> &'static str {
         match self {
-            OzLaunchSlide::CloudAgents => "Cloud agents",
-            OzLaunchSlide::AgentAutomations => "Agent automations",
-            OzLaunchSlide::AgentManagement => "Agent management",
-            OzLaunchSlide::LaunchCredits => "Launch credits",
+            CloudAgentLaunchSlide::CloudAgents => "Cloud agents",
+            CloudAgentLaunchSlide::AgentAutomations => "Agent automations",
+            CloudAgentLaunchSlide::AgentManagement => "Agent management",
+            CloudAgentLaunchSlide::LaunchCredits => "Launch credits",
         }
     }
 
     fn title(&self) -> &'static str {
         match self {
-            OzLaunchSlide::CloudAgents => "Break out of your laptop with cloud agents",
-            OzLaunchSlide::AgentAutomations => {
+            CloudAgentLaunchSlide::CloudAgents => "Break out of your laptop with cloud agents",
+            CloudAgentLaunchSlide::AgentAutomations => {
                 "Orchestrate agents, turning Skills into automations"
             }
-            OzLaunchSlide::AgentManagement => "Track local and cloud agents seamlessly",
-            OzLaunchSlide::LaunchCredits => {
+            CloudAgentLaunchSlide::AgentManagement => "Track local and cloud agents seamlessly",
+            CloudAgentLaunchSlide::LaunchCredits => {
                 "1,000 free cloud agent credits when you upgrade to Cognix Build"
             }
         }
@@ -93,17 +93,17 @@ impl Slide for OzLaunchSlide {
 
     fn content(&self) -> &'static str {
         match self {
-            OzLaunchSlide::CloudAgents => {
+            CloudAgentLaunchSlide::CloudAgents => {
                 "Use cloud agents to run many agents in parallel, keep agents working when you close your laptop, or start agents programmatically. Plus, you can check on their work through the web."
             }
-            OzLaunchSlide::AgentAutomations => {
-                "Oz agents can be defined using the standard Skills format. You can use the built in scheduler to setup agents to run autonomously at set intervals, or use the Oz SDK or API to programmatically start and manage Oz agents."
+            CloudAgentLaunchSlide::AgentAutomations => {
+                "Cloud agents can be defined using the standard Skills format. You can use the built-in scheduler to set up agents to run autonomously at set intervals, or use the Cognix SDK or API to programmatically start and manage agents."
             }
-            OzLaunchSlide::AgentManagement => {
+            CloudAgentLaunchSlide::AgentManagement => {
                 "View all of your agents across local and cloud sessions in the Cognix app or at [oz.cognix.khulnasoft.com](https://oz.cognix.khulnasoft.com). Join live agent sessions, continue tasks locally, and steer agents with one click."
             }
-            OzLaunchSlide::LaunchCredits => {
-                "Upgrade to Build this month and receive 1,000 extra credits to try using Oz. Credits are only eligible for Oz runs in Cognix-hosted cloud environments."
+            CloudAgentLaunchSlide::LaunchCredits => {
+                "Upgrade to Build this month and receive 1,000 extra credits to try cloud agents. Credits are only eligible for cloud agent runs in Cognix-hosted cloud environments."
             }
         }
     }
@@ -111,16 +111,16 @@ impl Slide for OzLaunchSlide {
     fn image(&self) -> AssetSource {
         // TODO: Replace with new images once provided.
         match self {
-            OzLaunchSlide::CloudAgents => {
+            CloudAgentLaunchSlide::CloudAgents => {
                 bundled_or_fetched_asset!("png/oz_cloud_agents.png")
             }
-            OzLaunchSlide::AgentAutomations => {
+            CloudAgentLaunchSlide::AgentAutomations => {
                 bundled_or_fetched_asset!("png/oz_agent_automations.png")
             }
-            OzLaunchSlide::AgentManagement => {
+            CloudAgentLaunchSlide::AgentManagement => {
                 bundled_or_fetched_asset!("png/oz_agent_management.png")
             }
-            OzLaunchSlide::LaunchCredits => {
+            CloudAgentLaunchSlide::LaunchCredits => {
                 bundled_or_fetched_asset!("png/oz_launch_credits.png")
             }
         }
@@ -128,25 +128,25 @@ impl Slide for OzLaunchSlide {
 
     fn all() -> Vec<Self> {
         vec![
-            OzLaunchSlide::CloudAgents,
-            OzLaunchSlide::AgentAutomations,
-            OzLaunchSlide::AgentManagement,
-            OzLaunchSlide::LaunchCredits,
+            CloudAgentLaunchSlide::CloudAgents,
+            CloudAgentLaunchSlide::AgentAutomations,
+            CloudAgentLaunchSlide::AgentManagement,
+            CloudAgentLaunchSlide::LaunchCredits,
         ]
     }
 
     fn cta_button(&self) -> CTAButton<Self> {
         match self {
-            OzLaunchSlide::CloudAgents
-            | OzLaunchSlide::AgentAutomations
-            | OzLaunchSlide::AgentManagement => {
+            CloudAgentLaunchSlide::CloudAgents
+            | CloudAgentLaunchSlide::AgentAutomations
+            | CloudAgentLaunchSlide::AgentManagement => {
                 let next = self.next().expect("Non-final slides should have a next");
                 CTAButton::next_slide(next, format!("Next: {}", next.short_label()))
             }
-            OzLaunchSlide::LaunchCredits => CTAButton::custom("Try it out", |ctx| {
+            CloudAgentLaunchSlide::LaunchCredits => CTAButton::custom("Try it out", |ctx| {
                 send_telemetry_from_ctx!(
                     CloudAgentTelemetryEvent::EnteredCloudMode {
-                        entry_point: CloudModeEntryPoint::OzLaunchModal,
+                        entry_point: CloudModeEntryPoint::CloudAgentLaunchModal,
                     },
                     ctx
                 );
@@ -163,10 +163,10 @@ impl Slide for OzLaunchSlide {
 
     fn secondary_cta_button(&self) -> Option<CTAButton<Self>> {
         match self {
-            OzLaunchSlide::LaunchCredits => Some(CTAButton::close("Skip for now")),
-            OzLaunchSlide::CloudAgents
-            | OzLaunchSlide::AgentAutomations
-            | OzLaunchSlide::AgentManagement => None,
+            CloudAgentLaunchSlide::LaunchCredits => Some(CTAButton::close("Skip for now")),
+            CloudAgentLaunchSlide::CloudAgents
+            | CloudAgentLaunchSlide::AgentAutomations
+            | CloudAgentLaunchSlide::AgentManagement => None,
         }
     }
 
@@ -199,5 +199,5 @@ impl Slide for OzLaunchSlide {
 }
 
 pub fn init(app: &mut cognixui::AppContext) {
-    super::init::<OzLaunchSlide>(app);
+    super::init::<CloudAgentLaunchSlide>(app);
 }

@@ -1,6 +1,6 @@
 // Specific slide implementations
 pub mod cta_button;
-pub mod oz_launch;
+pub mod cloud_agent_launch;
 
 // Re-export slide types for convenience
 use std::collections::HashMap;
@@ -24,7 +24,7 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use markdown_parser::{FormattedText, FormattedTextLine, parse_markdown};
-pub use oz_launch::OzLaunchSlide;
+pub use cloud_agent_launch::CloudAgentLaunchSlide;
 use pathfinder_color::ColorU;
 
 use crate::settings::PrivacySettings;

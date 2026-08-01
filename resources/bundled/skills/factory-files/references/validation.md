@@ -29,7 +29,7 @@ python3 "<skill-dir>/scripts/validate_factory_files.py" "<factory-root>" --json
 ```
 
 `--server-root <url>`, `COGNIX_SERVER_ROOT`, or `COGNIX_SERVER_ROOT_URL` selects a
-local, staging, or self-hosted server, in that order of precedence. An Oz
+local, staging, or self-hosted server, in that order of precedence. An agent
 sandbox exports its own server root under the last of those names, so a
 sandbox validates against the server it belongs to rather than production.
 

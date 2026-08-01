@@ -62,13 +62,13 @@ pub const fn toml_path_hierarchy(path: &str) -> Option<&str> {
 }
 
 use anyhow::{Context, Result};
-use serde::Serialize;
-use serde::de::DeserializeOwned;
-use settings_value::SettingsValue;
 use cognix_errors::report_error;
 use cognixui_core::{AppContext, Entity, ModelContext};
 use cognixui_extras::secure_storage::{self, AppContextExt as _};
 use cognixui_extras::user_preferences::UserPreferences;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use settings_value::SettingsValue;
 
 /// A newtype wrapper for the public preferences backend.
 ///

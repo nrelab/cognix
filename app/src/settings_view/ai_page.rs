@@ -67,7 +67,7 @@ use crate::settings::{
     IntelligentAutosuggestionsEnabled, MemoryEnabled, NLDInTerminalEnabled,
     NaturalLanguageAutosuggestionsEnabled, OrchestrationEnabled, RuleSuggestionsEnabled,
     SharedBlockTitleGenerationEnabled, ShouldRenderCLIAgentToolbar,
-    ShouldRenderUseAgentToolbarForUserCommands, ShouldShowOzUpdatesInZeroState, ShowAgentTips,
+    ShouldRenderUseAgentToolbarForUserCommands, ShouldShowCognixUpdatesInZeroState, ShowAgentTips,
     ShowConversationHistory, ShowHintText, ThinkingDisplayMode, VoiceInputEnabled,
 };
 use crate::terminal::CLIAgent;
@@ -281,19 +281,19 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
         vec![
             ToggleSettingActionPair::custom(
                 SettingActionPairDescriptions::new(
-                    "Show Oz changelog in new agent conversation view",
-                    "Hide Oz changelog in new agent conversation view",
+                    "Show Cognix changelog in new agent conversation view",
+                    "Hide Cognix changelog in new agent conversation view",
                 ),
                 builder(SettingsAction::AI(
-                    AISettingsPageAction::ToggleShowOzUpdatesInZeroState,
+                    AISettingsPageAction::ToggleShowCognixUpdatesInZeroState,
                 )),
                 SettingActionPairContexts::new(
                     context.clone()
                         & id!(flags::IS_ANY_AI_ENABLED)
-                        & !id!(flags::SHOW_OZ_UPDATES_IN_ZERO_STATE_FLAG),
+                        & !id!(flags::SHOW_COGNIX_UPDATES_IN_ZERO_STATE_FLAG),
                     context.clone()
                         & id!(flags::IS_ANY_AI_ENABLED)
-                        & id!(flags::SHOW_OZ_UPDATES_IN_ZERO_STATE_FLAG),
+                        & id!(flags::SHOW_COGNIX_UPDATES_IN_ZERO_STATE_FLAG),
                 ),
                 None,
             )
@@ -1497,7 +1497,7 @@ impl AISettingsPageView {
                 }
             }
             Some(AISubpage::CognixAgent) => {
-                // Oz page: global toggle + Active AI + Input + Other
+                // Cognix Agent page: global toggle + Active AI + Input + Other
                 widgets.push(Box::new(GlobalAIWidget::default()));
                 if ai_settings
                     .intelligent_autosuggestions_enabled_internal
@@ -2094,7 +2094,7 @@ pub enum AISettingsPageAction {
     ToggleCodebaseContext,
     ToggleShowInputHintText,
     ToggleShowAgentTips,
-    ToggleShowOzUpdatesInZeroState,
+    ToggleShowCognixUpdatesInZeroState,
     SetThinkingDisplayMode(ThinkingDisplayMode),
     AttemptLoginGatedUpgrade,
     RemoveCLIAgentToolbarEnabledCommand(String),
@@ -2525,11 +2525,11 @@ impl TypedActionView for AISettingsPageView {
                 });
                 ctx.notify();
             }
-            AISettingsPageAction::ToggleShowOzUpdatesInZeroState => {
+            AISettingsPageAction::ToggleShowCognixUpdatesInZeroState => {
                 AISettings::handle(ctx).update(ctx, |settings, ctx| {
                     report_if_error!(
                         settings
-                            .should_show_oz_updates_in_zero_state
+                            .should_show_cognix_updates_in_zero_state
                             .toggle_and_save_value(ctx)
                     );
                 });
@@ -5318,7 +5318,7 @@ impl SettingsWidget for VoiceWidget {
 }
 #[derive(Default)]
 struct OtherAIWidget {
-    show_oz_updates_in_zero_state_toggle: SwitchStateHandle,
+    show_cognix_updates_in_zero_state_toggle: SwitchStateHandle,
     use_agent_footer_toggle: SwitchStateHandle,
     show_conversation_history_toggle: SwitchStateHandle,
 }
@@ -5378,12 +5378,12 @@ impl SettingsWidget for OtherAIWidget {
 
         if FeatureFlag::AgentView.is_enabled() {
             let mut agent_view_column = Flex::column()
-                .with_child(render_ai_setting_toggle::<ShouldShowOzUpdatesInZeroState>(
-                    "Show Oz changelog in new conversation view",
-                    AISettingsPageAction::ToggleShowOzUpdatesInZeroState,
-                    *ai_settings.should_show_oz_updates_in_zero_state,
+                .with_child(render_ai_setting_toggle::<ShouldShowCognixUpdatesInZeroState>(
+                    "Show Cognix changelog in new conversation view",
+                    AISettingsPageAction::ToggleShowCognixUpdatesInZeroState,
+                    *ai_settings.should_show_cognix_updates_in_zero_state,
                     is_toggleable,
-                    self.show_oz_updates_in_zero_state_toggle.clone(),
+                    self.show_cognix_updates_in_zero_state_toggle.clone(),
                     &view.local_only_icon_tooltip_states,
                     app,
                 ))

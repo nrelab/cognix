@@ -82,7 +82,7 @@ impl SelectedSettings {
         use cognix_core::features::FeatureFlag;
         match self {
             SelectedSettings::AgentDrivenDevelopment { agent_settings, .. } => {
-                !agent_settings.disable_oz
+                !agent_settings.disable_cognix_agent
             }
             SelectedSettings::Terminal { .. } => {
                 // With old onboarding (no OpenCognixNewSettingsModes), Terminal
@@ -222,7 +222,7 @@ impl OnboardingStateModel {
                         },
                         cli_agent_toolbar_enabled: self.agent_settings.cli_agent_toolbar_enabled,
                         session_default: self.agent_settings.session_default,
-                        disable_oz: self.agent_settings.disable_oz,
+                        disable_cognix_agent: self.agent_settings.disable_cognix_agent,
                         // Agent intention always has notifications enabled (no toggle shown).
                         show_agent_notifications: true,
                     },
@@ -434,8 +434,8 @@ impl OnboardingStateModel {
         ctx.notify();
     }
 
-    pub(crate) fn set_disable_oz(&mut self, value: bool, ctx: &mut ModelContext<Self>) {
-        if self.agent_settings.disable_oz == value {
+    pub(crate) fn set_disable_cognix_agent(&mut self, value: bool, ctx: &mut ModelContext<Self>) {
+        if self.agent_settings.disable_cognix_agent == value {
             return;
         }
         send_telemetry_from_ctx!(
@@ -445,7 +445,7 @@ impl OnboardingStateModel {
             },
             ctx
         );
-        self.agent_settings.disable_oz = value;
+        self.agent_settings.disable_cognix_agent = value;
         ctx.notify();
     }
 

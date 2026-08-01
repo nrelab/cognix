@@ -147,7 +147,7 @@ impl FirstTimeCloudAgentSetupView {
         // Title - 20px medium weight
         column.add_child(
             Text::new(
-                "Start a new Oz cloud agent",
+                "Start a new cloud agent",
                 appearance.ui_font_family(),
                 20.,
             )
@@ -159,7 +159,7 @@ impl FirstTimeCloudAgentSetupView {
         // Description with "Visit docs" link
         let description_fragments = vec![
             FormattedTextFragment::plain_text(
-                "Use Oz cloud agents to run parallel agents, build agents that run autonomously, and check in on your agents from anywhere. ",
+                "Use cloud agents to run parallel agents, build agents that run autonomously, and check in on your agents from anywhere. ",
             ),
             FormattedTextFragment::hyperlink(
                 "Visit docs",
@@ -224,10 +224,10 @@ impl FirstTimeCloudAgentSetupView {
 
         // Banner text - dynamic based on credits
         let credits_text = if credits == 1 {
-            "You have 1 free credit to use on Oz cloud agents.".to_string()
+            "You have 1 free credit to use on cloud agents.".to_string()
         } else {
             format!(
-                "You have {} free credits to use on Oz cloud agents.",
+                "You have {} free credits to use on cloud agents.",
                 credits
             )
         };

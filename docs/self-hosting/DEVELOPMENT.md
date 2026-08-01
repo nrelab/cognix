@@ -48,7 +48,7 @@ are removed pending verification against that pinned tool.
 
 ## Workflow test scope
 
-The integration runner configures HTTP, RTC/WebSocket, and Oz service roots at
+The integration runner configures HTTP, RTC/WebSocket, and platform service roots at
 `192.0.2.0:9`, and disables telemetry and crash-reporting channel configs. The
 test channel creates a synthetic test identity; it is not a real account
 scenario. The focused test should establish that a local shell can bootstrap

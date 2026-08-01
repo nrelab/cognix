@@ -313,7 +313,7 @@ class Outcome:
 def server_root(argument: Optional[str]) -> str:
     """Resolve the server to ask, so a local or staging root needs no code change.
 
-    COGNIX_SERVER_ROOT_URL is the name an Oz sandbox exports; without it here, a
+    COGNIX_SERVER_ROOT_URL is the name an agent sandbox exports; without it here, a
     sandbox that never sets the older COGNIX_SERVER_ROOT silently validates
     against production instead of the server it actually belongs to.
     """
@@ -384,7 +384,7 @@ def validate(root: Path, base_url: str) -> Outcome:
     reason for this script to read the tree's YAML.
 
     The endpoint needs no credential. COGNIX_API_KEY is forwarded when the
-    environment already carries one, as an Oz sandbox does, so the request is
+    environment already carries one, as an agent sandbox does, so the request is
     attributable there; nothing requires it, because a local authoring agent
     runs in a shell that cannot see the Cognix client's session. A stale or
     mismatched key is retried without itself, in _request_json, rather than

@@ -51,9 +51,9 @@ The end-to-end contract is intentionally local:
 - User input reaches that shell; its output is rendered by the local terminal.
 - A harmless `echo` command produces observable output.
 - Closing the session terminates its shell/PTY lifecycle.
-- The default integration configuration points HTTP, WebSocket, and Oz service
-  roots at the reserved test address `192.0.2.0:9`; the shell command must not
-  depend on those services.
+- The default integration configuration points HTTP, WebSocket, and platform
+  service roots at the reserved test address `192.0.2.0:9`; the shell command
+  must not depend on those services.
 
 The integration channel uses a synthetic test identity. This is a service
 unavailability characterization, not proof of all real logged-out startup

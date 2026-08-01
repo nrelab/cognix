@@ -6,9 +6,9 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use cognix_errors::report_error;
 use futures::{Future, FutureExt};
 use thiserror::Error;
-use cognix_errors::report_error;
 
 use super::handle::{
     AnyViewHandle, ReadView, UpdateView, ViewAsRef, ViewHandle, ViewUpdateError, WeakViewHandle,

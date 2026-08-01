@@ -17,7 +17,7 @@ use crate::ui_components::icons::Icon;
 /// The type of session the user wants to start.
 ///
 /// Wraps the existing `CLIAgent` for third-party agents and adds
-/// Terminal and Oz as first-class variants.
+/// Terminal and the agent session type as first-class variants.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SessionType {
     Terminal,
@@ -27,7 +27,7 @@ pub enum SessionType {
 
 impl SessionType {
     /// The CLI command to auto-run for this session type, if any.
-    /// Returns `None` for Terminal and Oz (Oz uses agent view, not a CLI command).
+    /// Returns `None` for Terminal and the agent session type (the agent session type uses agent view, not a CLI command).
     fn command_prefix(&self) -> Option<&'static str> {
         match self {
             SessionType::Terminal | SessionType::Oz => None,

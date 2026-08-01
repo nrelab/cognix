@@ -17025,7 +17025,6 @@ checksum = "7a5a4b21e1a62b67a2970e6831bc091d7b87e119e7f9791aef9702e3bef04448"
 name = "yaml-rust"
 version = "0.4.5"
 source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
-checksum = "56c1936c4cc7a1c9ab21a1ebb602eb942ba868cbd44a99cb7cdc5892335e1c85"
 dependencies = [
  "linked-hash-map",
 ]
