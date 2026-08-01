@@ -46,6 +46,8 @@ schemars = "1"
 settings_value = { workspace = true, features = ["derive"] }
 async-broadcast.workspace = true
 futures.workspace = true
+futures-lite.workspace = true
+pin-project.workspace = true
 line-ending.workspace = true
 cognixui_core.workspace = true
 cognixui_extras = { workspace = true, features = ["default"] }

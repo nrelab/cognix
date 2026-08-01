@@ -214,6 +214,7 @@ version-compare.workspace = true
 vte.workspace = true
 walkdir.workspace = true
 cognix-workflows.workspace = true
+cognix_channel_config.workspace = true
 cognix_completer.workspace = true
 cognix_core.workspace = true
 cognix_editor.workspace = true
@@ -425,6 +426,8 @@ embed-resource = "3.0"
 
 # Note that we support channel-specific enables for these features
 [features]
+# Enables the terminal front-end entry point (`cognix::run_tui`).
+tui = ["cognix_terminal/tui", "cognixui_core/tui"]
 ai_resume_button = []
 autoupdate = []
 figma_detection = []

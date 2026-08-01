@@ -156,7 +156,9 @@ impl AIExecutionProfilesModel {
                 }
 
                 let default_profile_state = match launch_mode {
-                    LaunchMode::App { .. } | LaunchMode::Test { .. } => match default_profile_from_cloud {
+                    LaunchMode::App { .. }
+                    | LaunchMode::Test { .. }
+                    | LaunchMode::Tui { .. } => match default_profile_from_cloud {
                         Some(p) => {
                             let execution_profile_id = ClientProfileId::new();
                             profile_id_to_sync_id.insert(execution_profile_id, p.id);

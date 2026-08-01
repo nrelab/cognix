@@ -31,7 +31,13 @@ mod scroll;
 mod select;
 mod ssh;
 mod theme;
+mod tui_autoupdate;
+mod tui_theme;
+mod tui_voice;
+mod tui_zero_state;
 mod vim_banner;
+
+pub(crate) mod schema_generation;
 
 #[cfg(test)]
 #[path = "schema_validation_tests.rs"]
@@ -61,9 +67,14 @@ pub use pane::*;
 pub use privacy::*;
 pub use same_line_prompt_block::*;
 pub use scroll::*;
+pub use schema_generation::dump_settings_schema;
 pub use select::*;
 pub use ssh::*;
 pub use theme::*;
+pub use tui_autoupdate::*;
+pub use tui_theme::*;
+pub use tui_voice::*;
+pub use tui_zero_state::*;
 pub use vim_banner::*;
 
 /// Describes errors encountered when loading settings from `settings.toml`.
@@ -588,7 +599,16 @@ pub fn user_preferences_file_path() -> PathBuf {
     cognix_core::paths::config_local_dir().join("user_preferences.json")
 }
 
-/// Returns the path to the TOML settings file.
+/// Returns the path to the TOML settings file for the active settings surface.
+///
+/// Both surfaces use the same `settings.toml` file name but live in different
+/// config directories (the GUI under [`cognix_core::paths::config_local_dir`], the
+/// TUI under [`cognix_core::paths::tui_config_local_dir`]) so an installed GUI and
+/// TUI never share (and clobber) one file.
 pub fn user_preferences_toml_file_path() -> PathBuf {
-    cognix_core::paths::config_local_dir().join("settings.toml")
+    let config_dir = match settings::settings_mode() {
+        settings::SettingsMode::Gui => cognix_core::paths::config_local_dir(),
+        settings::SettingsMode::Tui => cognix_core::paths::tui_config_local_dir(),
+    };
+    config_dir.join("settings.toml")
 }
