@@ -3,7 +3,9 @@ use std::sync::Arc;
 
 use cognixui::r#async::executor::Background;
 
-use super::{display_working_directory, format_session_location, should_render_cognix_updates_section};
+use super::{
+    display_working_directory, format_session_location, should_render_cognix_updates_section,
+};
 use crate::ai::blocklist::agent_view::zero_state_block::current_working_directory_for_zero_state;
 use crate::terminal::color::{self, Colors};
 use crate::terminal::event_listener::ChannelEventListener;

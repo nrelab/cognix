@@ -10,6 +10,8 @@ use std::fmt::Debug;
 use std::ops::Deref;
 use std::sync::OnceLock;
 
+// Re-export cognixui_core for use by macros.
+pub use cognixui_core;
 // Re-export crates used by macro expansions in downstream crates.
 #[doc(hidden)]
 pub use inventory as _inventory;
@@ -20,8 +22,6 @@ use persistence::StorageLocation;
 pub use schemars as _schemars;
 #[doc(hidden)]
 pub use settings_value as _settings_value;
-// Re-export cognixui_core for use by macros.
-pub use cognixui_core;
 
 /// Extracts the storage key (last segment after the final `.`) from a toml_path.
 ///

@@ -6773,7 +6773,8 @@ impl TerminalView {
 
         let active_command_block = model.block_list().active_block();
         let is_active_and_long_running = active_command_block.is_active_and_long_running();
-        let is_cloud_env_startup_command = active_command_block.is_cloud_environment_startup_command();
+        let is_cloud_env_startup_command =
+            active_command_block.is_cloud_environment_startup_command();
         let is_running_in_band_command =
             model.block_list().is_writing_or_executing_in_band_command();
 
@@ -11855,7 +11856,8 @@ impl TerminalView {
         let should_show_onboarding = FeatureFlag::AgentOnboarding.is_enabled()
             && !is_onboarded
             && !is_anonymous_or_logged_out;
-        let is_launch_modal_open = OneTimeModalModel::as_ref(ctx).is_cloud_agent_launch_modal_open();
+        let is_launch_modal_open =
+            OneTimeModalModel::as_ref(ctx).is_cloud_agent_launch_modal_open();
 
         let has_plugin_instructions_block = self.rich_content_views.iter().any(|rc| {
             matches!(

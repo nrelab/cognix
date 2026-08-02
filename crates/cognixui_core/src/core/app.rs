@@ -10,6 +10,7 @@ use std::sync::{Arc, OnceLock};
 
 use anyhow::{Result, anyhow};
 use chrono::Utc;
+use cognix_errors::report_error;
 use futures::future::join_all;
 use futures::prelude::*;
 use instant::Instant;
@@ -32,7 +33,7 @@ use crate::assets::AssetProvider;
 use crate::assets::asset_cache::{AssetCache, AssetHandle, AssetSource, AssetState};
 use crate::r#async::executor::{self, Background, Foreground, ForegroundTask};
 use crate::r#async::{FutureId, SpawnableOutput, Timer, block_on};
-use crate::core::{ActionType, Window};
+use crate::core::{ActionType, StoredView, Window};
 use crate::event::KeyState;
 use crate::fonts::{self, ExternalFontFamily, FallbackFontModel, RequestedFallbackFontSource};
 use crate::image_cache::{self, ImageCache};
@@ -63,9 +64,6 @@ use crate::{
     ViewAsRef, ViewContext, ViewHandle, ViewUpdateError, WindowId, WindowInvalidation, ZoomFactor,
     assets, rendering,
 };
-
-use crate::core::StoredView;
-use cognix_errors::report_error;
 
 #[cfg(feature = "tui")]
 mod tui;
