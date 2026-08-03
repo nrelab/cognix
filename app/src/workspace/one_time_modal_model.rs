@@ -155,7 +155,11 @@ impl OneTimeModalModel {
         }
     }
 
-    fn set_cloud_agent_launch_modal_open(&mut self, is_open: bool, ctx: &mut ModelContext<Self>) -> bool {
+    fn set_cloud_agent_launch_modal_open(
+        &mut self,
+        is_open: bool,
+        ctx: &mut ModelContext<Self>,
+    ) -> bool {
         if self.is_cloud_agent_launch_modal_open != is_open {
             self.is_cloud_agent_launch_modal_open = is_open;
             ctx.emit(OneTimeModalEvent::VisibilityChanged { is_open });

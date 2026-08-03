@@ -450,7 +450,7 @@ use crate::workspace::view::free_tier_limit_hit_modal::{
     FreeTierLimitHitModal, FreeTierLimitHitModalEvent,
 };
 use crate::workspace::view::global_search::view::GlobalSearchEntryFocus;
-use crate::workspace::view::launch_modal::{LaunchModal, LaunchModalEvent, CloudAgentLaunchSlide};
+use crate::workspace::view::launch_modal::{CloudAgentLaunchSlide, LaunchModal, LaunchModalEvent};
 use crate::workspace::view::left_panel::{
     LeftPanelAction, LeftPanelEvent, LeftPanelView, ToolPanelView,
 };
@@ -2618,7 +2618,8 @@ impl Workspace {
 
         let suggested_rule_modal = Self::build_suggested_rule_modal(ctx);
 
-        let cloud_agent_launch_view = ctx.add_typed_action_view(LaunchModal::<CloudAgentLaunchSlide>::new);
+        let cloud_agent_launch_view =
+            ctx.add_typed_action_view(LaunchModal::<CloudAgentLaunchSlide>::new);
         ctx.subscribe_to_view(&cloud_agent_launch_view, |me, _, event, ctx| {
             me.handle_cloud_agent_launch_modal_event(event, ctx);
         });
@@ -21226,16 +21227,20 @@ impl TypedActionView for Workspace {
             #[cfg(debug_assertions)]
             ResetCloudAgentLaunchModalState => {
                 // Reset the cloud agent launch modal dismissed state for debugging
-                let old_value = *AISettings::as_ref(ctx).did_check_to_trigger_cloud_agent_launch_modal;
+                let old_value =
+                    *AISettings::as_ref(ctx).did_check_to_trigger_cloud_agent_launch_modal;
                 AISettings::handle(ctx).update(ctx, |ai_settings, ctx| {
                     if let Err(e) = ai_settings
                         .did_check_to_trigger_cloud_agent_launch_modal
                         .set_value(false, ctx)
                     {
-                        log::warn!("Failed to reset cloud agent launch modal dismissed setting: {e}");
+                        log::warn!(
+                            "Failed to reset cloud agent launch modal dismissed setting: {e}"
+                        );
                     }
                 });
-                let new_value = *AISettings::as_ref(ctx).did_check_to_trigger_cloud_agent_launch_modal;
+                let new_value =
+                    *AISettings::as_ref(ctx).did_check_to_trigger_cloud_agent_launch_modal;
                 log::info!(
                     "cloud agent launch modal state: old={}, new={}, feature_flag_enabled={}",
                     old_value,

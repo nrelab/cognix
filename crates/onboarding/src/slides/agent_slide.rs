@@ -390,7 +390,8 @@ impl AgentSlide {
             .with_child(upper_sections);
 
         if FeatureFlag::OpenCognixNewSettingsModes.is_enabled() {
-            let disable_cognix_agent_section = self.render_disable_cognix_agent_section(appearance, settings);
+            let disable_cognix_agent_section =
+                self.render_disable_cognix_agent_section(appearance, settings);
             col = col.with_child(
                 Container::new(disable_cognix_agent_section)
                     .with_margin_top(24.)
@@ -948,7 +949,9 @@ impl AgentSlide {
             .checkbox(self.disable_cognix_agent_mouse.clone(), Some(12.))
             .check(settings.disable_cognix_agent)
             .build()
-            .on_click(|ctx, _, _| ctx.dispatch_typed_action(AgentSlideAction::ToggleDisableCognixAgent))
+            .on_click(|ctx, _, _| {
+                ctx.dispatch_typed_action(AgentSlideAction::ToggleDisableCognixAgent)
+            })
             .finish();
 
         let label = Text::new("Disable Cognix Agent", appearance.ui_font_family(), 14.0)

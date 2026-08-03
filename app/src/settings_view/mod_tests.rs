@@ -191,10 +191,7 @@ fn subpage_display_names_are_correct() {
         SettingsSection::CloudEnvironments.to_string(),
         "Environments"
     );
-    assert_eq!(
-        SettingsSection::CloudAPIKeys.to_string(),
-        "API keys"
-    );
+    assert_eq!(SettingsSection::CloudAPIKeys.to_string(), "API keys");
 }
 
 #[test]

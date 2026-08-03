@@ -341,9 +341,7 @@ impl FromStr for SettingsSection {
             "Indexing and projects" | "CodeIndexing" => Ok(Self::CodeIndexing),
             "Editor and Code Review" | "EditorAndCodeReview" => Ok(Self::EditorAndCodeReview),
             "CloudEnvironments" => Ok(Self::CloudEnvironments),
-            "API keys" | "Oz Cloud API Keys" | "CloudAPIKeys" => {
-                Ok(Self::CloudAPIKeys)
-            }
+            "API keys" | "Oz Cloud API Keys" | "CloudAPIKeys" => Ok(Self::CloudAPIKeys),
             _ => Err(()),
         }
     }

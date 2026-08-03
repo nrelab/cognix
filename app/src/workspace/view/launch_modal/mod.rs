@@ -1,10 +1,11 @@
 // Specific slide implementations
-pub mod cta_button;
 pub mod cloud_agent_launch;
+pub mod cta_button;
 
 // Re-export slide types for convenience
 use std::collections::HashMap;
 
+pub use cloud_agent_launch::CloudAgentLaunchSlide;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognixui::assets::asset_cache::AssetSource;
@@ -24,7 +25,6 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use markdown_parser::{FormattedText, FormattedTextLine, parse_markdown};
-pub use cloud_agent_launch::CloudAgentLaunchSlide;
 use pathfinder_color::ColorU;
 
 use crate::settings::PrivacySettings;

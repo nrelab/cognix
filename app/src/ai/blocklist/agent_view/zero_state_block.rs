@@ -248,7 +248,9 @@ impl AgentViewZeroStateBlock {
             has_parent_terminal,
             state_handles,
             is_cognix_updates_expanded: !origin.is_cloud_agent()
-                && *AISettings::handle(ctx).as_ref(ctx).should_expand_cognix_updates,
+                && *AISettings::handle(ctx)
+                    .as_ref(ctx)
+                    .should_expand_cognix_updates,
         }
     }
 
@@ -974,7 +976,10 @@ fn should_render_cognix_updates_section(
     is_oz_changelog_updates_enabled && should_show_cognix_updates && has_cognix_updates
 }
 
-fn render_cognix_updates(props: CognixUpdatesProps<'_>, app: &AppContext) -> Option<Box<dyn Element>> {
+fn render_cognix_updates(
+    props: CognixUpdatesProps<'_>,
+    app: &AppContext,
+) -> Option<Box<dyn Element>> {
     let changelog_model = ChangelogModel::as_ref(app);
     let should_show_cognix_updates = *AISettings::as_ref(app)
         .should_show_cognix_updates_in_zero_state
@@ -1167,7 +1172,12 @@ fn render_cognix_updates(props: CognixUpdatesProps<'_>, app: &AppContext) -> Opt
             .with_line_height_ratio(1.2)
             .finish();
 
-            if i < changelog_model.cognix_updates.len().min(MAX_OZ_UPDATE_COUNT) - 1 {
+            if i < changelog_model
+                .cognix_updates
+                .len()
+                .min(MAX_OZ_UPDATE_COUNT)
+                - 1
+            {
                 text = Container::new(text).with_margin_bottom(8.).finish();
             }
             body.add_child(text);
