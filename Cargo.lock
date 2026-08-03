@@ -2924,6 +2924,7 @@ dependencies = [
  "cognix_completer",
  "cognix_core",
  "cognix_editor",
+ "cognix_features",
  "cognix_files",
  "cognix_graphql",
  "cognix_isolation_platform",

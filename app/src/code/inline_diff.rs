@@ -1,4 +1,5 @@
 use std::rc::Rc;
+#[cfg(not(target_family = "wasm"))]
 use std::sync::Arc;
 
 use ai::diff_validation::DiffType;

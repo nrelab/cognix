@@ -1,8 +1,11 @@
+#[cfg(not(target_family = "wasm"))]
 use ai::api_keys::ApiKeyManager;
 use anyhow::Context as _;
+#[cfg(not(target_family = "wasm"))]
 use cognixui::{ModelContext, SingletonEntity as _};
 use uuid::Uuid;
 
+#[cfg(not(target_family = "wasm"))]
 use crate::cognix_managed_paths_watcher::{
     CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, repository_update_touches_path,
 };
@@ -12,7 +15,10 @@ fn revision_file_path() -> std::path::PathBuf {
 }
 
 /// Signals running TUI processes to reload their API keys from secure storage.
-#[cfg_attr(not(feature = "tui"), allow(dead_code))]
+///
+/// Only consumed through `tui_export`, which is not wired up while the TUI
+/// port is disabled, so this is intentionally allowed to be dead code.
+#[allow(dead_code)]
 pub fn notify_tui_api_keys_changed() -> anyhow::Result<()> {
     let path = revision_file_path();
     let parent = path
@@ -25,12 +31,14 @@ pub fn notify_tui_api_keys_changed() -> anyhow::Result<()> {
 }
 
 /// Reloads the TUI-owned secure-storage namespace when another process changes it.
+#[cfg(not(target_family = "wasm"))]
 pub(crate) trait TuiApiKeyRefresher {
     fn subscribe_to_tui_api_key_changes(&mut self, ctx: &mut ModelContext<Self>)
     where
         Self: Sized;
 }
 
+#[cfg(not(target_family = "wasm"))]
 impl TuiApiKeyRefresher for ApiKeyManager {
     fn subscribe_to_tui_api_key_changes(&mut self, ctx: &mut ModelContext<Self>) {
         ctx.subscribe_to_model(
