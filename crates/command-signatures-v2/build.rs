@@ -1,7 +1,11 @@
+// Build scripts can use `std::process::Command`; the app command wrapper requests
+// breakaway from the parent Windows job, which hosted CI runners may deny.
+#![allow(clippy::disallowed_types)]
+
 use std::path::Path;
+use std::process::Command;
 
 use anyhow::anyhow;
-use command::blocking::Command;
 
 fn main() -> anyhow::Result<()> {
     println!("cargo:rerun-if-changed=js/src");
