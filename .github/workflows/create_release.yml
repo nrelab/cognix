@@ -541,6 +541,7 @@ jobs:
           channel: ${{ inputs.channel }}
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         with:
           credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
 
@@ -548,6 +549,7 @@ jobs:
         run: script/linux/install_linuxdeploy
 
       - name: Load PGP signing key and passphrase
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         run: |
           mkdir -p ~/.gnupg
           echo "default-cache-ttl 7200" >> ~/.gnupg/gpg-agent.conf
@@ -689,10 +691,12 @@ jobs:
           channel: ${{ inputs.channel }}
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         with:
           credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
 
       - name: Load PGP signing key and passphrase
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         run: |
           mkdir -p ~/.gnupg
           echo "default-cache-ttl 7200" >> ~/.gnupg/gpg-agent.conf
@@ -874,6 +878,7 @@ jobs:
           channel: ${{ inputs.channel }}
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         with:
           credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
 
@@ -951,6 +956,7 @@ jobs:
           channel: ${{ inputs.channel }}
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         with:
           credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
 
@@ -1016,6 +1022,7 @@ jobs:
           channel: ${{ inputs.channel }}
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         with:
           credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
       
@@ -1053,6 +1060,7 @@ jobs:
           ./script/install_cargo_release_deps --no-build-deps
 
       - name: Load PGP signing key and passphrase
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         run: |
           mkdir -p ~/.gnupg
           echo "default-cache-ttl 7200" >> ~/.gnupg/gpg-agent.conf
@@ -1732,6 +1740,7 @@ jobs:
         shell: bash
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: ${{ needs.prepare_release.outputs.should_publish == 'true' }}
         with:
           credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
 
