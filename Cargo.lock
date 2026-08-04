@@ -4003,7 +4003,6 @@ name = "command-signatures-v2"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "command",
  "rust-embed 8.7.2",
 ]
 
