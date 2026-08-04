@@ -18,7 +18,7 @@
     "**/ui/src/platform/mac/**/*.h": "objective-c"
   },
   "graphql-config.load.rootDir": "graphql/",
-  "rust-analyzer.cargo.targetDir": true,
+  "rust-analyzer.cargo.targetDir": "/tmp/cargo-target-ra",
   "rust-analyzer.check.command": "clippy",
   "rust-analyzer.check.workspace": false,
   "terminal.integrated.defaultProfile.linux": "bash",

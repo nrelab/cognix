@@ -1231,7 +1231,7 @@ impl TerminalModel {
         );
         if FeatureFlag::CloudModeSetupV2.is_enabled() {
             me.block_list_mut()
-                .set_is_executing_oz_environment_startup_commands(true);
+                .set_is_executing_cloud_environment_startup_commands(true);
         }
         me
     }

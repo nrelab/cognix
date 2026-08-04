@@ -1,0 +1,11 @@
+[package]
+name = "cognix_channel_config"
+edition = "2024"
+description = "Shared channel-config loading for Cognix channel binaries"
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+cognix_core.workspace = true
+command.workspace = true
+serde_json.workspace = true

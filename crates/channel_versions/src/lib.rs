@@ -174,8 +174,13 @@ pub struct Changelog {
     pub markdown_sections: Vec<MarkdownSection>,
     #[serde(default)]
     pub image_url: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub oz_updates: Vec<String>,
+    #[serde(
+        default,
+        rename = "oz_updates",
+        alias = "cognix_updates",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub cognix_updates: Vec<String>,
 }
 
 // Default value for when the changelog JSON doesn't have the markdown_sections field

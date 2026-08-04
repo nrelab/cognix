@@ -91,6 +91,52 @@ fn test_duplicate_redirect_for_logged_in_user_is_silently_ignored() {
     });
 }
 
+/// A redirect replaying an already-consumed state must be silently dropped even
+/// when the incoming `user_uid` does not match the logged-in user: the OS can
+/// deliver the same custom-scheme URL multiple times, and only the first
+/// delivery should proceed.
+#[test]
+fn test_duplicate_redirect_with_consumed_state_is_silently_ignored() {
+    App::test((), |mut app| async move {
+        initialize_app(&mut app);
+
+        app.update(|ctx| {
+            ctx.subscribe_to_model(&AuthManager::handle(ctx), move |_, event, _| {
+                if matches!(
+                    event,
+                    AuthManagerEvent::AuthFailed(UserAuthenticationError::InvalidStateParameter)
+                ) {
+                    panic!("Test failed: Received InvalidStateParameter error");
+                }
+            });
+        });
+
+        // user_uid deliberately differs from the logged-in test user, so the
+        // stale-redirect uid check alone would NOT silence this duplicate.
+        let auth_payload = AuthManager::handle(&app).update(&mut app, |auth_manager, _ctx| {
+            let state = auth_manager.generate_auth_state();
+
+            AuthRedirectPayload {
+                refresh_token: RefreshToken::new("test_refresh_token"),
+                user_uid: Some(UserUid::new("different_user_uid")),
+                deleted_anonymous_user: Some(false),
+                state: Some(state),
+            }
+        });
+
+        // First delivery consumes the state and proceeds with login.
+        AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
+            auth_manager.initialize_user_from_auth_payload(auth_payload.clone(), true, ctx);
+        });
+
+        // Duplicate delivery of the same URL: state already consumed, so it
+        // must be dropped without emitting AuthFailed.
+        AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
+            auth_manager.initialize_user_from_auth_payload(auth_payload, true, ctx);
+        });
+    });
+}
+
 /// When the user is fully logged out, a redirect carrying a state that does
 /// not match the pending token must surface an `InvalidStateParameter` error.
 #[test]

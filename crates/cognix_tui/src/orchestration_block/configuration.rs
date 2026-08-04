@@ -14,7 +14,7 @@ use cognixui_core::{AppContext, ModelHandle};
 const LOCATION_CLOUD_ID: &str = "cloud";
 
 /// Applies the TUI policy that Local configuration has no harness page and
-/// therefore always uses Oz.
+/// therefore always uses the built-in harness.
 pub(super) fn normalize_tui_local_harness(state: &mut OrchestrationConfigState) {
     if matches!(state.execution_mode, RunAgentsExecutionMode::Local)
         && !state.harness_type.trim().is_empty()

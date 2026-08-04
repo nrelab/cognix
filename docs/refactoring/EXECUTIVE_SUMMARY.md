@@ -66,7 +66,7 @@ not installed during this analysis.
 
 The existing integration harness now has a focused
 `test_local_command_with_unreachable_services` characterization. It passed
-with the Integration channel's configured HTTP, WebSocket, and Oz service
+with the Integration channel's configured HTTP, WebSocket, and platform service
 roots unavailable: a local shell bootstrapped and executed a harmless command.
 The harness uses a synthetic test identity, so this does not prove real
 unauthenticated OSS first-run behavior or assert a remote-only UI error.

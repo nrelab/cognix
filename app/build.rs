@@ -189,7 +189,7 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
     };
 
     // Match the target_os mapping used by `load_config_from_generator` in
-    // app/src/bin/channel_config.rs: wasm targets report `unknown`, which maps
+    // crates/cognix_channel_config: wasm targets report `unknown`, which maps
     // to `linux`.
     let os_arg = match target_os {
         "macos" => "macos",
@@ -540,7 +540,9 @@ END
     let target = env::var("TARGET").unwrap();
     if let Some(tool) = cc::windows_registry::find_tool(target.as_str(), "cl.exe") {
         for (key, value) in tool.env() {
-            env::set_var(key, value);
+            // SAFETY: build scripts run single-threaded before any threads are
+            // spawned, so mutating the process environment here is sound.
+            unsafe { env::set_var(key, value) };
         }
     }
     embed_resource::compile(resource_file_path, embed_resource::NONE)

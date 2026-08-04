@@ -590,7 +590,7 @@ impl ConversationDetailsPanel {
                 if status.is_working() {
                     return None;
                 }
-                // Hide for non-Oz harnesses (e.g. Claude, Gemini): they can't be
+                // Hide for non-built-in harnesses (e.g. Claude, Gemini): they can't be
                 // forked into a local Cognix conversation.
                 if matches!(self.data.harness, Some(h) if h != Harness::Oz) {
                     return None;
@@ -642,7 +642,7 @@ impl ConversationDetailsPanel {
         }
     }
 
-    /// Builds the Oz web UI URL for a task, if a task_id is available.
+    /// Builds the web app UI URL for a task, if a task_id is available.
     fn oz_run_url(data: &ConversationDetailsData) -> Option<String> {
         if let PanelMode::Task {
             task_id: Some(task_id),

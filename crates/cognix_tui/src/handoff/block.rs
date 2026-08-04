@@ -407,7 +407,7 @@ impl TuiHandoffBlock {
                         .finish(),
                 )
                 .child(
-                    TuiText::new("Create one in Oz, then refresh this card.")
+                    TuiText::new("Create one in the web app, then refresh this card.")
                         .with_style(builder.muted_text_style())
                         .finish(),
                 )

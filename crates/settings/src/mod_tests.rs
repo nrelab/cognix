@@ -9,6 +9,7 @@ define_settings_group!(TestSettings, settings: [
         default: false,
         supported_platforms: SupportedPlatforms::ALL,
         sync_to_cloud: SyncToCloud::Never,
+        surface: crate::SettingSurfaces::GUI,
         private: false,
         toml_path: "test.simple_setting",
     },
@@ -17,6 +18,7 @@ define_settings_group!(TestSettings, settings: [
         default: false,
         supported_platforms: SupportedPlatforms::ALL,
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
+        surface: crate::SettingSurfaces::GUI,
         private: false,
         toml_path: "test.global_setting",
     },
@@ -25,6 +27,7 @@ define_settings_group!(TestSettings, settings: [
         default: false,
         supported_platforms: SupportedPlatforms::ALL,
         sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::No),
+        surface: crate::SettingSurfaces::GUI,
         private: false,
         toml_path: "test.global_setting_no_respect",
     },
@@ -33,6 +36,7 @@ define_settings_group!(TestSettings, settings: [
         default: false,
         supported_platforms: SupportedPlatforms::MAC,
         sync_to_cloud: SyncToCloud::PerPlatform(RespectUserSyncSetting::Yes),
+        surface: crate::SettingSurfaces::GUI,
         private: false,
         toml_path: "test.per_platform_setting",
     },
@@ -41,6 +45,7 @@ define_settings_group!(TestSettings, settings: [
         default: false,
         supported_platforms: SupportedPlatforms::MAC,
         sync_to_cloud: SyncToCloud::PerPlatform(RespectUserSyncSetting::No),
+        surface: crate::SettingSurfaces::GUI,
         private: false,
         toml_path: "test.per_platform_setting_no_respect",
     },
@@ -164,6 +169,7 @@ mod reload_all_public_settings_tests {
             default: false,
             supported_platforms: SupportedPlatforms::ALL,
             sync_to_cloud: SyncToCloud::Never,
+            surface: crate::SettingSurfaces::GUI,
             private: false,
             toml_path: "test.public_flag",
         },
@@ -172,6 +178,7 @@ mod reload_all_public_settings_tests {
             default: false,
             supported_platforms: SupportedPlatforms::ALL,
             sync_to_cloud: SyncToCloud::Never,
+            surface: crate::SettingSurfaces::GUI,
             private: true,
         },
     ]);
@@ -381,7 +388,7 @@ mod reload_all_public_settings_tests {
     #[test]
     fn test_validate_detects_invalid_values() {
         cognixui_core::App::test((), |mut app| async move {
-            crate::set_settings_file_enabled(true);
+            let _guard = cognix_features::FeatureFlag::SettingsFile.override_enabled(true);
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
             ReloadTestSettings::register(&mut app);
@@ -420,7 +427,7 @@ mod reload_all_public_settings_tests {
     #[test]
     fn test_validate_returns_empty_when_all_valid() {
         cognixui_core::App::test((), |mut app| async move {
-            crate::set_settings_file_enabled(true);
+            let _guard = cognix_features::FeatureFlag::SettingsFile.override_enabled(true);
             app.update(init_prefs);
             app.add_singleton_model(|_| SettingsManager::default());
             ReloadTestSettings::register(&mut app);
@@ -492,6 +499,7 @@ mod write_to_preferences_tests {
             default: StructWithOptionals::default(),
             supported_platforms: SupportedPlatforms::ALL,
             sync_to_cloud: SyncToCloud::Never,
+            surface: crate::SettingSurfaces::GUI,
             private: false,
             toml_path: "test.struct_setting",
         },
@@ -574,6 +582,7 @@ mod write_to_preferences_tests {
                 default: QuakeLike::default(),
                 supported_platforms: SupportedPlatforms::ALL,
                 sync_to_cloud: SyncToCloud::Never,
+                surface: crate::SettingSurfaces::GUI,
                 private: false,
                 toml_path: "test.quake_like_setting",
             },

@@ -55,9 +55,9 @@ const FEATURE_ITEMS: &[FeatureItem] = &[
     FeatureItem {
         icon: Icon::Oz,
         title: "Open Automated Development",
-        description: "The Cognix repo is managed by an agent-first workflow powered by Oz, our cloud agent orchestration platform.",
+        description: "The Cognix repo is managed by an agent-first workflow powered by the Automation Platform.",
         inline_link: Some(InlineLink {
-            text: "Oz",
+            text: "Automation Platform",
             url: OZ_URL,
         }),
     },

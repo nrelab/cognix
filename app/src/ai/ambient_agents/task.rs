@@ -84,8 +84,8 @@ impl HarnessConfig {
 
 /// Parses a harness type name (e.g. `"claude"`) into a [`Harness`] variant.
 /// Unknown values fall back to [`Harness::Unknown`] so we don't
-/// misrepresent a future-server harness as Oz; UI surfaces should treat
-/// `Unknown` as a non-Oz, non-runnable harness.
+/// misrepresent a future-server harness as the built-in harness; UI surfaces should treat
+/// `Unknown` as a non-built-in, non-runnable harness.
 pub(crate) fn harness_from_name(name: &str) -> Harness {
     match name {
         "claude" => Harness::Claude,
@@ -185,7 +185,7 @@ impl AgentSource {
             AgentSource::Cli => "CLI",
             AgentSource::ScheduledAgent => "Scheduled",
             AgentSource::Interactive => "Cognix (local agent)",
-            AgentSource::WebApp => "Oz Web",
+            AgentSource::WebApp => "Web app",
             AgentSource::GitHubAction => "GitHub Action",
             AgentSource::CloudMode => "Cognix (cloud agent)",
         }

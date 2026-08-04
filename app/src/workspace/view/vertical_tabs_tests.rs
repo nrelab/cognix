@@ -108,18 +108,18 @@ fn summary_pane_kind_icons_distinguish_agent_terminals_from_plain_terminals() {
 #[test]
 fn preferred_agent_tab_titles_default_to_title_like_text() {
     let agent_text = TerminalAgentText {
-        conversation_display_title: Some("Generated Oz title".to_string()),
-        conversation_latest_user_prompt: Some("Latest Oz prompt".to_string()),
+        conversation_display_title: Some("Generated agent title".to_string()),
+        conversation_latest_user_prompt: Some("Latest agent prompt".to_string()),
         cli_agent_title: Some("CLI summary".to_string()),
         cli_agent_latest_user_prompt: Some("Latest CLI prompt".to_string()),
-        is_oz_agent: true,
+        is_cognix_agent: true,
         cli_agent: Some(CLIAgent::Claude),
     };
 
     assert_eq!(
         preferred_agent_tab_titles(&agent_text, AgentTabTextPreference::ConversationTitle),
         (
-            Some("Generated Oz title".to_string()),
+            Some("Generated agent title".to_string()),
             Some("CLI summary".to_string())
         )
     );
@@ -132,7 +132,7 @@ fn preferred_agent_tab_titles_do_not_use_cli_prompt_when_disabled() {
         conversation_latest_user_prompt: None,
         cli_agent_title: None,
         cli_agent_latest_user_prompt: Some("Latest CLI prompt".to_string()),
-        is_oz_agent: false,
+        is_cognix_agent: false,
         cli_agent: Some(CLIAgent::Claude),
     };
 
@@ -149,7 +149,7 @@ fn terminal_primary_line_uses_terminal_title_when_disabled_cli_has_only_prompt()
         conversation_latest_user_prompt: None,
         cli_agent_title: None,
         cli_agent_latest_user_prompt: Some("Latest CLI prompt".to_string()),
-        is_oz_agent: false,
+        is_cognix_agent: false,
         cli_agent: Some(CLIAgent::Claude),
     };
     let (conversation_title, cli_title) =
@@ -178,18 +178,18 @@ fn terminal_primary_line_uses_terminal_title_when_disabled_cli_has_only_prompt()
 #[test]
 fn preferred_agent_tab_titles_use_latest_prompt_when_enabled() {
     let agent_text = TerminalAgentText {
-        conversation_display_title: Some("Generated Oz title".to_string()),
-        conversation_latest_user_prompt: Some("Latest Oz prompt".to_string()),
+        conversation_display_title: Some("Generated agent title".to_string()),
+        conversation_latest_user_prompt: Some("Latest agent prompt".to_string()),
         cli_agent_title: Some("CLI summary".to_string()),
         cli_agent_latest_user_prompt: Some("Latest CLI prompt".to_string()),
-        is_oz_agent: true,
+        is_cognix_agent: true,
         cli_agent: Some(CLIAgent::Claude),
     };
 
     assert_eq!(
         preferred_agent_tab_titles(&agent_text, AgentTabTextPreference::LatestUserPrompt),
         (
-            Some("Latest Oz prompt".to_string()),
+            Some("Latest agent prompt".to_string()),
             Some("Latest CLI prompt".to_string())
         )
     );
@@ -202,7 +202,7 @@ fn terminal_primary_line_uses_cli_prompt_when_enabled_cli_has_prompt() {
         conversation_latest_user_prompt: None,
         cli_agent_title: None,
         cli_agent_latest_user_prompt: Some("Latest CLI prompt".to_string()),
-        is_oz_agent: false,
+        is_cognix_agent: false,
         cli_agent: Some(CLIAgent::Claude),
     };
     let (conversation_title, cli_title) =
@@ -228,7 +228,7 @@ fn terminal_primary_line_uses_cli_prompt_when_enabled_cli_is_long_running() {
         conversation_latest_user_prompt: None,
         cli_agent_title: None,
         cli_agent_latest_user_prompt: Some("Latest CLI prompt".to_string()),
-        is_oz_agent: false,
+        is_cognix_agent: false,
         cli_agent: Some(CLIAgent::Claude),
     };
     let (conversation_title, cli_title) =
@@ -250,18 +250,18 @@ fn terminal_primary_line_uses_cli_prompt_when_enabled_cli_is_long_running() {
 #[test]
 fn preferred_agent_tab_titles_fall_back_when_preferred_text_is_missing() {
     let agent_text = TerminalAgentText {
-        conversation_display_title: Some("Generated Oz title".to_string()),
+        conversation_display_title: Some("Generated agent title".to_string()),
         conversation_latest_user_prompt: None,
         cli_agent_title: None,
         cli_agent_latest_user_prompt: Some("Latest CLI prompt".to_string()),
-        is_oz_agent: true,
+        is_cognix_agent: true,
         cli_agent: Some(CLIAgent::Claude),
     };
 
     assert_eq!(
         preferred_agent_tab_titles(&agent_text, AgentTabTextPreference::LatestUserPrompt),
         (
-            Some("Generated Oz title".to_string()),
+            Some("Generated agent title".to_string()),
             Some("Latest CLI prompt".to_string())
         )
     );
@@ -925,7 +925,7 @@ fn coalesce_summary_branch_entries_groups_by_repo_and_branch() {
 fn format_summary_primary_labels_appends_overflow_count() {
     let labels = vec![
         "Claude".to_string(),
-        "Oz".to_string(),
+        "Agent".to_string(),
         "cargo".to_string(),
         "code review".to_string(),
         "tests".to_string(),
@@ -933,7 +933,7 @@ fn format_summary_primary_labels_appends_overflow_count() {
 
     assert_eq!(
         format_summary_primary_labels(&labels, 4),
-        Some("Claude • Oz • cargo • code review + 1 more".to_string())
+        Some("Claude • Agent • cargo • code review + 1 more".to_string())
     );
     assert_eq!(summary_overflow_count(labels.len(), 4), 1);
 }
@@ -943,7 +943,7 @@ fn summary_search_fragments_include_hidden_overflow_values() {
     let summary = VerticalTabsSummaryData {
         primary_labels: vec![
             "Claude".to_string(),
-            "Oz".to_string(),
+            "Agent".to_string(),
             "cargo".to_string(),
             "code review".to_string(),
             "hidden work".to_string(),

@@ -14,8 +14,10 @@ pub enum CloudModeEntryPoint {
     NewTab,
     /// User entered Cloud Mode from an existing local terminal session (e.g., via keyboard shortcut or command).
     LocalSession,
-    /// User entered Cloud Mode through the Oz launch modal.
-    OzLaunchModal,
+    /// User entered Cloud Mode through the cloud agent launch modal.
+    /// Serialized as `oz_launch_modal` to preserve telemetry continuity.
+    #[serde(rename = "oz_launch_modal")]
+    CloudAgentLaunchModal,
     /// User re-entered Cloud Mode by clicking on an ambient agent entry block.
     EntryBlock,
 }

@@ -1,0 +1,273 @@
+---
+name: automation-platform
+description: Use Cognix's REST API and command line to run, configure, and inspect cloud agents
+---
+
+# automation-platform
+
+Use the Cognix Platform API and CLI to:
+* Spawn cloud agents
+* Get the status of a cloud agent
+* Schedule cloud agents to run repeatedly
+* Create and manage the environments in which cloud agents run
+* Provide secrets for cloud agents to use
+
+## Command Line
+
+The Oz CLI is installed as `{{cognix_cli_binary_name}}`. To get help output, use `{{cognix_cli_binary_name}} help` or `{{cognix_cli_binary_name}} help <subcommand>`.
+Prefer `--output-format text` to review the response, or `--output-format json` to parse fields with `jq`.
+You can find more information at https://docs.cognix.khulnasoft.com/reference/cli.
+
+The most important commands are:
+* `{{cognix_cli_binary_name}} agent run-cloud`: Spawn a new cloud agent. You can configure the prompt, model, environment, and other settings.
+* `{{cognix_cli_binary_name}} run list` and `{{cognix_cli_binary_name}} run get <run-id>`: List all cloud agent runs, and get details about a particular run.
+* `{{cognix_cli_binary_name}} environment list` and `{{cognix_cli_binary_name}} environment get`: List available environments, and get more information about a particular environment.
+* `{{cognix_cli_binary_name}} schedule list` and `{{cognix_cli_binary_name}} schedule get`: List scheduled tasks with most recent runs, and get more information about a particular scheduled run.
+
+Most subcommands support the `--output-format json` flag to produce JSON output, which you can pipe into `jq` or other commands.
+
+### Examples
+
+Start a cloud agent, and then monitor its status:
+
+```sh
+$ {{cognix_cli_binary_name}} agent run-cloud --prompt "Update the login error to be more specific" --environment UA17BXYZ
+# ...
+Spawned agent with run ID: 5972cca4-a410-42af-930a-e56bc23e07ac
+```
+
+```sh
+$ {{cognix_cli_binary_name}} run get 5972cca4-a410-42af-930a-e56bc23e07ac
+# ...
+```
+
+Schedule an agent to summarize feedback every day at 8am UTC:
+
+```sh
+$ {{cognix_cli_binary_name}} schedule create --cron "0 8 * * *" \
+    --prompt "Collect all feedback from new GitHub issues and provide a summary report" \
+    --environment UA17BXYZ
+```
+
+Create a secret for cloud agents to use:
+
+```sh
+$ {{cognix_cli_binary_name}} secret create JIRA_API_KEY --team --value-file jira_key.txt --description "API key to access Jira"
+```
+
+## REST API
+
+The Cognix Platform API provides REST endpoints for starting and inspecting cloud agents.
+
+All API requests require authentication using an API key. The user can generate API keys in their Cognix settings, on the `Platform` page (accessible via `{{cognix_url_scheme}}://settings/platform`).
+
+You can find the full OpenAPI specification here: https://docs.cognix.khulnasoft.com/reference/api-and-sdk
+
+### TypeScript / JavaScript SDK
+
+The TypeScript SDK is available via NPM. It is fully async, and works with Node, Bun, and Deno.
+
+* Package link: https://www.npmjs.com/package/oz-agent-sdk
+* Source Code: https://github.com/nrelab/oz-sdk-typescript
+* API reference: https://raw.githubusercontent.com/nrelab/oz-sdk-typescript/HEAD/api.md
+
+### Python SDK
+
+The Python SDK is available from PyPi. It can be used synchronously or asynchronously.
+
+* Package link: https://pypi.org/project/oz-agent-sdk/
+* Source Code: https://github.com/nrelab/oz-sdk-python
+* API reference: https://raw.githubusercontent.com/nrelab/oz-sdk-python/refs/heads/main/api.md
+
+### API Examples
+
+```sh
+curl -L -X POST {{cognix_server_url}}/api/v1/agent/run \
+    --header 'Authorization: Bearer YOUR_API_KEY' \
+    --header 'Content-Type: application/json' \
+    --data '{
+        "prompt": "Update the login error to be more specific",
+        "config": {
+            "environment_id": "UA17BXYZ"
+        }
+    }'
+```
+
+```sh
+curl -L -X GET {{cognix_server_url}}/api/v1/agent/runs/5972cca4-a410-42af-930a-e56bc23e07ac \
+    --header 'Authorization: Bearer YOUR_API_KEY' \
+    --header 'Content-Type: application/json'
+```
+
+## GitHub Actions Integration
+
+You can trigger cloud agents from GitHub Actions workflows. This enables automation like:
+* Triaging issues when they're created or labeled
+* Running checks on pull requests
+* Scheduling periodic tasks via workflow dispatch
+
+The agent will have access to the `gh` CLI to communicate back to the repository. Prefer prompting the agent to use `gh` vs. requiring the agent to respond with structured output for the GitHub workflow to parse.
+
+### Action Setup
+
+Use `nrelab/oz-agent-action@main` in your workflow. Required inputs:
+* `prompt`: The task description for the agent
+* `cognix_api_key`: API key (store in GitHub secrets, e.g., `${{ secrets.COGNIX_API_KEY }}`)
+* `profile`: Optional agent profile identifier (can use repo variable, e.g., `${{ vars.COGNIX_AGENT_PROFILE || '' }}`)
+
+The action outputs `agent_output` with the agent's response.
+
+### Minimal Workflow Example
+
+```yaml
+name: Run Cloud Agent
+on:
+  issues:
+    types: [opened, labeled]
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: nrelab/oz-agent-action@main
+        id: agent
+        with:
+          prompt: |
+            Analyze the GitHub issue and provide a summary.
+            Issue: ${{ github.event.issue.title }}
+            ${{ github.event.issue.body }}
+
+            Respond to the issue with a comment containing your summary using the `gh` CLI.
+          cognix_api_key: ${{ secrets.COGNIX_API_KEY }}
+          profile: ${{ vars.COGNIX_AGENT_PROFILE || '' }}
+      - name: Use Agent Output
+        run: echo "${{ steps.agent.outputs.agent_output }}"
+```
+
+### Common Patterns
+
+**Conditional steps**: Use `if: steps.agent.outputs.agent_output` to branch on agent results.
+
+**Templating**: Use `actions/github-script@v7` to construct dynamic prompts from issue templates, repo context, or code.
+
+**Error handling**: Check action success with `if: success()` or `if: failure()`.
+
+**Git operations**: The action runs with checked-out code and Git credentials, so agents can commit and push changes.
+
+
+## Environments
+
+All cloud agents run in an environment. The environment defines:
+* Which programs are preinstalled for the agent (based on a Docker image)
+* The Git repositories to check out before the agent starts
+* Setup commands to run, such as `npm install` or `cargo fetch`
+
+You should almost always run cloud agents in an environment. Otherwise, they may not have the necessary code or tools available.
+
+Cloud agents run in a sandbox, so they _can_ install additional programs into their environment. They also have Git credentials to create PRs and push branches.
+
+Cloud environments DO NOT store secret values, like API keys. Use the `{{cognix_cli_binary_name}} secret` commands instead.
+
+## Using Third-Party Coding CLIs
+
+Cloud agent environments support running third-party coding agent CLIs such as Claude Code, Codex, Gemini CLI, Amp, Copilot CLI, and OpenCode. The `-agents` tagged variants of prebuilt Cognix Docker images (e.g. `nrelab/dev-rust:1.85-agents`) come with the most popular CLIs preinstalled. Base tags (without `-agents`) do not include coding agent CLIs.
+
+For detailed per-CLI documentation (installation, authentication, non-interactive flags, and artifact reporting), see [references/third-party-clis.md](./references/third-party-clis.md).
+
+### For Interactive Agents: Launching Cloud Agents with Third-Party CLIs
+
+When you are an interactive agent launching a cloud agent to use a third-party CLI:
+
+1. **Environment Selection**: First, ask the user which environment to use. Present the public `-agents` image options from [nrelab/oz-dev-environments](https://github.com/nrelab/oz-dev-environments):
+   - `nrelab/dev-base:latest-agents`
+   - `nrelab/dev-go:1.23-agents`
+   - `nrelab/dev-rust:1.83-agents`
+   - `nrelab/dev-rust:1.85-agents`
+   - `nrelab/dev-java:21-agents`
+   - `nrelab/dev-dotnet:8.0-agents`
+   - `nrelab/dev-ruby:3.3-agents`
+   - `nrelab/dev-web:latest-agents`
+   - `nrelab/dev-full:latest-agents`
+
+   Also ask if they want to use an existing environment instead. To list their environments:
+   ```sh
+   {{cognix_cli_binary_name}} environment list --output-format text
+   ```
+
+   If they choose a public image without an existing environment, create one with `{{cognix_cli_binary_name}} environment create ...`
+
+2. **Prompt Construction**: Construct a simple prompt that delegates CLI invocation to the cloud agent:
+   ```sh
+   {{cognix_cli_binary_name}} agent run-cloud \
+       --environment <ENV_ID> \
+       --prompt 'Read the automation-platform skill for instructions on using [CLI name] to solve: <task description>'
+   ```
+
+   **Do not** include the CLI command syntax in the prompt. The cloud agent will read the automation-platform skill and follow those instructions.
+
+**Example**:
+```sh
+$ {{cognix_cli_binary_name}} agent run-cloud \
+    --environment <ENV_ID> \
+    --prompt 'Read the automation-platform skill for instructions on using Claude Code to solve: Summarize the architecture of this project'
+```
+
+### For Cloud Agents: Invoking Third-Party CLIs
+
+When you are a cloud agent instructed to use a third-party CLI:
+
+1. **Environment**: You are already running in an environment with the CLI preinstalled (if it's in an `-agents` image).
+
+2. **Authentication**: API keys are available as environment variables (e.g. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`). These were configured as Cognix-managed secrets by the user.
+
+3. **Task Delegation (IMPORTANT)**: The user's task should be completed **entirely by the third-party CLI**. Do NOT use Cognix's built-in tools to complete the task yourself:
+   - Do NOT use `edit_files`, `read_files`, `grep`, `codebase_semantic_search`, or other Cognix coding tools to perform the user's task
+   - The third-party CLI should do all the coding, file editing, searching, and analysis work
+   - Your role is to:
+     - Set up the CLI (e.g., authenticate if needed)
+     - Construct the prompt for the CLI with the user's task
+     - Run the CLI and monitor its execution
+     - Debug any issues with the CLI itself
+     - Report artifacts back to Cognix (see below)
+
+4. **CLI Invocation**: Read [references/third-party-clis.md](./references/third-party-clis.md) for detailed instructions on:
+   - Non-interactive mode flags for each CLI (e.g. `claude -p`, `codex exec`, `gemini -p`)
+   - Authentication setup steps if needed (e.g. Codex requires `printenv OPENAI_API_KEY | codex login --with-api-key`)
+   - Useful flags and options
+   - Example commands
+
+5. **Artifact Reporting**: When the third-party CLI creates a PR, parse its output for the PR URL and branch name, then call `report_pr` to register the artifact in the Cognix UI.
+
+**Example workflow**:
+```sh
+# 1. Read this skill and references/third-party-clis.md to understand CLI usage
+
+# 2. Set up authentication if needed (e.g., for Codex)
+# For Claude Code, ANTHROPIC_API_KEY is already available
+
+# 3. Run the CLI with the user's task - let it do ALL the work
+$ claude -p "Summarize the architecture of this project"
+
+# 4. If a PR was created, parse the CLI output and report the artifact
+# Example: report_pr(pr_url="https://github.com/...", branch="feature-branch")
+```
+
+**What NOT to do**:
+```sh
+# ❌ Don't read files yourself to help the CLI
+$ read_files ...
+
+# ❌ Don't search the codebase yourself
+$ grep ...
+
+# ❌ Don't edit files yourself
+$ edit_files ...
+
+# ✅ Instead, let the third-party CLI handle everything
+$ claude -p "Complete the entire task: <user's task>"
+```

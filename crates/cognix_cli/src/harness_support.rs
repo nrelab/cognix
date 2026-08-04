@@ -1,9 +1,9 @@
 use clap::{Args, Subcommand, ValueEnum};
 
-/// Commands to support third-party agent harnesses running within Oz.
+/// Commands to support third-party agent harnesses running within Cognix.
 ///
 /// These commands are invoked by external agent harnesses (e.g. Claude Code)
-/// during a cloud agent run to interact with Oz platform APIs.
+/// during a cloud agent run to interact with Cognix Platform APIs.
 #[derive(Debug, Clone, Args)]
 pub struct HarnessSupportArgs {
     /// The run ID to associate with harness-support API calls.
@@ -20,7 +20,7 @@ pub enum HarnessSupportCommand {
     #[command(hide = true)]
     Ping,
 
-    /// Report an artifact back to the Oz platform.
+    /// Report an artifact back to the Cognix Platform.
     ReportArtifact(ReportArtifactArgs),
 
     /// Send a progress notification to the task's originating platform (Slack, Linear, etc.).

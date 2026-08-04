@@ -130,7 +130,7 @@ impl TombstoneDisplayData {
         }
         if let Some(config) = &task.agent_config_snapshot {
             self.skill_name = config.name.clone();
-            // Default to Oz when the snapshot exists but has no explicit harness.
+            // Default to the built-in harness when the snapshot exists but has no explicit harness.
             self.harness = Some(
                 config
                     .harness
@@ -495,11 +495,11 @@ impl ConversationEndedTombstoneView {
         #[cfg(target_family = "wasm")]
         {
             // Don't show on mobile devices - they can't use the desktop app
-            if !cognixui::platform::wasm::is_mobile_device() {
-                if let Some(ref open_in_cognix_button) = self.open_in_cognix_button {
-                    row.add_child(ChildView::new(open_in_cognix_button).finish());
-                    has_button = true;
-                }
+            if !cognixui::platform::wasm::is_mobile_device()
+                && let Some(ref open_in_cognix_button) = self.open_in_cognix_button
+            {
+                row.add_child(ChildView::new(open_in_cognix_button).finish());
+                has_button = true;
             }
         }
 

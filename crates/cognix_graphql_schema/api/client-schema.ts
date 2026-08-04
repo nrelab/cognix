@@ -21,6 +21,7 @@ const clientMutations = [
   'deleteManagedSecret',
   'updateManagedSecret',
   'deleteObject',
+  'deleteRunner',
   'deleteTeamInvite',
   'emptyTrash',
   'expireApiKey',
@@ -73,6 +74,7 @@ const clientMutations = [
   'updateUserSettings',
   'updateWorkflow',
   'updateWorkspaceSettings',
+  'upsertRunner',
   'updateOnboardingSurveyStatus',
   'createSimpleIntegration',
 ];
@@ -93,6 +95,7 @@ const clientQueries = [
   'apiKeys',
   'getOAuthConnectTxStatus',
   'getCloudEnvironments',
+  'getRunners',
   'simpleIntegrations',
   'getIntegrationsUsingEnvironment',
   'scheduledAgentHistory',

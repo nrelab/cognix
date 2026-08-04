@@ -83,17 +83,20 @@ RUN if [ "$INSTALL_DOCKER" = "true" ]; then \
         *) echo "Unsupported architecture for Docker: ${dpkgArch}" >&2; exit 1;; \
       esac; \
       # Docker CLI: extract only the `docker` client binary from the static bundle. \
-      curl --proto '=https' --tlsv1.2 -fsSLO "https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-${DOCKER_VERSION}.tgz"; \
+      curl --proto '=https' --tlsv1.2 -fsSLO --retry 3 --retry-delay 5 --retry-all-errors \
+        "https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-${DOCKER_VERSION}.tgz"; \
       tar -xzf "docker-${DOCKER_VERSION}.tgz" --strip-components=1 -C /usr/local/bin docker/docker; \
       rm "docker-${DOCKER_VERSION}.tgz"; \
       mkdir -p /usr/local/lib/docker/cli-plugins; \
       # Compose v2, available both as `docker compose` and standalone `docker-compose`. \
-      curl --proto '=https' --tlsv1.2 -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose \
+      curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 5 --retry-all-errors \
+        -o /usr/local/lib/docker/cli-plugins/docker-compose \
         "https://github.com/docker/compose/releases/download/${DOCKER_COMPOSE_VERSION}/docker-compose-linux-${PLUGIN_ARCH}"; \
       chmod +x /usr/local/lib/docker/cli-plugins/docker-compose; \
       ln -s /usr/local/lib/docker/cli-plugins/docker-compose /usr/local/bin/docker-compose; \
       # Buildx (used by `docker buildx` and `docker compose build`). \
-      curl --proto '=https' --tlsv1.2 -fsSL -o /usr/local/lib/docker/cli-plugins/docker-buildx \
+      curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 5 --retry-all-errors \
+        -o /usr/local/lib/docker/cli-plugins/docker-buildx \
         "https://github.com/docker/buildx/releases/download/${DOCKER_BUILDX_VERSION}/buildx-${DOCKER_BUILDX_VERSION}.${BUILDX_ARCH}"; \
       chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx; \
       docker --version && \

@@ -35,7 +35,7 @@ pub(crate) enum IconWithStatusVariant {
     },
     /// A pre-built icon element on an overlay background.
     NeutralElement { icon_element: Box<dyn Element> },
-    /// An Oz agent icon on the theme background.
+    /// A Cognix agent icon on the theme background.
     OzAgent {
         status: Option<ConversationStatus>,
         is_ambient: bool,

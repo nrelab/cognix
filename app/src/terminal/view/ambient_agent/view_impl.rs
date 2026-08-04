@@ -284,11 +284,11 @@ impl TerminalView {
                     let mut model = self.model.lock();
                     if model
                         .block_list()
-                        .is_executing_oz_environment_startup_commands()
+                        .is_executing_cloud_environment_startup_commands()
                     {
                         model
                             .block_list_mut()
-                            .set_is_executing_oz_environment_startup_commands(false);
+                            .set_is_executing_cloud_environment_startup_commands(false);
                     }
                 }
                 // Collapse the setup-commands summary, matching the oz first-exchange behavior.

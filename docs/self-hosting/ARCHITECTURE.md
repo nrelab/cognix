@@ -72,7 +72,7 @@ gated-service table below.
             +----------------+----------------+---------+----------+
             |                |                |                    |
             v                v                v                    v
-       HTTP GraphQL       RTC/WebSocket     Oz/AI flows       telemetry,
+       HTTP GraphQL       RTC/WebSocket     Platform/AI flows  telemetry,
        / server API       remote sessions   when invoked      crash and
        when invoked       when invoked                         updater gates
 ```

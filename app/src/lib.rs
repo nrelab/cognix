@@ -234,6 +234,8 @@ use crate::ai::mcp::{MCPGalleryManager, TemplatableMCPServerManager};
 use crate::ai::outline::RepoOutlines;
 use crate::ai::restored_conversations::RestoredAgentConversations;
 use crate::ai::skills::SkillManager;
+#[cfg(not(target_family = "wasm"))]
+use crate::ai::tui_api_keys::TuiApiKeyRefresher;
 use crate::antivirus::AntivirusInfo;
 use crate::app_state::AppState;
 use crate::autoupdate::{AutoupdateState, RelaunchModel};
@@ -324,6 +326,7 @@ fn determine_agent_source(
         LaunchMode::App { .. } | LaunchMode::Test { .. } => {
             Some(crate::ai::ambient_agents::AgentSource::CloudMode)
         }
+        LaunchMode::Tui { .. } => Some(crate::ai::ambient_agents::AgentSource::Interactive),
     }
 }
 
@@ -352,6 +355,14 @@ pub enum LaunchMode {
     Test {
         driver: Box<Option<TestDriver>>,
         is_integration_test: bool,
+    },
+    /// Run the barebones terminal front-end.
+    ///
+    /// `callback` is invoked once the shared application state has been
+    /// initialized via `initialize_app`.
+    Tui {
+        api_key: Option<String>,
+        callback: Box<dyn FnOnce(&mut cognixui::AppContext) + 'static>,
     },
 }
 
@@ -394,6 +405,7 @@ impl LaunchMode {
             LaunchMode::App { .. } => ExecutionMode::App,
             LaunchMode::CommandLine { .. } => ExecutionMode::Sdk,
             LaunchMode::Test { .. } => ExecutionMode::App,
+            LaunchMode::Tui { .. } => ExecutionMode::App,
         }
     }
 
@@ -411,6 +423,7 @@ impl LaunchMode {
                 CliCommand::Agent(AgentCommand::Run(args)) => !args.gui,
                 _ => true,
             },
+            LaunchMode::Tui { .. } => true,
             _ => false,
         }
     }
@@ -432,6 +445,7 @@ impl LaunchMode {
             LaunchMode::App { .. } => true,
             LaunchMode::CommandLine { .. } => false,
             LaunchMode::Test { .. } => false,
+            LaunchMode::Tui { .. } => false,
         }
     }
 
@@ -622,6 +636,10 @@ pub fn run() -> Result<()> {
                 return debug_dump::run();
             }
             #[cfg(not(target_family = "wasm"))]
+            cognix_cli::Command::DumpSettingsSchema { output_path } => {
+                return settings::schema_generation::dump_settings_schema(output_path.as_deref());
+            }
+            #[cfg(not(target_family = "wasm"))]
             cognix_cli::Command::PrintTelemetryEvents => {
                 return TelemetryEvent::print_telemetry_events_json();
             }
@@ -653,6 +671,21 @@ pub fn run_integration_test(driver: TestDriver) -> Result<()> {
         is_integration_test,
     };
     run_internal(launch)
+}
+
+/// Boots the shared Cognix application for the terminal front-end.
+///
+/// The app is initialized headlessly, including via `initialize_app`, and then
+/// `on_initialized` is invoked with the initialized [`cognixui::AppContext`].
+/// The callback is responsible for driving the TUI and terminating the app.
+pub fn run_tui(
+    api_key: Option<String>,
+    on_initialized: Box<dyn FnOnce(&mut cognixui::AppContext) + 'static>,
+) -> Result<()> {
+    run_internal(LaunchMode::Tui {
+        api_key,
+        callback: on_initialized,
+    })
 }
 
 /// Runs the app.
@@ -924,11 +957,6 @@ fn run_internal(mut launch_mode: LaunchMode) -> Result<()> {
         ctx.add_singleton_model(move |_ctx| private_preferences);
         let startup_toml_parse_error = startup_toml_parse_error;
 
-        // Tell the settings crate whether the TOML settings file is active.
-        // This must happen after preferences are registered but before settings
-        // are initialized, so the routing logic picks the correct backend.
-        ::settings::set_settings_file_enabled(FeatureFlag::SettingsFile.is_enabled());
-
         #[cfg(enable_crash_recovery)]
         ctx.add_singleton_model(move |_ctx| crash_recovery);
 
@@ -1004,6 +1032,7 @@ fn initialize_app(
     let api_key = match launch_mode {
         LaunchMode::CommandLine { global_options, .. } => global_options.api_key.clone(),
         LaunchMode::App { api_key, .. } if ChannelState::channel().is_dogfood() => api_key.clone(),
+        LaunchMode::Tui { api_key, .. } => api_key.clone(),
         _ => None,
     };
     let api_key = if FeatureFlag::APIKeyAuthentication.is_enabled() {
@@ -1166,6 +1195,10 @@ fn initialize_app(
     ctx.add_singleton_model(|ctx| {
         #[cfg_attr(target_family = "wasm", allow(unused_mut))]
         let mut manager = ::ai::api_keys::ApiKeyManager::new(ctx);
+        #[cfg(not(target_family = "wasm"))]
+        if matches!(launch_mode, LaunchMode::Tui { .. }) {
+            manager.subscribe_to_tui_api_key_changes(ctx);
+        }
         #[cfg(not(target_family = "wasm"))]
         manager.subscribe_to_settings_changes(ctx);
         manager
@@ -2229,60 +2262,64 @@ fn launch(ctx: &mut cognixui::AppContext, app_state: Option<AppState>, launch_mo
     #[cfg(target_family = "wasm")]
     ctx.set_fallback_font_fn(font_fallback::fallback_font_fn);
 
-    match &launch_mode {
-        LaunchMode::App { .. } | LaunchMode::Test { .. } => {
-            // Attempt to restore windows from the persisted application state.
-            let arg = OpenFromRestoredArg { app_state };
-            ctx.dispatch_global_action("root_view:open_from_restored", &arg);
+    match launch_mode {
+        LaunchMode::Tui { callback, .. } => callback(ctx),
+        launch_mode => match &launch_mode {
+            LaunchMode::App { .. } | LaunchMode::Test { .. } => {
+                // Attempt to restore windows from the persisted application state.
+                let arg = OpenFromRestoredArg { app_state };
+                ctx.dispatch_global_action("root_view:open_from_restored", &arg);
 
-            // Process any URLs that were provided on the command line (which may be
-            // file:// URLs or ones using our custom URL scheme).
-            for url in launch_mode.args().urls.iter() {
-                uri::handle_incoming_uri(url, ctx);
-            }
+                // Process any URLs that were provided on the command line (which may be
+                // file:// URLs or ones using our custom URL scheme).
+                for url in launch_mode.args().urls.iter() {
+                    uri::handle_incoming_uri(url, ctx);
+                }
 
-            // If, after session restoration and command-line argument handling, we
-            // haven't opened any windows, open a new window.
-            if ctx.window_ids().count() == 0 {
-                ctx.dispatch_global_action("root_view:open_new", &());
-            }
+                // If, after session restoration and command-line argument handling, we
+                // haven't opened any windows, open a new window.
+                if ctx.window_ids().count() == 0 {
+                    ctx.dispatch_global_action("root_view:open_new", &());
+                }
 
-            IntervalTimer::handle(ctx).update(ctx, |timer, _| {
-                timer.mark_interval_end("WINDOWS_CREATED");
-            });
-
-            // TODO(ben): We should skip this for LaunchMode::Test.
-            #[cfg(any(target_os = "macos", target_os = "windows"))]
-            {
-                use crate::login_item::maybe_register_app_as_login_item;
-                use crate::terminal::general_settings::GeneralSettingsChangedEvent;
-                // Note that we put this here because it depends on settings already having been initialized.
-                ctx.subscribe_to_model(&GeneralSettings::handle(ctx), |_, event, ctx| {
-                    if matches!(event, GeneralSettingsChangedEvent::LoginItem { .. }) {
-                        maybe_register_app_as_login_item(ctx);
-                    }
+                IntervalTimer::handle(ctx).update(ctx, |timer, _| {
+                    timer.mark_interval_end("WINDOWS_CREATED");
                 });
-                maybe_register_app_as_login_item(ctx);
+
+                // TODO(ben): We should skip this for LaunchMode::Test.
+                #[cfg(any(target_os = "macos", target_os = "windows"))]
+                {
+                    use crate::login_item::maybe_register_app_as_login_item;
+                    use crate::terminal::general_settings::GeneralSettingsChangedEvent;
+                    // Note that we put this here because it depends on settings already having been initialized.
+                    ctx.subscribe_to_model(&GeneralSettings::handle(ctx), |_, event, ctx| {
+                        if matches!(event, GeneralSettingsChangedEvent::LoginItem { .. }) {
+                            maybe_register_app_as_login_item(ctx);
+                        }
+                    });
+                    maybe_register_app_as_login_item(ctx);
+                }
             }
-        }
-        #[cfg_attr(target_family = "wasm", allow(unused_variables))]
-        LaunchMode::CommandLine {
-            command,
-            global_options,
-            ..
-        } => {
-            cfg_if::cfg_if! {
-                if #[cfg(target_family = "wasm")] {
-                    panic!("Cannot execute CLI command {command:?} on the web");
-                } else {
-                    if let Err(err) = crate::ai::agent_sdk::run(ctx, command.clone(), global_options.clone()) {
-                        eprintln!("{err:#}");
-                        report_error!(err);
-                        std::process::exit(1);
+            #[cfg_attr(target_family = "wasm", allow(unused_variables))]
+            LaunchMode::CommandLine {
+                command,
+                global_options,
+                ..
+            } => {
+                cfg_if::cfg_if! {
+                    if #[cfg(target_family = "wasm")] {
+                        panic!("Cannot execute CLI command {command:?} on the web");
+                    } else {
+                        if let Err(err) = crate::ai::agent_sdk::run(ctx, command.clone(), global_options.clone()) {
+                            eprintln!("{err:#}");
+                            report_error!(err);
+                            std::process::exit(1);
+                        }
                     }
                 }
             }
-        }
+            LaunchMode::Tui { .. } => unreachable!("Tui handled above"),
+        },
     }
 }
 
@@ -2695,16 +2732,16 @@ pub fn enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::LSPAsATool,
         #[cfg(feature = "inline_profile_selector")]
         FeatureFlag::InlineProfileSelector,
-        #[cfg(feature = "oz_platform_skills")]
-        FeatureFlag::OzPlatformSkills,
-        #[cfg(feature = "oz_identity_federation")]
-        FeatureFlag::OzIdentityFederation,
-        #[cfg(feature = "oz_changelog_updates")]
-        FeatureFlag::OzChangelogUpdates,
+        #[cfg(feature = "platform_skills")]
+        FeatureFlag::PlatformSkills,
+        #[cfg(feature = "identity_federation")]
+        FeatureFlag::IdentityFederation,
+        #[cfg(feature = "changelog_updates")]
+        FeatureFlag::ChangelogUpdates,
         #[cfg(feature = "bundled_skills")]
         FeatureFlag::BundledSkills,
-        #[cfg(feature = "oz_launch_modal")]
-        FeatureFlag::OzLaunchModal,
+        #[cfg(feature = "cloud_agent_launch_modal")]
+        FeatureFlag::CloudAgentLaunchModal,
         #[cfg(feature = "open_cognix_launch_modal")]
         FeatureFlag::OpenCognixLaunchModal,
         #[cfg(feature = "new_tab_styling")]
@@ -2745,8 +2782,8 @@ pub fn enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::TabConfigs,
         #[cfg(feature = "agent_harness")]
         FeatureFlag::AgentHarness,
-        #[cfg(feature = "oz_handoff")]
-        FeatureFlag::OzHandoff,
+        #[cfg(feature = "handoff")]
+        FeatureFlag::Handoff,
         #[cfg(feature = "hoa_notifications")]
         FeatureFlag::HOANotifications,
         #[cfg(feature = "open_code_notifications")]

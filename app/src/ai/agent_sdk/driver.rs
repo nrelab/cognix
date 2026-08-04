@@ -2424,7 +2424,7 @@ impl AgentDriver {
     /// driver is associated with a cloud task. Errors are logged internally; this helper always
     /// returns so cleanup can proceed.
     async fn run_snapshot_upload(spawner: &ModelSpawner<Self>) {
-        if !FeatureFlag::OzHandoff.is_enabled() {
+        if !FeatureFlag::Handoff.is_enabled() {
             return;
         }
 

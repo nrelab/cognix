@@ -540,12 +540,12 @@ pub enum WorkspaceAction {
     /// Reset the AWS Bedrock login banner dismissed state (for debugging).
     #[cfg(debug_assertions)]
     DebugResetAwsBedrockLoginBannerDismissed,
-    /// Open the Oz Launch Modal (for debugging)
+    /// Open the Cloud Agent Launch Modal (for debugging)
     #[cfg(debug_assertions)]
-    OpenOzLaunchModal,
-    /// Reset the Oz launch modal dismissed state (for debugging)
+    OpenCloudAgentLaunchModal,
+    /// Reset the cloud agent launch modal dismissed state (for debugging)
     #[cfg(debug_assertions)]
-    ResetOzLaunchModalState,
+    ResetCloudAgentLaunchModalState,
     /// Open the OpenCognix Launch Modal (for debugging)
     #[cfg(debug_assertions)]
     OpenOpenCognixLaunchModal,
@@ -654,7 +654,7 @@ pub enum WorkspaceAction {
     /// Opens the settings.toml file in a code editor pane.
     OpenSettingsFile,
     /// Opens a new agent session to fix settings.toml errors using the modify-settings skill.
-    FixSettingsWithOz {
+    FixSettingsWithAgent {
         error_description: String,
     },
     /// Opens (or focuses) the in-app network log pane as a right-split of the
@@ -930,7 +930,7 @@ impl WorkspaceAction {
             | TabConfigSidecarEditConfig { .. }
             | TabConfigSidecarRemoveConfig { .. }
             | OpenSettingsFile
-            | FixSettingsWithOz { .. }
+            | FixSettingsWithAgent { .. }
             | OpenNetworkLogPane => false,
             #[cfg(debug_assertions)]
             ShowHoaOnboardingFlow => false,
@@ -940,8 +940,8 @@ impl WorkspaceAction {
             OpenBuildPlanMigrationModal
             | ResetBuildPlanMigrationModalState
             | DebugResetAwsBedrockLoginBannerDismissed
-            | OpenOzLaunchModal
-            | ResetOzLaunchModalState
+            | OpenCloudAgentLaunchModal
+            | ResetCloudAgentLaunchModalState
             | OpenOpenCognixLaunchModal
             | ResetOpenCognixLaunchModalState
             | InstallOpenCodeCognixPlugin

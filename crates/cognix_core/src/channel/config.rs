@@ -14,7 +14,7 @@ pub struct ChannelConfig {
 
     /// Configuration for talking to Cognix's servers.
     pub server_config: CognixServerConfig,
-    /// Configuration for Oz/ambient agents.
+    /// Configuration for ambient agents.
     pub oz_config: OzConfig,
     /// Configuration for telemetry sending, or [`None`] if telemetry should be
     /// disabled for this build.
@@ -53,7 +53,7 @@ impl CognixServerConfig {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct OzConfig {
-    /// Root URL for the Oz (ambient agent management) dashboard.
+    /// Root URL for the ambient agent management dashboard.
     pub oz_root_url: Cow<'static, str>,
 
     /// URL to use as the audience when issuing workload identity tokens. If [`None`], falls back

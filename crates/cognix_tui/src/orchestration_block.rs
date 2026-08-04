@@ -144,7 +144,7 @@ pub(crate) struct TuiOrchestrationBlock {
     request_fields: RunAgentsRequest,
     /// Approved/disapproved plan config used to resolve inherited fields.
     active_config: Option<(OrchestrationConfig, OrchestrationConfigStatus)>,
-    /// The conversation's base model, used as the Oz model fallback.
+    /// The conversation's base model, used as the built-in model fallback.
     fallback_base_model_id: Option<String>,
     /// Whether the block was restored from history (non-interactive).
     is_restored: bool,
@@ -360,7 +360,7 @@ impl TuiOrchestrationBlock {
 
     /// Seeds the run-wide edit state from the streamed request. An approved
     /// plan config unconditionally supplies the executor-owned fields;
-    /// otherwise the TUI's Local mode is normalized to its Oz-only policy.
+    /// otherwise the TUI's Local mode is normalized to its built-in-only policy.
     fn config_state_from_request(
         request: &RunAgentsRequest,
         active_config: Option<&(OrchestrationConfig, OrchestrationConfigStatus)>,
@@ -386,7 +386,7 @@ impl TuiOrchestrationBlock {
     }
 
     /// Resolves UI-only display defaults, mirroring the GUI card's
-    /// `resolve_interactive_defaults`: the Oz model falls back to the
+    /// `resolve_interactive_defaults`: the built-in model falls back to the
     /// conversation base model, a Remote run pre-fills the default host and
     /// environment, and an `Unset` auth selection re-seeds from persisted
     /// per-harness settings.

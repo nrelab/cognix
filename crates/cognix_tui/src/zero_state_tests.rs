@@ -63,7 +63,7 @@ fn changelog(tui_updates: Vec<&str>) -> Changelog {
             markdown: "* Unrelated GUI improvement\n".to_owned(),
         }],
         image_url: None,
-        oz_updates: vec!["Unrelated Oz improvement".to_owned()],
+        cognix_updates: vec!["Unrelated improvement".to_owned()],
         tui_updates: tui_updates.into_iter().map(ToOwned::to_owned).collect(),
     }
 }

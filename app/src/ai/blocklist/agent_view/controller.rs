@@ -129,7 +129,7 @@ pub enum AgentViewEntryOrigin {
     InlineCodeReview,
     /// Entered agent view through a cloud agent prompt.
     CloudAgent,
-    /// Entered agent view by opening an existing non-Oz cloud agent run (live shared-session
+    /// Entered agent view by opening an existing non-built-in-harness cloud agent run (live shared-session
     /// viewer or transcript viewer).
     ThirdPartyCloudAgent,
     /// Entered agent view via the CLI (e.g. `cognix agent run`).

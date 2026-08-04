@@ -40,7 +40,7 @@ pub struct CLIAgentConversation {
 ///
 /// The exact format depends on the agent harness that produced the conversation.
 pub enum CloudConversationData {
-    /// A conversation produced by the Oz harness, which we can materialize into the
+    /// A conversation produced by the built-in harness, which we can materialize into the
     /// [`AIConversation`] data model.
     Oz(Box<AIConversation>),
     /// A conversation produced by an external CLI agent harness.
@@ -114,7 +114,7 @@ pub async fn load_conversation_from_server(
         Ok((conversation_data, server_metadata)) => {
             match server_metadata.harness {
                 AIAgentHarness::Oz => {
-                    // Convert Oz conversations to an AIConversation.
+                    // Convert agent conversations to an AIConversation.
                     match convert_conversation_data_to_ai_conversation(
                         conversation_id,
                         &conversation_data,
@@ -122,12 +122,12 @@ pub async fn load_conversation_from_server(
                         RestorationMode::Continue,
                     ) {
                         Some(conversation) => {
-                            log::info!("Loaded Oz conversation {conversation_id} from server");
+                            log::info!("Loaded agent conversation {conversation_id} from server");
                             Some(CloudConversationData::Oz(Box::new(conversation)))
                         }
                         None => {
                             log::warn!(
-                                "Failed to convert Oz server conversation data for {conversation_id}"
+                                "Failed to convert agent server conversation data for {conversation_id}"
                             );
                             None
                         }
@@ -136,7 +136,7 @@ pub async fn load_conversation_from_server(
                 AIAgentHarness::ClaudeCode | AIAgentHarness::Gemini => {
                     if !FeatureFlag::AgentHarness.is_enabled() {
                         log::warn!(
-                            "Ignoring non-Oz conversation {conversation_id}: AgentHarness flag is disabled"
+                            "Ignoring non-agent conversation {conversation_id}: AgentHarness flag is disabled"
                         );
                         return None;
                     }

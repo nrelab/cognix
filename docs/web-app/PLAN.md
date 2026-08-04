@@ -1,6 +1,6 @@
 # Plan: Build `platform.khulnasoft.com` as a TypeScript web app
 
-Status: **In progress — Phases 0–3 done, Phase 4 partial** · Last updated: 2026-11-28 · Owner: TBD
+Status: **In progress — Phases 0–3 done, Phase 4 partial** · Last updated: 2026-12-19 · Owner: TBD
 
 ## 1. What `platform.khulnasoft.com` actually is
 
@@ -604,6 +604,36 @@ When a machine with access to `platform.khulnasoft.com` is available:
 
 This turns the "unverified" assumptions in §10 into evidence and lets us match the upstream UX
 exactly instead of approximating it.
+
+**Done 2026-12-19:** full Burp capture analyzed (960 entries, `app.warp.dev` +
+`v.warp.dev`; `/graphql/v2` ×157, `/refresh` ×161, `/logs-ws` ×51) and the
+cognix-web shell brought to parity:
+
+- `index.html` now mirrors the upstream SPA shell: pre-app route-param
+  scrubber (`/jira/*`, `/oauth/account-binding`, `/integrations/setup` →
+  `redirect_after_login_hash:` / sessionStorage sinks), admin theme bootstrap,
+  reCAPTCHA Enterprise, OG/Twitter meta, Roboto, `viewport-fit=cover`,
+  `noindex,nofollow`.
+- `firebase.json` gained the upstream security-header set: adapted CSP
+  (`frame-src` includes `*.firebaseapp.com` for the Firebase Auth helper
+  iframe), `X-Frame-Options: DENY`, HSTS, COOP `same-origin-allow-popups`,
+  Permissions-Policy lockdown, CORP/COEP.
+- Deliberately not mirrored: Verisoul SDK and `window.warp_app_*` globals
+  (the cognix WASM client only consumes `cognixUserHandoff`/`cognixEmitEvent`),
+  inline RudderStack snippet (covered by `src/telemetry/analytics.ts`),
+  HubSpot/syft marketing scripts, and scrubbing `?pwd=` on `/session/:id`
+  (the WASM client reads it from the query string).
+- `cognix-server` remote-auth bounce pages (`/login/remote`, `/signup/remote`,
+  `/upgrade`, `/link_sso`, `/login_options/*`) gained a styled "Open Cognix"
+  fallback link and are now gated behind `--dev-auth-pages` /
+  `COGNIX_SERVER_DEV_AUTH_PAGES` (default off; `run-local-stack.sh` enables
+  them for local dev).
+- GraphQL coverage measured against the 116 captured upstream operations:
+  **105 have an implemented cognix-server counterpart**; the 11 misses
+  (`runners`, ChatGPT link flow, workspace-join variants, harness auth
+  secrets, `setup_failure_debug_authorization`, `subscriptions/mod`) are
+  features absent from `contracts/graphql/schema.graphql` entirely — out of
+  scope unless the product adds them.
 
 ## 12. Definition of done (v1)
 

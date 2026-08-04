@@ -41,13 +41,13 @@ impl AITip for CloudModeTip {
 pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
     vec![
         CloudModeTip::new(
-            "Install the Oz Slack integration to trigger agents from any channel or DM.",
+            "Install the Slack integration to trigger agents from any channel or DM.",
             Some(
                 "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack",
             ),
         ),
         CloudModeTip::new(
-            "Build programmatic agents using Oz's TypeScript and Python SDKs.",
+            "Build programmatic agents using Cognix's TypeScript and Python SDKs.",
             Some("https://docs.cognix.khulnasoft.com/reference/api-and-sdk"),
         ),
         CloudModeTip::new(
@@ -59,7 +59,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://oz.cognix.khulnasoft.com"),
         ),
         CloudModeTip::new(
-            "Join any Oz cloud agent run in real-time using Agent Session Sharing.",
+            "Join any cloud agent run in real-time using Agent Session Sharing.",
             Some(
                 "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs",
             ),
@@ -87,7 +87,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://github.com/nrelab/oz-agent-action"),
         ),
         CloudModeTip::new(
-            "Call the Oz REST API to trigger agents from any backend service or internal tool.",
+            "Call the Cognix Platform API to trigger agents from any backend service or internal tool.",
             Some("https://docs.cognix.khulnasoft.com/reference/api-and-sdk"),
         ),
         CloudModeTip::new(
@@ -105,7 +105,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/platform"),
         ),
         CloudModeTip::new(
-            "Fork a completed Oz cloud agent session into Cognix to continue the work locally.",
+            "Fork a completed cloud agent session into Cognix to continue the work locally.",
             Some(
                 "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/viewing-cloud-agent-runs",
             ),
@@ -121,7 +121,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             ),
         ),
         CloudModeTip::new(
-            "Tag @Oz in Linear issues to automatically investigate and propose fixes.",
+            "Tag @cognix in Linear issues to automatically investigate and propose fixes.",
             Some(
                 "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/linear",
             ),
@@ -131,7 +131,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/platform"),
         ),
         CloudModeTip::new(
-            "Configure MCP servers to give Oz cloud agents access to GitHub, Linear, and Sentry.",
+            "Configure MCP servers to give cloud agents access to GitHub, Linear, and Sentry.",
             Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/mcp"),
         ),
         CloudModeTip::new(
@@ -209,7 +209,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/mcp"),
         ),
         CloudModeTip::new(
-            "Build an internal Slack bot that delegates coding tasks to Oz agents.",
+            "Build an internal Slack bot that delegates coding tasks to cloud agents.",
             Some(
                 "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/integrations/slack",
             ),
@@ -221,15 +221,15 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             ),
         ),
         CloudModeTip::new(
-            "Use the Oz TypeScript SDK to build custom automation pipelines.",
+            "Use the Cognix TypeScript SDK to build custom automation pipelines.",
             Some("https://docs.cognix.khulnasoft.com/reference/api-and-sdk"),
         ),
         CloudModeTip::new(
-            "Use the Oz Python SDK to integrate agents into your data pipelines.",
+            "Use the Cognix Python SDK to integrate agents into your data pipelines.",
             Some("https://docs.cognix.khulnasoft.com/reference/api-and-sdk"),
         ),
         CloudModeTip::new(
-            "Monitor agent success rates and runtimes using the Oz API.",
+            "Monitor agent success rates and runtimes using the Cognix Platform API.",
             Some("https://docs.cognix.khulnasoft.com/reference/api-and-sdk"),
         ),
         CloudModeTip::new(
