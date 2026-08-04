@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use ignore::gitignore::Gitignore;
 use virtual_fs::{Stub, VirtualFS};
 
