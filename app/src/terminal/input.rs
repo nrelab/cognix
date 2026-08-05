@@ -79,7 +79,8 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::units::IntoPixels;
 use cognixui::{
     AppContext, Entity, EntityId, FocusContext, ModelAsRef, ModelHandle, SingletonEntity,
-    TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle, end_trace, start_trace,
+    TypedActionView, View, ViewContext, ViewHandle, ViewUpdateError, WeakViewHandle, end_trace,
+    start_trace,
 };
 #[cfg(feature = "local_fs")]
 use diesel::SqliteConnection;
@@ -2200,12 +2201,16 @@ impl Input {
                     } else {
                         me.close_overlays(false, ctx);
                         let has_input = !me.editor.as_ref(ctx).buffer_text(ctx).is_empty();
-                        me.inline_model_selector_view.update(ctx, |v, ctx| {
+                        match me.inline_model_selector_view.try_update(ctx, |v, ctx| {
                             if has_input {
                                 v.set_filter_results_by_input(false);
                             }
                             v.set_active_tab(*initial_tab, ctx);
-                        });
+                        }) {
+                            Ok(()) => {}
+                            Err(ViewUpdateError::WindowClosed) => return,
+                            Err(ViewUpdateError::CircularUpdate) => panic!("Circular view update"),
+                        }
                         me.open_model_selector(ctx);
                     }
                 }
