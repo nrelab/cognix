@@ -183,6 +183,19 @@ impl<T: Send + 'static> IdleTimeoutSender<T> {
             self.generation.fetch_add(1, Ordering::SeqCst);
         }
     }
+
+    /// End the run with `value`, deferring by a positive `idle_timeout` and completing immediately
+    /// for zero or `None`.
+    fn complete_with_optional_idle(&self, idle_timeout: Option<Duration>, value: T) {
+        match idle_timeout {
+            Some(Duration::ZERO) => {
+                self.cancel_idle_timeout();
+                self.end_run_now(value);
+            }
+            Some(idle_timeout) => self.end_run_after(idle_timeout, value),
+            None => self.end_run_now(value),
+        }
+    }
 }
 
 /// Information about the most recent unresolved `wait_for_events` tool call
@@ -1965,11 +1978,7 @@ impl AgentDriver {
                             | SDKConversationOutputStatus::Cancelled { .. } => {
                                 // Whether to keep the process alive after completion is controlled by
                                 // the `cognix agent run --idle-on-complete[=<DURATION>]` flag.
-                                if let Some(idle_timeout) = me.idle_on_complete {
-                                    run_exit.end_run_after(idle_timeout, output_status);
-                                } else {
-                                    run_exit.end_run_now(output_status);
-                                }
+                                run_exit.complete_with_optional_idle(me.idle_on_complete, output_status);
                             }
                             // For errors, check if we expect an automatic retry.
                             SDKConversationOutputStatus::Error { ref error } => {
@@ -2275,11 +2284,7 @@ impl AgentDriver {
                     // Drive idle-on-complete timer for the harness exit signal.
                     match status {
                         CLIAgentSessionStatus::Success | CLIAgentSessionStatus::Blocked { .. } => {
-                            if let Some(idle_timeout) = me.idle_on_complete {
-                                harness_exit.end_run_after(idle_timeout, ());
-                            } else {
-                                harness_exit.end_run_now(());
-                            }
+                            harness_exit.complete_with_optional_idle(me.idle_on_complete, ());
                         }
                         CLIAgentSessionStatus::InProgress => {
                             harness_exit.cancel_idle_timeout();
