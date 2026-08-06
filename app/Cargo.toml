@@ -203,7 +203,6 @@ tracing.workspace = true
 ui_components.workspace = true
 unicase = "2.7.0"
 unicode-width.workspace = true
-unindent = "0.1.7"
 url = { workspace = true, features = ["serde"] }
 urlocator.workspace = true
 uuid.workspace = true
@@ -411,6 +410,7 @@ cognixui_core = { workspace = true, features = ["test-util"] }
 cognixui_extras = { workspace = true, features = ["test-util"] }
 cognix_files = { workspace = true, features = ["test-util"] }
 repo_metadata = { workspace = true, features = ["test-util"] }
+unindent = "0.1.7"
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "process", "time"] }
