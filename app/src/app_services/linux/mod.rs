@@ -32,6 +32,9 @@ pub fn pass_startup_args_to_existing_instance(
     if args.finish_update {
         return Err(StartupArgsForwardingError::IgnoredAfterAutoUpdate);
     }
+    if crate::crash_recovery::is_crash_recovery_process(args) {
+        return Err(StartupArgsForwardingError::IgnoredForCrashRecoveryProcess);
+    }
 
     cognixui::r#async::block_on(async {
         let conn = zbus::Connection::session().await?;
@@ -72,6 +75,8 @@ pub enum StartupArgsForwardingError {
     /// arguments to the old (terminating) instance.
     #[error("should not forward args after an auto-update")]
     IgnoredAfterAutoUpdate,
+    #[error("should not forward args from the crash recovery process")]
+    IgnoredForCrashRecoveryProcess,
     /// An unknown D-Bus error occurred.
     #[error("unknown dbus error")]
     Unknown(zbus::Error),
