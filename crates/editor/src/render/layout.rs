@@ -3,6 +3,7 @@
 use std::ops::Range;
 use std::sync::Arc;
 
+use cognixui_core::AppContext;
 use cognixui_core::color::ColorU;
 use cognixui_core::fonts::TextLayoutSystem;
 #[cfg(test)]
@@ -11,7 +12,6 @@ use cognixui_core::text_layout::{
     ClipConfig, LayoutCache, Line, StyleAndFont, TextAlignment, TextBorder, TextFrame, TextStyle,
 };
 use cognixui_core::units::{IntoPixels, Pixels};
-use cognixui_core::AppContext;
 #[cfg(test)]
 use markdown_parser::FormattedTextInline;
 

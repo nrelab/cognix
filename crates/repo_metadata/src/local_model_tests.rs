@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use cognix_util::standardized_path::StandardizedPath;
@@ -11,8 +12,6 @@ use cognixui_core::App;
 use cognixui_core::r#async::FutureExt as _;
 use futures::channel::oneshot;
 use futures::executor::block_on;
-use std::sync::Arc;
-
 use ignore::gitignore::Gitignore;
 use virtual_fs::{Stub, VirtualFS};
 

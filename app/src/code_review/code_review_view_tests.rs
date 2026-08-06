@@ -846,8 +846,7 @@ fn test_duplicate_single_file_discard_confirmation_is_ignored() {
         );
 
         ctx.code_review_view.update(&mut app, |view, view_ctx| {
-            view.discard_dialog_state.operation_type =
-                DiscardOperationType::FileUncommittedChanges;
+            view.discard_dialog_state.operation_type = DiscardOperationType::FileUncommittedChanges;
             view.discard_dialog_state.show_discard_confirm_dialog = false;
             view.discard_dialog_state.discard_file_paths.clear();
 

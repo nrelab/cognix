@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
-use indexmap::IndexMap;
-
 use cognix_multi_agent_api as api;
+use indexmap::IndexMap;
 
 use super::task::helper::{MessageExt, ToolCallExt};
 use super::task::{Task, TaskId};

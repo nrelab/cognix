@@ -1,9 +1,6 @@
 use std::hint::black_box;
 use std::time::Duration;
 
-use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use rayon::ThreadPoolBuilder;
-use string_offset::CharOffset;
 use cognix_editor::content::buffer::{StyledBufferBlock, StyledBufferRun, StyledTextBlock};
 use cognix_editor::content::edit::EditDelta;
 use cognix_editor::content::text::{BufferBlockStyle, TextStylesWithMetadata};
@@ -21,6 +18,9 @@ use cognixui_core::elements::{Border, Fill};
 use cognixui_core::fonts::Cache as FontCache;
 use cognixui_core::fonts::{FamilyId, Weight};
 use cognixui_core::units::IntoPixels;
+use criterion::{Criterion, Throughput, criterion_group, criterion_main};
+use rayon::ThreadPoolBuilder;
+use string_offset::CharOffset;
 
 const BLOCK_COUNT: usize = 4_096;
 const RAYON_THREAD_COUNT: usize = 6;
@@ -137,7 +137,11 @@ fn layout_delta(
     layout_options: &RenderLayoutOptions,
     app: &cognixui_core::AppContext,
 ) {
-    black_box(delta.clone().layout_delta(text_layout, None, *layout_options, None, app));
+    black_box(
+        delta
+            .clone()
+            .layout_delta(text_layout, None, *layout_options, None, app),
+    );
 }
 
 fn text_layout_benchmarks(criterion: &mut Criterion) {
