@@ -288,6 +288,25 @@ jobs:
         continue-on-error: true
         run: ./script/macos/report_ci_cache_stats
 
+      - name: Add swap space for test compilation (Linux)
+        # Compiling the `cognix` lib test target can exceed the 16GB of RAM on
+        # standard ubuntu-latest runners; the kernel OOM-killer then takes down
+        # the runner agent itself ("runner has received a shutdown signal").
+        # Swap gives rustc/linker headroom to finish. Size is capped at 16GB
+        # and at a third of free disk so it can't crowd out the build.
+        if: ${{ matrix.os == 'linux' }}
+        run: |
+          FREE_GB=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          SWAP_GB=$(( FREE_GB / 3 ))
+          if [ "$SWAP_GB" -gt 16 ]; then SWAP_GB=16; fi
+          if [ "$SWAP_GB" -lt 4 ]; then SWAP_GB=4; fi
+          sudo fallocate -l "${SWAP_GB}G" /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          swapon --show
+          free -h
+
       - name: Compile tests
         # `--timings` makes cargo write a per-crate build timeline to
         # target/cargo-timings/cargo-timing.html without changing the build.
