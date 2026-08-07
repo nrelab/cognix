@@ -292,18 +292,29 @@ jobs:
         # Compiling the `cognix` lib test target can exceed the 16GB of RAM on
         # standard ubuntu-latest runners; the kernel OOM-killer then takes down
         # the runner agent itself ("runner has received a shutdown signal").
-        # Swap gives rustc/linker headroom to finish. Size is capped at 16GB
-        # and at a third of free disk so it can't crowd out the build.
+        # GitHub's image already ships an active /swapfile, so top up to ~16GB
+        # total via a second swapfile rather than recreating the first one.
+        # Allocation is also capped at a third of free disk so it can't crowd
+        # out the build.
         if: ${{ matrix.os == 'linux' }}
         run: |
+          SWAP_TOTAL_MB=$(awk '/^SwapTotal:/{print int($2/1024)}' /proc/meminfo)
+          NEED_MB=$(( 16384 - SWAP_TOTAL_MB ))
+          if [ "$NEED_MB" -le 0 ]; then
+            echo "Existing swap ${SWAP_TOTAL_MB}MB already meets the 16GB target."
+            swapon --show
+            exit 0
+          fi
           FREE_GB=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
-          SWAP_GB=$(( FREE_GB / 3 ))
-          if [ "$SWAP_GB" -gt 16 ]; then SWAP_GB=16; fi
-          if [ "$SWAP_GB" -lt 4 ]; then SWAP_GB=4; fi
-          sudo fallocate -l "${SWAP_GB}G" /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          MAX_BY_DISK_MB=$(( FREE_GB * 1024 / 3 ))
+          ALLOC_MB=$NEED_MB
+          if [ "$ALLOC_MB" -gt "$MAX_BY_DISK_MB" ]; then ALLOC_MB=$MAX_BY_DISK_MB; fi
+          ALLOC_GB=$(( (ALLOC_MB + 1023) / 1024 ))
+          if [ "$ALLOC_GB" -lt 1 ]; then ALLOC_GB=1; fi
+          sudo fallocate -l "${ALLOC_GB}G" /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
           swapon --show
           free -h
 
