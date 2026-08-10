@@ -59,6 +59,7 @@ use pathfinder_geometry::vector::vec2f;
 pub use pending_user_query_block::{PendingUserQueryBlock, PendingUserQueryBlockEvent};
 #[cfg(not(target_family = "wasm"))]
 use repo_metadata::repositories::DetectedRepositories;
+use rustc_hash::FxHashSet;
 use secret_redaction::*;
 use serde::Serialize;
 use settings::Setting as _;
@@ -79,8 +80,8 @@ use super::suggested_agent_mode_workflow_modal::SuggestedAgentModeWorkflowAndId;
 use super::suggested_rule_modal::SuggestedRuleAndId;
 use super::telemetry_banner::should_collect_ai_ugc_telemetry;
 use super::{
-    BlocklistAIActionModel, BlocklistAIController, BlocklistAIHistoryEvent,
-    BlocklistAIHistoryModel, BlocklistAIPermissions, ResponseStreamId,
+    BlocklistAIActionModel, BlocklistAIController, BlocklistAIHistoryModel, BlocklistAIPermissions,
+    ResponseStreamId,
 };
 use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::redaction::redact_secrets;
@@ -739,6 +740,11 @@ impl CollapsibleElementState {
 
 pub struct AIBlock {
     model: Rc<dyn AIBlockModel<View = AIBlock>>,
+
+    /// Cached result of `model.request_type(app).is_passive()`. Safe to cache because whether a
+    /// conversation is passive or active is fixed at exchange creation and never changes for the
+    /// lifetime of the block (see `is_passive_conversation`).
+    is_passive: bool,
     terminal_model: Arc<FairMutex<TerminalModel>>,
     client_ids: ClientIdentifiers,
     profile_image_path: Option<String>,
@@ -769,7 +775,7 @@ pub struct AIBlock {
     context_model: ModelHandle<BlocklistAIContextModel>,
 
     /// The IDs of requested blocking actions rendered in this block.
-    requested_action_ids: HashSet<AIAgentActionId>,
+    requested_action_ids: FxHashSet<AIAgentActionId>,
 
     /// Map from a requested command action ID to its view handle and status.
     requested_commands: HashMap<AIAgentActionId, RequestedCommand>,
@@ -808,6 +814,7 @@ pub struct AIBlock {
 
     time_to_first_token: OnceCell<Duration>,
     time_to_last_token: Option<Duration>,
+    receives_live_output_updates: bool,
 
     /// The number of blocks that were attached as context to this AI block's query.
     num_attached_context_blocks: usize,
@@ -1087,29 +1094,6 @@ impl AIBlock {
             }
         });
 
-        // Note: UpdatedStreamingExchange is handled by the dedicated on_updated_output()
-        // callback in model_impl.rs, so we don't need to respond to it here.
-        ctx.subscribe_to_model(
-            &BlocklistAIHistoryModel::handle(ctx),
-            |me, _, event, ctx| {
-                if event
-                    .terminal_view_id()
-                    .is_none_or(|id| id == me.terminal_view_id)
-                {
-                    match event {
-                        BlocklistAIHistoryEvent::AppendedExchange { .. }
-                        | BlocklistAIHistoryEvent::UpdatedTodoList { .. }
-                        | BlocklistAIHistoryEvent::UpdatedAutoexecuteOverride { .. }
-                        | BlocklistAIHistoryEvent::StartedNewConversation { .. }
-                        | BlocklistAIHistoryEvent::SetActiveConversation { .. } => {
-                            ctx.notify();
-                        }
-                        _ => {}
-                    }
-                }
-            },
-        );
-
         ctx.subscribe_to_model(
             cli_subagent_controller,
             move |me, _, event, ctx| match event {
@@ -1248,8 +1232,12 @@ impl AIBlock {
             comment_states.insert(id, state);
         }
 
+        let is_passive = model.request_type(ctx).is_passive();
+        let receives_live_output_updates = model.status(ctx).is_streaming();
+
         let mut me = Self {
             model,
+            is_passive,
             terminal_model,
             client_ids,
             profile_image_path: auth_state.user_photo_url(),
@@ -1266,6 +1254,7 @@ impl AIBlock {
             state_handles: Default::default(),
             time_to_first_token: OnceCell::new(),
             time_to_last_token: None,
+            receives_live_output_updates,
             num_attached_context_blocks,
             has_attached_context_selected_text,
             finish_reason: None,
@@ -1322,9 +1311,8 @@ impl AIBlock {
         me.run_secret_redaction_on_user_query(me.client_ids.conversation_id, ctx);
         me.spawn_link_detection(ctx);
 
-        if me.model.status(ctx).is_streaming() {
-            me.model
-                .on_updated_output(Box::new(Self::on_output_status_update), ctx);
+        if let AIBlockOutputStatus::PartiallyReceived { output } = me.model.status(ctx) {
+            me.handle_updated_output(&output.get(), ctx);
         } else if let Some(output) = me.model.status(ctx).output_to_render() {
             // "Simulate" receiving this output if output is already complete.
             let output = output.get();
@@ -1362,6 +1350,14 @@ impl AIBlock {
         self.directory_context.pwd = pwd;
         self.directory_context.home_dir = home_dir;
         ctx.notify();
+    }
+
+    pub(crate) fn contains_todo_list(&self) -> bool {
+        !self.todo_list_states.is_empty()
+    }
+
+    pub(crate) fn receives_live_output_updates(&self) -> bool {
+        self.receives_live_output_updates
     }
 
     /// Set the shell launch data for this block, re-running link detection on the
@@ -1593,6 +1589,7 @@ impl AIBlock {
 
         self.client_ids.conversation_id = new_conversation_id;
         self.model = new_model;
+        self.is_passive = self.model.request_type(ctx).is_passive();
         self.run_secret_redaction_on_user_query(new_conversation_id, ctx);
 
         // Re-detect all links for the new conversation.
@@ -1617,7 +1614,7 @@ impl AIBlock {
         })
     }
 
-    fn on_output_status_update(&mut self, ctx: &mut ViewContext<Self>) {
+    pub(crate) fn handle_history_output_update(&mut self, ctx: &mut ViewContext<Self>) {
         if let Some(latency) = self.model.time_since_request_start(ctx) {
             // Since this is a OnceCell, we'll only set time_to_first_token to the
             // latency of the first output received.
@@ -1744,9 +1741,10 @@ impl AIBlock {
             self.handle_web_fetch_messages(&output.messages, ctx);
         }
 
+        let new_action_ids: FxHashSet<AIAgentActionId> =
+            output.actions().map(|action| action.id.clone()).collect();
         for action in output.actions() {
-            let new_action_ids: HashSet<AIAgentActionId> =
-                output.actions().map(|action| action.id.clone()).collect();
+            let new_action_ids = new_action_ids.clone();
 
             #[cfg(feature = "integration_tests")]
             {
@@ -2536,12 +2534,14 @@ impl AIBlock {
             //
             // These correspond to AI blocks with a successfully received suggested code diff or
             // unit test suggestion.
-            !self.model.request_type(app).is_passive()
+            !self.is_passive
         }
     }
 
-    pub fn is_passive_conversation(&self, app: &AppContext) -> bool {
-        self.model.request_type(app).is_passive()
+    /// Returns `true` if this block's conversation was started from a passive entrypoint (e.g. a
+    /// suggested code diff or unit test suggestion), as opposed to a directly-issued user query.
+    pub fn is_passive_conversation(&self) -> bool {
+        self.is_passive
     }
 
     fn handle_code_section_stream_update(
@@ -4297,6 +4297,10 @@ impl AIBlock {
 
         if !cards.is_empty() {
             self.has_imported_comments = true;
+            let conversation_id = self.client_ids.conversation_id;
+            BlocklistAIHistoryModel::handle(ctx).update(ctx, |model, _| {
+                model.mark_conversation_has_imported_comments(conversation_id);
+            });
         }
 
         self.imported_comments.insert(
@@ -4571,13 +4575,24 @@ impl AIBlock {
     }
 
     pub fn dismiss_ai_tooltips(&mut self, ctx: &mut ViewContext<Self>) {
-        self.detected_links_state.link_location_open_tooltip = None;
-        ctx.emit(AIBlockEvent::DismissLinkTooltip);
-        self.secret_redaction_state.dismiss_tooltip();
-        ctx.emit(AIBlockEvent::DismissSecretTooltip);
+        let dismissed_link_tooltip = self
+            .detected_links_state
+            .link_location_open_tooltip
+            .take()
+            .is_some();
+        if dismissed_link_tooltip {
+            ctx.emit(AIBlockEvent::DismissLinkTooltip);
+        }
+
+        let dismissed_secret_tooltip = self.secret_redaction_state.dismiss_tooltip();
+        if dismissed_secret_tooltip {
+            ctx.emit(AIBlockEvent::DismissSecretTooltip);
+        }
+
+        let mut dismissed_search_tooltip = false;
         for search_view in self.search_codebase_view.values() {
             search_view.update(ctx, |view, ctx| {
-                view.clear_link_tooltip(ctx);
+                dismissed_search_tooltip |= view.clear_link_tooltip(ctx);
             });
         }
 
@@ -4590,7 +4605,9 @@ impl AIBlock {
             button_handles.reset_hover_state_on_focus_change();
         }
 
-        ctx.notify();
+        if dismissed_link_tooltip || dismissed_secret_tooltip || dismissed_search_tooltip {
+            ctx.notify();
+        }
     }
 
     fn open_link(
@@ -5242,15 +5259,26 @@ impl AIBlock {
     /// bulk "Open all in code review" button based on whether the current working
     /// directory is still within the imported comments' repository.
     fn update_imported_comments_disabled_state(&mut self, ctx: &mut ViewContext<Self>) {
-        let canonical_cwd = self
-            .active_session
-            .as_ref(ctx)
-            .current_working_directory()
-            .and_then(|cwd| dunce::canonicalize(cwd).ok());
-
         if self.has_imported_comments {
+            let canonical_cwd = self
+                .active_session
+                .as_ref(ctx)
+                .current_working_directory()
+                .and_then(|cwd| dunce::canonicalize(cwd).ok());
             self.update_own_imported_comments_disabled_state(canonical_cwd.as_deref(), ctx);
-        } else if self.model.is_latest_non_passive_exchange_in_root_task(ctx) {
+        } else if BlocklistAIHistoryModel::as_ref(ctx)
+            .conversation_has_imported_comments(&self.client_ids.conversation_id)
+            && self.model.is_latest_non_passive_exchange_in_root_task(ctx)
+        {
+            // The "Open all" button is rendered by the latest non-passive exchange when the
+            // current thread has imported comments but this block does not own them directly.
+            // Update that block's button state from its CWD so the button disables when the
+            // user navigates outside the imported comments' repository.
+            let canonical_cwd = self
+                .active_session
+                .as_ref(ctx)
+                .current_working_directory()
+                .and_then(|cwd| dunce::canonicalize(cwd).ok());
             self.update_open_all_button_disabled_state(canonical_cwd.as_deref(), ctx);
         } else {
             return;

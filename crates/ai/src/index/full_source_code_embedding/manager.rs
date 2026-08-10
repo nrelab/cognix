@@ -567,7 +567,7 @@ impl CodebaseIndexManager {
     fn watch_path(
         &self,
         root_path: &Path,
-        gitignores: Arc<Vec<Gitignore>>,
+        gitignores: Vec<Arc<Gitignore>>,
         ctx: &mut ModelContext<Self>,
     ) {
         let watch_filter = WatchFilter::with_filter(Arc::new(move |path| {

@@ -9,10 +9,17 @@ use cognixui::{App, Presenter, WindowInvalidation};
 use super::*;
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent::task::TaskId;
+use crate::ai::agent::{
+    AIAgentExchange, AIAgentOutput, AIAgentOutputMessage, AIAgentOutputMessageType, MessageId,
+    Shared, TodoOperation,
+};
 use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
 use crate::ai::blocklist::agent_view::toolbar_item::AgentToolbarItemKind;
 use crate::ai::blocklist::block::cli_controller::UserTakeOverReason;
-use crate::ai::blocklist::{BlocklistAIHistoryModel, InputConfig, InputType};
+use crate::ai::blocklist::{
+    BlocklistAIHistoryEvent, BlocklistAIHistoryModel, FakeAIBlockModel, InputConfig, InputType,
+    ResponseStreamId,
+};
 use crate::context_chips::prompt::Prompt;
 use crate::editor::{AutosuggestionLocation, AutosuggestionType};
 use crate::features::FeatureFlag;
@@ -35,6 +42,7 @@ use crate::terminal::model::blocks::{TotalIndex, insert_block};
 use crate::terminal::model::grid::Dimensions as _;
 use crate::terminal::model::terminal_model::WithinBlock;
 use crate::terminal::session_settings::AgentToolbarChipSelection;
+use crate::terminal::view::load_ai_conversation::RestoredAIConversation;
 use crate::terminal::{CLIAgent, MockTerminalManager};
 use crate::test_util::terminal::{
     add_window_with_id_and_terminal, initialize_app_for_terminal_view,
@@ -267,7 +275,7 @@ fn unregister_cli_agent_session_restores_unlocked_input_config() {
 fn clear_buffer_action_in_fullscreen_agent_view_starts_new_conversation() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -323,8 +331,8 @@ fn root_cloud_mode_pane_sets_root_cloud_mode_context_key() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         app.add_singleton_model(ImportedConfigModel::new);
-        FeatureFlag::AgentView.set_enabled(true);
-        FeatureFlag::CloudMode.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
+        let _cloud_mode_override = FeatureFlag::CloudMode.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -374,8 +382,8 @@ fn set_input_mode_agent_does_not_enter_local_agent_from_root_cloud_mode_pane() {
 
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
-        FeatureFlag::CloudMode.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
+        let _cloud_mode_override = FeatureFlag::CloudMode.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -2877,7 +2885,7 @@ fn test_prompt_context_menu_items_for_agent_toolbelt_flag() {
 fn agent_footer_updates_chip_groups_when_side_assignment_changes() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -3058,7 +3066,7 @@ fn test_scroll_position_doesnt_change_when_block_finished() {
 fn inline_agent_view_exits_when_tagged_in_long_running_command_is_tagged_out() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -3120,7 +3128,7 @@ fn inline_agent_view_exits_when_tagged_in_long_running_command_is_tagged_out() {
 fn inline_agent_view_persists_across_transfer_takeover_for_monitored_long_running_command() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -3202,7 +3210,7 @@ fn inline_agent_view_persists_across_transfer_takeover_for_monitored_long_runnin
 fn use_agent_footer_renders_for_transfer_handoff_even_when_user_command_footer_setting_disabled() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
         AISettings::handle(&app).update(&mut app, |settings, ctx| {
             let _ = settings
                 .should_render_use_agent_footer_for_user_commands
@@ -3291,7 +3299,7 @@ fn test_first_onboarding_block_exists() {
         let terminal = add_window_with_terminal(&mut app, None);
 
         // Testing the onboarding sequence with Settings Import disabled.
-        FeatureFlag::SettingsImport.set_enabled(false);
+        let _settings_import_override = FeatureFlag::SettingsImport.override_enabled(false);
         terminal.update(&mut app, |terminal_view, ctx| {
             terminal_view.handle_action(
                 &TerminalAction::OnboardingFlow(OnboardingVersion::Legacy),
@@ -3357,7 +3365,7 @@ fn exiting_agent_view_removes_empty_conversations() {
 fn ctrl_c_exit_agent_view_requires_confirmation() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -3405,7 +3413,7 @@ fn ctrl_c_exit_agent_view_requires_confirmation() {
 fn ctrl_c_buffer_clear_then_exit_requires_three_presses_in_agent_view() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -3463,7 +3471,7 @@ fn ctrl_c_buffer_clear_then_exit_requires_three_presses_in_agent_view() {
 fn terminal_action_ctrl_c_exit_agent_view_requires_confirmation() {
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -4439,7 +4447,7 @@ fn linear_deeplink_populates_input_as_draft_when_not_in_agent_view() {
 
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -4485,7 +4493,7 @@ fn linear_deeplink_does_not_auto_submit_when_already_in_agent_view() {
 
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -4566,7 +4574,7 @@ fn linear_deeplink_via_default_entrypoint_does_not_auto_submit_in_fullscreen() {
 
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
-        FeatureFlag::AgentView.set_enabled(true);
+        let _agent_view_override = FeatureFlag::AgentView.override_enabled(true);
 
         let terminal = add_window_with_terminal(&mut app, None);
 
@@ -4607,6 +4615,569 @@ fn linear_deeplink_via_default_entrypoint_does_not_auto_submit_in_fullscreen() {
                 ephemeral_message_id.as_deref(),
                 Some(ENTER_AGAIN_TO_SEND_MESSAGE_ID),
             );
+        });
+    })
+}
+
+fn exchange_with_inputs(inputs: Vec<AIAgentInput>) -> AIAgentExchange {
+    AIAgentExchange {
+        id: AIAgentExchangeId::new(),
+        input: inputs,
+        output_status: AIAgentOutputStatus::Streaming { output: None },
+        added_message_ids: HashSet::new(),
+        start_time: chrono::Local::now(),
+        finish_time: None,
+        time_to_first_token_ms: None,
+        working_directory: None,
+        model_id: LLMId::from("test-model"),
+        request_cost: None,
+        coding_model_id: LLMId::from("test-coding-model"),
+        cli_agent_model_id: LLMId::from("test-cli-agent-model"),
+        computer_use_model_id: LLMId::from("test-computer-use-model"),
+        response_initiator: None,
+    }
+}
+
+fn append_exchange_and_handle_event(
+    view: &mut TerminalView,
+    input: AIAgentInput,
+    ctx: &mut ViewContext<TerminalView>,
+) -> (
+    AIConversationId,
+    TaskId,
+    AIAgentExchangeId,
+    ResponseStreamId,
+) {
+    append_exchange_with_inputs_and_handle_event(view, vec![input], ctx)
+}
+
+fn append_exchange_with_inputs_and_handle_event(
+    view: &mut TerminalView,
+    inputs: Vec<AIAgentInput>,
+    ctx: &mut ViewContext<TerminalView>,
+) -> (
+    AIConversationId,
+    TaskId,
+    AIAgentExchangeId,
+    ResponseStreamId,
+) {
+    let history_model = BlocklistAIHistoryModel::handle(ctx);
+    let (conversation_id, task_id, exchange_id, response_stream_id) =
+        history_model.update(ctx, |history_model, ctx| {
+            let conversation_id =
+                history_model.start_new_conversation(view.view_id, false, false, ctx);
+            let task_id = history_model
+                .conversation(&conversation_id)
+                .expect("conversation should exist")
+                .get_root_task_id()
+                .clone();
+            let response_stream_id = ResponseStreamId::new_for_test();
+            let exchange = exchange_with_inputs(inputs);
+            let exchange_id = exchange.id;
+            history_model
+                .conversation_mut(&conversation_id)
+                .expect("conversation should exist")
+                .append_reassigned_exchange(&response_stream_id, exchange, view.view_id, ctx)
+                .expect("exchange should append");
+            (conversation_id, task_id, exchange_id, response_stream_id)
+        });
+
+    view.handle_ai_history_model_event(
+        history_model,
+        &BlocklistAIHistoryEvent::AppendedExchange {
+            exchange_id,
+            task_id: task_id.clone(),
+            terminal_view_id: view.view_id,
+            conversation_id,
+            is_hidden: false,
+            response_stream_id: Some(response_stream_id.clone()),
+        },
+        ctx,
+    );
+    (conversation_id, task_id, exchange_id, response_stream_id)
+}
+
+fn agent_view_user_query_input(query: &str) -> AIAgentInput {
+    AIAgentInput::UserQuery {
+        query: query.to_owned(),
+        context: Default::default(),
+        static_query_type: None,
+        referenced_attachments: Default::default(),
+        user_query_mode: UserQueryMode::Normal,
+        running_command: None,
+        intended_agent: None,
+    }
+}
+
+fn auto_code_diff_query_input(query: &str) -> AIAgentInput {
+    AIAgentInput::AutoCodeDiffQuery {
+        query: query.to_owned(),
+        context: Default::default(),
+    }
+}
+
+fn append_inputs_to_conversation_and_handle_event(
+    view: &mut TerminalView,
+    conversation_id: AIConversationId,
+    inputs: Vec<AIAgentInput>,
+    ctx: &mut ViewContext<TerminalView>,
+) -> (TaskId, AIAgentExchangeId, ResponseStreamId) {
+    let history_model = BlocklistAIHistoryModel::handle(ctx);
+    let (task_id, exchange_id, response_stream_id) =
+        history_model.update(ctx, |history_model, ctx| {
+            let task_id = history_model
+                .conversation(&conversation_id)
+                .expect("conversation should exist")
+                .get_root_task_id()
+                .clone();
+            let response_stream_id = ResponseStreamId::new_for_test();
+            let exchange = exchange_with_inputs(inputs);
+            let exchange_id = exchange.id;
+            history_model
+                .conversation_mut(&conversation_id)
+                .expect("conversation should exist")
+                .append_reassigned_exchange(&response_stream_id, exchange, view.view_id, ctx)
+                .expect("exchange should append");
+            (task_id, exchange_id, response_stream_id)
+        });
+
+    view.handle_ai_history_model_event(
+        history_model,
+        &BlocklistAIHistoryEvent::AppendedExchange {
+            exchange_id,
+            task_id: task_id.clone(),
+            terminal_view_id: view.view_id,
+            conversation_id,
+            is_hidden: false,
+            response_stream_id: Some(response_stream_id.clone()),
+        },
+        ctx,
+    );
+    (task_id, exchange_id, response_stream_id)
+}
+
+fn ai_block_ids_for_conversation(
+    view: &TerminalView,
+    conversation_id: AIConversationId,
+) -> Vec<EntityId> {
+    view.rich_content_views
+        .iter()
+        .filter_map(|rich_content| {
+            let metadata = rich_content.ai_block_metadata()?;
+            (metadata.conversation_id == conversation_id).then_some(metadata.ai_block_handle.id())
+        })
+        .collect()
+}
+
+fn routed_ai_block_ids(
+    view: &TerminalView,
+    event: &BlocklistAIHistoryEvent,
+    ctx: &AppContext,
+) -> HashSet<EntityId> {
+    view.ai_block_targets_for_history_event(event, ctx)
+        .into_iter()
+        .map(|handle| handle.id())
+        .collect()
+}
+
+#[test]
+fn appended_exchange_targets_previous_conversation_and_pane_latest_blocks() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let terminal = add_window_with_terminal(&mut app, None);
+
+        let (first_conversation_id, first_exchange_id, second_conversation_id, second_block_id) =
+            terminal.update(&mut app, |view, ctx| {
+                let (first_conversation_id, _, first_exchange_id, _) =
+                    append_exchange_and_handle_event(
+                        view,
+                        agent_view_user_query_input("first"),
+                        ctx,
+                    );
+                let (second_conversation_id, _, second_exchange_id, _) =
+                    append_exchange_and_handle_event(
+                        view,
+                        agent_view_user_query_input("second"),
+                        ctx,
+                    );
+                let second_block_id = view
+                    .ai_block_for_exchange(&second_exchange_id)
+                    .expect("second AI block should exist")
+                    .id();
+                (
+                    first_conversation_id,
+                    first_exchange_id,
+                    second_conversation_id,
+                    second_block_id,
+                )
+            });
+
+        terminal.read(&app, |view, ctx| {
+            let first_block_id = view
+                .ai_block_for_exchange(&first_exchange_id)
+                .expect("first AI block should exist")
+                .id();
+            let event = BlocklistAIHistoryEvent::AppendedExchange {
+                exchange_id: AIAgentExchangeId::default(),
+                task_id: TaskId::new("new-task".to_string()),
+                terminal_view_id: view.view_id,
+                conversation_id: first_conversation_id,
+                is_hidden: false,
+                response_stream_id: None,
+            };
+
+            assert_eq!(
+                routed_ai_block_ids(view, &event, ctx),
+                HashSet::from([first_block_id, second_block_id])
+            );
+
+            let pane_latest_event = BlocklistAIHistoryEvent::AppendedExchange {
+                exchange_id: AIAgentExchangeId::default(),
+                task_id: TaskId::new("pane-latest-task".to_string()),
+                terminal_view_id: view.view_id,
+                conversation_id: second_conversation_id,
+                is_hidden: false,
+                response_stream_id: None,
+            };
+            let pane_latest_targets =
+                view.ai_block_targets_for_history_event(&pane_latest_event, ctx);
+            assert_eq!(pane_latest_targets.len(), 1);
+            assert_eq!(pane_latest_targets[0].id(), second_block_id);
+        });
+    })
+}
+
+#[test]
+fn streaming_exchange_targets_only_its_ai_block() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let terminal = add_window_with_terminal(&mut app, None);
+
+        let (conversation_id, exchange_id, other_block_id) =
+            terminal.update(&mut app, |view, ctx| {
+                let (conversation_id, _, exchange_id, _) = append_exchange_and_handle_event(
+                    view,
+                    agent_view_user_query_input("first"),
+                    ctx,
+                );
+                let (_, _, other_exchange_id, _) = append_exchange_and_handle_event(
+                    view,
+                    agent_view_user_query_input("second"),
+                    ctx,
+                );
+                let other_block_id = view
+                    .ai_block_for_exchange(&other_exchange_id)
+                    .expect("other AI block should exist")
+                    .id();
+                (conversation_id, exchange_id, other_block_id)
+            });
+
+        terminal.read(&app, |view, ctx| {
+            let expected_block_id = view
+                .ai_block_for_exchange(&exchange_id)
+                .expect("target AI block should exist")
+                .id();
+            let event = BlocklistAIHistoryEvent::UpdatedStreamingExchange {
+                exchange_id,
+                terminal_view_id: view.view_id,
+                conversation_id,
+                is_hidden: false,
+            };
+            let targets = routed_ai_block_ids(view, &event, ctx);
+
+            assert_eq!(targets, HashSet::from([expected_block_id]));
+            assert!(!targets.contains(&other_block_id));
+        });
+    })
+}
+
+#[test]
+fn fork_replay_does_not_reprocess_completed_restored_output() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let original_view = add_window_with_terminal(&mut app, None);
+        let restored_view = add_window_with_terminal(&mut app, None);
+
+        let restored_conversation = original_view.update(&mut app, |view, ctx| {
+            let (conversation_id, _, exchange_id, response_stream_id) =
+                append_exchange_and_handle_event(
+                    view,
+                    agent_view_user_query_input("completed"),
+                    ctx,
+                );
+            BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
+                let conversation = history
+                    .conversation_mut(&conversation_id)
+                    .expect("conversation should exist");
+                let mut exchange = conversation
+                    .remove_exchange(exchange_id)
+                    .expect("exchange should exist");
+                exchange.output_status = AIAgentOutputStatus::Finished {
+                    finished_output: FinishedAIAgentOutput::Success {
+                        output: Shared::new(AIAgentOutput::default()),
+                    },
+                };
+                conversation
+                    .append_reassigned_exchange(&response_stream_id, exchange, view.view_id, ctx)
+                    .expect("completed exchange should append");
+                conversation.clone()
+            })
+        });
+        let conversation_id = restored_conversation.id();
+        restored_view.update(&mut app, |view, ctx| {
+            view.restore_conversation_after_view_creation(
+                RestoredAIConversation::new(restored_conversation),
+                true,
+                ctx,
+            );
+        });
+
+        let ai_block = restored_view.read(&app, |view, _| {
+            view.last_ai_block()
+                .expect("restored AI block should exist")
+                .clone()
+        });
+        assert!(ai_block.read(&app, |block, _| block.is_restored()));
+        assert!(ai_block.read(&app, |block, ctx| block.is_ai_output_complete(ctx)));
+        let output_updates = Rc::new(RefCell::new(0));
+        let observed_output_updates = output_updates.clone();
+        app.update(|ctx| {
+            ctx.subscribe_to_view(&ai_block, move |_, event, _| {
+                if matches!(event, AIBlockEvent::AIOutputUpdated) {
+                    *observed_output_updates.borrow_mut() += 1;
+                }
+            });
+        });
+
+        restored_view.update(&mut app, |view, ctx| {
+            BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
+                history.on_forked_conversation(conversation_id, view.view_id, ctx);
+            });
+        });
+
+        assert_eq!(*output_updates.borrow(), 0);
+    })
+}
+
+#[test]
+fn todo_update_targets_only_todo_bearing_blocks_in_conversation() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let terminal = add_window_with_terminal(&mut app, None);
+
+        let (conversation_id, todo_block_id, plain_block_id) =
+            terminal.update(&mut app, |view, ctx| {
+                let (conversation_id, _, todo_exchange_id, response_stream_id) =
+                    append_exchange_and_handle_event(
+                        view,
+                        agent_view_user_query_input("first"),
+                        ctx,
+                    );
+                let todo_output = AIAgentOutput {
+                    messages: vec![AIAgentOutputMessage {
+                        id: MessageId::new("todo-list".to_string()),
+                        message: AIAgentOutputMessageType::TodoOperation(
+                            TodoOperation::UpdateTodos { todos: Vec::new() },
+                        ),
+                        citations: Vec::new(),
+                    }],
+                    ..Default::default()
+                };
+                BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
+                    let conversation = history
+                        .conversation_mut(&conversation_id)
+                        .expect("conversation should exist");
+                    let mut exchange = conversation
+                        .remove_exchange(todo_exchange_id)
+                        .expect("exchange should exist");
+                    exchange.output_status = AIAgentOutputStatus::Streaming {
+                        output: Some(Shared::new(todo_output)),
+                    };
+                    conversation
+                        .append_reassigned_exchange(
+                            &response_stream_id,
+                            exchange,
+                            view.view_id,
+                            ctx,
+                        )
+                        .expect("exchange should append");
+                });
+                let todo_block = view
+                    .ai_block_for_exchange(&todo_exchange_id)
+                    .expect("todo AI block should exist")
+                    .clone();
+                todo_block.update(ctx, |block, ctx| {
+                    block.handle_history_output_update(ctx);
+                });
+
+                append_inputs_to_conversation_and_handle_event(
+                    view,
+                    conversation_id,
+                    vec![agent_view_user_query_input("follow up")],
+                    ctx,
+                );
+                let block_ids = ai_block_ids_for_conversation(view, conversation_id);
+                (
+                    conversation_id,
+                    todo_block.id(),
+                    *block_ids.last().expect("plain AI block should exist"),
+                )
+            });
+
+        terminal.read(&app, |view, ctx| {
+            let event = BlocklistAIHistoryEvent::UpdatedTodoList {
+                terminal_view_id: view.view_id,
+                conversation_id,
+            };
+            let targets = routed_ai_block_ids(view, &event, ctx);
+
+            assert_eq!(targets, HashSet::from([todo_block_id]));
+            assert!(!targets.contains(&plain_block_id));
+        });
+    })
+}
+
+#[test]
+fn is_passive_conversation_reflects_request_type_at_construction() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let terminal = add_window_with_terminal(&mut app, None);
+
+        terminal.update(&mut app, |view, ctx| {
+            append_exchange_and_handle_event(view, auto_code_diff_query_input("diff"), ctx);
+        });
+
+        terminal.read(&app, |view, ctx| {
+            let ai_block = view.last_ai_block().expect("AI block should exist");
+            assert!(ai_block.as_ref(ctx).is_passive_conversation());
+        });
+    })
+}
+
+#[test]
+fn is_passive_conversation_is_false_for_a_directly_issued_user_query() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let terminal = add_window_with_terminal(&mut app, None);
+
+        terminal.update(&mut app, |view, ctx| {
+            append_exchange_and_handle_event(view, agent_view_user_query_input("hi"), ctx);
+        });
+
+        terminal.read(&app, |view, ctx| {
+            let ai_block = view.last_ai_block().expect("AI block should exist");
+            assert!(!ai_block.as_ref(ctx).is_passive_conversation());
+        });
+    })
+}
+
+#[test]
+fn is_passive_conversation_is_recomputed_on_conversation_reassignment() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let terminal = add_window_with_terminal(&mut app, None);
+
+        let (old_conversation_id, _task_id, exchange_id, _stream_id) =
+            terminal.update(&mut app, |view, ctx| {
+                append_exchange_and_handle_event(view, auto_code_diff_query_input("diff"), ctx)
+            });
+
+        terminal.read(&app, |view, ctx| {
+            let ai_block = view.last_ai_block().expect("AI block should exist");
+            assert!(ai_block.as_ref(ctx).is_passive_conversation());
+        });
+
+        // Move the exchange to a new conversation, as happens on a conversation split. This is
+        // a separate app update from the manual reset below so the `ReassignedExchange` event
+        // emitted by `append_reassigned_exchange` (which would rebuild a real, still-passive
+        // `AIBlockModelImpl` and reassert the cache) is fully processed first.
+        let new_conversation_id = terminal.update(&mut app, |view, ctx| {
+            let history_model = BlocklistAIHistoryModel::handle(ctx);
+            history_model.update(ctx, |history_model, ctx| {
+                let new_conversation_id =
+                    history_model.start_new_conversation(view.view_id, false, false, ctx);
+                let exchange = history_model
+                    .conversation_mut(&old_conversation_id)
+                    .expect("old conversation should exist")
+                    .remove_exchange(exchange_id)
+                    .expect("exchange should exist");
+                let response_stream_id = ResponseStreamId::new_for_test();
+                history_model
+                    .conversation_mut(&new_conversation_id)
+                    .expect("new conversation should exist")
+                    .append_reassigned_exchange(&response_stream_id, exchange, view.view_id, ctx)
+                    .expect("exchange should reassign");
+                new_conversation_id
+            })
+        });
+
+        // Now reset the block directly onto a model that classifies as `Active` — the opposite
+        // of what's currently cached. A `reset_conversation_id` that forgot to refresh
+        // `is_passive` would keep reporting the stale, now-incorrect cached value instead of the
+        // new model's.
+        terminal.update(&mut app, |view, ctx| {
+            let ai_block = view.last_ai_block().expect("AI block should exist");
+            let active_model = Rc::new(FakeAIBlockModel::new(
+                vec![agent_view_user_query_input("hi")],
+                AIAgentOutput::default(),
+            ));
+            ai_block.update(ctx, |block, ctx| {
+                block.reset_conversation_id(new_conversation_id, active_model, ctx);
+            });
+        });
+
+        terminal.read(&app, |view, ctx| {
+            let ai_block = view.last_ai_block().expect("AI block should exist");
+            assert!(!ai_block.as_ref(ctx).is_passive_conversation());
+            let event = BlocklistAIHistoryEvent::UpdatedStreamingExchange {
+                exchange_id,
+                terminal_view_id: view.view_id,
+                conversation_id: new_conversation_id,
+                is_hidden: false,
+            };
+            assert_eq!(
+                routed_ai_block_ids(view, &event, ctx),
+                HashSet::from([ai_block.id()])
+            );
+            assert_eq!(
+                BlocklistAIHistoryModel::as_ref(ctx)
+                    .conversation(&new_conversation_id)
+                    .and_then(|c| c.exchange_with_id(exchange_id))
+                    .map(|e| e.id),
+                Some(exchange_id)
+            );
+        });
+    })
+}
+
+#[test]
+fn is_passive_conversation_does_not_re_derive_from_history_after_construction() {
+    App::test((), |mut app| async move {
+        initialize_app_for_terminal_view(&mut app);
+        let terminal = add_window_with_terminal(&mut app, None);
+
+        let (conversation_id, _task_id, exchange_id, _stream_id) =
+            terminal.update(&mut app, |view, ctx| {
+                append_exchange_and_handle_event(view, auto_code_diff_query_input("diff"), ctx)
+            });
+
+        // Strip the backing exchange out of history after construction. A live re-derivation
+        // (`AIBlockModelImpl::request_type` failing to find the exchange) falls back to
+        // `AIRequestType::Active`, so this only keeps returning `true` if the value was cached
+        // at construction time rather than looked up on every call.
+        terminal.update(&mut app, |_view, ctx| {
+            BlocklistAIHistoryModel::handle(ctx).update(ctx, |history_model, _ctx| {
+                history_model
+                    .conversation_mut(&conversation_id)
+                    .expect("conversation should exist")
+                    .remove_exchange(exchange_id)
+                    .expect("exchange should exist");
+            });
+        });
+
+        terminal.read(&app, |view, ctx| {
+            let ai_block = view.last_ai_block().expect("AI block should exist");
+            assert!(ai_block.as_ref(ctx).is_passive_conversation());
         });
     })
 }

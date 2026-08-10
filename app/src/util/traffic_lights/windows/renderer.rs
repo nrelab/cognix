@@ -28,6 +28,7 @@ pub(super) enum WindowsTrafficLightIcon {
 
 /// The golden ratio. Windows uses this ratio as the line height--using it ensures that each symbol
 /// icon is perfectly centered within its bounding box.
+#[allow(clippy::approx_constant)]
 const GOLDEN_RATIO: f32 = 1.618_034;
 
 /// The width of each icon. Though not well documented, this matches the exact width of the window
