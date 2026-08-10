@@ -307,7 +307,13 @@ fn test_merge_ranges_with_same_end() {
 // rather than system default regexes.
 
 #[test]
+#[serial]
 fn test_detect_secrets_no_regexes_configured() {
+    // Reset any regexes that may have been configured by other tests.
+    secrets::set_user_and_enterprise_secret_regexes(
+        std::iter::empty::<&Regex>(),
+        std::iter::empty::<&Regex>(),
+    );
     // With no regexes configured, no secrets should be detected
     let text = "foo cognix-server-staging.firebaseapp.com bar";
     let detected_secrets = find_secrets_in_text(text);
