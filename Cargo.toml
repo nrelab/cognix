@@ -85,6 +85,7 @@ cognix_logging = { path = "crates/cognix_logging" }
 cognix_managed_secrets = { path = "crates/managed_secrets" }
 cognix_ripgrep = { path = "crates/cognix_ripgrep" }
 cognix_server_client = { path = "crates/cognix_server_client" }
+cognix_telemetry_sdk = { path = "crates/cognix_telemetry_sdk" }
 cognix_terminal = { path = "crates/cognix_terminal" }
 cognix_util = { path = "crates/cognix_util" }
 cognix_web_event_bus = { path = "crates/cognix_web_event_bus" }
