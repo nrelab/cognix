@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <mask id="glyph-cutout">
+      <rect width="1024" height="1024" fill="#ffffff"/>
+      <path d="M510 278 C465 380 395 565 322 732" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+      <path d="M516 446 L604 504 L516 566" stroke="#000000" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M664 568 L762 560" stroke="#000000" stroke-width="38" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g mask="url(#glyph-cutout)">
+    <path d="M258 332 C275 316 302 308 336 306 L548 292 L352 706 L186 710 C130 710 102 666 122 612 L212 384 C224 358 240 344 258 332 Z" fill="#000000" fill-opacity="0.72"/>
+    <path d="M518 302 C536 286 562 276 596 274 L832 258 C902 254 944 304 924 374 L856 596 C840 644 804 674 752 680 L334 726 C324 727 318 718 322 708 L472 362 C486 332 502 314 518 302 Z" fill="#000000"/>
+  </g>
+</svg>
