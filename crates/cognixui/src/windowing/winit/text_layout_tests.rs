@@ -596,7 +596,6 @@ fn all_lines_bounded(frame: &TextFrame, frame_width: f32) -> bool {
     })
 }
 
-
 /// Patches `hhea.descender` and `OS/2` descender fields in a TTF buffer so a bundled font
 /// simulates a fallback font with a deep descender (like Noto Sans Symbols 2 at -630/1000 em).
 fn patch_ttf_descender(mut data: Vec<u8>, new_descender: i16) -> Vec<u8> {
