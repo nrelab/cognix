@@ -77,6 +77,16 @@ pub struct TelemetryConfig {
     pub telemetry_file_name: Cow<'static, str>,
     /// Configuration for Rudderstack, for reporting telemetry events.
     pub rudderstack_config: Option<RudderStackConfig>,
+    /// Configuration for the first-party telemetry ingest endpoint (`POST /telemetry/v1/batch`).
+    #[serde(default)]
+    pub first_party_config: Option<FirstPartyTelemetryConfig>,
+}
+
+/// Configuration for the first-party telemetry SDK destination.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct FirstPartyTelemetryConfig {
+    pub endpoint_url: Cow<'static, str>,
+    pub write_key: Cow<'static, str>,
 }
 
 #[derive(Debug, Default, Deserialize, Serialize)]

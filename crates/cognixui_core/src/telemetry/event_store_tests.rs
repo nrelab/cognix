@@ -1,7 +1,7 @@
 use chrono::{Duration, TimeZone, Utc};
 
 use crate::telemetry::event_store::{
-    EventPayload, EventStore, SESSION_CONTINUATION_THRESHOLD_SECONDS,
+    EventPayload, EventStore, MAX_BUFFER_SIZE, SESSION_CONTINUATION_THRESHOLD_SECONDS,
 };
 use crate::time::{get_current_time, test_offset_time};
 
@@ -148,4 +148,30 @@ fn test_app_active_after_activity() {
     let session_created_at_4 = event_store.events.back().unwrap().session_created_at;
     assert_eq!(session_created_at_3, session_created_at_4);
     assert_eq!(timestamp_4 - timestamp_3, Duration::seconds(5));
+}
+
+#[test]
+fn test_dropped_event_count_tracks_evictions_and_resets_on_flush() {
+    let mut event_store = EventStore::new();
+    let user_id = Some("user".to_string());
+    let anonymous_id = "anon".to_string();
+
+    for i in 0..(MAX_BUFFER_SIZE + 3) {
+        event_store.record_event(
+            user_id.clone(),
+            anonymous_id.clone(),
+            format!("event_{i}").into(),
+            None,
+            false,
+            get_current_time(),
+        );
+    }
+
+    let (events, dropped) = event_store.flush_with_stats();
+    assert_eq!(events.len(), MAX_BUFFER_SIZE);
+    assert_eq!(dropped, 3);
+
+    let (empty, dropped_after_flush) = event_store.flush_with_stats();
+    assert!(empty.is_empty());
+    assert_eq!(dropped_after_flush, 0);
 }

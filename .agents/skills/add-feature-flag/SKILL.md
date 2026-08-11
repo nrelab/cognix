@@ -22,7 +22,7 @@ your_feature_name = []
 ```
 
 ### 2. Add to FeatureFlag enum
-Add a new variant to the `FeatureFlag` enum in `cognix_core/src/features.rs`:
+Add a new variant to the `FeatureFlag` enum in `crates/cognix_features/src/lib.rs`:
 
 ```rust
 #[derive(Sequence)]
@@ -49,7 +49,7 @@ if FeatureFlag::YourFeatureName.is_enabled() {
 ```
 
 ### 5. (Optional) Enable for dogfood builds
-To enable the feature by default for Dev/dogfood builds, add it to the `DOGFOOD_FLAGS` array in `features.rs`:
+To enable the feature by default for Dev/dogfood builds, add it to the `DOGFOOD_FLAGS` array in `crates/cognix_features/src/lib.rs`:
 
 ```rust
 pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
