@@ -1,20 +1,24 @@
 {
   "private": true,
   "scripts": {
-    "generate": "graphql-codegen -r ts-node/register"
+    "generate": "graphql-codegen --project staging -r ts-node/register",
+    "generate:local": "graphql-codegen --project local -r ts-node/register"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "dependencies": {
     "graphql": "^16.8.1"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "^5.0.2",
-    "@graphql-tools/utils": "^10.1.2",
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-tools/utils": "^13.2.4",
     "cross-fetch": "^4.0.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.3"
   },
   "resolutions": {
-    "immutable": "3.8.3",
-    "lodash": "4.18.1"
+    "lodash": "4.18.1",
+    "minimatch": "11.0.30"
   }
 }
