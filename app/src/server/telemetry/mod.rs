@@ -543,7 +543,7 @@ impl TelemetryApi {
             messages_with_ugc.clear();
         }
 
-        'destinations: for (messages, rudder_stack_destination) in [
+        for (messages, rudder_stack_destination) in [
             (
                 messages_with_ugc,
                 ChannelState::rudderstack_ugc_destination(),
@@ -568,27 +568,29 @@ impl TelemetryApi {
                 original_timestamp: Some(Utc::now()),
                 ..Default::default()
             });
-            if let Err(e) = self
+            let result = self
                 .send_rudder_request(rudder_message, rudder_stack_destination)
-                .await
-            {
-                // Don't treat a connection issue as an error as these are outside of our control.
-                //
-                // This is only conditionally compiled because `is_connect` is not
-                // available on wasm.  If additional checks are made against the
-                // `reqwest::Error`, this condition should be performed specifically
-                // against `is_connect` and not the whole loop.
-                #[cfg(not(target_family = "wasm"))]
+                .await;
+
+            // Don't treat a connection issue as an error as these are outside of our control.
+            //
+            // This is only conditionally compiled because `is_connect` is not
+            // available on wasm.  If additional checks are made against the
+            // `reqwest::Error`, this condition should be performed specifically
+            // against `is_connect` and not the whole loop.
+            #[cfg(not(target_family = "wasm"))]
+            if let Err(e) = &result {
                 for cause in e.chain() {
                     if let Some(err) = cause.downcast_ref::<reqwest::Error>()
                         && err.is_connect()
                     {
                         log::warn!("Failed to send event to RudderStack: {e}");
-                        continue 'destinations;
+                        continue;
                     }
                 }
-                return Err(e);
             }
+
+            result?;
         }
         Ok(())
     }
