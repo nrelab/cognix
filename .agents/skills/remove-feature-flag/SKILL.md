@@ -35,7 +35,7 @@ default = [
 ```
 
 ### 2. Remove from FeatureFlag enum
-Remove the variant from the `FeatureFlag` enum in `cognix_core/src/features.rs`:
+Remove the variant from the `FeatureFlag` enum in `crates/cognix_features/src/lib.rs`:
 
 ```rust
 #[derive(Sequence)]
@@ -54,7 +54,7 @@ Remove the conditional compilation directive:
 ```
 
 ### 4. Remove from DOGFOOD_FLAGS/PREVIEW_FLAGS/RELEASE_FLAGS
-If the flag was listed in any of these arrays in `features.rs`, remove it:
+If the flag was listed in any of these arrays in `crates/cognix_features/src/lib.rs`, remove it:
 
 ```rust
 pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[

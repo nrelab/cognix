@@ -2580,6 +2580,10 @@ pub fn enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::TabbedEditorView,
         #[cfg(feature = "send_telemetry_to_file")]
         FeatureFlag::SendTelemetryToFile,
+        #[cfg(feature = "first_party_telemetry_dual_write")]
+        FeatureFlag::FirstPartyTelemetryDualWrite,
+        #[cfg(feature = "first_party_telemetry_only")]
+        FeatureFlag::FirstPartyTelemetryOnly,
         #[cfg(feature = "undo_closed_panes")]
         FeatureFlag::UndoClosedPanes,
         #[cfg(feature = "multi_profile")]
