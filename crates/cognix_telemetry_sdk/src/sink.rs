@@ -2,10 +2,10 @@ use std::sync::Arc;
 
 use cfg_if::cfg_if;
 use futures::FutureExt;
-#[cfg(target_family = "wasm")]
-use futures::future::LocalBoxFuture;
 #[cfg(not(target_family = "wasm"))]
 use futures::future::BoxFuture;
+#[cfg(target_family = "wasm")]
+use futures::future::LocalBoxFuture;
 
 use crate::config::TelemetryAuth;
 use crate::error::TelemetryError;
