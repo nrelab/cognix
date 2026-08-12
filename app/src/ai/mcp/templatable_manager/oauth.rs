@@ -16,6 +16,7 @@ use url::Url;
 use uuid::Uuid;
 
 use super::{MCPServerState, TemplatableMCPServerManager};
+use crate::ai::mcp::http_client::McpHttpClient;
 use crate::ai::mcp::FileBasedMCPManager;
 
 pub(crate) const TEMPLATABLE_MCP_CREDENTIALS_KEY: &str = "TemplatableMcpCredentials";
@@ -151,12 +152,12 @@ async fn install_persisting_credential_store(
     if let Ok((client_id, Some(token_response))) = auth_manager.get_credentials().await {
         let _ = store
             .inner
-            .save(StoredCredentials {
+            .save(StoredCredentials::new(
                 client_id,
-                token_response: Some(token_response),
-                granted_scopes: Vec::new(),
-                token_received_at: None,
-            })
+                Some(token_response),
+                Vec::new(),
+                None,
+            ))
             .await;
     }
 
@@ -205,7 +206,7 @@ pub enum CallbackResult {
 pub async fn make_authenticated_client(
     resource_url: &str,
     auth_context: AuthContext,
-) -> Result<(AuthClient<reqwest::Client>, bool), AuthError> {
+) -> Result<(AuthClient<McpHttpClient>, bool), AuthError> {
     let AuthContext {
         oauth_result_rx,
         spawner,
@@ -237,12 +238,10 @@ pub async fn make_authenticated_client(
             // If this is a client for which we have a known client secret,
             // update our client config accordingly.
             if let Some(client_secret) = &client_secret {
-                auth_manager.configure_client(OAuthClientConfig {
-                    client_id: credentials.client_id.clone(),
-                    client_secret: Some(client_secret.clone()),
-                    scopes: vec![],
-                    redirect_uri: redirect_uri.clone(),
-                })?;
+                auth_manager.configure_client(
+                    OAuthClientConfig::new(credentials.client_id.clone(), redirect_uri.clone())
+                        .with_client_secret(client_secret.clone()),
+                )?;
             }
 
             // GitHub does not issue refresh tokens for OAuth apps; their access tokens are valid
@@ -250,7 +249,7 @@ pub async fn make_authenticated_client(
             //
             // As such, if we have an access token for a GitHub server, we must assume it's valid.
             if provider.as_ref().is_some_and(|p| p.issuer == GITHUB_ISSUER) {
-                return Ok((AuthClient::new(reqwest::Client::new(), auth_manager), false));
+                return Ok((AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager), false));
             }
 
             // Else, make sure we have an up-to-date access token.
@@ -268,7 +267,7 @@ pub async fn make_authenticated_client(
             .await;
             match auth_manager.refresh_token().await {
                 Ok(_) => {
-                    return Ok((AuthClient::new(reqwest::Client::new(), auth_manager), false));
+                    return Ok((AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager), false));
                 }
                 Err(e) => {
                     log::warn!("Failed to refresh token: {e:#}");
@@ -318,7 +317,10 @@ pub async fn make_authenticated_client(
     // For apps for which we have static client IDs (e.g. GitHub), we manually override scopes.
     let mut scopes: &[&str] = &[];
 
-    let config = match auth_manager.register_client("Cognix", &redirect_uri).await {
+    let config = match auth_manager
+        .register_client("Cognix", &redirect_uri, &[])
+        .await
+    {
         Ok(config) => config,
         Err(err @ AuthError::RegistrationFailed(_)) => {
             // If we failed dynamic registration, check to see if this is an auth
@@ -338,14 +340,8 @@ pub async fn make_authenticated_client(
                 scopes = &GITHUB_OAUTH_SCOPES;
             }
 
-            OAuthClientConfig {
-                client_id: provider.client_id.into_owned(),
-                client_secret: Some(provider.client_secret.into_owned()),
-                redirect_uri: redirect_uri.clone(),
-                // This `scopes` field appears to be unused by rmcp as of 9/17/25 - we pass scopes
-                // in construction of the authorization url below.
-                scopes: vec![],
-            }
+            OAuthClientConfig::new(provider.client_id.into_owned(), redirect_uri.clone())
+                .with_client_secret(provider.client_secret.into_owned())
         }
         Err(e) => return Err(e),
     };
@@ -354,11 +350,11 @@ pub async fn make_authenticated_client(
     auth_manager.configure_client(config)?;
 
     let auth_url = auth_manager.get_authorization_url(scopes).await?;
-    oauth_state = OAuthState::Session(AuthorizationSession {
+    oauth_state = OAuthState::Session(AuthorizationSession::for_scope_upgrade(
         auth_manager,
-        auth_url: auth_url.clone(),
-        redirect_uri,
-    });
+        auth_url.clone(),
+        &redirect_uri,
+    ));
 
     // Extract the CSRF token that rmcp embedded as the `state` query parameter in the
     // authorization URL. We register a csrf→uuid mapping on the manager so that
@@ -426,7 +422,7 @@ pub async fn make_authenticated_client(
 
     install_persisting_credential_store(&mut am, client_secret, spawner, uuid).await;
 
-    Ok((AuthClient::new(reqwest::Client::new(), am), true))
+    Ok((AuthClient::new(McpHttpClient::new(reqwest::Client::new()), am), true))
 }
 
 impl TemplatableMCPServerManager {
