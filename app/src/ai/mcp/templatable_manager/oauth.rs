@@ -16,8 +16,8 @@ use url::Url;
 use uuid::Uuid;
 
 use super::{MCPServerState, TemplatableMCPServerManager};
-use crate::ai::mcp::http_client::McpHttpClient;
 use crate::ai::mcp::FileBasedMCPManager;
+use crate::ai::mcp::http_client::McpHttpClient;
 
 pub(crate) const TEMPLATABLE_MCP_CREDENTIALS_KEY: &str = "TemplatableMcpCredentials";
 pub(crate) const FILE_BASED_MCP_CREDENTIALS_KEY: &str = "FileBasedMcpCredentials";
@@ -249,7 +249,10 @@ pub async fn make_authenticated_client(
             //
             // As such, if we have an access token for a GitHub server, we must assume it's valid.
             if provider.as_ref().is_some_and(|p| p.issuer == GITHUB_ISSUER) {
-                return Ok((AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager), false));
+                return Ok((
+                    AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager),
+                    false,
+                ));
             }
 
             // Else, make sure we have an up-to-date access token.
@@ -267,7 +270,10 @@ pub async fn make_authenticated_client(
             .await;
             match auth_manager.refresh_token().await {
                 Ok(_) => {
-                    return Ok((AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager), false));
+                    return Ok((
+                        AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager),
+                        false,
+                    ));
                 }
                 Err(e) => {
                     log::warn!("Failed to refresh token: {e:#}");
@@ -422,7 +428,10 @@ pub async fn make_authenticated_client(
 
     install_persisting_credential_store(&mut am, client_secret, spawner, uuid).await;
 
-    Ok((AuthClient::new(McpHttpClient::new(reqwest::Client::new()), am), true))
+    Ok((
+        AuthClient::new(McpHttpClient::new(reqwest::Client::new()), am),
+        true,
+    ))
 }
 
 impl TemplatableMCPServerManager {

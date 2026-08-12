@@ -1,24 +1,23 @@
-use std::{borrow::Cow, collections::HashMap, sync::Arc};
+use std::borrow::Cow;
+use std::collections::HashMap;
+use std::sync::Arc;
 
-use futures::{StreamExt, stream::BoxStream};
-use http::{HeaderName, HeaderValue, header::WWW_AUTHENTICATE};
+use futures::StreamExt;
+use futures::stream::BoxStream;
+use http::header::WWW_AUTHENTICATE;
+use http::{HeaderName, HeaderValue};
 use reqwest::header::{ACCEPT, HeaderMap};
-use rmcp::{
-    model::{ClientJsonRpcMessage, JsonRpcMessage, ServerJsonRpcMessage},
-    transport::{
-        common::http_header::{
-            EVENT_STREAM_MIME_TYPE, HEADER_LAST_EVENT_ID, HEADER_SESSION_ID, JSON_MIME_TYPE,
-        },
-        streamable_http_client::{
-            AuthRequiredError, InsufficientScopeError, SseError, StreamableHttpClient,
-            StreamableHttpError, StreamableHttpPostResponse,
-        },
-    },
+use rmcp::model::{ClientJsonRpcMessage, JsonRpcMessage, ServerJsonRpcMessage};
+use rmcp::transport::common::http_header::{
+    EVENT_STREAM_MIME_TYPE, HEADER_LAST_EVENT_ID, HEADER_SESSION_ID, JSON_MIME_TYPE,
+};
+use rmcp::transport::streamable_http_client::{
+    AuthRequiredError, InsufficientScopeError, SseError, StreamableHttpClient, StreamableHttpError,
+    StreamableHttpPostResponse,
 };
 use sse_stream::{Sse, SseStream};
 
-type ReqwestHttpTransport =
-    rmcp::transport::StreamableHttpClientTransport<McpStreamableHttpClient>;
+type ReqwestHttpTransport = rmcp::transport::StreamableHttpClientTransport<McpStreamableHttpClient>;
 
 /// Builds a `HeaderMap` from a `HashMap<String, String>` of user-provided headers.
 ///
@@ -266,7 +265,9 @@ impl StreamableHttpClient for McpHttpClient {
                         ))
                     })?
                     .to_string();
-                return Err(StreamableHttpError::AuthRequired(AuthRequiredError::new(header)));
+                return Err(StreamableHttpError::AuthRequired(AuthRequiredError::new(
+                    header,
+                )));
             }
         }
         if response.status() == reqwest::StatusCode::FORBIDDEN {
@@ -348,10 +349,7 @@ impl StreamableHttpClient for McpHttpClient {
                 // Try to parse as a valid JSON-RPC message. If the body is
                 // malformed (e.g. a 200 response to a notification that lacks
                 // an `id` field), treat it as accepted rather than failing.
-                match response
-                    .json::<ServerJsonRpcMessage>()
-                    .await
-                {
+                match response.json::<ServerJsonRpcMessage>().await {
                     Ok(message) => Ok(StreamableHttpPostResponse::Json(message, session_id)),
                     Err(e) => {
                         tracing::warn!(
