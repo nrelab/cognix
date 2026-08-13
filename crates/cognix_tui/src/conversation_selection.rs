@@ -190,7 +190,7 @@ fn classify_conversation_list_entry(
     if selected_id.is_some_and(|selected_id| local_conversation_id == Some(selected_id)) {
         return AgentConversationListEntryState::Selected;
     }
-    if harness != Some(Harness::Oz) {
+    if harness != Some(Harness::Cognix) {
         return AgentConversationListEntryState::Unavailable;
     }
 

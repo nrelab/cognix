@@ -33,13 +33,13 @@ runs inside**, plus (in later phases) the GraphQL-backed dashboard surfaces.
 > **Environment caveat:** `platform.khulnasoft.com` does not resolve/answer from this machine
 > (DNS resolves via AWS, but HTTPS connections time out; `oz.cognix.khulnasoft.com` and
 > `sessions.platform.khulnasoft.com` behave the same). The plan below is derived from the
-> checked-out source contract and from the upstream web product (`app.warp.dev`,
+> checked-out source contract and from the upstream web product (`app.khulnasoft.com`,
 > which serves a single 3.5 MB minified React SPA at `/static/js/index.js` —
 > analyzed 2026-11-28; see §1a). The live Cognix deployment remains unverified;
 > treat its DOM/network as unverified until someone with network access runs the
 > REA capture described in §11.
 
-## 1a. Upstream reference: `app.warp.dev` (analyzed 2026-11-28)
+## 1a. Upstream reference: `app.khulnasoft.com` (analyzed 2026-11-28)
 
 Artifacts captured locally under `.rea-artifacts/warp-web/` (outside this repo):
 `index.html` (15 KB SPA shell) and `index.js` (3,543,905 bytes, minified).
@@ -88,7 +88,7 @@ only; otherwise splash with `warp://drive/...` deep link and, for web-preferring
 users, in-app redirect to `/drive/{type}/{uid}?focused_folder_id={folderUid}`.
 
 **Notebook fetch caveat:** the shared notebook
-`app.warp.dev/drive/notebook/repositoryguide-up0aiYvjY3sL5gdDAy2kjN` is **not
+`app.khulnasoft.com/drive/notebook/repositoryguide-up0aiYvjY3sL5gdDAy2kjN` is **not
 publicly readable** — `checkAndRecordObjectAccess` returns
 `Unauthorized: User not in context` without a Firebase session, and the GraphQL
 schema introspection is disabled. Its content cannot be pulled anonymously;
@@ -444,7 +444,7 @@ terminal in the browser; typing works; a resize works.
 **Exit:** Drive objects created in the desktop client appear in the web browser without reload.
 
 ### Phase 4b — Public share & deep-link surfaces (upstream parity, ~1–2 weeks)
-New scope from the `app.warp.dev` analysis (§1a). These are host-owned, mostly
+New scope from the `app.khulnasoft.com` analysis (§1a). These are host-owned, mostly
 read-only pages that must work **without** the WASM client booting.
 
 - [~] `/block/:uid` and `/block/embed/:uid` — public shared terminal-block view.
@@ -585,7 +585,7 @@ Add a Rust test that asserts the serialized event JSON, so the contract cannot d
 
 ## 11. Verification / reverse-engineering follow-up
 
-**Done 2026-11-28:** captured `app.warp.dev` (`index.html` + `index.js`, 3.5 MB
+**Done 2026-11-28:** captured `app.khulnasoft.com` (`index.html` + `index.js`, 3.5 MB
 bundle) into `.rea-artifacts/warp-web/` and extracted the route table, GraphQL
 documents (194 operations), REST endpoints, auth providers, and Drive link flow —
 recorded in §1a/§1b. Note: Drive notebook content (e.g.
@@ -605,8 +605,8 @@ When a machine with access to `platform.khulnasoft.com` is available:
 This turns the "unverified" assumptions in §10 into evidence and lets us match the upstream UX
 exactly instead of approximating it.
 
-**Done 2026-12-19:** full Burp capture analyzed (960 entries, `app.warp.dev` +
-`v.warp.dev`; `/graphql/v2` ×157, `/refresh` ×161, `/logs-ws` ×51) and the
+**Done 2026-12-19:** full Burp capture analyzed (960 entries, `app.khulnasoft.com` +
+`v.khulnasoft.com`; `/graphql/v2` ×157, `/refresh` ×161, `/logs-ws` ×51) and the
 cognix-web shell brought to parity:
 
 - `index.html` now mirrors the upstream SPA shell: pre-app route-param

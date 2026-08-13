@@ -246,7 +246,7 @@ fn run_agent(
             if args.skill.is_some() && !FeatureFlag::PlatformSkills.is_enabled() {
                 return Err(anyhow::anyhow!("unexpected argument '--skill' found"));
             }
-            if args.harness != Harness::Oz && !FeatureFlag::AgentHarness.is_enabled() {
+            if args.harness != Harness::Cognix && !FeatureFlag::AgentHarness.is_enabled() {
                 return Err(anyhow::anyhow!("unexpected argument '--harness' found"));
             }
             if args.harness == Harness::OpenCode {
@@ -290,7 +290,7 @@ fn run_agent(
                     "unexpected argument '--conversation' found"
                 ));
             }
-            if args.harness != Harness::Oz && !FeatureFlag::AgentHarness.is_enabled() {
+            if args.harness != Harness::Cognix && !FeatureFlag::AgentHarness.is_enabled() {
                 return Err(anyhow::anyhow!("unexpected argument '--harness' found"));
             }
             if args.claude_auth_secret.is_some() && args.harness != Harness::Claude {
@@ -336,7 +336,7 @@ fn build_merged_config_and_task(
         None => (None, None),
     };
 
-    let harness_override = (args.harness != Harness::Oz).then_some(HarnessConfig {
+    let harness_override = (args.harness != Harness::Cognix).then_some(HarnessConfig {
         harness_type: args.harness,
     });
 
@@ -420,7 +420,7 @@ fn build_server_side_task(
         .map(|model_id| common::validate_agent_mode_base_model_id(model_id, ctx))
         .transpose()?;
 
-    let harness_override = (args.harness != Harness::Oz).then_some(HarnessConfig {
+    let harness_override = (args.harness != Harness::Cognix).then_some(HarnessConfig {
         harness_type: args.harness,
     });
 
@@ -633,7 +633,7 @@ impl AgentDriverRunner {
                         ),
                     });
                 }
-                HarnessKind::Oz | HarnessKind::ThirdParty(_) => {}
+                HarnessKind::Cognix | HarnessKind::ThirdParty(_) => {}
             }
 
             // Validate that the third-party harness is installed and authed.
@@ -1029,7 +1029,7 @@ impl AgentDriverRunner {
                     .as_ref()
                     .and_then(|c| c.harness.as_ref())
                     .map(|h| h.harness_type)
-                    .unwrap_or(Harness::Oz);
+                    .unwrap_or(Harness::Cognix);
                 (
                     task_metadata.parent_run_id,
                     task_metadata.conversation_id,
@@ -1090,7 +1090,7 @@ impl AgentDriverRunner {
     /// `harness` is the resolved harness from the task config (already validated against the
     /// conversation's metadata up-front by [`common::fetch_and_validate_conversation_harness`]).
     ///
-    /// For the Oz harness, fetches the full conversation and returns a [`driver::ResumeOptions::Oz`].
+    /// For the Oz harness, fetches the full conversation and returns a [`driver::ResumeOptions::Cognix`].
     /// For third-party harnesses, delegates to [`ThirdPartyHarness::fetch_resume_payload`] and
     /// wraps the returned payload (if any) in [`driver::ResumeOptions::ThirdParty`]; each harness
     /// owns its server call and error mapping. Returns `None` if a third-party harness has no
@@ -1101,7 +1101,7 @@ impl AgentDriverRunner {
         harness: &HarnessKind,
     ) -> Result<Option<driver::ResumeOptions>, AgentDriverError> {
         match harness {
-            HarnessKind::Oz => {
+            HarnessKind::Cognix => {
                 let server_api = foreground
                     .spawn(|_, ctx| {
                         ServerApiProvider::handle(ctx)
@@ -1127,7 +1127,7 @@ impl AgentDriverRunner {
                     )
                 })?;
 
-                Ok(Some(driver::ResumeOptions::Oz(Box::new(
+                Ok(Some(driver::ResumeOptions::Cognix(Box::new(
                     ConversationRestorationInNewPaneType::Historical {
                         conversation,
                         should_use_live_appearance: false,
@@ -1378,7 +1378,7 @@ fn resolve_orchestration_harness_label() -> &'static str {
         return "unknown";
     };
     match Harness::parse_orchestration_harness(&raw) {
-        Some(Harness::Oz) => "oz",
+        Some(Harness::Cognix) => "oz",
         Some(Harness::Claude) => "claude",
         Some(Harness::OpenCode) => "opencode",
         Some(Harness::Gemini) => "gemini",

@@ -146,8 +146,8 @@ pub use crate::ai::blocklist::{
 };
 #[cfg(not(target_family = "wasm"))]
 pub use crate::ai::blocklist::{
-    PreparedLocalOzChildLaunch, apply_child_agent_model_override,
-    finish_local_oz_child_conversation, prepare_local_oz_child_launch,
+    PreparedLocalCognixChildLaunch, apply_child_agent_model_override,
+    finish_local_cognix_child_conversation, prepare_local_cognix_child_launch,
 };
 pub use crate::ai::cloud_environments::{
     CloudEnvironment, CloudEnvironmentCatalog, CloudEnvironmentCatalogEvent, OZ_ENVIRONMENTS_URL,
@@ -177,8 +177,8 @@ pub use crate::ai::orchestration::{
     RemoteChildLaunchConfig, accept_disabled_reason_with_auth, api_key_snapshot,
     auth_secret_selection_required, classify_cloud_agent_startup_error,
     empty_env_recommendation_message, environment_snapshot, harness_is_selectable,
-    harness_snapshot, host_snapshot, location_snapshot, model_snapshot, oz_model_snapshot,
-    oz_run_url, persist_environment_selection, persist_host_selection, prepare_remote_child_launch,
+    harness_snapshot, host_snapshot, location_snapshot, model_snapshot, cognix_model_snapshot,
+    web_run_url, persist_environment_selection, persist_host_selection, prepare_remote_child_launch,
     resolve_auth_secret_selection_for_harness, resolve_default_environment_id,
     resolve_default_host_slug, should_show_auth_secret_picker,
 };

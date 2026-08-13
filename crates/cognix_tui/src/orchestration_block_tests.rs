@@ -105,7 +105,7 @@ fn local_collapses_the_page_sequence_to_two_pages() {
 }
 
 #[test]
-fn cloud_oz_uses_five_pages_without_the_api_key_page() {
+fn cloud_cognix_uses_five_pages_without_the_api_key_page() {
     let state = TuiOrchestrationBlock::config_state_from_request(
         &request("oz", remote("env-1", "cognix")),
         None,
@@ -318,7 +318,7 @@ fn edit_state_is_overridden_by_an_approved_config() {
 }
 
 #[test]
-fn unapproved_local_request_forces_oz_harness() {
+fn unapproved_local_request_forces_cognix_harness() {
     let state = TuiOrchestrationBlock::config_state_from_request(
         &request("claude", RunAgentsExecutionMode::Local),
         None,
@@ -328,7 +328,7 @@ fn unapproved_local_request_forces_oz_harness() {
     assert_eq!(state.model_id, "");
 }
 #[test]
-fn local_request_with_implicit_oz_harness_preserves_explicit_model() {
+fn local_request_with_implicit_cognix_harness_preserves_explicit_model() {
     let mut incoming = request("", RunAgentsExecutionMode::Local);
     incoming.model_id = "claude-3-5-haiku".to_string();
 

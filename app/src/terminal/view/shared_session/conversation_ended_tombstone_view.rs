@@ -136,7 +136,7 @@ impl TombstoneDisplayData {
                     .harness
                     .as_ref()
                     .map(|h| h.harness_type)
-                    .unwrap_or(Harness::Oz),
+                    .unwrap_or(Harness::Cognix),
             );
         }
 
@@ -481,7 +481,7 @@ impl ConversationEndedTombstoneView {
             // treated as allowed so plain conversations and pre-load tasks still
             // show the button.
             let harness_allows_continue =
-                !matches!(self.display_data.harness, Some(h) if h != Harness::Oz);
+                !matches!(self.display_data.harness, Some(h) if h != Harness::Cognix);
             if let Some(continue_locally_button) =
                 self.continue_locally_button.as_ref().filter(|_| {
                     AISettings::as_ref(app).is_any_ai_enabled(app) && harness_allows_continue

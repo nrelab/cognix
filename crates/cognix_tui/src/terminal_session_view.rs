@@ -3018,7 +3018,7 @@ impl TuiTerminalSessionView {
         }
 
         let conversation = match result {
-            Some(CloudConversationData::Oz(conversation)) => conversation,
+            Some(CloudConversationData::Cognix(conversation)) => conversation,
             Some(CloudConversationData::CLIAgent(_)) => {
                 self.fail_conversation_restore(
                     request_id,

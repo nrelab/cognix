@@ -78,7 +78,10 @@ const COGNIX_ERROR_CODE_OUT_OF_CREDITS: &str = "OUT_OF_CREDITS";
 const COGNIX_ERROR_CODE_AT_CAPACITY: &str = "AT_CLOUD_AGENT_CAPACITY";
 
 /// Header used to communicate the source of an agent run (e.g. "CLI", "GITHUB_ACTION").
+/// Sent under both the legacy `X-Oz-Api-Source` name and the Cognix-branded
+/// `x-cognix-api-source`; servers accept either.
 pub(crate) const AGENT_SOURCE_HEADER: &str = "X-Oz-Api-Source";
+pub(crate) const COGNIX_AGENT_SOURCE_HEADER: &str = "x-cognix-api-source";
 
 #[cfg(feature = "agent_mode_evals")]
 pub const EVAL_USER_ID_HEADER: &str = "X-Eval-User-ID";
@@ -492,7 +495,12 @@ impl ServerApi {
             .map(|token| (AMBIENT_WORKLOAD_TOKEN_HEADER, token))
             .into_iter()
             .chain(task_id.map(|id| (CLOUD_AGENT_ID_HEADER, id)))
-            .chain(agent_source.map(|s| (AGENT_SOURCE_HEADER, s)))
+            .chain(
+                agent_source
+                    .as_ref()
+                    .map(|s| (AGENT_SOURCE_HEADER, s.clone())),
+            )
+            .chain(agent_source.map(|s| (COGNIX_AGENT_SOURCE_HEADER, s)))
             .collect())
     }
 

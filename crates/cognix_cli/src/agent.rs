@@ -128,7 +128,7 @@ pub enum Harness {
     /// Use Cognix's built-in MAA infrastructure (default).
     #[default]
     #[value(name = "oz")]
-    Oz,
+    Cognix,
     /// Delegate to the `claude` CLI.
     #[value(name = "claude", alias = "claude-code")]
     Claude,
@@ -155,13 +155,13 @@ impl Harness {
     pub fn parse_local_child_harness(value: &str) -> Option<Self> {
         match Self::parse_orchestration_harness(value) {
             Some(harness @ (Self::Claude | Self::OpenCode)) => Some(harness),
-            Some(Self::Oz) | Some(Self::Gemini) | Some(Self::Unknown) | None => None,
+            Some(Self::Cognix) | Some(Self::Gemini) | Some(Self::Unknown) | None => None,
         }
     }
 
     pub fn display_name(self) -> &'static str {
         match self {
-            Self::Oz => "Oz",
+            Self::Cognix => "Oz",
             Self::Claude => "Claude Code",
             Self::OpenCode => "OpenCode",
             Self::Gemini => "Gemini CLI",
@@ -173,7 +173,7 @@ impl Harness {
 impl fmt::Display for Harness {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = match self {
-            Harness::Oz => "oz",
+            Harness::Cognix => "oz",
             Harness::Claude => "claude",
             Harness::OpenCode => "opencode",
             Harness::Gemini => "gemini",
@@ -307,7 +307,7 @@ pub struct RunAgentArgs {
     ///
     /// "oz" (default) uses Cognix's built-in agent infrastructure.
     /// "claude" delegates to the `claude` CLI.
-    #[arg(long = "harness", value_name = "HARNESS", default_value_t = Harness::Oz, hide = true)]
+    #[arg(long = "harness", value_name = "HARNESS", default_value_t = Harness::Cognix, hide = true)]
     pub harness: Harness,
 }
 
@@ -428,7 +428,7 @@ pub struct RunCloudArgs {
     ///
     /// "oz" (default) uses Cognix's built-in agent infrastructure.
     /// "claude" delegates to the `claude` CLI.
-    #[arg(long = "harness", value_name = "HARNESS", default_value_t = Harness::Oz, hide = true)]
+    #[arg(long = "harness", value_name = "HARNESS", default_value_t = Harness::Cognix, hide = true)]
     pub harness: Harness,
 
     /// Name of a managed secret for Claude Code harness authentication.

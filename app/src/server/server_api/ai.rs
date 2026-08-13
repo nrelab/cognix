@@ -2239,7 +2239,7 @@ impl From<cognix_graphql::workspace::DisableReason> for DisableReason {
 
 fn convert_harness(harness: cognix_graphql::ai::AgentHarness) -> AIAgentHarness {
     match harness {
-        cognix_graphql::ai::AgentHarness::Oz => AIAgentHarness::Oz,
+        cognix_graphql::ai::AgentHarness::Oz => AIAgentHarness::Cognix,
         cognix_graphql::ai::AgentHarness::ClaudeCode => AIAgentHarness::ClaudeCode,
         cognix_graphql::ai::AgentHarness::Gemini => AIAgentHarness::Gemini,
         cognix_graphql::ai::AgentHarness::Other(value) => {

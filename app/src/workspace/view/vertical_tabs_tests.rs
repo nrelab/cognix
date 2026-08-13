@@ -93,7 +93,7 @@ fn summary_pane_kind_icons_distinguish_agent_terminals_from_plain_terminals() {
             ),
             (
                 EntityId::from_usize(30),
-                SummaryPaneKind::OzAgent { is_ambient: false },
+                SummaryPaneKind::CognixAgent { is_ambient: false },
             ),
         ]),
         Some(SummaryPaneKindIcons::Pair {

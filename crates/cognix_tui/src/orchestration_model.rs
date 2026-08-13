@@ -27,8 +27,8 @@ use cognix::tui_export::{
     aggregated_orchestrator_status, apply_child_agent_model_override,
     child_conversations_in_pill_order, classify_cloud_agent_startup_error,
     descendant_conversation_ids_in_spawn_order, descendant_conversations_in_pill_order,
-    finish_local_oz_child_conversation, inherit_child_agent_settings, loaded_subtree_rollup,
-    orchestration_root_conversation_id, oz_run_url, prepare_local_oz_child_launch,
+    finish_local_cognix_child_conversation, inherit_child_agent_settings, loaded_subtree_rollup,
+    orchestration_root_conversation_id, web_run_url, prepare_local_cognix_child_launch,
     prepare_remote_child_launch, register_agent_event_consumer, unregister_agent_event_consumer,
 };
 use cognix_features::FeatureFlag;
@@ -151,7 +151,7 @@ pub(crate) enum TuiOrchestrationEvent {
     },
 }
 
-pub(crate) struct MaterializedLocalOzChildSession {
+pub(crate) struct MaterializedLocalCognixChildSession {
     pub(crate) parent_session_id: TuiSessionId,
     pub(crate) session_id: TuiSessionId,
     pub(crate) session_view: ViewHandle<TuiTerminalSessionView>,
@@ -511,7 +511,7 @@ impl TuiOrchestrationModel {
             StartAgentExecutionMode::Local {
                 harness_type: None,
                 model_id,
-            } => self.begin_local_oz_child_launch(
+            } => self.begin_local_cognix_child_launch(
                 parent_session_id,
                 request,
                 model_id,
@@ -681,7 +681,7 @@ impl TuiOrchestrationModel {
     ) {
         match result {
             Ok(response) => {
-                let run_url = oz_run_url(&response.run_id);
+                let run_url = web_run_url(&response.run_id);
                 cloud_run_state.update(ctx, |state, ctx| {
                     state.set_spawned(response.task_id, response.run_id.clone(), run_url, ctx);
                 });
@@ -775,7 +775,7 @@ impl TuiOrchestrationModel {
 
     /// Starts server-side task creation. The completion callback creates the
     /// TUI session only after the task has a stable run id.
-    fn begin_local_oz_child_launch(
+    fn begin_local_cognix_child_launch(
         &mut self,
         parent_session_id: TuiSessionId,
         request: StartAgentRequest,
@@ -784,7 +784,7 @@ impl TuiOrchestrationModel {
         ctx: &mut ModelContext<Self>,
     ) {
         let request_team_scope = request.request_team_scope;
-        let launch = prepare_local_oz_child_launch(
+        let launch = prepare_local_cognix_child_launch(
             &request.name,
             &request.prompt,
             request.parent_run_id.as_deref(),
@@ -811,13 +811,13 @@ impl TuiOrchestrationModel {
 
     /// Registers a materialized background session and child conversation for
     /// a prepared task, then sends the child's first prompt.
-    pub(crate) fn register_local_oz_child_session(
+    pub(crate) fn register_local_cognix_child_session(
         &mut self,
-        child: MaterializedLocalOzChildSession,
+        child: MaterializedLocalCognixChildSession,
         team_scope: &TeamContextForOperation,
         ctx: &mut ModelContext<Self>,
     ) {
-        let MaterializedLocalOzChildSession {
+        let MaterializedLocalCognixChildSession {
             parent_session_id,
             session_id,
             session_view,
@@ -836,14 +836,14 @@ impl TuiOrchestrationModel {
                 child_surface_id,
                 conversation_name,
                 request.parent_conversation_id,
-                Some(Harness::Oz),
+                Some(Harness::Cognix),
                 false,
                 ctx,
             );
             history.set_active_conversation_id(conversation_id, child_surface_id, ctx);
             conversation_id
         });
-        finish_local_oz_child_conversation(
+        finish_local_cognix_child_conversation(
             conversation_id,
             child_surface_id,
             task_id,
@@ -1014,7 +1014,7 @@ impl TuiOrchestrationModel {
                 return;
             }
             match result {
-                Some(CloudConversationData::Oz(conversation)) => {
+                Some(CloudConversationData::Cognix(conversation)) => {
                     me.emit_restore_child_session(*conversation, root_session_id, ctx);
                 }
                 Some(CloudConversationData::CLIAgent(_)) | None => {
@@ -1066,7 +1066,7 @@ impl TuiOrchestrationModel {
         // A local child with no explicit harness predates orchestration-harness
         // stamping and is treated as legacy built-in.
         match conversation.orchestration_harness() {
-            None | Some(Harness::Oz) => {
+            None | Some(Harness::Cognix) => {
                 ctx.emit(TuiOrchestrationEvent::RestoreLocalChildSession {
                     root_session_id,
                     conversation: Box::new(conversation),
@@ -1090,7 +1090,7 @@ impl TuiOrchestrationModel {
 
     /// Registers a restored local built-in child after its session was materialized
     /// and its transcript restored by the session registry.
-    pub(crate) fn register_restored_local_oz_child_session(
+    pub(crate) fn register_restored_local_cognix_child_session(
         &mut self,
         session_id: TuiSessionId,
         conversation_id: AIConversationId,

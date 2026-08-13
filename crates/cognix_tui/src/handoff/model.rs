@@ -21,7 +21,7 @@ use cognix::tui_export::{
     HandoffPrepareInput, HandoffRestoration, HandoffSurface, LLMId, LLMPreferences,
     LLMPreferencesEvent, OptionRow, OptionSnapshot, OptionSourceStatus, PendingCloudLaunch,
     PendingHandoff, ServerApiProvider, SnapshotUploadTarget, TerminalModel, UserWorkspaces,
-    UserWorkspacesEvent, execute_handoff, handoff_dispatch_error, oz_model_snapshot,
+    UserWorkspacesEvent, execute_handoff, handoff_dispatch_error, cognix_model_snapshot,
     prepare_handoff, suggest_handoff_environment,
 };
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _};
@@ -461,7 +461,7 @@ impl TuiHandoffModel {
             .expect("editable handoff has pending state")
             .presentation_snapshot()
             .model_id;
-        oz_model_snapshot(&selected_model_id, false, ctx)
+        cognix_model_snapshot(&selected_model_id, false, ctx)
     }
 
     pub(crate) fn environment_label(&self, ctx: &AppContext) -> String {
@@ -493,7 +493,7 @@ impl TuiHandoffModel {
             .map(|row| row.label.clone())
             .unwrap_or_else(|| presentation.model_id.clone());
         if !LLMPreferences::as_ref(ctx)
-            .is_cloud_runnable_oz_model_id(&LLMId::from(presentation.model_id.as_str()))
+            .is_cloud_runnable_cognix_model_id(&LLMId::from(presentation.model_id.as_str()))
         {
             format!("{label} (incompatible)")
         } else {

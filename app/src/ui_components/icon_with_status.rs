@@ -36,7 +36,7 @@ pub(crate) enum IconWithStatusVariant {
     /// A pre-built icon element on an overlay background.
     NeutralElement { icon_element: Box<dyn Element> },
     /// A Cognix agent icon on the theme background.
-    OzAgent {
+    CognixAgent {
         status: Option<ConversationStatus>,
         is_ambient: bool,
     },
@@ -83,7 +83,7 @@ pub(crate) fn render_icon_with_status(
                 )))
                 .finish()
         }
-        IconWithStatusVariant::OzAgent { status, is_ambient } => {
+        IconWithStatusVariant::CognixAgent { status, is_ambient } => {
             let icon = if is_ambient {
                 CognixIcon::OzCloud
             } else {

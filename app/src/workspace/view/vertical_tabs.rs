@@ -260,7 +260,7 @@ fn render_pane_icon_with_status(
     theme: &CognixTheme,
 ) -> Box<dyn Element> {
     let sizing = match &variant {
-        IconWithStatusVariant::OzAgent { .. } => &VERTICAL_TABS_AGENT_SIZING,
+        IconWithStatusVariant::CognixAgent { .. } => &VERTICAL_TABS_AGENT_SIZING,
         IconWithStatusVariant::CLIAgent { status, .. } if status.is_some() => {
             &VERTICAL_TABS_AGENT_SIZING
         }
@@ -745,7 +745,7 @@ enum VerticalTabsResolvedMode {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum SummaryPaneKind {
     Terminal,
-    OzAgent { is_ambient: bool },
+    CognixAgent { is_ambient: bool },
     CLIAgent { agent: CLIAgent },
     Code { title: String },
     CodeDiff,
@@ -2269,7 +2269,7 @@ fn resolve_icon_with_status_variant(
                     status: None,
                 }
             } else if is_cognix_agent {
-                IconWithStatusVariant::OzAgent {
+                IconWithStatusVariant::CognixAgent {
                     status: terminal_view.selected_conversation_status_for_display(app),
                     is_ambient,
                 }
@@ -2484,7 +2484,7 @@ impl TypedPane<'_> {
                     .is_some()
                     || is_ambient
                 {
-                    SummaryPaneKind::OzAgent { is_ambient }
+                    SummaryPaneKind::CognixAgent { is_ambient }
                 } else {
                     SummaryPaneKind::Terminal
                 }
@@ -3628,7 +3628,7 @@ fn render_summary_pane_kind_icon_circle(
 ) -> Box<dyn Element> {
     let theme = appearance.theme();
     let (icon_element, background): (Box<dyn Element>, ElementFill) = match kind {
-        SummaryPaneKind::OzAgent { is_ambient } => {
+        SummaryPaneKind::CognixAgent { is_ambient } => {
             let icon = if is_ambient {
                 CognixIcon::OzCloud
             } else {
@@ -3716,7 +3716,7 @@ fn summary_pane_kind_icon(
 
     match kind {
         SummaryPaneKind::Terminal => (CognixIcon::Terminal, main_text),
-        SummaryPaneKind::OzAgent { is_ambient } => (
+        SummaryPaneKind::CognixAgent { is_ambient } => (
             if is_ambient {
                 CognixIcon::OzCloud
             } else {

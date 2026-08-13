@@ -484,7 +484,7 @@ impl TerminalView {
             return false;
         };
         match self.ambient_agent_view_model.as_ref(ctx).selected_harness() {
-            Harness::Oz => false,
+            Harness::Cognix => false,
             Harness::Claude => matches!(cli_agent, CLIAgent::Claude),
             Harness::OpenCode => matches!(cli_agent, CLIAgent::OpenCode),
             Harness::Gemini => matches!(cli_agent, CLIAgent::Gemini),

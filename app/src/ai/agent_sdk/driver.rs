@@ -283,7 +283,7 @@ pub(super) fn watchdog_timeout_for_call(call: &UnresolvedWaitForEventsCall) -> D
 /// any new prompt as a follow-up; third-party harnesses round-trip a harness-specific payload
 /// (see [`ResumePayload`]) instead.
 pub enum ResumeOptions {
-    Oz(Box<ConversationRestorationInNewPaneType>),
+    Cognix(Box<ConversationRestorationInNewPaneType>),
     ThirdParty(Box<ResumePayload>),
 }
 
@@ -563,7 +563,7 @@ impl AgentDriver {
         // the driver consumes: terminal-driven Oz transcript restoration vs. third-party
         // harness payload rehydration.
         let (conversation_restoration, resume_payload) = match resume {
-            Some(ResumeOptions::Oz(restoration)) => (Some(*restoration), None),
+            Some(ResumeOptions::Cognix(restoration)) => (Some(*restoration), None),
             Some(ResumeOptions::ThirdParty(payload)) => (None, Some(*payload)),
             None => (None, None),
         };
@@ -1287,7 +1287,7 @@ impl AgentDriver {
         Self::setup_cloud_providers(&foreground).await?;
 
         // For the Oz harness only: set up MCP servers, model overrides, and profile information.
-        if matches!(task.harness, HarnessKind::Oz) {
+        if matches!(task.harness, HarnessKind::Cognix) {
             // Resolve MCP specs into existing server UUIDs and ephemeral installations.
             let mcp_specs = task.mcp_specs.clone();
             let (existing_uuids, ephemeral_installations) = foreground
@@ -1355,7 +1355,7 @@ impl AgentDriver {
             // File-based MCP discovery is Oz-only.
             // TODO(REMOTE-1345): handle MCP setup for third-party harnesses.
             let file_based_discovery_rx = match &task.harness {
-                HarnessKind::Oz => {
+                HarnessKind::Cognix => {
                     let github_repos = environment_github_repos.clone();
                     Some(
                         foreground
@@ -1428,7 +1428,7 @@ impl AgentDriver {
 
             // Skill loading is Oz-only; third-party harnesses have their own skill systems.
             match &task.harness {
-                HarnessKind::Oz => {
+                HarnessKind::Cognix => {
                     // Load skills from environment repos synchronously so the initial
                     // message includes them. File trees are ready after prepare_environment.
                     let github_repos = environment_github_repos.clone();
@@ -1464,7 +1464,7 @@ impl AgentDriver {
 
         // Run the harness with a prompt
         match task.harness {
-            HarnessKind::Oz => {
+            HarnessKind::Cognix => {
                 let conversation_status = foreground
                     .spawn(move |me, ctx| me.execute_run(task.prompt, ctx))
                     .await?

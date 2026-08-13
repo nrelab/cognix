@@ -55,7 +55,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/secrets"),
         ),
         CloudModeTip::new(
-            "View all your agent runs and their status in the Oz web app.",
+            "View all your agent runs and their status in the Cognix web app.",
             Some("https://oz.cognix.khulnasoft.com"),
         ),
         CloudModeTip::new(
@@ -139,7 +139,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/platform"),
         ),
         CloudModeTip::new(
-            "View your teammates' agent runs in the Oz web app for shared visibility.",
+            "View your teammates' agent runs in the Cognix web app for shared visibility.",
             Some("https://oz.cognix.khulnasoft.com"),
         ),
         CloudModeTip::new(

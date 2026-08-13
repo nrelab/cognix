@@ -285,7 +285,7 @@ impl ConversationDetailsData {
         let harness = conversation
             .server_metadata()
             .map(|m| Harness::from(m.harness))
-            .or(Some(Harness::Oz));
+            .or(Some(Harness::Cognix));
 
         ConversationDetailsData {
             mode: PanelMode::Conversation {
@@ -345,7 +345,7 @@ impl ConversationDetailsData {
                 .harness
                 .as_ref()
                 .map(|h| h.harness_type)
-                .or(Some(Harness::Oz))
+                .or(Some(Harness::Cognix))
         });
 
         ConversationDetailsData {
@@ -488,8 +488,8 @@ pub struct ConversationDetailsPanel {
     show_open_button: bool,
     #[cfg(not(target_family = "wasm"))]
     continue_locally_button: ViewHandle<ActionButton>,
-    /// Text button "View in Oz" shown next to "Continue locally".
-    open_in_oz_button: ViewHandle<ActionButton>,
+    /// Text button "View in Cognix" shown next to "Continue locally".
+    open_in_cognix_button: ViewHandle<ActionButton>,
     /// Tracks when each copy button was last clicked (for checkmark feedback).
     copy_feedback_times: HashMap<CopyButtonKind, Instant>,
     /// Selection state for cmd+C copy.
@@ -520,9 +520,9 @@ impl ConversationDetailsPanel {
                     ctx.dispatch_typed_action(ConversationDetailsPanelAction::ContinueLocally);
                 })
         });
-        let open_in_oz_button = ctx.add_typed_action_view(|_| {
-            ActionButton::new("View in Oz", SecondaryTheme)
-                .with_tooltip("View this run in the Oz web app")
+        let open_in_cognix_button = ctx.add_typed_action_view(|_| {
+            ActionButton::new("View in Cognix", SecondaryTheme)
+                .with_tooltip("View this run in the Cognix web app")
                 .with_size(ButtonSize::Small)
                 .on_click(|ctx| {
                     ctx.dispatch_typed_action(ConversationDetailsPanelAction::OpenInOz);
@@ -543,7 +543,7 @@ impl ConversationDetailsPanel {
             show_open_button,
             #[cfg(not(target_family = "wasm"))]
             continue_locally_button,
-            open_in_oz_button,
+            open_in_cognix_button,
             resizable_state_handle: resizable_state_handle(initial_width),
             scroll_state: ClippedScrollStateHandle::default(),
             copy_feedback_times: HashMap::new(),
@@ -592,7 +592,7 @@ impl ConversationDetailsPanel {
                 }
                 // Hide for non-built-in harnesses (e.g. Claude, Gemini): they can't be
                 // forked into a local Cognix conversation.
-                if matches!(self.data.harness, Some(h) if h != Harness::Oz) {
+                if matches!(self.data.harness, Some(h) if h != Harness::Cognix) {
                     return None;
                 }
 
@@ -643,7 +643,7 @@ impl ConversationDetailsPanel {
     }
 
     /// Builds the web app UI URL for a task, if a task_id is available.
-    fn oz_run_url(data: &ConversationDetailsData) -> Option<String> {
+    fn web_run_url(data: &ConversationDetailsData) -> Option<String> {
         if let PanelMode::Task {
             task_id: Some(task_id),
             ..
@@ -1543,17 +1543,17 @@ impl View for ConversationDetailsPanel {
         let has_continue_locally = self.continue_locally_conversation_id(app).is_some();
         #[cfg(target_family = "wasm")]
         let has_continue_locally = false;
-        let has_oz_url = Self::oz_run_url(&self.data).is_some();
+        let has_run_url = Self::web_run_url(&self.data).is_some();
 
-        if has_continue_locally || has_oz_url {
+        if has_continue_locally || has_run_url {
             let mut buttons_wrap = Wrap::row().with_spacing(8.).with_run_spacing(8.);
 
             #[cfg(not(target_family = "wasm"))]
             if has_continue_locally {
                 buttons_wrap.add_child(ChildView::new(&self.continue_locally_button).finish());
             }
-            if has_oz_url {
-                buttons_wrap.add_child(ChildView::new(&self.open_in_oz_button).finish());
+            if has_run_url {
+                buttons_wrap.add_child(ChildView::new(&self.open_in_cognix_button).finish());
             }
 
             header_row.add_child(
@@ -1993,7 +1993,7 @@ impl TypedActionView for ConversationDetailsPanel {
                 }
             }
             ConversationDetailsPanelAction::OpenInOz => {
-                if let Some(url) = Self::oz_run_url(&self.data) {
+                if let Some(url) = Self::web_run_url(&self.data) {
                     ctx.open_url(&url);
                 }
             }

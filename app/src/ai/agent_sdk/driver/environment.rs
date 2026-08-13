@@ -68,7 +68,7 @@ pub fn prepare_environment(
 
         // Only index the codebase for the Oz harness; third-party harnesses (e.g. Claude)
         // have their own methods for navigating a codebase.
-        let should_index_codebase = harness == Harness::Oz;
+        let should_index_codebase = harness == Harness::Cognix;
         let should_subscribe_to_index_updates = should_index_codebase && !github_repos.is_empty();
         let repo_channels = Arc::new(Mutex::new(HashMap::<PathBuf, oneshot::Sender<()>>::new()));
 

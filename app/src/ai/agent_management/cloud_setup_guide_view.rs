@@ -56,7 +56,7 @@ pub struct CloudSetupGuideView {
     docs_link_mouse_state: MouseStateHandle,
     env_docs_link_mouse_state: MouseStateHandle,
     integration_docs_link_mouse_state: MouseStateHandle,
-    visit_oz_button: ViewHandle<ActionButton>,
+    visit_cognix_button: ViewHandle<ActionButton>,
     parsed_tokens: HashMap<&'static str, ParsedTokensSnapshot>,
     vertical_scroll_state: ClippedScrollStateHandle,
     horizontal_scroll_state: ClippedScrollStateHandle,
@@ -119,8 +119,8 @@ impl CloudSetupGuideView {
             },
         );
 
-        let visit_oz_button = ctx.add_typed_action_view(|_| {
-            ActionButton::new("Visit Oz web app", SecondaryTheme)
+        let visit_cognix_button = ctx.add_typed_action_view(|_| {
+            ActionButton::new("Visit Cognix web app", SecondaryTheme)
                 .on_click(|ctx| ctx.dispatch_typed_action(CloudSetupGuideAction::VisitOz))
         });
 
@@ -132,7 +132,7 @@ impl CloudSetupGuideView {
             docs_link_mouse_state: MouseStateHandle::default(),
             env_docs_link_mouse_state: MouseStateHandle::default(),
             integration_docs_link_mouse_state: MouseStateHandle::default(),
-            visit_oz_button,
+            visit_cognix_button,
             parsed_tokens: HashMap::new(),
             vertical_scroll_state: ClippedScrollStateHandle::default(),
             horizontal_scroll_state: ClippedScrollStateHandle::default(),
@@ -234,7 +234,7 @@ impl CloudSetupGuideView {
                 .with_main_axis_alignment(MainAxisAlignment::SpaceBetween)
                 .with_cross_axis_alignment(CrossAxisAlignment::Center)
                 .with_child(text)
-                .with_child(ChildView::new(&self.visit_oz_button).finish())
+                .with_child(ChildView::new(&self.visit_cognix_button).finish())
                 .finish(),
         )
         .with_background(theme.surface_overlay_1())

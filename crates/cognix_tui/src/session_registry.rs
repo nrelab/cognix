@@ -13,7 +13,7 @@ use cognix::tui_export::{
     AIConversation, AIConversationAutoexecuteMode, BannerState, BlocklistAIHistoryModel,
     GlobalResourceHandlesProvider, IsSharedSessionCreator, LocalTtyTerminalManager,
     PersistenceWriter, ServerConversationToken, TEAM_CHANGED_DURING_CHILD_LAUNCH_ERROR,
-    TerminalManagerTrait, TerminalSurfaceResult, UserWorkspaces, oz_run_url,
+    TerminalManagerTrait, TerminalSurfaceResult, UserWorkspaces, web_run_url,
 };
 use cognixui::SingletonEntity;
 use cognixui_core::runtime::TuiDriverHandle;
@@ -22,7 +22,7 @@ use cognixui_core::{AppContext, Entity, EntityId, ModelContext, ModelHandle, Vie
 use crate::cloud_run::TuiCloudRunState;
 use crate::cloud_run_view::TuiCloudRunView;
 use crate::orchestration_model::{
-    MaterializedLocalOzChildSession, TuiOrchestrationEvent, TuiOrchestrationModel,
+    MaterializedLocalCognixChildSession, TuiOrchestrationEvent, TuiOrchestrationModel,
 };
 use crate::resume::TuiExitSummaryHandle;
 use crate::terminal_session_view::{TuiTerminalSessionEvent, TuiTerminalSessionView};
@@ -299,7 +299,7 @@ impl TuiSessions {
         ctx: &mut AppContext,
     ) -> TuiSessionId {
         let conversation_id = conversation.id();
-        let run_url = oz_run_url(&run_id);
+        let run_url = web_run_url(&run_id);
         let cloud_run_state = ctx.add_model(|_| {
             TuiCloudRunState::new_restored(conversation_id, task_id, run_id, run_url)
         });
@@ -460,8 +460,8 @@ impl TuiSessions {
                     ctx,
                 );
                 orchestration_for_events.update(ctx, |orchestration, ctx| {
-                    orchestration.register_local_oz_child_session(
-                        MaterializedLocalOzChildSession {
+                    orchestration.register_local_cognix_child_session(
+                        MaterializedLocalCognixChildSession {
                             parent_session_id: *parent_session_id,
                             session_id,
                             session_view,
@@ -556,7 +556,7 @@ impl TuiSessions {
                     ctx,
                 );
                 orchestration_for_events.update(ctx, |orchestration, ctx| {
-                    orchestration.register_restored_local_oz_child_session(
+                    orchestration.register_restored_local_cognix_child_session(
                         session_id,
                         conversation_id,
                         ctx,

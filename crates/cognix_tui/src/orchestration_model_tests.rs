@@ -14,7 +14,7 @@ use cognixui_core::elements::tui::{TuiBufferExt, TuiRect, text_width};
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{App, TuiView as _, TypedActionView as _, WindowId};
 
-use super::{MaterializedLocalOzChildSession, ORCHESTRATOR_TAB_LABEL, TuiOrchestrationModel};
+use super::{MaterializedLocalCognixChildSession, ORCHESTRATOR_TAB_LABEL, TuiOrchestrationModel};
 use crate::cloud_run::TuiCloudRunStartup;
 use crate::cloud_run_view::{TuiCloudRunAction, TuiCloudRunView};
 use crate::root_view::RootTuiView;
@@ -195,7 +195,7 @@ fn add_child_session(
                 session_id.surface_id(),
                 name.to_owned(),
                 parent_conversation_id,
-                Some(Harness::Oz),
+                Some(Harness::Cognix),
                 false,
                 ctx,
             );
@@ -442,14 +442,14 @@ fn remote_dispatch_uses_captured_scope_and_auth_secret() {
 }
 
 /// Regression for QUALITY-1902 (the TUI counterpart of QUALITY-1897):
-/// `register_local_oz_child_session` must index the run id through
+/// `register_local_cognix_child_session` must index the run id through
 /// `assign_run_id_for_conversation`, not a bare `set_task_id`, so the SSE
 /// remote-child placeholder path's idempotency check
 /// (`conversation_id_for_agent_id`) can see it immediately. Drives
-/// `register_local_oz_child_session` itself (not just the shared helper it
+/// `register_local_cognix_child_session` itself (not just the shared helper it
 /// calls), so a regression at that call site fails this test.
 #[test]
-fn local_oz_child_session_indexes_run_id_immediately() {
+fn local_cognix_child_session_indexes_run_id_immediately() {
     App::test((), |mut app| async move {
         let fixture = orchestration_fixture(&mut app);
         let parent_session_id = add_dispatching_session(&mut app, &fixture, true);
@@ -487,8 +487,8 @@ fn local_oz_child_session_indexes_run_id_immediately() {
         app.update(|ctx| {
             let team_scope = UserWorkspaces::teamless_context_for_operation_for_test();
             TuiOrchestrationModel::handle(ctx).update(ctx, |orchestration, ctx| {
-                orchestration.register_local_oz_child_session(
-                    MaterializedLocalOzChildSession {
+                orchestration.register_local_cognix_child_session(
+                    MaterializedLocalCognixChildSession {
                         parent_session_id,
                         session_id: child_session_id,
                         session_view: child_view,
@@ -514,7 +514,7 @@ fn local_oz_child_session_indexes_run_id_immediately() {
             assert_eq!(
                 history.conversation_id_for_agent_id(&task_id.to_string()),
                 Some(child_ids[0]),
-                "run id must resolve immediately after register_local_oz_child_session"
+                "run id must resolve immediately after register_local_cognix_child_session"
             );
         });
     });
@@ -559,7 +559,7 @@ fn github_auth_blocker_keeps_the_remote_session_and_actionable_url() {
             parent_session_id,
             &request,
             "cloud-researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
         app.update(|ctx| {
             TuiOrchestrationModel::handle(ctx).update(ctx, |model, ctx| {
@@ -618,7 +618,7 @@ fn failed_remote_launch_records_cloud_startup_error_for_tui_rendering() {
             parent_session_id,
             &request,
             "cloud-researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
         app.update(|ctx| {
             TuiOrchestrationModel::handle(ctx).update(ctx, |model, ctx| {
@@ -670,7 +670,7 @@ fn snapshot_is_shared_across_tree_and_filters_conversations_without_sessions() {
                     cognixui::EntityId::new(),
                     "missing-session".to_owned(),
                     parent_conversation_id,
-                    Some(Harness::Oz),
+                    Some(Harness::Cognix),
                     false,
                     ctx,
                 );
@@ -768,7 +768,7 @@ fn remote_child_session_is_navigable_and_projects_lifecycle() {
             parent_session_id,
             &request,
             "cloud-researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
         app.read(|ctx| {
             let history = BlocklistAIHistoryModel::as_ref(ctx);
@@ -914,7 +914,7 @@ fn kill_child_agent_removes_session_and_conversation_from_map() {
             parent_session_id,
             &request,
             "researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
 
         // Confirm the child is registered before the kill.
@@ -992,7 +992,7 @@ fn kill_descendant_agents_removes_nested_sessions_and_conversations() {
             parent_session_id,
             &child_request,
             "researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
         let child_session_id = app.read(|ctx| {
             TuiSessions::as_ref(ctx)
@@ -1006,7 +1006,7 @@ fn kill_descendant_agents_removes_nested_sessions_and_conversations() {
             child_session_id,
             &grandchild_request,
             "nested-researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
 
         app.update(|ctx| {
@@ -1082,7 +1082,7 @@ fn seed_remote_child(
                 cognixui::EntityId::new(),
                 name.to_owned(),
                 parent_conversation_id,
-                Some(Harness::Oz),
+                Some(Harness::Cognix),
                 true,
                 ctx,
             );
@@ -1544,7 +1544,7 @@ fn kill_child_agent_subtree_removes_nested_descendants_with_the_child() {
             parent_session_id,
             &child_request,
             "researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
         let child_session_id = app.read(|ctx| {
             TuiSessions::as_ref(ctx)
@@ -1558,7 +1558,7 @@ fn kill_child_agent_subtree_removes_nested_descendants_with_the_child() {
             child_session_id,
             &grandchild_request,
             "nested-researcher".to_string(),
-            Harness::Oz,
+            Harness::Cognix,
         );
 
         // Killing the group child tears down the whole subtree deepest-first:
@@ -1735,7 +1735,7 @@ fn restore_skips_unsupported_or_malformed_children() {
                     cognixui::EntityId::new(),
                     "no-identity".to_owned(),
                     parent_conversation_id,
-                    Some(Harness::Oz),
+                    Some(Harness::Cognix),
                     true,
                     ctx,
                 );
@@ -1747,7 +1747,7 @@ fn restore_skips_unsupported_or_malformed_children() {
             })
         });
         // An explicit local non-built-in harness child the TUI cannot display.
-        let non_oz_id = app.update(|ctx| {
+        let non_cognix_id = app.update(|ctx| {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
                 history.start_new_child_conversation(
                     cognixui::EntityId::new(),
@@ -1766,7 +1766,7 @@ fn restore_skips_unsupported_or_malformed_children() {
                     cognixui::EntityId::new(),
                     "shared-viewer".to_owned(),
                     parent_conversation_id,
-                    Some(Harness::Oz),
+                    Some(Harness::Cognix),
                     false,
                     ctx,
                 );
@@ -1795,7 +1795,7 @@ fn restore_skips_unsupported_or_malformed_children() {
         app.read(|ctx| {
             let history = BlocklistAIHistoryModel::as_ref(ctx);
             assert!(history.conversation(&no_identity_id).is_some());
-            assert!(history.conversation(&non_oz_id).is_some());
+            assert!(history.conversation(&non_cognix_id).is_some());
             assert!(history.conversation(&shared_viewer_id).is_some());
         });
     });
@@ -1849,7 +1849,7 @@ fn discard_restored_descendant_sessions_removes_projections_without_deleting_rec
 }
 
 #[test]
-fn restored_local_oz_child_materializes_terminal_session_without_relaunch() {
+fn restored_local_cognix_child_materializes_terminal_session_without_relaunch() {
     App::test((), |mut app| async move {
         let fixture = orchestration_fixture(&mut app);
         let parent_session_id = add_dispatching_session(&mut app, &fixture, true);
@@ -1862,7 +1862,7 @@ fn restored_local_oz_child_materializes_terminal_session_without_relaunch() {
                     cognixui::EntityId::new(),
                     "local-child".to_owned(),
                     parent_conversation_id,
-                    Some(Harness::Oz),
+                    Some(Harness::Cognix),
                     false,
                     ctx,
                 )
@@ -1896,7 +1896,7 @@ fn restored_local_oz_child_materializes_terminal_session_without_relaunch() {
         });
         app.update(|ctx| {
             TuiOrchestrationModel::handle(ctx).update(ctx, |model, ctx| {
-                model.register_restored_local_oz_child_session(child_session_id, child_id, ctx);
+                model.register_restored_local_cognix_child_session(child_session_id, child_id, ctx);
             });
         });
 

@@ -1005,7 +1005,7 @@ fn test_harness_filter_matches_only_selected_harness() {
             // Cognix Agent / Oz → default-snapshot task and local conversation.
             // The stub task with no snapshot resolves to `harness() == None` and
             // is deliberately excluded from any specific-harness filter.
-            let oz_items = items_for(HarnessFilter::Specific(Harness::Oz));
+            let oz_items = items_for(HarnessFilter::Specific(Harness::Cognix));
             assert_eq!(
                 oz_items.len(),
                 2,

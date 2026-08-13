@@ -42,7 +42,7 @@ pub struct CLIAgentConversation {
 pub enum CloudConversationData {
     /// A conversation produced by the built-in harness, which we can materialize into the
     /// [`AIConversation`] data model.
-    Oz(Box<AIConversation>),
+    Cognix(Box<AIConversation>),
     /// A conversation produced by an external CLI agent harness.
     CLIAgent(Box<CLIAgentConversation>),
 }
@@ -113,7 +113,7 @@ pub async fn load_conversation_from_server(
     {
         Ok((conversation_data, server_metadata)) => {
             match server_metadata.harness {
-                AIAgentHarness::Oz => {
+                AIAgentHarness::Cognix => {
                     // Convert agent conversations to an AIConversation.
                     match convert_conversation_data_to_ai_conversation(
                         conversation_id,
@@ -123,7 +123,7 @@ pub async fn load_conversation_from_server(
                     ) {
                         Some(conversation) => {
                             log::info!("Loaded agent conversation {conversation_id} from server");
-                            Some(CloudConversationData::Oz(Box::new(conversation)))
+                            Some(CloudConversationData::Cognix(Box::new(conversation)))
                         }
                         None => {
                             log::warn!(
@@ -210,7 +210,7 @@ impl BlocklistAIHistoryModel {
     ) -> cognixui::r#async::BoxFuture<'static, Option<CloudConversationData>> {
         // First check if the conversation is already in memory
         if let Some(conversation) = self.conversations_by_id.get(&conversation_id) {
-            return box_future(futures::future::ready(Some(CloudConversationData::Oz(
+            return box_future(futures::future::ready(Some(CloudConversationData::Cognix(
                 Box::new(conversation.clone()),
             ))));
         }
@@ -229,7 +229,7 @@ impl BlocklistAIHistoryModel {
             // Load from local database synchronously
             let result = self
                 .load_conversation_from_db(&conversation_id)
-                .map(|c| CloudConversationData::Oz(Box::new(c)));
+                .map(|c| CloudConversationData::Cognix(Box::new(c)));
             box_future(futures::future::ready(result))
         } else {
             // Load from server asynchronously

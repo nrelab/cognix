@@ -3497,7 +3497,7 @@ pub use ai_types::AIConversationId;
 /// The harness that produced an agent conversation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AIAgentHarness {
-    Oz,
+    Cognix,
     ClaudeCode,
     Gemini,
     Unknown,

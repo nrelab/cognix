@@ -395,7 +395,7 @@ impl TuiOrchestrationBlock {
         let state = &mut self.orchestration_edit_state.orchestration_config_state;
         if state.model_id.is_empty() {
             let harness = Harness::parse_orchestration_harness(&state.harness_type);
-            if matches!(harness, Some(Harness::Oz) | None)
+            if matches!(harness, Some(Harness::Cognix) | None)
                 && let Some(base) = &self.fallback_base_model_id
             {
                 state.model_id = base.clone();

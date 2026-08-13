@@ -268,7 +268,7 @@ fn task_env_vars_include_parent_run_id_when_present() {
 #[test]
 fn task_env_vars_omit_parent_run_id_when_absent() {
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440001".parse().unwrap();
-    let env_vars = task_env_vars(Some(&task_id), None, Harness::Oz);
+    let env_vars = task_env_vars(Some(&task_id), None, Harness::Cognix);
     let overrides_allowed = ChannelState::channel().allows_server_url_overrides();
 
     assert_eq!(
