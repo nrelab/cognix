@@ -646,12 +646,10 @@ pub fn run() -> Result<()> {
         }
     }
 
-    // If running as a standalone CLI binary or invoked as "cognix"/"oz", print
-    // help instead of launching the GUI app.
+    // If running as a standalone CLI binary or invoked as "oz", print help
+    // instead of launching the GUI app.
     let is_cli_binary = cfg!(feature = "standalone")
-        || cognix_cli::binary_name().is_some_and(|name| {
-            name.starts_with("oz") || name == ChannelState::channel().cli_command_name()
-        })
+        || cognix_cli::binary_name().is_some_and(|name| name.starts_with("oz"))
         || std::env::var_os("COGNIX_CLI_MODE").is_some();
     if is_cli_binary {
         cognix_cli::Args::clap_command().print_help()?;
