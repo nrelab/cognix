@@ -82,11 +82,11 @@ pub struct GlobalOptions {
 /// Command-line argument parser for the main Cognix binary. This is used across all channels.
 #[derive(Debug, Default, Parser, Clone)]
 #[command(
-    name = "oz",
-    display_name = "Oz",
+    name = "cognix",
+    display_name = "Cognix",
     about = r#"The orchestration platform for cloud agents
 
-The Oz CLI is a tool for running, managing, and orchestrating coding agents at scale.
+The Cognix CLI is a tool for running, managing, and orchestrating coding agents at scale.
 Use the CLI to:
 * Launch and inspect cloud agents
 * Schedule cloud agents to run in the future

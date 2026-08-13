@@ -228,9 +228,9 @@ begin
 
     { Determine the channel-specific script name. }
 #if ReleaseChannel == "stable"
-    CmdScriptName := 'oz.cmd'
+    CmdScriptName := 'cognix.cmd'
 #else
-    CmdScriptName := 'oz-{#ReleaseChannel}.cmd';
+    CmdScriptName := 'cognix-{#ReleaseChannel}.cmd';
 #endif
 
     { Create the helper CMD script }

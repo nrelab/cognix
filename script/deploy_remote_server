@@ -111,7 +111,7 @@ esac
 
 FEATURES="release_bundle,crash_reporting,standalone,agent_mode_debug"
 COGNIX_BIN="cognix"
-BINARY_NAME="oz-local"
+BINARY_NAME="cognix-local"
 REMOTE_DIR=".cognix-local/remote-server"
 
 # Determine the output directory

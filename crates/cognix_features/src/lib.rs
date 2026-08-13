@@ -760,7 +760,7 @@ pub enum FeatureFlag {
 
     /// On `wait_for_events`, confirms parent status against the server and
     /// registers an orchestrator for the owner-side ancestor stream so it
-    /// receives events for children created out-of-band (`oz` CLI / web API).
+    /// receives events for children created out-of-band (`cognix` CLI / web API).
     WaitForEventsParentRegistration,
 
     /// Shows a pending user query indicator during summarization when a follow-up
@@ -805,7 +805,7 @@ pub enum FeatureFlag {
     /// from code review + code editor for House Of Agents work
     HoaCodeReview,
 
-    /// Enables the `--harness` flag for `oz agent run`, allowing external agent
+    /// Enables the `--harness` flag for `cognix agent run`, allowing external agent
     /// CLIs (e.g. `claude`) to execute prompts instead of Cognix's agent harness.
     AgentHarness,
 
@@ -861,7 +861,7 @@ pub enum FeatureFlag {
     /// Replaces the in-block cognixification banner with a cognixify footer.
     CognixifyFooter,
 
-    /// Enables conversation retrieval via the CLI (oz run conversation get, oz run get --conversation).
+    /// Enables conversation retrieval via the CLI (cognix run conversation get, cognix run get --conversation).
     ConversationApi,
 
     /// Guided onboarding flow for existing users introducing HOA features
@@ -970,7 +970,7 @@ pub enum FeatureFlag {
     /// eliminating seams between adjacent box-drawing cells in the terminal.
     BoxDrawingGlyphs,
 
-    /// Enables cloud agent runner selection: the `oz runner` CRUD commands
+    /// Enables cloud agent runner selection: the `cognix runner` CRUD commands
     /// for managing runners via the CLI, and the Runner dropdown in the
     /// orchestration (`run_agents`) confirmation card and plan-card config
     /// block for choosing a runner when starting remote child agents.

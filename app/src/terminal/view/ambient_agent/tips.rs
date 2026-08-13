@@ -51,7 +51,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://docs.cognix.khulnasoft.com/reference/api-and-sdk"),
         ),
         CloudModeTip::new(
-            "Set team or personal secrets for agents using the `oz secret` command.",
+            "Set team or personal secrets for agents using the `cognix secret` command.",
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/secrets"),
         ),
         CloudModeTip::new(
@@ -101,7 +101,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             ),
         ),
         CloudModeTip::new(
-            "Use the `--share` flag with the Oz CLI to enable session sharing from anywhere.",
+            "Use the `--share` flag with the Cognix CLI to enable session sharing from anywhere.",
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/platform"),
         ),
         CloudModeTip::new(
@@ -127,7 +127,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             ),
         ),
         CloudModeTip::new(
-            "Run agents on remote dev boxes or CI runners using the Oz CLI.",
+            "Run agents on remote dev boxes or CI runners using the Cognix CLI.",
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/platform"),
         ),
         CloudModeTip::new(
@@ -135,7 +135,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/mcp"),
         ),
         CloudModeTip::new(
-            "Use `oz agent run` to kick off tasks without opening the Cognix terminal.",
+            "Use `cognix agent run` to kick off tasks without opening the Cognix terminal.",
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/platform"),
         ),
         CloudModeTip::new(
@@ -161,7 +161,7 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             ),
         ),
         CloudModeTip::new(
-            "Use `oz environment create` to define reproducible execution contexts.",
+            "Use `cognix environment create` to define reproducible execution contexts.",
             Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/environments"),
         ),
         CloudModeTip::new(
@@ -193,19 +193,19 @@ pub fn get_cloud_mode_tips() -> Vec<CloudModeTip> {
             ),
         ),
         CloudModeTip::new(
-            "Use `oz schedule create` to set up cron-triggered agents.",
+            "Use `cognix schedule create` to set up cron-triggered agents.",
             Some(
                 "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
             ),
         ),
         CloudModeTip::new(
-            "Pause and resume scheduled agents without deleting them using `oz schedule pause`.",
+            "Pause and resume scheduled agents without deleting them using `cognix schedule pause`.",
             Some(
                 "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/triggers/scheduled-agents",
             ),
         ),
         CloudModeTip::new(
-            "Use `oz mcp list` to see which MCP servers are available to your agents.",
+            "Use `cognix mcp list` to see which MCP servers are available to your agents.",
             Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/mcp"),
         ),
         CloudModeTip::new(

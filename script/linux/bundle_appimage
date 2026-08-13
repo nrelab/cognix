@@ -17,11 +17,7 @@ STAGE_DIR="$DIST_DIR/appimagepkg"
 APP_DIR="$DIST_DIR/AppDir"
 
 # Extract channel suffix from BINARY_NAME
-if [ "$ARTIFACT" = "cli" ]; then
-  CHANNEL_SUFFIX="${BINARY_NAME#oz}"
-else
-  CHANNEL_SUFFIX="${BINARY_NAME#cognix}"
-fi
+CHANNEL_SUFFIX="${BINARY_NAME#cognix}"
 PACKAGE_NAME="cognix-terminal$CHANNEL_SUFFIX"
 
 

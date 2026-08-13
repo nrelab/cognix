@@ -2219,7 +2219,7 @@ impl SettingsWidget for AutoOpenCodeReviewPaneCodeWidget {
     type View = CodeSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "oz auto open code review pane panel agent mode change first time accepted diff view conversation"
+        "cognix auto open code review pane panel agent mode change first time accepted diff view conversation"
     }
 
     fn render(

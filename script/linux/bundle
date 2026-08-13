@@ -172,12 +172,6 @@ elif [[ $RELEASE_CHANNEL = "stable" ]]; then
   APP_NAME="Cognix"
 fi
 
-# Artifact-specific binary naming
-if [[ "$ARTIFACT" == "cli" ]]; then
-  # For CLI artifacts, use oz instead of cognix as the binary name
-  BINARY_NAME="${BINARY_NAME/cognix/oz}"
-fi
-
 # Artifact-specific configuration
 if [[ "$ARTIFACT" == "cli" ]]; then
   FEATURES="$FEATURES,standalone"
