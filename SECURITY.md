@@ -4,11 +4,11 @@ We take security seriously at Cognix and appreciate the efforts of security rese
 
 ## Reporting a Vulnerability
 
-If you believe you've found a security vulnerability, please follow responsible disclosure practices and **do not** open a public GitHub issue, as this could expose the vulnerability before a fix is available.
+If you believe you've found a security vulnerability, please follow responsible disclosure practices and **do not** open a public GitHub issue or pull request, as this could expose the vulnerability before a fix is available.
 
 Instead, please report it through one of the following channels:
 
-- **Email:** [security@cognix.khulnasoft.com](mailto:security@cognix.khulnasoft.com)
-- **GitHub Security Advisory:** [Open a private advisory](https://github.com/nrelab/cognix/security/advisories/new)
+- **Email:** [security@khulnasoft.com](mailto:security@khulnasoft.com)
+- **GitHub Security Advisory:** [Open a private advisory](https://github.com/nrelab/Cognix/security/advisories/new)
 
 We will acknowledge your report promptly and work with you to understand and resolve the issue as quickly as possible.
