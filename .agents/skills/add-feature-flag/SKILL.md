@@ -11,6 +11,9 @@ Add a new feature flag to gate code changes in the Cognix codebase.
 
 Feature flags in Cognix are compile-time flags that allow features to be selectively enabled for different channels (e.g.: Dev, Stable). They use a small runtime plumbing layer that checks if a flag is enabled.
 
+## TUI note
+The `FeatureFlag` enum (`cognix_core/src/features.rs`) and the runtime `FeatureFlag::X.is_enabled()` check are SHARED by both front-ends: the GUI desktop app (`app/`) and the headless TUI (`crates/cognix_tui`). The Cargo-feature steps in this skill (`app/Cargo.toml`, `app/src/lib.rs`) are GUI-app-specific. Prefer runtime `is_enabled()` checks so a flag works in both front-ends with no per-binary wiring. Only if you truly need a compile-time Cargo feature in the TUI, wire it into `crates/cognix_tui/Cargo.toml` as well. Test the TUI with `./script/run-tui`.
+
 ## Steps
 
 ### 1. Add to Cargo.toml
@@ -22,7 +25,7 @@ your_feature_name = []
 ```
 
 ### 2. Add to FeatureFlag enum
-Add a new variant to the `FeatureFlag` enum in `crates/cognix_features/src/lib.rs`:
+Add a new variant to the `FeatureFlag` enum in `cognix_core/src/features.rs`:
 
 ```rust
 #[derive(Sequence)]
@@ -49,7 +52,7 @@ if FeatureFlag::YourFeatureName.is_enabled() {
 ```
 
 ### 5. (Optional) Enable for dogfood builds
-To enable the feature by default for Dev/dogfood builds, add it to the `DOGFOOD_FLAGS` array in `crates/cognix_features/src/lib.rs`:
+To enable the feature by default for Dev/dogfood builds, add it to the `DOGFOOD_FLAGS` array in `features.rs`:
 
 ```rust
 pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
