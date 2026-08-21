@@ -169,13 +169,13 @@
 # Scheduled agents / Cognix CLI / cloud and ambient agents
 /app/src/ai/ambient_agents/ @xeondesk
 /app/src/terminal/view/ambient_agent/ @xeondesk
-/app/src/workspace/view/launch_modal/oz_launch.rs @xeondesk
-/crates/cognix_cli/ @xeondesk @ienvrs
+/app/src/workspace/view/launch_modal/cognix_launch.rs @xeondesk
+/crates/cognix_cli/ @xeondesk @envrs
 
 # Agent SDK and platform crates
-/app/src/ai/agent_sdk/ @xeondesk @ienvrs
-/crates/isolation_platform/ @xeondesk @ienvrs
-/crates/managed_secrets/ @xeondesk @ienvrs
+/app/src/ai/agent_sdk/ @xeondesk @envrs
+/crates/isolation_platform/ @xeondesk @envrs
+/crates/managed_secrets/ @xeondesk @envrs
 /crates/cognix_web_event_bus/ @xeondesk @envrs
 
 # Shell completions in the Cognix CLI
