@@ -1,5 +1,5 @@
 name: "Docubot"
-description: "Helps Cognix engineers identify PRs that need documentation updates in GitBook"
+description: "Helps Cognix engineers identify PRs that need documentation updates in nrelab/docs"
 inputs:
   prompt:
     description: "Prompt to send to Cognix"
@@ -24,12 +24,12 @@ runs:
       uses: ./.github/actions/setup_cognix_cli
       with:
         cognix_channel: ${{ inputs.cognix_channel }}
-    - name: Clone Cognix GitBook repository
+    - name: Clone Cognix docs repository
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
-        repository: nrelab/gitbook
+        repository: nrelab/docs
         token: ${{ inputs.github_token }}
-        path: gitbook
+        path: docs
     - name: Create prompt file
       shell: bash
       # TODO: use sdk (python or typescript) for this 
@@ -114,14 +114,14 @@ runs:
         COMMENT_HTML_URL: ${{ github.event.comment.html_url }}
         
         # Documentation Repository Context
-        GITBOOK_PATH: ${{ format('{0}/gitbook', github.workspace) }}
+        DOCS_PATH: ${{ format('{0}/docs', github.workspace) }}
 
     - name: Configure git identity
       shell: bash
       run: |
         set -euo pipefail
         git config user.name "Cognix Agent"
-        git config user.email "agent@cognix.khulnasoft.com"
+        git config user.email "agent@khulnasoft.com"
     
     - name: Run Cognix agent
       shell: bash
