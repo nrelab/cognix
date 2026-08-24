@@ -51,17 +51,6 @@ runs:
           echo "is-workspace-root=false" >> $GITHUB_OUTPUT
         fi
 
-    # .cargo/config.toml replaces crates-io (and several git sources) with a
-    # vendored directory at ../cognix-vendor/vendor, so every cargo invocation
-    # needs the sibling cognix-vendor checkout. Clone it directly because
-    # actions/checkout only supports directories inside $GITHUB_WORKSPACE.
-    - name: Check out cognix-vendor
-      shell: bash
-      run: |
-        cd "$GITHUB_WORKSPACE"
-        rm -rf ../cognix-vendor
-        git clone --depth 1 --branch develop https://github.com/nrelab/cognix-vendor.git ../cognix-vendor
-
     # Materialize Git LFS objects
     - name: Fetch Git LFS objects
       shell: bash
@@ -77,21 +66,6 @@ runs:
       run: |
         cd "${{ steps.repo-root.outputs.path }}"
         git lfs ls-files --size
-
-    # crates/command-signatures-v2's build script shells out to `yarn`, and its
-    # package.json pins `packageManager: yarn@4.0.1`.
-    - name: Set up Node.js
-      if: ${{ inputs.is_self_hosted != 'true' }}
-      uses: actions/setup-node@v4
-      with:
-        node-version: 20
-
-    - name: Enable Corepack for Yarn
-      shell: bash
-      run: |
-        corepack enable
-        corepack prepare yarn@4.0.1 --activate
-        yarn --version
 
     - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
       if: ${{ inputs.is_self_hosted != 'true' && !startsWith(runner.name, 'nsc-runner') }}
@@ -153,7 +127,7 @@ runs:
         echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
 
     - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-      if: ${{ inputs.target_os == 'macos' && runner.os == 'macOS' && inputs.is_self_hosted != 'true' }}
+      if: ${{ inputs.target_os == 'macos' && inputs.is_self_hosted != 'true' }}
       with:
         xcode-version: '26'
 
@@ -165,10 +139,13 @@ runs:
           # Try to install cognix-channel-config but don't complain if it cannot
           # be installed.
           ./script/install_channel_config || true
-          if ${{ inputs.install_release_deps == 'true' }}; then
-            ./script/install_cargo_release_deps
+          if ${{ inputs.install_test_deps == 'true' }}; then
+            ./script/macos/install_test_deps
+          elif ${{ inputs.install_release_deps == 'true' }}; then
+            ./script/macos/install_build_deps
+            ./script/install_cargo_release_deps --no-build-deps
           else
-            ./script/install_cargo_build_deps
+            ./script/macos/install_build_deps
           fi
         elif ${{ inputs.target_os == 'linux' }}; then
           # Update the apt cache before installing dependencies - it can be slow, so the install scripts
@@ -200,14 +177,14 @@ runs:
 
 
     - name: Install protoc for generating rust bindings of protobuf APIs
+      if: ${{ inputs.target_os == 'windows' }}
       id: install_protoc
       # Install protoc for generating rust bindings of protobuf APIs.
+      # Linux and macOS install protoc in their respective install_build_deps scripts.
       uses: ConorMacBride/install-package@3e7ad059e07782ee54fa35f827df52aae0626f30 # v1
-      # Don't fail the job here so the Windows (winget) and macOS (brew) fallbacks
-      # below have a chance to run.
+      # Don't fail the job here so the Windows (winget) fallback below has a chance to run.
       continue-on-error: true
       with:
-        brew: protobuf
         choco: protoc
 
     - name: Install protoc via winget (fallback for Windows)
@@ -215,21 +192,3 @@ runs:
       shell: pwsh
       run: winget install Google.Protobuf
 
-    - name: Install protoc via brew without index update (fallback for macOS)
-      if: ${{ inputs.target_os == 'macos' && steps.install_protoc.outcome == 'failure' }}
-      shell: bash
-      # The install-package action runs `brew update` first, whose fetch of the
-      # formula index from the formulae.brew.sh CDN intermittently times out and
-      # fails the step before `brew install` ever runs. Retry the install
-      # directly, skipping the index refresh: the runner image ships with a
-      # cached index that is at most days old, which is fine for protoc. A real
-      # install failure still fails this step and the job.
-      run: HOMEBREW_NO_AUTO_UPDATE=1 brew install protobuf
-
-    - name: Fail if protoc install did not succeed
-      # Windows and macOS surface failures via their fallback steps above.
-      if: ${{ inputs.target_os != 'windows' && inputs.target_os != 'macos' && steps.install_protoc.outcome == 'failure' }}
-      shell: bash
-      run: |
-        echo "::error::protoc install step failed on ${{ inputs.target_os }}"
-        exit 1
