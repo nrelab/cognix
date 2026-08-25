@@ -2,7 +2,6 @@
 // _not_ within the Cognix binary (where it could cause a terminal to temporarily flash on
 // Windows).
 #![allow(clippy::disallowed_types)]
-#![allow(semicolon_in_expressions_from_macros)]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -10,13 +9,13 @@ use std::{env, fs};
 
 use anyhow::Result;
 use cfg_aliases::cfg_aliases;
+use sha2::Digest;
+use walkdir::WalkDir;
 use cognix_util::assets::{
     ASSETS_DIR, ASYNC_ASSETS_DIR, CONPTY_DLL_FILE, DXCOMPILER_DLL_FILE, DXIL_DLL_FILE,
     OPEN_CONSOLE_EXE_FILE, REMOTE_ASSETS_DIR, WINDOWS_ASSETS_DIR,
 };
 use cognix_util::path::app_target_dir;
-use sha2::Digest;
-use walkdir::WalkDir;
 
 fn main() -> Result<()> {
     cfg_aliases! {
@@ -38,13 +37,10 @@ fn main() -> Result<()> {
         println!("cargo:rustc-link-lib=framework=UserNotifications");
         build_and_link_sentry();
 
-        println!("cargo:rerun-if-changed=src/platform/mac/objc/app_bundle.h");
-        println!("cargo:rerun-if-changed=src/platform/mac/objc/app_bundle.m");
         println!("cargo:rerun-if-changed=src/platform/mac/objc/services.h");
         println!("cargo:rerun-if-changed=src/platform/mac/objc/services.m");
 
         cc::Build::new()
-            .file("src/platform/mac/objc/app_bundle.m")
             .file("src/platform/mac/objc/services.m")
             .compile("cognix_objc");
 
@@ -118,20 +114,24 @@ fn main() -> Result<()> {
     }
 
     if target_os == "windows" {
+        // These values change copied assets and embedded version metadata without changing sources.
+        println!("cargo:rerun-if-env-changed=CARGO_FULL_PROFILE");
+        println!("cargo:rerun-if-env-changed=CARGO_BIN_NAME");
+        println!("cargo:rerun-if-env-changed=GIT_RELEASE_TAG");
+        println!("cargo:rerun-if-env-changed=COGNIX_APP_NAME");
         // Retrieve the Cargo profile name so that we can put a copy of ConPTY in
         // the correct target subdirectory.
         //
-        // We need to pass this information manually through an environment variable.
-        // Of the built-in variables set by Cargo: `OUT_DIR` is only a temporary
-        // directory, and `PROFILE` can only be `debug` or `release`.
-        // See https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-build-scripts
-        // for more on Cargo environment variables.
+        // `CARGO_FULL_PROFILE` is set by bundle scripts for custom profiles (e.g.
+        // release-lto). Fall back to Cargo's built-in `PROFILE` ("debug"/"release")
+        // for direct `cargo build` invocations. See also:
+        // https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-build-scripts
         //
         // Ideally we could access `CARGO_TARGET_DIR` but this doesn't exist at build time.
         // See https://github.com/rust-lang/cargo/issues/9661.
-        //
-        // Cargo defaults to the `debug` profile.
-        let cargo_full_profile = env::var("CARGO_FULL_PROFILE").unwrap_or(String::from("debug"));
+        let cargo_full_profile = env::var("CARGO_FULL_PROFILE")
+            .or_else(|_| env::var("PROFILE"))
+            .unwrap_or_else(|_| String::from("debug"));
         let target_dir =
             app_target_dir(&cargo_full_profile).expect("Could not get app target directory");
         copy_windows_assets(&target_dir);
@@ -179,22 +179,12 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
     println!("cargo:rerun-if-env-changed=WITH_SANDBOX_TELEMETRY");
     println!("cargo:rerun-if-env-changed=SERVER_ROOT_URL");
     println!("cargo:rerun-if-env-changed=WS_SERVER_URL");
-    println!("cargo:rerun-if-env-changed=COGNIX_CHANNEL_CONFIG_DIR");
 
     let out_dir = env::var("OUT_DIR").expect("OUT_DIR must be set");
     let family_arg = if target_family == "wasm" {
         "wasm"
     } else {
         "native"
-    };
-
-    // Match the target_os mapping used by `load_config_from_generator` in
-    // crates/cognix_channel_config: wasm targets report `unknown`, which maps
-    // to `linux`.
-    let os_arg = match target_os {
-        "macos" => "macos",
-        "windows" => "windows",
-        _ => "linux",
     };
 
     // Generate config for all internal channels. The build script runs once per crate (not
@@ -207,7 +197,7 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
             .arg("--target-family")
             .arg(family_arg)
             .arg("--target-os")
-            .arg(os_arg)
+            .arg(target_os)
             .output()
             .unwrap_or_else(|err| {
                 panic!("Failed to execute config generator at '{config_bin}': {err}")
@@ -226,21 +216,20 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
 }
 
 fn get_build_profile_name() -> String {
-    // Walk up from OUT_DIR to the `build` directory; the profile name is the
-    // path component directly above it.
-    // e.g. /code/core/target/<profile>/build/my-build-info-9f91ba6f99d7a061/out
-    let out_dir = env::var("OUT_DIR").expect("OUT_DIR must be set");
-    let path = Path::new(&out_dir);
-    let build_dir = path
-        .ancestors()
-        .find(|ancestor| ancestor.file_name().is_some_and(|name| name == "build"))
-        .expect("could not find build directory in OUT_DIR");
-    build_dir
-        .parent()
-        .and_then(|profile_dir| profile_dir.file_name())
-        .and_then(|name| name.to_str())
-        .expect("could not get profile name")
-        .to_string()
+    if let Ok(profile) = env::var("CARGO_FULL_PROFILE") {
+        return profile;
+    }
+    // Walk up from `OUT_DIR` to the `build` directory and take its parent
+    // (e.g. `.../target/<profile>/build/<pkg>/<hash>/out` -> `<profile>`).
+    let out_dir = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR must be set"));
+    for ancestor in out_dir.ancestors() {
+        if ancestor.file_name().is_some_and(|name| name == "build")
+            && let Some(profile) = ancestor.parent().and_then(Path::file_name)
+        {
+            return profile.to_string_lossy().into_owned();
+        }
+    }
+    env::var("PROFILE").expect("could not get profile name")
 }
 
 fn add_features(target_family: &str, target_os: &str) {
@@ -280,10 +269,6 @@ fn build_and_link_sentry() {
     };
     let sentry_framework_path = format!("{frameworks_dir}/{sentry_dir}/macos-arm64_arm64e_x86_64");
 
-    // Make sure we re-run the build script if the framework directory changes (e.g.: it gets
-    // deleted).
-    println!("cargo:rerun-if-changed={sentry_framework_path}");
-
     // Link the Sentry framework, and compile our objc logic that interfaces with it.
     println!("cargo:rustc-link-search=framework=app/{sentry_framework_path}");
     println!("cargo:rustc-link-lib=framework=Sentry");
@@ -296,6 +281,14 @@ fn build_and_link_sentry() {
             "cargo:rustc-link-search=all={}",
             swift_library_path.display()
         );
+        // Embed /usr/lib/swift as LC_RPATH so the deployed standalone CLI binary can
+        // find Swift runtime dylibs on the remote host. On macOS 12.3+, Apple ships
+        // the Swift runtime as an OS-level framework at /usr/lib/swift. Without this,
+        // remote macOS hosts fail with:
+        //   dyld: Library not loaded: @rpath/libswiftCore.dylib
+        //   Reason: no LC_RPATH's found
+        // See: https://github.com/nrelab/cognix/issues/12631
+        println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
     }
 
     compile_sentry_objc_lib(&sentry_framework_path);
@@ -540,9 +533,9 @@ END
     let target = env::var("TARGET").unwrap();
     if let Some(tool) = cc::windows_registry::find_tool(target.as_str(), "cl.exe") {
         for (key, value) in tool.env() {
-            // SAFETY: build scripts run single-threaded before any threads are
-            // spawned, so mutating the process environment here is sound.
-            unsafe { env::set_var(key, value) };
+            unsafe {
+                env::set_var(key, value);
+            }
         }
     }
     embed_resource::compile(resource_file_path, embed_resource::NONE)
