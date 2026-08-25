@@ -18,10 +18,7 @@
     "**/ui/src/platform/mac/**/*.h": "objective-c"
   },
   "graphql-config.load.rootDir": "graphql/",
-  "rust-analyzer.cargo.targetDir": "/tmp/cargo-target-ra",
-  "rust-analyzer.check.command": "clippy",
-  "rust-analyzer.check.workspace": false,
-  "terminal.integrated.defaultProfile.linux": "bash",
+  "rust-analyzer.cargo.targetDir": true,
   "powershell.codeFormatting.addWhitespaceAroundPipe": true,
   "powershell.codeFormatting.alignPropertyValuePairs": false,
   "powershell.codeFormatting.newLineAfterCloseBrace": false,
@@ -34,5 +31,5 @@
   "powershell.codeFormatting.whitespaceBeforeOpenParen": true,
   "powershell.codeFormatting.whitespaceInsideBrace": true,
   "powershell.scriptAnalysis.enable": true,
-  "powershell.scriptAnalysis.settingsPath": "./.PSScriptAnalyzerSettings.psd1"
+  "powershell.scriptAnalysis.settingsPath": "./.PSScriptAnalyzerSettings.psd1",
 }
