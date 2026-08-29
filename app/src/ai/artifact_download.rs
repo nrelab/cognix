@@ -17,7 +17,7 @@ pub(crate) fn sanitized_basename(path_or_filename: &str) -> Option<String> {
 pub(crate) fn extension_for_content_type(content_type: &str) -> Option<&'static str> {
     match content_type {
         "image/gif" => Some("gif"),
-        "image/jpeg" => Some("jpg"),
+        "image/jpeg" | "image/jpg" => Some("jpg"),
         "image/png" => Some("png"),
         "image/webp" => Some("webp"),
         "application/json" => Some("json"),

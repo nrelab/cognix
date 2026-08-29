@@ -1,7 +1,9 @@
-use cognix_core::features::FeatureFlag;
+use ai_types::AIConversationId;
+use anyhow::Context as _;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
 use cognixui::{AppContext, EntityId, SingletonEntity};
 
-use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent_conversations_model::AgentConversationsModel;
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
 use crate::server::server_api::ServerApiProvider;
@@ -24,10 +26,17 @@ pub fn delete_conversation(
                 let server_api = server_api.clone();
                 model_ctx.spawn(
                     async move {
-                        if let Err(e) = server_api.delete_ai_conversation(token.clone()).await {
-                            log::error!("Failed to delete conversation from cloud: {e:?}");
-                        } else {
-                            log::info!("Successfully deleted conversation from cloud: {token}");
+                        match server_api
+                            .delete_ai_conversation(token.clone())
+                            .await
+                            .context("Failed to delete conversation from cloud")
+                        {
+                            Err(e) => {
+                                report_error!(e);
+                            }
+                            _ => {
+                                log::info!("Successfully deleted conversation from cloud: {token}");
+                            }
                         }
                     },
                     |_, _, _| {},

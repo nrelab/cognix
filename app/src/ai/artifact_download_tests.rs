@@ -44,6 +44,13 @@ fn sanitized_basename_extracts_from_path() {
 
 #[test]
 #[cfg(feature = "local_fs")]
+fn extension_for_content_type_recognizes_image_jpg_alias() {
+    assert_eq!(extension_for_content_type("image/jpg"), Some("jpg"));
+    assert_eq!(extension_for_content_type("image/jpeg"), Some("jpg"));
+}
+
+#[test]
+#[cfg(feature = "local_fs")]
 fn default_download_filename_prefers_server_filename() {
     assert_eq!(
         default_download_filename(&sample_file_download_response(

@@ -1,13 +1,13 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
-use cognix_core::ui::theme::{CognixTheme, Fill};
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::{Fill, CognixTheme};
 use cognixui::Element;
 use cognixui::color::ColorU;
 use cognixui::elements::{ConstrainedBox, Container, CornerRadius, Radius};
 
-use crate::ai::agent::conversation::ConversationStatus;
+use crate::ai::agent::conversation::{ConversationStatus, StatusColorStyle};
 use crate::ai::agent_conversations_model::AgentRunDisplayStatus;
-use crate::ui_components::icons::Icon;
 
 /// Padding around the status icon
 pub const STATUS_ELEMENT_PADDING: f32 = 2.;
@@ -18,7 +18,7 @@ pub trait StatusElementStyle {
 
 impl StatusElementStyle for ConversationStatus {
     fn status_icon_and_color(&self, theme: &CognixTheme) -> (Icon, ColorU) {
-        ConversationStatus::status_icon_and_color(self, theme)
+        ConversationStatus::status_icon_and_color(self, theme, StatusColorStyle::Standard)
     }
 }
 
