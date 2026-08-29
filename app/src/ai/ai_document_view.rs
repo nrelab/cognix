@@ -2,8 +2,14 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use ai::document::{AIDocumentId, AIDocumentVersion, DEFAULT_PLANNING_DOCUMENT_TITLE};
+use ai_types::AIConversationId;
+use cloud_objects::drive::CloudObjectTypeAndId;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons;
-use cognix_core::ui::icons::ICON_DIMENSIONS;
+use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
 use cognix_core::ui::theme::Fill as ThemeFill;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
@@ -19,16 +25,14 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, id,
 };
-use pathfinder_geometry::vector::vec2f;
 
-use crate::ai::agent::conversation::AIConversationId;
+use crate::BlocklistAIHistoryModel;
 use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
 use crate::ai::document::ai_document_model::{
-    AIDocumentId, AIDocumentInstance, AIDocumentModel, AIDocumentModelEvent, AIDocumentSaveStatus,
-    AIDocumentUpdateSource, AIDocumentUserEditStatus, AIDocumentVersion,
+    AIDocumentInstance, AIDocumentModel, AIDocumentModelEvent, AIDocumentSaveStatus,
+    AIDocumentUpdateSource, AIDocumentUserEditStatus,
 };
-use crate::appearance::Appearance;
-use crate::drive::CloudObjectTypeAndId;
+use crate::ai::document::orchestration_config_block::OrchestrationConfigBlockView;
 use crate::drive::items::CognixDriveItemId;
 use crate::drive::sharing::ShareableObject;
 use crate::editor::InteractionState;
@@ -50,14 +54,12 @@ use crate::settings::FontSettings;
 use crate::terminal::input::MenuPositioning;
 use crate::terminal::view::TerminalView;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons::Icon;
 use crate::util::bindings::keybinding_name_to_keystroke;
 use crate::view_components::DismissibleToast;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, NakedTheme, PrimaryTheme, SecondaryTheme, TooltipAlignment,
 };
 use crate::workspace::ToastStack;
-use crate::{BlocklistAIHistoryModel, send_telemetry_from_ctx};
 
 pub fn init(app: &mut AppContext) {
     app.register_editable_bindings([EditableBinding::new(
@@ -79,12 +81,16 @@ pub fn init(app: &mut AppContext) {
 }
 
 #[cfg(feature = "local_fs")]
+use anyhow::Context as _;
+use cognix_errors::report_error;
+#[cfg(feature = "local_fs")]
 use cognix_util::path::LineAndColumnArg;
 
 #[cfg(feature = "local_fs")]
 use crate::code::editor_management::CodeSource;
 // Import keybinding constants from code view to ensure consistency
 use crate::code::view::{SAVE_FILE_BINDING_DESCRIPTION, SAVE_FILE_BINDING_NAME};
+use crate::notebooks::file::MarkdownDisplayMode;
 #[cfg(feature = "local_fs")]
 use crate::util::file::external_editor::settings::EditorLayout;
 #[cfg(feature = "local_fs")]
@@ -95,6 +101,7 @@ pub enum AIDocumentAction {
     Close,
     SelectVersion(AIDocumentVersion),
     Export,
+    CopyAsMarkdown,
     OpenVersionMenu,
     CreateCognixDriveNotebook,
     RevertToDocumentVersion,
@@ -131,8 +138,6 @@ impl From<PaneEvent> for AIDocumentEvent {
     }
 }
 
-pub const DEFAULT_PLANNING_DOCUMENT_TITLE: &str = "Planning document";
-
 /// Entry for the version history dropdown menu.
 struct VersionMenuEntry {
     version: AIDocumentVersion,
@@ -158,6 +163,7 @@ pub struct AIDocumentView {
     synced_status_mouse_state: MouseStateHandle,
     view_position_id: String,
     version_button: ViewHandle<ActionButton>,
+    orchestration_config_block: Option<ViewHandle<OrchestrationConfigBlockView>>,
 }
 
 impl AIDocumentView {
@@ -258,21 +264,62 @@ impl AIDocumentView {
                 use crate::ai::blocklist::BlocklistAIHistoryEvent;
                 match event {
                     BlocklistAIHistoryEvent::UpdatedConversationStatus {
-                        terminal_view_id, ..
+                        terminal_surface_id,
+                        ..
                     } => {
                         // Check if this is our terminal view
                         if let Some(tv) = &me.original_terminal_view
-                            && tv.id() == *terminal_view_id
+                            && tv.id() == *terminal_surface_id
                         {
                             me.update_header_buttons(ctx);
                         }
                     }
                     BlocklistAIHistoryEvent::RestoredConversations {
-                        terminal_view_id,
+                        terminal_surface_id,
                         conversation_ids,
                     } => {
                         // Try to populate terminal view if conversations were restored
-                        me.maybe_populate_terminal_view(*terminal_view_id, conversation_ids, ctx);
+                        me.maybe_populate_terminal_view(
+                            *terminal_surface_id,
+                            conversation_ids,
+                            ctx,
+                        );
+                    }
+                    BlocklistAIHistoryEvent::OrchestrationConfigUpdated {
+                        conversation_id: cid,
+                        from_restore,
+                    } => {
+                        let our_conv = AIDocumentModel::as_ref(ctx)
+                            .get_conversation_id_for_document_id(&document_id);
+                        if our_conv.as_ref() == Some(cid) {
+                            // Lazily create the config block view if the
+                            // plan sidebar opened before the orchestration
+                            // config arrived.
+                            let was_freshly_created = if me.orchestration_config_block.is_none() {
+                                let conv_id = *cid;
+                                // TODO: introduce DocumentId / PlanId newtypes to make this
+                                // conversion type-safe.
+                                let plan_id = document_id.to_string();
+                                me.orchestration_config_block =
+                                    Some(ctx.add_typed_action_view(move |ctx| {
+                                        OrchestrationConfigBlockView::new(conv_id, plan_id, ctx)
+                                    }));
+                                true
+                            } else {
+                                false
+                            };
+                            // Arm auto-pop for live agent dispatches but
+                            // not for restore-hydrated events.
+                            if was_freshly_created
+                                && !*from_restore
+                                && let Some(block) = &me.orchestration_config_block
+                            {
+                                block.update(ctx, |block, ctx| {
+                                    block.arm_for_fresh_dispatch(ctx);
+                                });
+                            }
+                            ctx.notify();
+                        }
                     }
                     _ => {}
                 }
@@ -291,7 +338,9 @@ impl AIDocumentView {
                     let appearance = Appearance::as_ref(ctx);
                     let font_settings = FontSettings::as_ref(ctx);
                     let styles = rich_text_styles(appearance, font_settings);
-                    NotebooksEditorModel::new_unbound(styles, ctx)
+                    let mut model = NotebooksEditorModel::new_unbound(styles, ctx);
+                    model.set_default_mermaid_display_mode(MarkdownDisplayMode::Rendered, ctx);
+                    model
                 })
             });
 
@@ -392,6 +441,27 @@ impl AIDocumentView {
                 })
         });
 
+        // Create the orchestration config block if there's an active config
+        // for this document's conversation.
+        let doc_conversation_id =
+            AIDocumentModel::as_ref(ctx).get_conversation_id_for_document_id(&document_id);
+        let has_orchestration_config = doc_conversation_id.and_then(|cid| {
+            BlocklistAIHistoryModel::as_ref(ctx)
+                .conversation(&cid)
+                .and_then(|conv| {
+                    let plan_id_str = document_id.to_string();
+                    conv.orchestration_config_for_plan(&plan_id_str)
+                        .map(|_| cid)
+                })
+        });
+        let doc_id_for_block = document_id;
+        let orchestration_config_block = has_orchestration_config.map(|conv_id| {
+            let plan_id = doc_id_for_block.to_string();
+            ctx.add_typed_action_view(move |ctx| {
+                OrchestrationConfigBlockView::new(conv_id, plan_id, ctx)
+            })
+        });
+
         let mut me = Self {
             document_id,
             document_version,
@@ -409,6 +479,7 @@ impl AIDocumentView {
             synced_status_mouse_state: MouseStateHandle::default(),
             view_position_id,
             version_button,
+            orchestration_config_block,
         };
         // Force update the editor view based on the initial document version
         me.refresh(ctx);
@@ -939,7 +1010,7 @@ impl AIDocumentView {
             model.sync_to_cognix_drive(self.document_id, ctx)
         });
         if !success {
-            log::error!("Failed to create Cognix Drive notebook");
+            report_error!("Failed to create Cognix Drive notebook");
         }
     }
 
@@ -979,9 +1050,10 @@ impl AIDocumentView {
         ctx.open_save_file_picker(
             move |path_opt: Option<String>, _me: &mut Self, _ctx: &mut ViewContext<Self>| {
                 if let Some(path) = path_opt
-                    && let Err(e) = std::fs::write(&path, &markdown)
+                    && let Err(e) =
+                        std::fs::write(&path, &markdown).context("Failed to export AI document")
                 {
-                    log::error!("Failed to export AI document: {e}");
+                    report_error!(e);
                 }
             },
             config,
@@ -1004,12 +1076,39 @@ impl View for AIDocumentView {
         "AIDocumentView"
     }
 
-    fn render(&self, _app: &AppContext) -> Box<dyn cognixui::Element> {
+    fn render(&self, app: &AppContext) -> Box<dyn cognixui::Element> {
+        let has_orchestration_config = AIDocumentModel::as_ref(app)
+            .get_conversation_id_for_document_id(&self.document_id)
+            .and_then(|cid| {
+                let plan_id_str = self.document_id.to_string();
+                BlocklistAIHistoryModel::as_ref(app)
+                    .conversation(&cid)
+                    .and_then(|conv| conv.orchestration_config_for_plan(&plan_id_str).map(|_| ()))
+            })
+            .is_some();
+
+        let mut content_column =
+            Flex::column().with_cross_axis_alignment(CrossAxisAlignment::Stretch);
+
+        // Orchestration config block — shown above the editor when the
+        // conversation has an active OrchestrationConfigSnapshot.
+        if has_orchestration_config && let Some(config_block) = &self.orchestration_config_block {
+            content_column.add_child(
+                Container::new(ChildView::new(config_block).finish())
+                    .with_horizontal_padding(16.)
+                    .with_padding_bottom(12.)
+                    .with_padding_top(8.)
+                    .finish(),
+            );
+        }
+
         let editor = Container::new(ChildView::new(&self.editor).finish())
             .with_padding_left(8.)
             .with_padding_right(8.)
             .finish();
-        let mut stack = Stack::new().with_child(editor);
+        content_column.add_child(cognixui::elements::Expanded::new(1.0, editor).finish());
+
+        let mut stack = Stack::new().with_child(content_column.finish());
 
         if self.is_version_menu_open {
             stack.add_positioned_overlay_child(
@@ -1041,6 +1140,20 @@ impl TypedActionView for AIDocumentView {
                 self.refresh(ctx);
             }
             AIDocumentAction::Export => self.export(ctx),
+            AIDocumentAction::CopyAsMarkdown => {
+                let markdown = self.editor.as_ref(ctx).markdown_unescaped(ctx);
+                ctx.clipboard()
+                    .write(ClipboardContent::plain_text(markdown));
+
+                let window_id = ctx.window_id();
+                ToastStack::handle(ctx).update(ctx, |toast_stack, ctx| {
+                    toast_stack.add_ephemeral_toast(
+                        DismissibleToast::success("Copied to clipboard as Markdown".to_string()),
+                        window_id,
+                        ctx,
+                    );
+                });
+            }
             AIDocumentAction::CreateCognixDriveNotebook => self.create_cognix_drive_notebook(ctx),
             AIDocumentAction::CopyLink(link) => {
                 send_telemetry_from_ctx!(
@@ -1089,7 +1202,7 @@ impl TypedActionView for AIDocumentView {
                         self.refresh(ctx);
                     }
                     Err(e) => {
-                        log::error!("Failed to restore previous version: {e}");
+                        report_error!(e.context("Failed to restore previous version"));
                     }
                 }
             }
@@ -1163,9 +1276,9 @@ impl TypedActionView for AIDocumentView {
                     AIDocumentModel::as_ref(ctx).get_current_document(&self.document_id)
                     && let Some(sync_id) = document.sync_id
                 {
-                    ctx.emit(AIDocumentEvent::ViewInCognixDrive(
-                        CognixDriveItemId::Object(CloudObjectTypeAndId::Notebook(sync_id)),
-                    ));
+                    ctx.emit(AIDocumentEvent::ViewInCognixDrive(CognixDriveItemId::Object(
+                        CloudObjectTypeAndId::Notebook(sync_id),
+                    )));
                 }
             }
             AIDocumentAction::AttachToActiveSession => {
@@ -1211,8 +1324,8 @@ impl BackingView for AIDocumentView {
         let mut menu_items = vec![];
 
         // Only show shareable link when the document is synced to Cognix Drive
-        if let Some(link) = AIDocumentModel::as_ref(ctx)
-            .get_document_cognix_drive_object_link(&self.document_id, ctx)
+        if let Some(link) =
+            AIDocumentModel::as_ref(ctx).get_document_cognix_drive_object_link(&self.document_id, ctx)
         {
             menu_items.push(
                 MenuItemFields::new("Copy link")
@@ -1227,6 +1340,13 @@ impl BackingView for AIDocumentView {
                     .into_item(),
             );
         }
+
+        menu_items.push(
+            MenuItemFields::new("Copy as Markdown")
+                .with_on_select_action(AIDocumentAction::CopyAsMarkdown)
+                .with_icon(Icon::Copy)
+                .into_item(),
+        );
 
         #[cfg(feature = "local_fs")]
         {

@@ -3,10 +3,10 @@ use std::sync::LazyLock;
 use std::time::Duration;
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
-use cognixui::r#async::SpawnedFutureHandle;
+use markdown_parser::FormattedTextFragment;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::keymap::Keystroke;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
-use markdown_parser::FormattedTextFragment;
 
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::palette::PaletteMode;
@@ -80,34 +80,36 @@ pub enum AgentTipKind {
     Context,
     /// Tips about code editors, file trees, and code review panes
     Code,
+    /// Tips about local-to-cloud handoff
+    Handoff,
 }
 
 static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
     vec![
         AgentTip {
             description: "`/` to open the slash-command menu and access quick agent actions.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/slash-commands".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/slash-commands".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
             description: "<keybinding> to toggle natural language detection and switch between agent and terminal input.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/terminal/input/universal-input#input-modes".to_string()),
+            link: Some("https://docs.khulnasoft.com/terminal/input/universal-input#input-modes".to_string()),
             binding_name: Some(SET_INPUT_MODE_AGENT_ACTION_NAME),
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "`/plan` <prompt> to create a plan for the agent before executing.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/planning".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/planning".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
             description: "<keybinding> to open the Command Palette and access Cognix actions and shortcuts.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/terminal/command-palette".to_string()),
+            link: Some("https://docs.khulnasoft.com/terminal/command-palette".to_string()),
             binding_name: Some(TOGGLE_COMMAND_PALETTE_KEYBINDING_NAME),
             action: Some(WorkspaceAction::OpenPalette {
                 mode: PaletteMode::Command,
@@ -118,7 +120,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
         },
         AgentTip {
             description: "Store reusable workflows, notebooks, and prompts in your".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/knowledge-and-collaboration/cognix-drive".to_string()),
+            link: Some("https://docs.khulnasoft.com/knowledge-and-collaboration/cognix-drive".to_string()),
             binding_name: None,
             action: Some(WorkspaceAction::OpenCognixDrive),
             kind: AgentTipKind::CognixDrive,
@@ -132,70 +134,70 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
         },
         AgentTip {
             description: "`@` to add context from files, blocks, or Cognix Drive objects to your prompt.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/agent-context/using-to-add-context".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/agent-context/using-to-add-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
             description: "<keybinding> to attach the prior command output as agent context.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/agent-context/blocks-as-context#attaching-blocks-as-context".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/agent-context/blocks-as-context#attaching-blocks-as-context".to_string()),
             binding_name: Some(SELECT_PREVIOUS_BLOCK_ACTION_NAME),
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
             description: "`/init` to index the repo so the agent can understand your codebase.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/codebase-context".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/codebase-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::CodebaseContext,
         },
         AgentTip {
             description: "Add agent profiles to customize permissions and models per session.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/agent-profiles-permissions".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/agent-profiles-permissions".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "Right-click a block to fork the conversation from that point.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/interacting-with-agents/conversation-forking".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/interacting-with-agents/conversation-forking".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "Right-click a block to copy a conversation's output.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/terminal/blocks/block-actions#copy-input-output-of-block".to_string()),
+            link: Some("https://docs.khulnasoft.com/terminal/blocks/block-actions#copy-input-output-of-block".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "Drag an image into the pane to attach it as agent context.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/agent-context/images-as-context".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/agent-context/images-as-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
             description: "Prompt the agent to control interactive tools like node, python, postgres, gdb, or vim.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/full-terminal-use".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/full-terminal-use".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "<keybinding> to open the code review panel and review the agent's changes.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/code/code-review".to_string()),
+            link: Some("https://docs.khulnasoft.com/code/code-review".to_string()),
             binding_name: Some(TOGGLE_RIGHT_PANEL_BINDING_NAME),
             action: None,
             kind: AgentTipKind::Code,
         },
         AgentTip {
             description: "`/add-mcp` to add an MCP server to your workspace.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/mcp".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/mcp".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Mcp,
@@ -209,7 +211,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
         },
         AgentTip {
             description: "`/create-environment` to turn a repo into a remote docker environment an agent can run in.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/reference/cli/integration-setup".to_string()),
+            link: Some("https://docs.khulnasoft.com/reference/cli/integration-setup".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
@@ -223,14 +225,14 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
         },
         AgentTip {
             description: "`/add-rule` to create a global agent rule.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/rules".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/rules".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
             description: "`/fork` to create a fresh copy of the current conversation, optionally with a new prompt.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/interacting-with-agents/conversation-forking".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/interacting-with-agents/conversation-forking".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
@@ -244,7 +246,7 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
         },
         AgentTip {
             description: "`/new` to start a new agent conversation with clean context.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/interacting-with-agents".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/interacting-with-agents".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
@@ -264,64 +266,71 @@ static DEFAULT_TIPS: LazyLock<Vec<AgentTip>> = LazyLock::new(|| {
             kind: AgentTipKind::General,
         },
         AgentTip {
-            description: "Use the `cognix` command to run an agent in headless mode, useful for remote machines.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/reference/cli".to_string()),
+            description: "Use the `cognix` command to run the Cognix Agent in headless mode, useful for remote machines.".to_string(),
+            link: Some("https://docs.khulnasoft.com/reference/cli".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "Right-click selected text to attach it as agent context.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/agent-context/blocks-as-context#attaching-blocks-as-context".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/agent-context/blocks-as-context#attaching-blocks-as-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
             description: "Use `AGENTS.md` or `CLAUDE.md` to apply project-scoped rules.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/rules#project-rules-1".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/rules#project-rules-1".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
             description: "Paste a URL to attach that webpage as context for the agent.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/local-agents/agent-context/urls-as-context".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/local-agents/agent-context/urls-as-context".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::Context,
         },
         AgentTip {
-            description: "Cognixify a remote SSH session to enable the Cognix agent inside that environment.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/terminal/cognixify".to_string()),
+            description: "Cognixify a remote SSH session to enable the Cognix Agent inside that environment.".to_string(),
+            link: Some("https://docs.khulnasoft.com/terminal/cognixify".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "Switch agent profiles to quickly change models and agent permissions.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/agent-profiles-permissions".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/agent-profiles-permissions".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
             description: "`/init` to generate a `COGNIX.md` file and define project rules for the agent.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/rules".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/rules".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::SlashCommands,
         },
         AgentTip {
             description: "<keybinding> to auto-approve the agent's commands and diffs for the rest of the session.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/capabilities/full-terminal-use#session-level-approvals".to_string()),
+            link: Some("https://docs.khulnasoft.com/agents/capabilities/full-terminal-use#session-level-approvals".to_string()),
             binding_name: Some(TOGGLE_AUTOEXECUTE_MODE_KEYBINDING),
             action: None,
             kind: AgentTipKind::General,
         },
         AgentTip {
+            description: "Type `&` or use the handoff chip to move a local conversation to the cloud.".to_string(),
+            link: None,
+            binding_name: None,
+            action: None,
+            kind: AgentTipKind::Handoff,
+        },
+        AgentTip {
             description: "Enable desktop notifications to get an alert when an agent needs your attention.".to_string(),
-            link: Some("https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/managing-cloud-agents#in-app-agent-notifications".to_string()),
+            link: Some("https://docs.khulnasoft.com/platform/managing-cloud-agents#in-app-agent-notifications".to_string()),
             binding_name: None,
             action: None,
             kind: AgentTipKind::General,
@@ -412,6 +421,16 @@ impl AITip for AgentTip {
                 .get_codebase_index_status_for_path(root, app)
                 .is_none();
         }
+        // Handoff tips only apply when the feature is available and enabled.
+        if matches!(self.kind, AgentTipKind::Handoff) {
+            return AISettings::as_ref(app).is_cloud_handoff_enabled(app);
+        }
+        // Tips whose description references a keybinding placeholder should only be shown
+        // when the keybinding is actually configured, so we never display the raw
+        // "<keybinding>" string to users.
+        if self.description.contains("<keybinding>") && self.keystroke(app).is_none() {
+            return false;
+        }
         true
     }
 }
@@ -439,7 +458,7 @@ pub fn get_agent_tips(ctx: &AppContext) -> Vec<AgentTip> {
             description: "Hold <keybinding> to speak your prompt directly to the agent."
                 .to_string(),
             link: Some(
-                "https://docs.cognix.khulnasoft.com/agent-platform/local-agents/interacting-with-agents/voice"
+                "https://docs.khulnasoft.com/agents/local-agents/interacting-with-agents/voice"
                     .to_string(),
             ),
             binding_name: Some("FN"),
@@ -495,7 +514,44 @@ impl AITipModel<AgentTip> {
     /// This is the constructor used for the singleton model.
     pub fn new_for_agent_tips(ctx: &AppContext) -> Self {
         let tips = get_agent_tips(ctx);
-        Self::new(tips)
+        // Pick an applicable tip so we never show a raw "<keybinding>" placeholder on first render.
+        let current_tip = Self::pick_random_applicable_tip(&tips, None, ctx);
+
+        Self {
+            tips,
+            current_tip,
+            cooldown_handle: None,
+        }
+    }
+
+    /// Rebuilds the tip pool from current settings and invalidates the current tip
+    /// if it is no longer applicable. Resets the cooldown timer so the revalidated
+    /// tip is shown for the full cooldown period before the next rotation.
+    pub fn revalidate_tips(&mut self, ctx: &mut ModelContext<Self>) {
+        self.tips = get_agent_tips(ctx);
+
+        // If the current tip is no longer in the pool or no longer applicable, pick a new one.
+        let should_replace = self
+            .current_tip
+            .as_ref()
+            .map(|current_tip| {
+                let still_in_pool = self
+                    .tips
+                    .iter()
+                    .any(|tip| tip.description == current_tip.description);
+
+                !still_in_pool || !current_tip.is_tip_applicable(None, ctx)
+            })
+            .unwrap_or(true);
+
+        if should_replace {
+            let new_tip = Self::pick_random_applicable_tip(&self.tips, None, ctx);
+            if new_tip.is_some() || self.current_tip.is_some() {
+                self.current_tip = new_tip;
+                self.reset_cooldown(ctx);
+                ctx.notify();
+            }
+        }
     }
 
     /// Refreshes the current tip with a new random selection that is applicable
@@ -511,24 +567,16 @@ impl AITipModel<AgentTip> {
             return;
         }
 
-        use rand::seq::SliceRandom;
+        // Rebuild tips from current settings so changes are picked up.
+        self.tips = get_agent_tips(ctx);
 
-        // Filter applicable tips based on working directory
-        let available_tips: Vec<AgentTip> = self
-            .tips
-            .iter()
-            .filter(|tip| tip.is_tip_applicable(current_working_directory, ctx))
-            .cloned()
-            .collect();
-
-        // Select a random tip
-        let mut rng = rand::thread_rng();
-        self.current_tip = available_tips.choose(&mut rng).cloned();
+        self.current_tip =
+            Self::pick_random_applicable_tip(&self.tips, current_working_directory, ctx);
 
         // Start 60-second cooldown
         let handle = ctx.spawn(
             async {
-                cognixui::r#async::Timer::after(Duration::from_secs(60)).await;
+                Timer::after(Duration::from_secs(60)).await;
             },
             |me, _, _| {
                 me.cooldown_handle = None;
@@ -536,6 +584,39 @@ impl AITipModel<AgentTip> {
         );
         self.cooldown_handle = Some(handle);
         ctx.notify();
+    }
+
+    /// Picks a random applicable tip from the given pool, filtered by working directory.
+    /// Returns `None` if no tips are applicable.
+    fn pick_random_applicable_tip(
+        tips: &[AgentTip],
+        current_working_directory: Option<&str>,
+        ctx: &AppContext,
+    ) -> Option<AgentTip> {
+        use rand::seq::SliceRandom;
+        let available: Vec<&AgentTip> = tips
+            .iter()
+            .filter(|tip| tip.is_tip_applicable(current_working_directory, ctx))
+            .collect();
+        let mut rng = rand::thread_rng();
+        available.choose(&mut rng).copied().cloned()
+    }
+
+    /// Resets the cooldown timer so the current tip is shown for the full
+    /// cooldown period before the next rotation.
+    fn reset_cooldown(&mut self, ctx: &mut ModelContext<Self>) {
+        if let Some(handle) = self.cooldown_handle.take() {
+            handle.abort();
+        }
+        let handle = ctx.spawn(
+            async {
+                Timer::after(Duration::from_secs(60)).await;
+            },
+            |me, _, _| {
+                me.cooldown_handle = None;
+            },
+        );
+        self.cooldown_handle = Some(handle);
     }
 }
 
@@ -560,7 +641,7 @@ impl AITipModel<crate::terminal::view::ambient_agent::CloudModeTip> {
         // Start 60-second cooldown
         let handle = ctx.spawn(
             async {
-                cognixui::r#async::Timer::after(Duration::from_secs(60)).await;
+                Timer::after(Duration::from_secs(60)).await;
             },
             |me, _, _| {
                 me.cooldown_handle = None;
@@ -581,7 +662,7 @@ impl AITipModel<crate::terminal::view::ambient_agent::CloudModeTip> {
         // Start a new 60-second cooldown
         let handle = ctx.spawn(
             async {
-                cognixui::r#async::Timer::after(Duration::from_secs(60)).await;
+                Timer::after(Duration::from_secs(60)).await;
             },
             |me, _, _| {
                 me.cooldown_handle = None;
