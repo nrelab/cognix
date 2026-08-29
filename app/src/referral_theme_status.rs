@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use cognix_core::user_preferences::GetUserPreferences as _;
-use cognixui::{Entity, ModelContext, SingletonEntity};
 use serde::{Deserialize, Serialize};
+use cognix_core::safe_info;
+use cognix_core::user_preferences::GetUserPreferences as _;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 
-use crate::auth::AuthStateProvider;
-use crate::safe_info;
 use crate::server::server_api::referral::{ReferralInfo, ReferralsClient};
 
 // Note: The name of this key is from before this model was created. For consistency, it should

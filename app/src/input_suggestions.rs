@@ -5,12 +5,18 @@ use std::{cmp, vec};
 
 use async_channel::Sender;
 use chrono::{DateTime, Local};
+use fuzzy_match::match_indices;
+use itertools::Itertools;
+use pathfinder_geometry::vector::vec2f;
 use cognix_command_signatures::IconType;
 use cognix_completer::completer::{
-    MatchType, PathSeparators, Suggestion, SuggestionResults, SuggestionType,
+    MatchType, PathSeparators, PreparedSuggestion, Suggestion, SuggestionResults, SuggestionType,
 };
-use cognix_core::features::FeatureFlag;
+use cognix_core::SessionId;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon as UIComponentsIcon;
 use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognix_features::FeatureFlag;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::elements::{
     Align, AnchorPair, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius,
@@ -26,17 +32,11 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::{
     AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, WeakViewHandle,
 };
-use fuzzy_match::match_indices;
-use itertools::Itertools;
-use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::{AIQueryHistory, AIQueryHistoryOutputStatus, render_ai_agent_mode_icon};
-use crate::appearance::Appearance;
 use crate::terminal::HistoryEntry;
 use crate::terminal::history::LinkedWorkflowData;
-use crate::terminal::model::session::SessionId;
 use crate::terminal::rich_history::{render_ai_query_rich_history, render_rich_history};
-use crate::ui_components::icons::Icon as UIComponentsIcon;
 use crate::util::time_format::format_approx_duration_from_now;
 
 /// This enum allows the parent view to indicate which type of details panel is shown.
@@ -274,8 +274,14 @@ fn filter_tab_suggestions(
     query: &str,
     path_separators: &[char],
 ) -> Vec<Item> {
+    items_from_prepared_suggestions(suggestions.prepare_for_query(query, path_separators))
+}
+
+fn items_from_prepared_suggestions(
+    suggestions: impl IntoIterator<Item = PreparedSuggestion>,
+) -> Vec<Item> {
     suggestions
-        .filter_by_query(query, path_separators)
+        .into_iter()
         .map(|suggestion| Item {
             // TODO(vorporeal): Consider changing the type of `text` and `display` here to be `SmolStr`.
             text: suggestion.suggestion.replacement.to_string(),
@@ -286,7 +292,7 @@ fn filter_tab_suggestions(
                 .as_ref()
                 .map(|desc| desc.clone().into()),
             matches: Some(suggestion.matching_indices),
-            icon_type: Some(icon_type(suggestion.suggestion)),
+            icon_type: Some(icon_type(&suggestion.suggestion)),
             match_type: suggestion.match_type,
             is_ai_query: false,
             is_history_item: false,
@@ -336,6 +342,27 @@ impl InputSuggestions {
         }
 
         self.visible_items = Some(new_visible_items);
+        ctx.notify();
+    }
+
+    pub fn set_prepared_tab_completions(
+        &mut self,
+        suggestions: Vec<PreparedSuggestion>,
+        preselect_option: TabCompletionsPreselectOption,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        self.set_items(items_from_prepared_suggestions(suggestions));
+        if self.items.is_empty() {
+            return;
+        }
+
+        match preselect_option {
+            TabCompletionsPreselectOption::First => self.select_first_item(ctx),
+            TabCompletionsPreselectOption::Unselected => self.selected_index = None,
+            TabCompletionsPreselectOption::Unchanged => {}
+        }
+
+        self.cycle = true;
         ctx.notify();
     }
 
@@ -1147,6 +1174,10 @@ impl HistoryInputSuggestion<'_> {
             HistoryInputSuggestion::Command { entry } => entry.command.as_str(),
             HistoryInputSuggestion::AIQuery { entry } => &entry.query_text,
         }
+    }
+
+    pub fn normalized_text(&self) -> &str {
+        self.text().trim()
     }
 
     /// Which type of detail panel to show for this suggestion, if any.

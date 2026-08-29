@@ -40,7 +40,7 @@ pub use cognix_completer::util::parse_current_commands_and_tokens;
 pub use cognix_core::SessionId;
 pub use cognix_core::ui::appearance::Appearance;
 pub use cognix_graphql::billing::{AiCreditsUsageAndCostType, BonusGrantType};
-pub use crate::auth::auth_state::AuthStateProvider;
+pub use cognix_server_auth::auth_state::AuthStateProvider;
 pub use cognix_terminal::SizeInfo;
 pub use cognix_terminal::model::blockgrid::BlockGrid;
 pub use cognix_terminal::model::escape_sequences::{KeystrokeWithDetails, ToEscapeSequence};
@@ -127,7 +127,7 @@ pub use crate::ai::blocklist::telemetry::{
     RunAgentsCardDecision, run_agents_card_decision_event,
 };
 pub use crate::ai::blocklist::view_util::{
-    CHATGPT_CONTINUED_WITH_WARP_CREDITS_TEXT, FAILED_OUTPUT_USAGE_NOTICE_TEXT,
+    CHATGPT_CONTINUED_WITH_COGNIX_CREDITS_TEXT, FAILED_OUTPUT_USAGE_NOTICE_TEXT,
     FailedOutputPresentation, OUT_OF_CREDITS_SUBSCRIBE_LABEL,
     chatgpt_subscription_message_with_links, failed_output_presentation, format_credits,
     format_dollars, should_show_failed_output_usage_notice,
@@ -150,7 +150,7 @@ pub use crate::ai::blocklist::{
     finish_local_cognix_child_conversation, prepare_local_cognix_child_launch,
 };
 pub use crate::ai::cloud_environments::{
-    CloudEnvironment, CloudEnvironmentCatalog, CloudEnvironmentCatalogEvent, OZ_ENVIRONMENTS_URL,
+    CloudEnvironment, CloudEnvironmentCatalog, CloudEnvironmentCatalogEvent, COGNIX_ENVIRONMENTS_URL,
 };
 pub use crate::ai::connected_self_hosted_workers::{
     ConnectedSelfHostedWorkersEvent, ConnectedSelfHostedWorkersModel,
@@ -171,14 +171,14 @@ pub use crate::ai::llms::{
 pub use crate::ai::orchestration::{
     AuthSecretSelection, CloudAgentStartupAuthFlow, CloudAgentStartupBlocker,
     CloudAgentStartupFailure, CloudAgentStartupIssue, CloudAgentStartupPresentation,
-    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_WARP_WORKER_HOST, OptionBadge, OptionFooter,
+    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_COGNIX_WORKER_HOST, OptionBadge, OptionFooter,
     OptionRow, OptionSnapshot, OptionSourceStatus, OrchestrationConfigState,
     OrchestrationEditState, PrepareRemoteChildLaunchError, PreparedRemoteChildLaunch,
     RemoteChildLaunchConfig, accept_disabled_reason_with_auth, api_key_snapshot,
     auth_secret_selection_required, classify_cloud_agent_startup_error,
     empty_env_recommendation_message, environment_snapshot, harness_is_selectable,
     harness_snapshot, host_snapshot, location_snapshot, model_snapshot, cognix_model_snapshot,
-    web_run_url, persist_environment_selection, persist_host_selection, prepare_remote_child_launch,
+    cognix_run_url, persist_environment_selection, persist_host_selection, prepare_remote_child_launch,
     resolve_auth_secret_selection_for_harness, resolve_default_environment_id,
     resolve_default_host_slug, should_show_auth_secret_picker,
 };

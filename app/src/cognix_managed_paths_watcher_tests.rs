@@ -5,8 +5,8 @@ use dirs::home_dir;
 use repo_metadata::{RepositoryUpdate, TargetFile};
 
 use super::{
-    cognix_home_mcp_config_file_path, cognix_home_skills_dir, cognix_managed_mcp_config_path,
-    cognix_managed_skill_dirs, filter_repository_update_by_prefix,
+    filter_repository_update_by_prefix, cognix_home_mcp_config_file_path, cognix_home_skills_dir,
+    cognix_managed_mcp_config_path, cognix_managed_skill_dirs,
 };
 
 #[test]
@@ -51,6 +51,7 @@ fn filter_repository_update_by_prefix_keeps_only_matching_paths() {
         moved: HashMap::new(),
         commit_updated: false,
         index_lock_detected: false,
+        remote_ref_updated: false,
     };
 
     let filtered =
@@ -76,6 +77,7 @@ fn filter_repository_update_by_prefix_converts_cross_boundary_moves() {
         )]),
         commit_updated: false,
         index_lock_detected: false,
+        remote_ref_updated: false,
     };
 
     let filtered =

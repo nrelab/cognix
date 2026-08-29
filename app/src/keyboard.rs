@@ -2,13 +2,13 @@
 use std::env::var_os;
 
 use anyhow::Context;
+use itertools::Itertools;
+use serde::{Deserialize, Serialize};
+use vec1::{Vec1, vec1};
 use cognixui::AppContext;
 use cognixui::keymap::Keystroke;
 #[cfg(not(test))]
 use cognixui::keymap::Trigger;
-use itertools::Itertools;
-use serde::{Deserialize, Serialize};
-use vec1::{Vec1, vec1};
 
 /// Environment variable to disable saving keybindings to file (used in integration tests)
 pub const DISABLE_SAVE_ENV_VAR: &str = "COGNIX_TEST_DISABLE_KEYBINDING_SAVE";
@@ -30,7 +30,6 @@ impl UserDefinedKeybinding {
     }
 }
 
-#[cfg(not(test))]
 const KEYBINDINGS_FILE_NAME: &str = "keybindings.yaml";
 
 /// Load all stored custom keybindings into the UI framework so that they are used
@@ -93,7 +92,6 @@ where
     save_custom_keybindings(map);
 }
 
-#[cfg(not(test))]
 pub fn keybinding_file_path() -> std::path::PathBuf {
     cognix_core::paths::config_local_dir().join(KEYBINDINGS_FILE_NAME)
 }

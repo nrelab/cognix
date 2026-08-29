@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use cognixui::fonts::ExternalFontFamily;
 use lazy_static::lazy_static;
+use cognixui::fonts::ExternalFontFamily;
 
 use crate::ChannelState;
 
