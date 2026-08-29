@@ -8,5 +8,4 @@ pub enum PaletteMode {
     CognixDrive,
     Files,
     Conversations,
-    ConversationsAndRepos,
 }

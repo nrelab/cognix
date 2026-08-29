@@ -1,3 +1,4 @@
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::elements::{Align, Container, Element, Flex, MouseStateHandle, ParentElement};
@@ -5,8 +6,6 @@ use cognixui::keymap::FixedBinding;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-
-use crate::appearance::Appearance;
 
 // Constants for the *tada* emoji rendering
 // Note: Long-term, we should convert this to a SVG, since there's no guarantee the emoji will be

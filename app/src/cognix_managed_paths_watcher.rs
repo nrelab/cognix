@@ -2,15 +2,15 @@ use std::path::{Path, PathBuf};
 #[cfg(not(target_family = "wasm"))]
 use std::{fs, sync::Arc, time::Duration};
 
-#[cfg(not(target_family = "wasm"))]
-use cognixui::ModelHandle;
-use cognixui::{Entity, ModelContext, SingletonEntity};
 use dirs::home_dir;
 #[cfg(not(target_family = "wasm"))]
 use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
 use repo_metadata::RepositoryUpdate;
 #[cfg(any(not(target_family = "wasm"), test))]
 use repo_metadata::TargetFile;
+#[cfg(not(target_family = "wasm"))]
+use cognixui::ModelHandle;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 #[cfg(not(target_family = "wasm"))]
 use watcher::{BulkFilesystemWatcher, BulkFilesystemWatcherEvent};
 
@@ -44,13 +44,23 @@ pub(crate) fn ensure_cognix_watch_roots_exist() {
             config_local_dir.display()
         );
     }
+
+    // The TUI surface stores its settings in a separate config directory
+    // (see `cognix_core::paths::tui_config_local_dir`). Create it up front — only
+    // for that surface — so the watcher can register it at startup and pick up
+    // the first settings write.
+    if settings::settings_mode() == settings::SettingsMode::Tui {
+        let tui_config_local_dir = cognix_core::paths::tui_config_local_dir();
+        if let Err(err) = fs::create_dir_all(&tui_config_local_dir) {
+            log::warn!(
+                "Failed to create Cognix TUI config directory {}: {err}",
+                tui_config_local_dir.display()
+            );
+        }
+    }
 }
 
 #[cfg_attr(target_family = "wasm", allow(dead_code))]
-pub(crate) fn cognix_home_config_dir() -> Option<PathBuf> {
-    cognix_core::paths::cognix_home_config_dir()
-}
-
 pub(crate) fn cognix_home_skills_dir() -> Option<PathBuf> {
     cognix_core::paths::cognix_home_skills_dir()
 }
@@ -58,6 +68,13 @@ pub(crate) fn cognix_home_skills_dir() -> Option<PathBuf> {
 #[cfg_attr(target_family = "wasm", allow(dead_code))]
 pub(crate) fn cognix_home_mcp_config_file_path() -> Option<PathBuf> {
     cognix_core::paths::cognix_home_mcp_config_file_path()
+}
+#[cfg_attr(target_family = "wasm", allow(dead_code))]
+pub(crate) fn active_mcp_config_file_path() -> Option<PathBuf> {
+    match settings::settings_mode() {
+        settings::SettingsMode::Gui => cognix_home_mcp_config_file_path(),
+        settings::SettingsMode::Tui => Some(cognix_core::paths::tui_mcp_config_file_path()),
+    }
 }
 
 #[cfg_attr(target_family = "wasm", allow(dead_code))]
@@ -67,6 +84,7 @@ pub(crate) struct CognixMcpConfigPath {
     pub(crate) config_path: PathBuf,
 }
 
+#[cfg_attr(target_family = "wasm", allow(dead_code))]
 pub(crate) fn cognix_managed_skill_dirs() -> Vec<PathBuf> {
     cognix_home_skills_dir().into_iter().collect()
 }
@@ -75,7 +93,7 @@ pub(crate) fn cognix_managed_skill_dirs() -> Vec<PathBuf> {
 pub(crate) fn cognix_managed_mcp_config_path() -> Option<CognixMcpConfigPath> {
     Some(CognixMcpConfigPath {
         root_path: home_dir()?,
-        config_path: cognix_home_mcp_config_file_path()?,
+        config_path: active_mcp_config_file_path()?,
     })
 }
 
@@ -118,6 +136,7 @@ fn filter_repository_update(
     let mut filtered = RepositoryUpdate {
         commit_updated: update.commit_updated,
         index_lock_detected: update.index_lock_detected,
+        remote_ref_updated: update.remote_ref_updated,
         ..Default::default()
     };
 
@@ -195,6 +214,7 @@ fn filesystem_event_to_repository_update(event: &BulkFilesystemWatcherEvent) -> 
             .collect(),
         commit_updated: false,
         index_lock_detected: false,
+        remote_ref_updated: false,
     }
 }
 
@@ -221,7 +241,7 @@ impl CognixManagedPathsWatcher {
         Self::new_internal(ctx, true)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, all(feature = "tui", feature = "test-util")))]
     pub(crate) fn new_for_testing(ctx: &mut ModelContext<Self>) -> Self {
         Self::new_internal(ctx, false)
     }
@@ -244,11 +264,15 @@ impl CognixManagedPathsWatcher {
             let config_local_dir = cognix_core::paths::config_local_dir();
             let should_register_config_local_dir = config_local_dir != data_dir;
             let worktrees_dir = data_dir.join("worktrees");
+            // Safe to use for both directory registration and event emission.
+            // If this rejects `worktrees_dir`, every descendant should be rejected too,
+            // so the recursive watcher never prunes an ancestor needed to reach an allowed path.
+            let filter = Arc::new(move |path: &Path| !path.starts_with(&worktrees_dir));
             Self::register_path(
                 ctx,
                 &watcher,
                 data_dir.clone(),
-                WatchFilter::with_filter(Arc::new(move |path| !path.starts_with(&worktrees_dir))),
+                WatchFilter::with_filter(filter.clone(), filter),
                 RecursiveMode::Recursive,
                 "Cognix data directory",
             );
@@ -261,6 +285,28 @@ impl CognixManagedPathsWatcher {
                     RecursiveMode::Recursive,
                     "Cognix config directory",
                 );
+            }
+            // Watch the TUI settings directory for that surface. On macOS it's
+            // a sibling `.cognix_cli*` directory outside `config_local_dir`; on
+            // other platforms it nests under `config_local_dir` and is already
+            // covered by the recursive watch above (the `starts_with` guard
+            // skips the redundant registration).
+            if settings::settings_mode() == settings::SettingsMode::Tui {
+                let tui_config_local_dir = cognix_core::paths::tui_config_local_dir();
+                if tui_config_local_dir.exists()
+                    && !tui_config_local_dir.starts_with(&data_dir)
+                    && (!should_register_config_local_dir
+                        || !tui_config_local_dir.starts_with(&config_local_dir))
+                {
+                    Self::register_path(
+                        ctx,
+                        &watcher,
+                        tui_config_local_dir,
+                        WatchFilter::accept_all(),
+                        RecursiveMode::Recursive,
+                        "Cognix TUI config directory",
+                    );
+                }
             }
             if let Some(cognix_home_skills_dir) = cognix_home_skills_dir()
                 && cognix_home_skills_dir.exists()
@@ -277,22 +323,37 @@ impl CognixManagedPathsWatcher {
                     "Cognix home skills directory",
                 );
             }
-            if let (Some(cognix_home_config_dir), Some(cognix_home_mcp_config_path)) =
-                (cognix_home_config_dir(), cognix_home_mcp_config_file_path())
-                && cognix_home_config_dir.exists()
-                && !cognix_home_config_dir.starts_with(&data_dir)
+            let active_mcp_config_path = active_mcp_config_file_path();
+            let active_mcp_config_dir = active_mcp_config_path
+                .as_deref()
+                .and_then(Path::parent)
+                .map(Path::to_path_buf);
+
+            // The TUI settings and MCP files share one directory. Registering that
+            // directory again with an MCP-only filter would prevent settings hot reloads.
+            let is_covered_by_tui_config_watcher = settings::settings_mode()
+                == settings::SettingsMode::Tui
+                && active_mcp_config_dir.as_deref()
+                    == Some(cognix_core::paths::tui_config_local_dir().as_path());
+
+            if let Some(active_mcp_config_path) = active_mcp_config_path
+                && let Some(active_mcp_config_dir) = active_mcp_config_dir
+                && active_mcp_config_dir.exists()
+                && !active_mcp_config_dir.starts_with(&data_dir)
                 && (!should_register_config_local_dir
-                    || !cognix_home_config_dir.starts_with(&config_local_dir))
+                    || !active_mcp_config_dir.starts_with(&config_local_dir))
+                && !is_covered_by_tui_config_watcher
             {
+                // Watch the config directory non-recursively,
+                // and ignore events for files other than the MCP config file.
+                let emit = Arc::new(move |path: &Path| path == active_mcp_config_path);
                 Self::register_path(
                     ctx,
                     &watcher,
-                    cognix_home_config_dir,
-                    WatchFilter::with_filter(Arc::new(move |path| {
-                        path == cognix_home_mcp_config_path
-                    })),
+                    active_mcp_config_dir,
+                    WatchFilter::with_filter(Arc::new(|_: &Path| true), emit),
                     RecursiveMode::NonRecursive,
-                    "Cognix home MCP config directory",
+                    "Cognix MCP config directory",
                 );
             }
         }
@@ -325,6 +386,7 @@ impl CognixManagedPathsWatcher {
 
     fn handle_fs_event(
         &mut self,
+        _: ModelHandle<BulkFilesystemWatcher>,
         event: &BulkFilesystemWatcherEvent,
         ctx: &mut ModelContext<Self>,
     ) {

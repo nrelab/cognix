@@ -1,6 +1,6 @@
 use anyhow::{Ok, Result};
-use cognixui::keymap::Keystroke;
 use vec1::vec1;
+use cognixui::keymap::Keystroke;
 
 use crate::keyboard::{PersistedTrigger, REMOVED_KEYBINDING_SERIALIZATION, UserDefinedKeybinding};
 

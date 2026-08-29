@@ -14,7 +14,7 @@ use cognix_cli::agent::Harness;
 use cognix_core::SessionId;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
 use cognix_core::ui::appearance::Appearance;
-use crate::auth::auth_state::AuthStateProvider;
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_terminal::shell::{Shell, ShellType};
 use cognixui::{AppContext, ModelContext, ModelHandle, SingletonEntity as _};
 

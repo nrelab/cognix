@@ -1,8 +1,7 @@
 use std::convert::TryFrom;
 
-use crate::terminal::ShellLaunchData;
-use crate::terminal::shell::ShellType;
-use crate::ui_components::icons::Icon;
+use cognix_core::ui::icons::Icon;
+use cognix_terminal::shell::{ShellLaunchData, ShellType};
 
 #[derive(Clone, Copy)]
 pub enum ShellIndicatorType {

@@ -1,3 +1,6 @@
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
 use cognix_editor::editor::NavigationKey;
 use cognixui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisAlignment,
@@ -9,13 +12,11 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use pathfinder_color::ColorU;
 
-use crate::appearance::Appearance;
 use crate::editor::{
-    EditorView, Event, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions, TextOptions,
+    EditorView, Event, InteractionState, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
+    TextOptions,
 };
-use crate::themes::theme::Fill;
 
 pub struct WordBlockEditorView {
     editor_view: ViewHandle<EditorView>,
@@ -205,6 +206,14 @@ impl WordBlockEditorView {
             editor.set_buffer_text(word, ctx);
         });
         ctx.notify();
+    }
+
+    /// Forwards the interaction state to the inner editor view.
+    pub fn set_interaction_state(&mut self, state: InteractionState, ctx: &mut ViewContext<Self>) {
+        self.editor_view.update(ctx, |editor, ctx| {
+            editor.set_interaction_state(state, ctx);
+            ctx.notify();
+        });
     }
 
     fn delete_word(&mut self, index: usize, ctx: &mut ViewContext<Self>) {

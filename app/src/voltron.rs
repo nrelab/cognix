@@ -15,6 +15,11 @@
 
 use std::path::PathBuf;
 
+use enclose::enclose;
+use pathfinder_geometry::vector::Vector2F;
+use vec1::Vec1;
+use cognix_core::ui::appearance::Appearance;
+use cognix_errors::report_error;
 use cognixui::accessibility::AccessibilityContent;
 use cognixui::elements::{
     Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -31,11 +36,7 @@ use cognixui::{
     AppContext, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use enclose::enclose;
-use pathfinder_geometry::vector::Vector2F;
-use vec1::Vec1;
 
-use crate::appearance::Appearance;
 use crate::editor::{
     EditorView, Event as EditorEvent, PlainTextEditorViewAction, PropagateAndNoOpNavigationKeys,
     SingleLineEditorOptions,
@@ -214,7 +215,7 @@ impl Voltron {
         {
             Some(handle) => handle,
             None => {
-                log::error!("Couldn't retrieve voltron resizable state handle.");
+                report_error!("Couldn't retrieve voltron resizable state handle.");
                 resizable_state_handle(DEFAULT_VOLTRON_WIDTH)
             }
         };
@@ -260,14 +261,13 @@ impl Voltron {
     }
 
     fn placeholder(&mut self, ctx: &mut ViewContext<Self>) -> Option<&'static str> {
-        if let Some(current_feature) = self.current_feature() {
-            Some(match current_feature.feature_view_handle {
+        match self.current_feature() {
+            Some(current_feature) => Some(match current_feature.feature_view_handle {
                 VoltronFeatureViewHandle::Workflows(view_handle) => {
                     view_handle.read(ctx, |view, _| view.editor_placeholder_text())
                 }
-            })
-        } else {
-            None
+            }),
+            _ => None,
         }
     }
 
@@ -480,15 +480,16 @@ impl View for Voltron {
     /// Voltron by itself doesn't provide any a11y features. Instead it delegates it to the
     /// currently selected feature's a11y methods.
     fn accessibility_contents(&self, ctx: &AppContext) -> Option<AccessibilityContent> {
-        if let Some(current_feature) = self.current_feature() {
-            // TODO create a delegate macro rather than having all those matches everywhere
-            match current_feature.feature_view_handle {
-                VoltronFeatureViewHandle::Workflows(view_handle) => {
-                    view_handle.as_ref(ctx).accessibility_contents(ctx)
+        match self.current_feature() {
+            Some(current_feature) => {
+                // TODO create a delegate macro rather than having all those matches everywhere
+                match current_feature.feature_view_handle {
+                    VoltronFeatureViewHandle::Workflows(view_handle) => {
+                        view_handle.as_ref(ctx).accessibility_contents(ctx)
+                    }
                 }
             }
-        } else {
-            None
+            _ => None,
         }
     }
 

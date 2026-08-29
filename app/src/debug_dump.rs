@@ -3,10 +3,10 @@
 //! This is intended to never be used by a vast majority of users. This is only intended for users
 //! who are unable to run Cognix and want to provide us, the dev team, with useful debugging
 //! information.
-use cognix_core::channel::ChannelState;
-use cognixui::windowing;
 #[cfg(not(windows))]
 use command::blocking::Command;
+use cognix_core::channel::ChannelState;
+use cognixui::windowing;
 
 pub(crate) fn run() -> anyhow::Result<()> {
     println!("Cognix version: {:?}", ChannelState::app_version());
@@ -36,7 +36,7 @@ pub(crate) fn run() -> anyhow::Result<()> {
             ));
 
             // Log some additional windowing system information on Linux.
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
             {
                 use winit::raw_window_handle::HasDisplayHandle as _;
 
@@ -54,12 +54,12 @@ pub(crate) fn run() -> anyhow::Result<()> {
         }
     }
 
-    #[cfg(any(target_os = "linux", windows))]
+    #[cfg(any(target_os = "linux", target_os = "freebsd", windows))]
     {
         use std::ops::Deref as _;
 
-        use cognixui::rendering::GPUPowerPreference;
         use settings::Setting as _;
+        use cognixui::rendering::GPUPowerPreference;
 
         use crate::settings::{
             PreferLowPowerGPU, PreferredGraphicsBackend, init_private_user_preferences,
@@ -91,7 +91,7 @@ pub(crate) fn run() -> anyhow::Result<()> {
         ));
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     {
         let lspci_info = collect_output_or_suggest_install("lspci");
         println!("##################################################");
