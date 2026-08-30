@@ -1,20 +1,19 @@
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::AnsiColorIdentifier;
-
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
+use cognix_core::ui::theme::color::internal_colors;
 
 pub fn todo_list_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(
         Icon::BulletedListBlock.into(),
-        blended_colors::neutral_7(appearance.theme()),
+        internal_colors::neutral_7(appearance.theme()),
     )
 }
 
 pub fn pending_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(
         Icon::Queued.into(),
-        blended_colors::neutral_5(appearance.theme()),
+        internal_colors::neutral_5(appearance.theme()),
     )
 }
 
@@ -50,15 +49,15 @@ pub fn failed_icon(appearance: &Appearance) -> cognixui::elements::Icon {
 pub fn gray_stop_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(
         Icon::StopFilled.into(),
-        blended_colors::neutral_5(appearance.theme()),
+        internal_colors::neutral_5(appearance.theme()),
     )
 }
 
 /// Agent is waiting for user to follow-up with next prompt.
 pub fn gray_clock_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(
-        Icon::ClockSnooze.into(),
-        blended_colors::neutral_5(appearance.theme()),
+        Icon::ClockSnocognixe.into(),
+        internal_colors::neutral_5(appearance.theme()),
     )
 }
 
@@ -66,7 +65,7 @@ pub fn gray_clock_icon(appearance: &Appearance) -> cognixui::elements::Icon {
 pub fn gray_circle_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(
         Icon::Circle.into(),
-        blended_colors::neutral_5(appearance.theme()),
+        internal_colors::neutral_5(appearance.theme()),
     )
 }
 

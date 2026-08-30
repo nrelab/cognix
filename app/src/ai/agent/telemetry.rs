@@ -1,10 +1,10 @@
-use cognixui::{AppContext, SingletonEntity};
+use ai::llm_id::LLMId;
+use ai_types::AIConversationId;
 use serde::Serialize;
+use cognixui::{AppContext, SingletonEntity};
 
-use super::conversation::AIConversationId;
 use super::{AIAgentCitation, AIAgentExchangeId, ServerOutputId};
 use crate::CloudModel;
-use crate::ai::llms::LLMId;
 use crate::server::telemetry::AgentModeCitation as CitationForTelemetry;
 
 pub trait ForTelemetry {
@@ -30,6 +30,14 @@ impl ForTelemetry for AIAgentCitation {
                 Some(CitationForTelemetry::CognixDocs { page: path.clone() })
             }
             Self::WebPage { url } => Some(CitationForTelemetry::WebPage { url: url.clone() }),
+            Self::AgentMemory {
+                memory_store_id,
+                memory_id,
+                ..
+            } => Some(CitationForTelemetry::AgentMemory {
+                memory_store_id: memory_store_id.clone(),
+                memory_id: memory_id.clone(),
+            }),
         }
     }
 }
