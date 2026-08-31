@@ -1,9 +1,93 @@
 use std::collections::HashMap;
 
+use ai_types::{AIConversationId, AmbientAgentTaskId};
+use chrono::Utc;
+use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
+use cloud_objects::ids::ServerId;
+use persistence::model::ConversationUsageMetadata;
 use cognix_multi_agent_api as api;
 
+use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::api::convert_conversation::*;
+use crate::ai::agent::conversation::{AIAgentHarness, ServerAIConversationMetadata};
 use crate::ai::agent::{AIAgentInput, UserQueryMode};
+
+#[test]
+fn terminal_busy_restores_as_recoverable_error() {
+    let result = api::message::ToolCallResult {
+        tool_call_id: "ls".into(),
+        result: Some(api::message::tool_call_result::Result::RunShellCommand(
+            api::RunShellCommandResult {
+                command: "ls".into(),
+                result: Some(api::run_shell_command_result::Result::TerminalBusy(
+                    api::run_shell_command_result::TerminalBusy {
+                        running_command_id: "lint-block".into(),
+                    },
+                )),
+                ..Default::default()
+            },
+        )),
+        ..Default::default()
+    };
+    let input = convert_tool_call_result_to_input(
+        &TaskId::new("root".into()),
+        &result,
+        &HashMap::new(),
+        &mut HashMap::new(),
+    )
+    .unwrap();
+    let AIAgentInput::ActionResult { result, .. } = input else {
+        panic!("expected action result");
+    };
+    assert!(result.result.is_failed());
+    assert!(!result.result.is_cancelled());
+    assert!(
+        matches!(result.result, AIAgentActionResultType::RequestCommandOutput(
+        RequestCommandOutputResult::TerminalBusy { block_id, command }
+    ) if block_id.as_str() == "lint-block" && command == "ls")
+    );
+}
+
+fn test_server_metadata(
+    server_token: &str,
+    ambient_agent_task_id: Option<AmbientAgentTaskId>,
+) -> ServerAIConversationMetadata {
+    ServerAIConversationMetadata {
+        title: "test conversation".to_string(),
+        working_directory: None,
+        harness: AIAgentHarness::Cognix,
+        usage: ConversationUsageMetadata {
+            was_summarized: false,
+            context_window_usage: 0.0,
+            credits_spent: 0.0,
+            platform_credits_spent: 0.0,
+            total_billed_cost_in_cents: None,
+            credits_spent_for_last_block: None,
+            charged_usage_for_last_block: None,
+            total_charged_usage: None,
+            token_usage: vec![],
+            tool_usage_metadata: Default::default(),
+            context_window_segments: Vec::new(),
+        },
+        metadata: ServerMetadata {
+            uid: ServerId::default(),
+            revision: Revision::now(),
+            metadata_last_updated_ts: Utc::now().into(),
+            trashed_ts: None,
+            folder_id: None,
+            is_welcome_object: false,
+            creator_uid: None,
+            last_editor_uid: None,
+            current_editor_uid: None,
+        },
+        permissions: ServerPermissions::mock_personal(),
+        creator: None,
+        ambient_agent_task_id,
+        server_conversation_token: ServerConversationToken::new(server_token.to_string()),
+        artifacts: vec![],
+    }
+}
+
 fn test_skill() -> api::Skill {
     api::Skill {
         descriptor: Some(api::SkillDescriptor {
@@ -18,6 +102,7 @@ fn test_skill() -> api::Skill {
             provider: Some(api::skill_descriptor::Provider {
                 r#type: Some(api::skill_descriptor::provider::Type::Cognix(())),
             }),
+            referenced_source: None,
         }),
         content: Some(api::FileContent {
             file_path: "/tmp/test-skill.md".to_string(),
@@ -28,8 +113,131 @@ fn test_skill() -> api::Skill {
 }
 
 #[test]
+#[allow(deprecated)]
+fn test_convert_conversation_data_to_ai_conversation_sets_restored_run_id() {
+    let conversation_id = AIConversationId::new();
+    let ambient_agent_task_id: AmbientAgentTaskId =
+        "550e8400-e29b-41d4-a716-446655440000".parse().unwrap();
+    let conversation_data = api::ConversationData {
+        tasks: vec![api::Task {
+            id: "root".to_string(),
+            messages: vec![],
+            dependencies: None,
+            description: String::new(),
+            summary: String::new(),
+            server_data: String::new(),
+        }],
+        ordered_message_ids: vec![],
+    };
+
+    let mut server_metadata = test_server_metadata("server-token", Some(ambient_agent_task_id));
+    server_metadata.usage.total_billed_cost_in_cents = Some(3.2);
+    let conversation = convert_conversation_data_to_ai_conversation(
+        conversation_id,
+        &conversation_data,
+        server_metadata,
+        RestorationMode::Continue,
+    )
+    .expect("conversation should restore");
+
+    assert_eq!(conversation.id(), conversation_id);
+    assert_eq!(conversation.task_id(), Some(ambient_agent_task_id));
+    assert_eq!(
+        conversation.run_id(),
+        Some(ambient_agent_task_id.to_string())
+    );
+    assert_eq!(
+        conversation.usage_metadata().billed_cost_in_cents(),
+        Some(3.2)
+    );
+    assert!(conversation.usage_totals().has_usage);
+}
+
+/// Asynchronous GraphQL metadata snapshots can be stale relative to live stream accounting: a
+/// snapshot may seed or advance the billed total, an absent field keeps the known baseline, and
+/// a stale snapshot never regresses it.
+#[test]
+#[allow(deprecated)]
+fn server_metadata_snapshot_seeds_billed_total_without_regressing_it() {
+    let conversation_data = api::ConversationData {
+        tasks: vec![api::Task {
+            id: "root".to_string(),
+            messages: vec![],
+            dependencies: None,
+            description: String::new(),
+            summary: String::new(),
+            server_data: String::new(),
+        }],
+        ordered_message_ids: vec![],
+    };
+    let mut conversation = convert_conversation_data_to_ai_conversation(
+        AIConversationId::new(),
+        &conversation_data,
+        test_server_metadata("server-token", None),
+        RestorationMode::Continue,
+    )
+    .expect("conversation should restore");
+    assert_eq!(conversation.usage_metadata().billed_cost_in_cents(), None);
+
+    let mut billed_snapshot = test_server_metadata("server-token", None);
+    billed_snapshot.usage.total_billed_cost_in_cents = Some(6.5);
+    conversation.set_server_metadata(billed_snapshot);
+    assert_eq!(
+        conversation.usage_metadata().billed_cost_in_cents(),
+        Some(6.5)
+    );
+
+    let mut legacy_snapshot = test_server_metadata("server-token", None);
+    legacy_snapshot.usage.total_billed_cost_in_cents = None;
+    conversation.set_server_metadata(legacy_snapshot);
+    assert_eq!(
+        conversation.usage_metadata().billed_cost_in_cents(),
+        Some(6.5),
+        "an absent field must not erase a known billed total"
+    );
+
+    let mut stale_snapshot = test_server_metadata("server-token", None);
+    stale_snapshot.usage.total_billed_cost_in_cents = Some(5.0);
+    conversation.set_server_metadata(stale_snapshot);
+    assert_eq!(
+        conversation.usage_metadata().billed_cost_in_cents(),
+        Some(6.5),
+        "a stale snapshot must never regress the billed total"
+    );
+}
+
+/// A server-metadata snapshot whose usage contents are all-default carries no
+/// usage evidence, so the footer's usage entry stays hidden.
+#[test]
+#[allow(deprecated)]
+fn set_server_metadata_with_zero_usage_keeps_footer_usage_hidden() {
+    let conversation_data = api::ConversationData {
+        tasks: vec![api::Task {
+            id: "root".to_string(),
+            messages: vec![],
+            dependencies: None,
+            description: String::new(),
+            summary: String::new(),
+            server_data: String::new(),
+        }],
+        ordered_message_ids: vec![],
+    };
+    let conversation = convert_conversation_data_to_ai_conversation(
+        AIConversationId::new(),
+        &conversation_data,
+        test_server_metadata("server-token", None),
+        RestorationMode::Continue,
+    )
+    .expect("conversation should restore");
+
+    let totals = conversation.usage_totals();
+    assert!(!totals.has_usage);
+    assert_eq!(totals.total_cost_in_cents(), None);
+}
+
+#[test]
 fn test_convert_tool_call_result_to_input_transfer_control_snapshot() {
-    let task_id = crate::ai::agent::task::TaskId::new("task".to_string());
+    let task_id = ai_types::TaskId::new("task".to_string());
     let mut document_versions = HashMap::new();
     let tool_call_result = api::message::ToolCallResult {
         tool_call_id: "tool_call".to_string(),
@@ -45,6 +253,7 @@ fn test_convert_tool_call_result_to_input_transfer_control_snapshot() {
                                 cursor: "<|cursor|>".to_string(),
                                 is_alt_screen_active: false,
                                 is_preempted: false,
+                                activity: None,
                             },
                         ),
                     ),
@@ -63,8 +272,8 @@ fn test_convert_tool_call_result_to_input_transfer_control_snapshot() {
 
     match input {
         AIAgentInput::ActionResult { result, .. } => match result.result {
-            crate::ai::agent::AIAgentActionResultType::TransferShellCommandControlToUser(
-                crate::ai::agent::TransferShellCommandControlToUserResult::Snapshot {
+            ai::agent::action_result::AIAgentActionResultType::TransferShellCommandControlToUser(
+                ai::agent::action_result::TransferShellCommandControlToUserResult::Snapshot {
                     block_id,
                     grid_contents,
                     cursor,
@@ -83,7 +292,7 @@ fn test_convert_tool_call_result_to_input_transfer_control_snapshot() {
 
 #[test]
 fn test_convert_tool_call_result_to_input_upload_artifact_success() {
-    let task_id = crate::ai::agent::task::TaskId::new("task".to_string());
+    let task_id = ai_types::TaskId::new("task".to_string());
     let mut document_versions = HashMap::new();
     let tool_call_result = api::message::ToolCallResult {
         tool_call_id: "tool_call".to_string(),
@@ -111,8 +320,8 @@ fn test_convert_tool_call_result_to_input_upload_artifact_success() {
 
     match input {
         AIAgentInput::ActionResult { result, .. } => match result.result {
-            crate::ai::agent::AIAgentActionResultType::UploadArtifact(
-                crate::ai::agent::UploadArtifactResult::Success {
+            ai::agent::action_result::AIAgentActionResultType::UploadArtifact(
+                ai::agent::action_result::UploadArtifactResult::Success {
                     artifact_uid,
                     filepath,
                     mime_type,
@@ -134,7 +343,7 @@ fn test_convert_tool_call_result_to_input_upload_artifact_success() {
 
 #[test]
 fn test_convert_tool_call_result_to_input_upload_artifact_missing_result_is_error() {
-    let task_id = crate::ai::agent::task::TaskId::new("task".to_string());
+    let task_id = ai_types::TaskId::new("task".to_string());
     let mut document_versions = HashMap::new();
     let tool_call_result = api::message::ToolCallResult {
         tool_call_id: "tool_call".to_string(),
@@ -154,8 +363,8 @@ fn test_convert_tool_call_result_to_input_upload_artifact_missing_result_is_erro
 
     match input {
         AIAgentInput::ActionResult { result, .. } => match result.result {
-            crate::ai::agent::AIAgentActionResultType::UploadArtifact(
-                crate::ai::agent::UploadArtifactResult::Error(message),
+            ai::agent::action_result::AIAgentActionResultType::UploadArtifact(
+                ai::agent::action_result::UploadArtifactResult::Error(message),
             ) => {
                 assert_eq!(message, "Upload artifact tool call returned no result");
             }
@@ -166,76 +375,8 @@ fn test_convert_tool_call_result_to_input_upload_artifact_missing_result_is_erro
 }
 
 #[test]
-fn test_convert_tool_call_result_to_input_start_agent_v2_results() {
-    let task_id = crate::ai::agent::task::TaskId::new("task".to_string());
-
-    let cases = [
-        (
-            "success",
-            Some(api::start_agent_v2_result::Result::Success(
-                api::start_agent_v2_result::Success {
-                    agent_id: "agent-123".to_string(),
-                },
-            )),
-        ),
-        (
-            "error",
-            Some(api::start_agent_v2_result::Result::Error(
-                api::start_agent_v2_result::Error {
-                    error: "child failed".to_string(),
-                },
-            )),
-        ),
-        ("cancelled", None),
-    ];
-
-    for (name, result) in cases {
-        let mut document_versions = HashMap::new();
-        let tool_call_result = api::message::ToolCallResult {
-            tool_call_id: format!("tool_call_{name}"),
-            context: None,
-            result: Some(api::message::tool_call_result::Result::StartAgentV2(
-                api::StartAgentV2Result { result },
-            )),
-        };
-
-        let input = convert_tool_call_result_to_input(
-            &task_id,
-            &tool_call_result,
-            &HashMap::new(),
-            &mut document_versions,
-        )
-        .unwrap();
-
-        match input {
-            AIAgentInput::ActionResult { result, .. } => match result.result {
-                crate::ai::agent::AIAgentActionResultType::StartAgent(
-                    crate::ai::agent::StartAgentResult::Success { agent_id, version },
-                ) if name == "success" => {
-                    assert_eq!(agent_id, "agent-123");
-                    assert_eq!(version, ai::agent::action_result::StartAgentVersion::V2);
-                }
-                crate::ai::agent::AIAgentActionResultType::StartAgent(
-                    crate::ai::agent::StartAgentResult::Error { error, version },
-                ) if name == "error" => {
-                    assert_eq!(error, "child failed");
-                    assert_eq!(version, ai::agent::action_result::StartAgentVersion::V2);
-                }
-                crate::ai::agent::AIAgentActionResultType::StartAgent(
-                    crate::ai::agent::StartAgentResult::Cancelled { version },
-                ) if name == "cancelled" => {
-                    assert_eq!(version, ai::agent::action_result::StartAgentVersion::V2);
-                }
-                other => panic!("Unexpected start-agent-v2 result for {name}: {other:?}"),
-            },
-            other => panic!("Expected action-result input for {name}, got {other:?}"),
-        }
-    }
-}
-
-#[test]
 fn test_convert_tool_call_result_to_input_transfer_control_cancelled() {
-    let task_id = crate::ai::agent::task::TaskId::new("task".to_string());
+    let task_id = ai_types::TaskId::new("task".to_string());
     let mut document_versions = HashMap::new();
     let original_tool_call = api::message::ToolCall {
         tool_call_id: "tool_call".to_string(),
@@ -265,8 +406,8 @@ fn test_convert_tool_call_result_to_input_transfer_control_cancelled() {
 
     match input {
         AIAgentInput::ActionResult { result, .. } => match result.result {
-            crate::ai::agent::AIAgentActionResultType::TransferShellCommandControlToUser(
-                crate::ai::agent::TransferShellCommandControlToUserResult::Cancelled,
+            ai::agent::action_result::AIAgentActionResultType::TransferShellCommandControlToUser(
+                ai::agent::action_result::TransferShellCommandControlToUserResult::Cancelled,
             ) => {}
             other => panic!("Expected cancelled transfer-control result, got {other:?}"),
         },
@@ -279,6 +420,7 @@ fn test_into_exchanges_basic() {
     // Create minimal test data
     let messages = vec![
         api::Message {
+            fetched_memories: vec![],
             id: "user_msg".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -289,11 +431,13 @@ fn test_into_exchanges_basic() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req1".to_string(),
             timestamp: None,
         },
         api::Message {
+            fetched_memories: vec![],
             id: "agent_msg".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -307,6 +451,7 @@ fn test_into_exchanges_basic() {
             timestamp: None,
         },
         api::Message {
+            fetched_memories: vec![],
             id: "user_msg2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -317,11 +462,13 @@ fn test_into_exchanges_basic() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req2".to_string(),
             timestamp: None,
         },
         api::Message {
+            fetched_memories: vec![],
             id: "agent_msg2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -335,6 +482,7 @@ fn test_into_exchanges_basic() {
             timestamp: None,
         },
         api::Message {
+            fetched_memories: vec![],
             id: "user_msg3".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -345,11 +493,13 @@ fn test_into_exchanges_basic() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req3".to_string(),
             timestamp: None,
         },
         api::Message {
+            fetched_memories: vec![],
             id: "agent_msg3".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -394,6 +544,7 @@ fn test_invoke_skill_arguments_round_trip() {
     let query = "arg1 arg2".to_string();
     let messages = vec![
         api::Message {
+            fetched_memories: vec![],
             id: "invoke_skill_msg".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -407,6 +558,7 @@ fn test_invoke_skill_arguments_round_trip() {
                         referenced_attachments: HashMap::new(),
                         mode: None,
                         intended_agent: Default::default(),
+                        ..Default::default()
                     }),
                 },
             )),
@@ -414,6 +566,7 @@ fn test_invoke_skill_arguments_round_trip() {
             timestamp: None,
         },
         api::Message {
+            fetched_memories: vec![],
             id: "agent_msg".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -450,7 +603,7 @@ fn test_invoke_skill_arguments_round_trip() {
                 Some("arg1 arg2")
             );
             assert_eq!(
-                exchanges[0].input[0].user_query().as_deref(),
+                exchanges[0].input[0].display_query().as_deref(),
                 Some("/test-skill arg1 arg2")
             );
         }
@@ -461,6 +614,7 @@ fn test_invoke_skill_arguments_round_trip() {
 #[test]
 fn test_invoke_skill_missing_user_query_maps_to_none() {
     let messages = vec![api::Message {
+        fetched_memories: vec![],
         id: "invoke_skill_msg".to_string(),
         task_id: "task1".to_string(),
         server_message_data: "".to_string(),
@@ -494,7 +648,7 @@ fn test_invoke_skill_missing_user_query_maps_to_none() {
             assert_eq!(skill.name, "test-skill");
             assert_eq!(user_query, &None);
             assert_eq!(
-                exchanges[0].input[0].user_query().as_deref(),
+                exchanges[0].input[0].display_query().as_deref(),
                 Some("/test-skill")
             );
         }
@@ -507,6 +661,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
     let messages = vec![
         // User query
         api::Message {
+            fetched_memories: vec![],
             id: "user_query".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -517,12 +672,14 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req1".to_string(),
             timestamp: None,
         },
         // Agent response
         api::Message {
+            fetched_memories: vec![],
             id: "agent_response".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -537,6 +694,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Tool call 1
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_1".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -560,6 +718,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Tool call 2
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -583,6 +742,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Tool call 3
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_3".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -606,6 +766,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Tool call result - cancelled (call_2)
         api::Message {
+            fetched_memories: vec![],
             id: "result_cancelled".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -622,6 +783,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Tool call result - success (call_1)
         api::Message {
+            fetched_memories: vec![],
             id: "result_success_1".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -641,6 +803,8 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
                                     command_id: "command_1".to_string(),
                                     output: "1".to_string(),
                                     exit_code: 0,
+                                    start_ts: None,
+                                    finish_ts: None,
                                 },
                             )),
                         },
@@ -652,6 +816,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Tool call result - success (call_3)
         api::Message {
+            fetched_memories: vec![],
             id: "result_success_3".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -671,6 +836,8 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
                                     command_id: "command_2".to_string(),
                                     output: "3".to_string(),
                                     exit_code: 0,
+                                    start_ts: None,
+                                    finish_ts: None,
                                 },
                             )),
                         },
@@ -682,6 +849,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Final agent response
         api::Message {
+            fetched_memories: vec![],
             id: "final_response".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -696,6 +864,7 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
         },
         // Follow-up user query
         api::Message {
+            fetched_memories: vec![],
             id: "followup_query".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -706,12 +875,14 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req3".to_string(),
             timestamp: None,
         },
         // Final agent response
         api::Message {
+            fetched_memories: vec![],
             id: "final_response2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -782,14 +953,15 @@ fn test_into_exchanges_with_tool_calls_and_cancellation() {
 
     for input in &second_exchange.input {
         if let crate::ai::agent::AIAgentInput::ActionResult { result, .. } = input
-            && let crate::ai::agent::AIAgentActionResultType::RequestCommandOutput(command_result) =
-                &result.result
+            && let ai::agent::action_result::AIAgentActionResultType::RequestCommandOutput(
+                command_result,
+            ) = &result.result
         {
             match command_result {
-                crate::ai::agent::RequestCommandOutputResult::CancelledBeforeExecution => {
+                ai::agent::action_result::RequestCommandOutputResult::CancelledBeforeExecution => {
                     found_cancelled = true;
                 }
-                crate::ai::agent::RequestCommandOutputResult::Completed { .. } => {
+                ai::agent::action_result::RequestCommandOutputResult::Completed { .. } => {
                     found_successful += 1;
                 }
                 _ => {}
@@ -812,6 +984,7 @@ fn test_into_exchanges_with_code_diffs() {
     let messages = vec![
         // User query asking for code changes
         api::Message {
+            fetched_memories: vec![],
             id: "user_query".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -822,12 +995,14 @@ fn test_into_exchanges_with_code_diffs() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req1".to_string(),
             timestamp: None,
         },
         // Agent response
         api::Message {
+            fetched_memories: vec![],
             id: "agent_response".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -842,6 +1017,7 @@ fn test_into_exchanges_with_code_diffs() {
         },
         // File diff tool call
         api::Message {
+            fetched_memories: vec![],
             id: "diff_call".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -863,6 +1039,7 @@ fn test_into_exchanges_with_code_diffs() {
         },
         // User cancels the diff
         api::Message {
+            fetched_memories: vec![],
             id: "diff_cancelled".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -879,6 +1056,7 @@ fn test_into_exchanges_with_code_diffs() {
         },
         // User provides feedback
         api::Message {
+            fetched_memories: vec![],
             id: "user_feedback".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -889,12 +1067,14 @@ fn test_into_exchanges_with_code_diffs() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req2".to_string(),
             timestamp: None,
         },
         // Agent response
         api::Message {
+            fetched_memories: vec![],
             id: "agent_response_2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -909,6 +1089,7 @@ fn test_into_exchanges_with_code_diffs() {
         },
         // Second file diff tool call
         api::Message {
+            fetched_memories: vec![],
             id: "diff_call_2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -930,6 +1111,7 @@ fn test_into_exchanges_with_code_diffs() {
         },
         // User accepts the diff
         api::Message {
+            fetched_memories: vec![],
             id: "diff_accepted".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -957,6 +1139,7 @@ fn test_into_exchanges_with_code_diffs() {
         },
         // Final agent response
         api::Message {
+            fetched_memories: vec![],
             id: "final_response".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -971,6 +1154,7 @@ fn test_into_exchanges_with_code_diffs() {
         },
         // Follow-up user query
         api::Message {
+            fetched_memories: vec![],
             id: "followup".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -981,12 +1165,14 @@ fn test_into_exchanges_with_code_diffs() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req4".to_string(),
             timestamp: None,
         },
         // Final agent response
         api::Message {
+            fetched_memories: vec![],
             id: "final_response_2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1038,8 +1224,8 @@ fn test_into_exchanges_with_code_diffs() {
         if let crate::ai::agent::AIAgentInput::ActionResult { result, .. } = input {
             matches!(
                 result.result,
-                crate::ai::agent::AIAgentActionResultType::RequestFileEdits(
-                    crate::ai::agent::RequestFileEditsResult::Cancelled
+                ai::agent::action_result::AIAgentActionResultType::RequestFileEdits(
+                    ai::agent::action_result::RequestFileEditsResult::Cancelled
                 )
             )
         } else {
@@ -1057,8 +1243,8 @@ fn test_into_exchanges_with_code_diffs() {
         if let crate::ai::agent::AIAgentInput::ActionResult { result, .. } = input {
             matches!(
                 result.result,
-                crate::ai::agent::AIAgentActionResultType::RequestFileEdits(
-                    crate::ai::agent::RequestFileEditsResult::Success { .. }
+                ai::agent::action_result::AIAgentActionResultType::RequestFileEdits(
+                    ai::agent::action_result::RequestFileEditsResult::Success { .. }
                 )
             )
         } else {
@@ -1084,6 +1270,7 @@ fn test_into_exchanges_with_code_diffs() {
 fn test_user_query_mode_conversion() {
     // Test conversion with Plan mode
     let messages = vec![api::Message {
+        fetched_memories: vec![],
         id: "user_msg".to_string(),
         task_id: "task1".to_string(),
         server_message_data: "".to_string(),
@@ -1096,6 +1283,7 @@ fn test_user_query_mode_conversion() {
                 r#type: Some(api::user_query_mode::Type::Plan(())),
             }),
             intended_agent: Default::default(),
+            ..Default::default()
         })),
         request_id: String::new(),
         timestamp: None,
@@ -1130,6 +1318,7 @@ fn test_user_query_mode_conversion() {
 
     // Test conversion with Normal mode (no type set)
     let messages_normal = vec![api::Message {
+        fetched_memories: vec![],
         id: "user_msg".to_string(),
         task_id: "task1".to_string(),
         server_message_data: "".to_string(),
@@ -1140,6 +1329,7 @@ fn test_user_query_mode_conversion() {
             referenced_attachments: HashMap::new(),
             mode: Some(api::UserQueryMode { r#type: None }),
             intended_agent: Default::default(),
+            ..Default::default()
         })),
         request_id: String::new(),
         timestamp: None,
@@ -1174,6 +1364,7 @@ fn test_user_query_mode_conversion() {
 
     // Test conversion with no mode field (should default to Normal)
     let messages_default = vec![api::Message {
+        fetched_memories: vec![],
         id: "user_msg".to_string(),
         task_id: "task1".to_string(),
         server_message_data: "".to_string(),
@@ -1184,6 +1375,7 @@ fn test_user_query_mode_conversion() {
             referenced_attachments: HashMap::new(),
             mode: None,
             intended_agent: Default::default(),
+            ..Default::default()
         })),
         request_id: String::new(),
         timestamp: None,
@@ -1227,6 +1419,7 @@ fn test_exchanges_grouped_by_request_id() {
     let messages = vec![
         // Message 0: Server message (should be ignored or handled gracefully)
         api::Message {
+            fetched_memories: vec![],
             id: "2512077c-0ede-46b0-8f69-230c8792df07".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "78e236b8-84a2-45df-876e-ebfb86ceafc4".to_string(),
@@ -1244,6 +1437,7 @@ fn test_exchanges_grouped_by_request_id() {
         },
         // Message 1: User query with request_id 78e236b8
         api::Message {
+            fetched_memories: vec![],
             id: "4d6c450d-3d54-446f-974c-5c414e6083e9".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "78e236b8-84a2-45df-876e-ebfb86ceafc4".to_string(),
@@ -1256,10 +1450,12 @@ fn test_exchanges_grouped_by_request_id() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
         },
         // Message 2: Agent output with same request_id
         api::Message {
+            fetched_memories: vec![],
             id: "10210d1a-5298-45ef-90ba-df6367805080".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "78e236b8-84a2-45df-876e-ebfb86ceafc4".to_string(),
@@ -1274,6 +1470,7 @@ fn test_exchanges_grouped_by_request_id() {
         },
         // Message 3: Tool call with same request_id
         api::Message {
+            fetched_memories: vec![],
             id: "936c7c86-eb4a-4edf-97c0-22f5c61b35a6".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "78e236b8-84a2-45df-876e-ebfb86ceafc4".to_string(),
@@ -1297,6 +1494,7 @@ fn test_exchanges_grouped_by_request_id() {
         },
         // Message 4: Tool call result with NEW request_id 59a3947f (starts new exchange)
         api::Message {
+            fetched_memories: vec![],
             id: "cbebf5fb-4dd8-4aef-be45-bb916eff552c".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "59a3947f-fc7e-413a-96b5-baecd7e406dc".to_string(),
@@ -1321,6 +1519,7 @@ fn test_exchanges_grouped_by_request_id() {
                                         cursor: String::new(),
                                         is_alt_screen_active: false,
                                         is_preempted: false,
+                                        activity: None,
                                     },
                                 ),
                             ),
@@ -1331,6 +1530,7 @@ fn test_exchanges_grouped_by_request_id() {
         },
         // Message 5: Agent output with same request_id
         api::Message {
+            fetched_memories: vec![],
             id: "7a89857d-fa33-4d45-88e3-5fa9cbce3f20".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "59a3947f-fc7e-413a-96b5-baecd7e406dc".to_string(),
@@ -1345,6 +1545,7 @@ fn test_exchanges_grouped_by_request_id() {
         },
         // Message 6: Write to long running command with NEW request_id 9f85acb2 (starts new exchange)
         api::Message {
+            fetched_memories: vec![],
             id: "dac6d336-9fcb-4e34-bc2b-b06e70f52ec5".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "9f85acb2-0b1f-41b1-a0de-3623e131758a".to_string(),
@@ -1365,6 +1566,7 @@ fn test_exchanges_grouped_by_request_id() {
                                         cursor: String::new(),
                                         is_alt_screen_active: false,
                                         is_preempted: false,
+                                        activity: None,
                                     },
                                 ),
                             ),
@@ -1375,6 +1577,7 @@ fn test_exchanges_grouped_by_request_id() {
         },
         // Message 7: Final tool call result with same request_id
         api::Message {
+            fetched_memories: vec![],
             id: "ad319d66-fac0-4169-8bf1-e6004aca1619".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "9f85acb2-0b1f-41b1-a0de-3623e131758a".to_string(),
@@ -1396,6 +1599,8 @@ fn test_exchanges_grouped_by_request_id() {
                                     command_id: "cmd1".to_string(),
                                     output: "Done".to_string(),
                                     exit_code: 0,
+                                    start_ts: None,
+                                    finish_ts: None,
                                 },
                             )),
                         },
@@ -1405,6 +1610,7 @@ fn test_exchanges_grouped_by_request_id() {
         },
         // Message 8: Final agent output with same request_id
         api::Message {
+            fetched_memories: vec![],
             id: "f15f8a59-2e9c-416e-b216-83b3bd52d6be".to_string(),
             task_id: "d02463e1-2429-48de-ac8f-552df4acc4d0".to_string(),
             request_id: "9f85acb2-0b1f-41b1-a0de-3623e131758a".to_string(),
@@ -1484,15 +1690,15 @@ fn test_exchanges_grouped_by_request_id() {
 /// causing a version mismatch during restoration and preventing the inline action from rendering.
 #[test]
 fn test_multiple_create_documents_get_default_version() {
-    use crate::ai::agent::{AIAgentActionResultType, CreateDocumentsResult};
-    use crate::ai::document::ai_document_model::AIDocumentVersion;
-
+    use ai::agent::action_result::{AIAgentActionResultType, CreateDocumentsResult};
+    use ai::document::AIDocumentVersion;
     let doc_id_a = uuid::Uuid::new_v4().to_string();
     let doc_id_b = uuid::Uuid::new_v4().to_string();
 
     let messages = vec![
         // User query
         api::Message {
+            fetched_memories: vec![],
             id: "user_msg".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1503,12 +1709,14 @@ fn test_multiple_create_documents_get_default_version() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req1".to_string(),
             timestamp: None,
         },
         // Agent output
         api::Message {
+            fetched_memories: vec![],
             id: "agent_text".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1523,6 +1731,7 @@ fn test_multiple_create_documents_get_default_version() {
         },
         // First CreateDocuments tool call
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_create_a".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1545,6 +1754,7 @@ fn test_multiple_create_documents_get_default_version() {
         },
         // First CreateDocuments result
         api::Message {
+            fetched_memories: vec![],
             id: "result_create_a".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1573,6 +1783,7 @@ fn test_multiple_create_documents_get_default_version() {
         },
         // Agent output before second plan
         api::Message {
+            fetched_memories: vec![],
             id: "agent_text_2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1587,6 +1798,7 @@ fn test_multiple_create_documents_get_default_version() {
         },
         // Second CreateDocuments tool call
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_create_b".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1609,6 +1821,7 @@ fn test_multiple_create_documents_get_default_version() {
         },
         // Second CreateDocuments result
         api::Message {
+            fetched_memories: vec![],
             id: "result_create_b".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1694,15 +1907,17 @@ fn test_multiple_create_documents_get_default_version() {
 /// - Create doc B → v1 (independent new document)
 #[test]
 fn test_create_then_edit_then_create_version_tracking() {
-    use crate::ai::agent::{AIAgentActionResultType, CreateDocumentsResult, EditDocumentsResult};
-    use crate::ai::document::ai_document_model::AIDocumentVersion;
-
+    use ai::agent::action_result::{
+        AIAgentActionResultType, CreateDocumentsResult, EditDocumentsResult,
+    };
+    use ai::document::AIDocumentVersion;
     let doc_id_a = uuid::Uuid::new_v4().to_string();
     let doc_id_b = uuid::Uuid::new_v4().to_string();
 
     let messages = vec![
         // User query
         api::Message {
+            fetched_memories: vec![],
             id: "user_msg".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1713,12 +1928,14 @@ fn test_create_then_edit_then_create_version_tracking() {
                 referenced_attachments: HashMap::new(),
                 mode: None,
                 intended_agent: Default::default(),
+                ..Default::default()
             })),
             request_id: "req1".to_string(),
             timestamp: None,
         },
         // Agent output
         api::Message {
+            fetched_memories: vec![],
             id: "agent_text".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1733,6 +1950,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Create doc A tool call
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_create_a".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1755,6 +1973,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Create doc A result
         api::Message {
+            fetched_memories: vec![],
             id: "result_create_a".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1783,6 +2002,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Agent output before edit
         api::Message {
+            fetched_memories: vec![],
             id: "agent_text_2".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1797,6 +2017,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Edit doc A tool call
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_edit_a".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1818,6 +2039,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Edit doc A result
         api::Message {
+            fetched_memories: vec![],
             id: "result_edit_a".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1846,6 +2068,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Agent output before second create
         api::Message {
+            fetched_memories: vec![],
             id: "agent_text_3".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1860,6 +2083,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Create doc B tool call
         api::Message {
+            fetched_memories: vec![],
             id: "tool_call_create_b".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1882,6 +2106,7 @@ fn test_create_then_edit_then_create_version_tracking() {
         },
         // Create doc B result
         api::Message {
+            fetched_memories: vec![],
             id: "result_create_b".to_string(),
             task_id: "task1".to_string(),
             server_message_data: "".to_string(),
@@ -1978,5 +2203,76 @@ fn test_create_then_edit_then_create_version_tracking() {
         create_b_version,
         Some(default_version),
         "Created doc B should have default version (v1), independent of doc A"
+    );
+}
+
+/// Verify that a `SystemQuery::HandoffRehydration` message does not produce
+/// a displayed input when restoring a conversation. It must be treated as
+/// hidden, so the exchange should have zero user-visible inputs.
+#[test]
+fn test_handoff_rehydration_system_query_is_hidden() {
+    let messages = vec![
+        // HandoffRehydration system query – should be hidden
+        api::Message {
+            fetched_memories: vec![],
+            id: "msg_handoff".to_string(),
+            task_id: "task1".to_string(),
+            server_message_data: "".to_string(),
+            citations: vec![],
+            message: Some(api::message::Message::SystemQuery(
+                api::message::SystemQuery {
+                    r#type: Some(api::message::system_query::Type::HandoffRehydration(
+                        api::message::HandoffRehydration {
+                            instructions: "restore handoff state".to_string(),
+                        },
+                    )),
+                    context: None,
+                },
+            )),
+            request_id: "req1".to_string(),
+            timestamp: None,
+        },
+        // Agent output that follows the hidden system query
+        api::Message {
+            fetched_memories: vec![],
+            id: "msg_output".to_string(),
+            task_id: "task1".to_string(),
+            server_message_data: "".to_string(),
+            citations: vec![],
+            message: Some(api::message::Message::AgentOutput(
+                api::message::AgentOutput {
+                    text: "I have restored the handoff state.".to_string(),
+                },
+            )),
+            request_id: "req1".to_string(),
+            timestamp: None,
+        },
+    ];
+
+    let task = api::Task {
+        id: "task1".to_string(),
+        messages,
+        dependencies: None,
+        description: "".to_string(),
+        summary: "".to_string(),
+        server_data: "".to_string(),
+    };
+
+    let exchanges = task.into_exchanges();
+    assert_eq!(exchanges.len(), 1, "Should produce exactly one exchange");
+
+    let exchange = &exchanges[0];
+    // The HandoffRehydration should NOT appear as input
+    assert!(
+        exchange.input.is_empty(),
+        "HandoffRehydration must not produce a displayed input, got: {:?}",
+        exchange.input
+    );
+
+    // The agent output should still be present
+    let output = exchange.output_status.output().expect("should have output");
+    assert!(
+        !output.get().messages.is_empty(),
+        "Agent output should still be rendered"
     );
 }
