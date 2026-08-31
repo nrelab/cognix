@@ -1,5 +1,7 @@
+use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Dismiss, DropShadow, Empty, Expanded, Flex, MainAxisSize, ParentElement,
@@ -11,7 +13,6 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
-use pathfinder_color::ColorU;
 
 use crate::ai::agent::icons::{in_progress_icon, pending_icon, succeeded_icon};
 use crate::ai::agent::todos::AIAgentTodoList;
@@ -19,7 +20,6 @@ use crate::ai::blocklist::{
     BlocklistAIContextEvent, BlocklistAIContextModel, BlocklistAIHistoryEvent,
     BlocklistAIHistoryModel,
 };
-use crate::ui_components::blended_colors;
 
 pub struct AgentTodosPopupView {
     terminal_view_id: EntityId,
@@ -84,9 +84,10 @@ impl AgentTodosPopupView {
         ctx: &mut ViewContext<Self>,
     ) {
         if let BlocklistAIHistoryEvent::UpdatedTodoList {
-            terminal_view_id, ..
+            terminal_surface_id,
+            ..
         } = event
-            && *terminal_view_id == self.terminal_view_id
+            && *terminal_surface_id == self.terminal_view_id
         {
             ctx.notify();
         }
@@ -107,8 +108,8 @@ impl AgentTodosPopupView {
     fn styles(&self, appearance: &Appearance) -> Styles {
         let theme = appearance.theme();
         let background = theme.surface_1();
-        let main_text_color = blended_colors::text_main(theme, background);
-        let sub_text_color = blended_colors::text_sub(theme, background);
+        let main_text_color = internal_colors::text_main(theme, background);
+        let sub_text_color = internal_colors::text_sub(theme, background);
         let detail_font_size = appearance.ui_font_size();
         let ui_font_family = appearance.ui_font_family();
 
