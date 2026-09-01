@@ -3,7 +3,11 @@
 //! This modal is displayed when users click "New agent" to choose between
 //! cloud and local agent modes.
 
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss,
@@ -15,11 +19,6 @@ use cognixui::keymap::{FixedBinding, Keystroke};
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 
 // Modal dimensions based on Figma design.
 const MODAL_WIDTH: f32 = 440.;
@@ -333,7 +332,7 @@ impl AgentTypeSelector {
 
         let cloud_agent_option = self.render_option(
             0,
-            Icon::OzCloud,
+            Icon::CloudFilled,
             "Cloud agent",
             "Runs autonomously in a cloud environment you choose. Best for parallel or long-running work.",
             true,
@@ -344,7 +343,7 @@ impl AgentTypeSelector {
 
         let local_agent_option = self.render_option(
             1,
-            Icon::Oz,
+            Icon::Agent,
             "Local agent",
             "Runs on your machine and requires supervision. Best for quick, interactive tasks.",
             false,
