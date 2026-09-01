@@ -1,4 +1,7 @@
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_errors::report_error;
 use cognixui::elements::new_scrollable::{ScrollableAppearance, SingleAxisConfig};
 use cognixui::elements::{
     Border, ChildView, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
@@ -12,9 +15,7 @@ use cognixui::keymap::FixedBinding;
 use cognixui::keymap::macros::id;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::{
-    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
-};
+use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use crate::ai::agent_management::notifications::item::NotificationFilter;
 use crate::ai::agent_management::notifications::item_rendering::{
@@ -26,8 +27,6 @@ use crate::ai::agent_management::notifications::{
 };
 use crate::ai::agent_management::{AgentManagementEvent, AgentNotificationsModel};
 use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent};
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme};
 
 const ITEM_PADDING: f32 = 12.;
@@ -58,9 +57,7 @@ impl Entity for NotificationMailboxView {
 
 #[derive(Debug, Clone)]
 pub enum NotificationMailboxViewEvent {
-    NavigateToTerminal {
-        terminal_view_id: cognixui::EntityId,
-    },
+    NavigateToTerminal { terminal_view_id: cognixui::EntityId },
     Dismissed,
 }
 
@@ -235,7 +232,10 @@ impl NotificationMailboxView {
         };
 
         let Some(mouse_state) = self.notification_mouse_states.get(index).cloned() else {
-            log::error!("missing mouse state for notification item at index {index}");
+            report_error!(
+                "missing mouse state for notification item",
+                extra: { "index" => %index }
+            );
             return Empty::new().finish();
         };
 
