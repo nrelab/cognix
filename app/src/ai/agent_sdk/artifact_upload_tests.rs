@@ -2,15 +2,15 @@ use std::path::PathBuf;
 use std::{env, fs};
 
 use chrono::Utc;
-use cognix_cli::artifact::UploadArtifactArgs;
+use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
+use cloud_objects::ids::ServerId;
+use persistence::model::ConversationUsageMetadata;
 use tempfile::tempdir;
+use cognix_cli::artifact::UploadArtifactArgs;
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::{AIAgentHarness, ServerAIConversationMetadata};
-use crate::cloud_object::{Revision, ServerMetadata, ServerPermissions};
-use crate::persistence::model::ConversationUsageMetadata;
-use crate::server::ids::ServerId;
 
 fn create_mock_server_metadata() -> ServerMetadata {
     ServerMetadata {
@@ -38,11 +38,17 @@ fn create_conversation_metadata(
             was_summarized: false,
             context_window_usage: 0.0,
             credits_spent: 0.0,
+            platform_credits_spent: 0.0,
+            total_billed_cost_in_cents: None,
             credits_spent_for_last_block: None,
+            charged_usage_for_last_block: None,
+            total_charged_usage: None,
             token_usage: vec![],
             tool_usage_metadata: Default::default(),
+            context_window_segments: Vec::new(),
         },
         metadata: create_mock_server_metadata(),
+        creator: None,
         permissions: ServerPermissions::mock_personal(),
         ambient_agent_task_id: ambient_task_id.map(|task_id| task_id.parse().unwrap()),
         server_conversation_token: ServerConversationToken::new(conversation_id.to_string()),
@@ -163,6 +169,7 @@ fn invalid_explicit_run_id_errors_even_if_env_fallback_exists() {
         run_id: Some("not-a-run-id".to_string()),
         conversation_id: None,
         description: None,
+        title: None,
     })
     .unwrap_err();
 
@@ -239,7 +246,7 @@ fn missing_args_and_missing_env_return_clear_error() {
         err.to_string()
             .contains("no usable --run-id or --conversation-id was provided")
     );
-    assert!(err.to_string().contains("OZ_RUN_ID"));
+    assert!(err.to_string().contains("COGNIX_RUN_ID"));
 }
 
 #[test]
@@ -248,26 +255,40 @@ fn invalid_env_run_id_returns_clear_error() {
         resolve_upload_association_from_sources(None, None, None, Some("not-a-run-id".to_string()))
             .unwrap_err();
 
-    assert!(err.to_string().contains("Invalid OZ_RUN_ID 'not-a-run-id'"));
+    assert!(err.to_string().contains("Invalid COGNIX_RUN_ID 'not-a-run-id'"));
 }
 
 #[test]
 fn load_env_run_id_reads_variable() {
-    let previous = env::var_os(OZ_RUN_ID_ENV_VAR);
-    // SAFETY: This test is the only one that mutates `OZ_RUN_ID_ENV_VAR`.
-    unsafe { env::set_var(OZ_RUN_ID_ENV_VAR, "550e8400-e29b-41d4-a716-446655440000") };
+    let previous = env::var_os(COGNIX_RUN_ID_ENV_VAR);
+    // TODO: Audit that the environment access only happens in single-threaded code.
+    unsafe { env::set_var(COGNIX_RUN_ID_ENV_VAR, "550e8400-e29b-41d4-a716-446655440000") };
 
     let loaded = load_env_run_id().unwrap();
 
     match previous {
-        // SAFETY: See above.
-        Some(value) => unsafe { env::set_var(OZ_RUN_ID_ENV_VAR, value) },
-        // SAFETY: See above.
-        None => unsafe { env::remove_var(OZ_RUN_ID_ENV_VAR) },
+        // TODO: Audit that the environment access only happens in single-threaded code.
+        Some(value) => unsafe { env::set_var(COGNIX_RUN_ID_ENV_VAR, value) },
+        // TODO: Audit that the environment access only happens in single-threaded code.
+        None => unsafe { env::remove_var(COGNIX_RUN_ID_ENV_VAR) },
     }
 
     assert_eq!(
         loaded.as_deref(),
         Some("550e8400-e29b-41d4-a716-446655440000")
     );
+}
+
+#[test]
+fn upload_title_is_passed_through() {
+    let request = FileArtifactUploadRequest::try_from(UploadArtifactArgs {
+        path: PathBuf::from("outputs/recording.mp4"),
+        run_id: None,
+        conversation_id: None,
+        description: None,
+        title: Some("Sign-up flow".to_string()),
+    })
+    .unwrap();
+
+    assert_eq!(request.title.as_deref(), Some("Sign-up flow"));
 }

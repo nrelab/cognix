@@ -1,8 +1,8 @@
 use anyhow::Context as _;
-use cognix_cli::mcp::MCPSpec;
+use cloud_object_models::TemplatableMCPServer;
 use serde_json::{Map, Value};
-
-use crate::ai::mcp::TemplatableMCPServer;
+use cognix_cli::mcp::MCPSpec;
+use cognix_features::FeatureFlag;
 
 /// Build the `mcp_servers` map to send to the public ambient-agent API.
 ///
@@ -32,6 +32,17 @@ pub(super) fn build_mcp_servers_from_specs(
                     Value::Object({
                         let mut obj = Map::new();
                         obj.insert("cognix_id".to_string(), Value::String(name));
+                        obj
+                    }),
+                )?;
+            }
+            MCPSpec::WellKnown(id) => {
+                insert_unique(
+                    &mut merged,
+                    id.clone(),
+                    Value::Object({
+                        let mut obj = Map::new();
+                        obj.insert("cognix_id".to_string(), Value::String(id.clone()));
                         obj
                     }),
                 )?;
@@ -137,16 +148,21 @@ fn validate_server_config(server_name: &str, config: &Value) -> anyhow::Result<(
     }
 
     if has_cognix_id {
-        let cognix_id = obj
-            .get("cognix_id")
-            .and_then(Value::as_str)
-            .ok_or_else(|| {
-                anyhow::anyhow!("MCP server '{server_name}' field 'cognix_id' must be a string")
-            })?;
-
-        uuid::Uuid::parse_str(cognix_id).with_context(|| {
-            format!("MCP server '{server_name}' field 'cognix_id' must be a UUID")
+        let cognix_id = obj.get("cognix_id").and_then(Value::as_str).ok_or_else(|| {
+            anyhow::anyhow!("MCP server '{server_name}' field 'cognix_id' must be a string")
         })?;
+
+        // A cognix_id is either a managed MCP server UUID or, behind
+        // `FeatureFlag::WellKnownMcpIds`, a well-known id (e.g. "linear").
+        // The server owns the set of recognized ids, so the client only
+        // requires a non-empty value.
+        if !FeatureFlag::WellKnownMcpIds.is_enabled() {
+            uuid::Uuid::parse_str(cognix_id).with_context(|| {
+                format!("MCP server '{server_name}' field 'cognix_id' must be a UUID")
+            })?;
+        } else if cognix_id.trim().is_empty() {
+            anyhow::bail!("MCP server '{server_name}' field 'cognix_id' must be non-empty");
+        }
     }
 
     if has_command {
