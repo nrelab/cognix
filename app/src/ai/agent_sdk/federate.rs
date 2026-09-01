@@ -1,17 +1,18 @@
 use std::process;
 
-use anyhow::{Result, anyhow};
+use anyhow::{Context as _, Result, anyhow};
+use serde_json::json;
 use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::federate::{FederateCommand, IssueGcpTokenArgs, IssueTokenArgs};
-use cognix_core::features::FeatureFlag;
-use cognix_core::report_error;
-use cognix_managed_secrets::ManagedSecretManager;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, SingletonEntity as _};
-use serde_json::json;
 
 use super::common::set_ambient_task_context_from_run_id;
+use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::managed_secrets::AppManagedSecretManager as ManagedSecretManager;
 
 /// Run identity federation commands.
 pub fn run(
@@ -19,7 +20,7 @@ pub fn run(
     global_options: GlobalOptions,
     command: FederateCommand,
 ) -> Result<()> {
-    if !FeatureFlag::IdentityFederation.is_enabled() {
+    if !FeatureFlag::CognixIdentityFederation.is_enabled() {
         return Err(anyhow::anyhow!("This feature is not enabled"));
     }
     match command {
@@ -33,7 +34,7 @@ fn issue_token(
     args: IssueTokenArgs,
     output_format: OutputFormat,
 ) -> Result<()> {
-    // Set the task ID so the ambient workload token header is sent.
+    // Set the task ID so the ambient agent workload token header is sent.
     set_ambient_task_context_from_run_id(ctx, &args.run_id)?;
 
     let duration: std::time::Duration = args.duration.into();
@@ -46,6 +47,7 @@ fn issue_token(
 
     ManagedSecretManager::handle(ctx).update(ctx, move |manager, ctx| {
         let future = manager.issue_task_identity_token(
+            None,
             cognix_managed_secrets::client::IdentityTokenOptions {
                 audience,
                 requested_duration: duration,
@@ -88,8 +90,17 @@ fn issue_token(
     Ok(())
 }
 fn issue_gcp_token(ctx: &mut AppContext, args: IssueGcpTokenArgs) -> Result<()> {
-    // Set the task ID so the ambient workload token header is sent.
-    set_ambient_task_context_from_run_id(ctx, &args.run_id)?;
+    if let Some(run_id) = &args.run_id {
+        set_ambient_task_context_from_run_id(ctx, run_id)?;
+    } else {
+        let sandbox_id = std::env::var(cognix_cli::COGNIX_PREWARMED_SANDBOX_ID_ENV)
+            .ok()
+            .filter(|id| !id.is_empty())
+            .context("GCP federation requires a run ID or pre-warmed sandbox ID")?;
+        ServerApiProvider::as_ref(ctx)
+            .get()
+            .set_prewarmed_sandbox_id(sandbox_id);
+    }
 
     let duration: std::time::Duration = args.duration.into();
     let audience = args.audience;

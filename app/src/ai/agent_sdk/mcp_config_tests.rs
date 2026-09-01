@@ -1,5 +1,6 @@
-use cognix_cli::mcp::MCPSpec;
 use serde_json::{Map, Value, json};
+use cognix_cli::mcp::MCPSpec;
+use cognix_features::FeatureFlag;
 
 use super::build_mcp_servers_from_specs;
 
@@ -24,6 +25,35 @@ fn uuid_spec_is_coerced_to_cognix_id() {
         entry["cognix_id"].as_str(),
         Some("550e8400-e29b-41d4-a716-446655440000")
     );
+}
+
+#[test]
+fn well_known_spec_is_coerced_to_cognix_id() {
+    let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
+    let servers = build(vec![MCPSpec::WellKnown("linear".to_string())]);
+
+    let entry = servers.get("linear").unwrap();
+    assert_eq!(entry["cognix_id"].as_str(), Some("linear"));
+}
+
+#[test]
+fn well_known_cognix_id_passes_validation() {
+    // Non-UUID cognix_ids resolve via the same managed MCP GraphQL; the server
+    // owns the set of recognized ids, so validation accepts any non-empty id.
+    let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
+    let spec = json!({ "mcpServers": { "linear": { "cognix_id": "linear" } } }).to_string();
+    let servers = build(vec![MCPSpec::Json(spec)]);
+
+    assert_eq!(servers["linear"]["cognix_id"].as_str(), Some("linear"));
+}
+
+#[test]
+fn non_uuid_cognix_id_fails_validation_when_flag_disabled() {
+    let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(false);
+    let spec = json!({ "mcpServers": { "linear": { "cognix_id": "linear" } } }).to_string();
+    let err = build_mcp_servers_from_specs(&[MCPSpec::Json(spec)]).unwrap_err();
+
+    assert!(err.to_string().contains("field 'cognix_id' must be a UUID"));
 }
 
 #[test]
@@ -222,10 +252,17 @@ fn validation_rejects_invalid_entries() {
             .contains("must have exactly one of: 'cognix_id', 'command', or 'url'")
     );
 
-    // cognix_id must be a UUID string.
-    let spec = json!({ "mcpServers": { "bad": { "cognix_id": "not-a-uuid" } } }).to_string();
-    let err = build_mcp_servers_from_specs(&[MCPSpec::Json(spec)]).unwrap_err();
-    assert!(err.to_string().contains("field 'cognix_id' must be a UUID"));
+    // cognix_id must be a non-empty string (UUID or, behind WellKnownMcpIds,
+    // a well-known id — the server owns the set of recognized non-UUID ids).
+    let spec = json!({ "mcpServers": { "bad": { "cognix_id": "" } } }).to_string();
+    let err = {
+        let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(true);
+        build_mcp_servers_from_specs(&[MCPSpec::Json(spec)]).unwrap_err()
+    };
+    assert!(
+        err.to_string()
+            .contains("field 'cognix_id' must be non-empty")
+    );
 
     // args must be array.
     let spec = json!({ "mcpServers": { "bad": { "command": "npx", "args": "nope" } } }).to_string();
@@ -261,7 +298,9 @@ fn validation_rejects_invalid_entries() {
 
 #[test]
 fn serializes_mcp_servers_as_object_not_string() {
-    use crate::ai::ambient_agents::AgentConfigSnapshot;
+    use cloud_object_models::AgentConfigSnapshot;
+
+    use crate::ai::agent::UserQueryMode;
     use crate::server::server_api::ai::SpawnAgentRequest;
 
     let uuid = uuid::Uuid::parse_str("550e8400-e29b-41d4-a716-446655440000").unwrap();
@@ -270,19 +309,27 @@ fn serializes_mcp_servers_as_object_not_string() {
         .unwrap();
 
     let request = SpawnAgentRequest {
-        prompt: "hello".to_string(),
+        delegated_github_coauthor_user_uid: None,
+        metadata: Default::default(),
+        prompt: Some("hello".to_string()),
+        mode: UserQueryMode::Normal,
         config: Some(AgentConfigSnapshot {
             mcp_servers: Some(mcp_servers),
             ..Default::default()
         }),
         title: None,
         team: None,
+        agent_identity_uid: None,
         skill: None,
         attachments: vec![],
         interactive: None,
         parent_run_id: None,
         runtime_skills: vec![],
         referenced_attachments: vec![],
+        conversation_id: None,
+        initial_snapshot_token: None,
+        snapshot_disabled: None,
+        orchestration_handoff: None,
     };
 
     let value = serde_json::to_value(&request).unwrap();

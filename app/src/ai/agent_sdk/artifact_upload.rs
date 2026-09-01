@@ -4,30 +4,32 @@ use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result, anyhow, bail};
 use blocking::unblock;
 use cognix_cli::artifact::UploadArtifactArgs;
-use mime_guess::from_path;
 
 use super::common::parse_ambient_task_id;
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::ServerAIConversationMetadata;
-use crate::ai::ambient_agents::AmbientAgentTaskId;
 use crate::server::server_api::ServerApi;
 use crate::server::server_api::ai::{
     AIClient, CreateFileArtifactUploadRequest, CreateFileArtifactUploadResponse,
     FileArtifactRecord, FileArtifactUploadTargetInfo,
 };
+use crate::server::server_api::harness_support::FileUploadBody;
 use crate::server::server_api::presigned_upload::upload_file_to_target;
+use crate::util::image::{MIME_SNIFF_BYTES, infer_mime_type};
 
-const MIME_SNIFF_BYTES: usize = 8 * 1024;
-const OZ_RUN_ID_ENV_VAR: &str = "OZ_RUN_ID";
+const COGNIX_RUN_ID_ENV_VAR: &str = "COGNIX_RUN_ID";
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub(crate) struct FileArtifactUploadRequest {
     pub(crate) path: PathBuf,
     pub(crate) run_id: Option<AmbientAgentTaskId>,
     pub(crate) conversation_id: Option<ServerConversationToken>,
+    /// Short badge-visible title for the artifact (e.g. a recording title).
+    pub(crate) title: Option<String>,
     pub(crate) description: Option<String>,
 }
 
@@ -44,6 +46,7 @@ impl TryFrom<UploadArtifactArgs> for FileArtifactUploadRequest {
             path: value.path,
             run_id,
             conversation_id: value.conversation_id.map(ServerConversationToken::new),
+            title: value.title,
             description: value.description,
         })
     }
@@ -108,12 +111,15 @@ impl FileArtifactUploader {
         association: ResolvedUploadAssociation,
     ) -> Result<CompletedFileArtifactUpload> {
         let FileArtifactUploadRequest {
-            path, description, ..
+            path,
+            title,
+            description,
+            ..
         } = request;
 
         let artifact = self.prepare_upload_artifact(path).await?;
         let create_response = self
-            .create_upload_target(association, description, &artifact)
+            .create_upload_target(association, title, description, &artifact)
             .await?;
 
         let checksum = self
@@ -138,6 +144,7 @@ impl FileArtifactUploader {
     async fn create_upload_target(
         &self,
         association: ResolvedUploadAssociation,
+        title: Option<String>,
         description: Option<String>,
         artifact: &PreparedUploadArtifact,
     ) -> Result<CreateFileArtifactUploadResponse> {
@@ -149,6 +156,7 @@ impl FileArtifactUploader {
                     .map(|token| token.as_str().to_string()),
                 run_id: association.run_id.as_ref().map(ToString::to_string),
                 filepath: artifact.filepath.clone(),
+                title,
                 description,
                 mime_type: Some(artifact.mime_type.clone()),
                 size_bytes: artifact.graphql_size_bytes(),
@@ -163,10 +171,9 @@ impl FileArtifactUploader {
         artifact: &PreparedUploadArtifact,
     ) -> Result<String> {
         upload_file_to_target(
-            self.server_api.http_client(),
+            self.server_api.external_http_client(),
             target,
-            &artifact.path,
-            artifact.file_size,
+            FileUploadBody::new(artifact.path.clone()),
         )
         .await
     }
@@ -234,13 +241,12 @@ fn normalize_artifact_filepath(path: &Path) -> String {
     path.to_string_lossy().replace('\\', "/")
 }
 
-fn infer_mime_type(path: &Path, file_bytes: &[u8]) -> String {
-    infer::get(file_bytes)
-        .map(|kind| kind.mime_type().to_string())
-        .unwrap_or_else(|| from_path(path).first_or_octet_stream().to_string())
-}
-
-fn file_size_and_prefix_for_path(path: &Path, max_bytes: usize) -> Result<(u64, Vec<u8>)> {
+/// Returns the file's size and its leading `max_bytes` bytes, enough for MIME sniffing without
+/// buffering the whole file.
+pub(crate) fn file_size_and_prefix_for_path(
+    path: &Path,
+    max_bytes: usize,
+) -> Result<(u64, Vec<u8>)> {
     let mut file = File::open(path)
         .with_context(|| format!("Failed to open artifact file '{}'", path.display()))?;
     let file_size = file
@@ -296,21 +302,21 @@ fn parse_run_id(run_id: &str, error_prefix: &str) -> Result<AmbientAgentTaskId> 
 }
 
 fn load_env_run_id() -> Result<Option<String>> {
-    match env::var(OZ_RUN_ID_ENV_VAR) {
+    match env::var(COGNIX_RUN_ID_ENV_VAR) {
         Ok(run_id) => Ok(Some(run_id)),
         Err(env::VarError::NotPresent) => Ok(None),
         Err(env::VarError::NotUnicode(_)) => Err(anyhow!(
-            "{OZ_RUN_ID_ENV_VAR} is set but is not valid Unicode"
+            "{COGNIX_RUN_ID_ENV_VAR} is set but is not valid Unicode"
         )),
     }
 }
 
 fn resolve_env_run_id(env_run_id: Option<String>) -> Result<AmbientAgentTaskId> {
     let Some(run_id) = env_run_id else {
-        bail!("{OZ_RUN_ID_ENV_VAR} is not set");
+        bail!("{COGNIX_RUN_ID_ENV_VAR} is not set");
     };
 
-    parse_run_id(&run_id, "Invalid OZ_RUN_ID")
+    parse_run_id(&run_id, "Invalid COGNIX_RUN_ID")
 }
 
 fn resolve_upload_association_from_sources(
@@ -322,8 +328,8 @@ fn resolve_upload_association_from_sources(
     // Precedence is deliberate:
     // 1. An explicit run ID is authoritative and must not silently fall back.
     // 2. A conversation ID stays attached to the artifact even if we have to borrow the ambient
-    //    task ID from `OZ_RUN_ID` because the conversation lacks cloud-task metadata.
-    // 3. `OZ_RUN_ID` becomes the sole source of truth only when the caller supplied nothing else.
+    //    task ID from `COGNIX_RUN_ID` because the conversation lacks cloud-task metadata.
+    // 3. `COGNIX_RUN_ID` becomes the sole source of truth only when the caller supplied nothing else.
     if let Some(run_id) = explicit_run_id {
         let ambient_task_id = run_id;
         return Ok(ResolvedUploadAssociation {
@@ -348,7 +354,7 @@ fn resolve_upload_association_from_sources(
                 let env_err = match resolve_env_run_id(env_run_id) {
                     Ok(ambient_task_id) => {
                         log::warn!(
-                            "Conversation '{}' task resolution failed ({conversation_err}); falling back to {OZ_RUN_ID_ENV_VAR} for ambient task context",
+                            "Conversation '{}' task resolution failed ({conversation_err}); falling back to {COGNIX_RUN_ID_ENV_VAR} for ambient task context",
                             conversation_id.as_str()
                         );
                         return Ok(ResolvedUploadAssociation {
@@ -361,7 +367,7 @@ fn resolve_upload_association_from_sources(
                 };
 
                 return Err(anyhow!(
-                    "Failed to resolve artifact upload association for conversation '{}': {conversation_err}; also failed to use {OZ_RUN_ID_ENV_VAR}: {env_err}",
+                    "Failed to resolve artifact upload association for conversation '{}': {conversation_err}; also failed to use {COGNIX_RUN_ID_ENV_VAR}: {env_err}",
                     conversation_id.as_str()
                 ));
             }
@@ -370,7 +376,7 @@ fn resolve_upload_association_from_sources(
 
     let ambient_task_id = resolve_env_run_id(env_run_id).map_err(|env_err| {
         anyhow!(
-            "Failed to resolve artifact upload association: no usable --run-id or --conversation-id was provided, and {OZ_RUN_ID_ENV_VAR}: {env_err}"
+            "Failed to resolve artifact upload association: no usable --run-id or --conversation-id was provided, and {COGNIX_RUN_ID_ENV_VAR}: {env_err}"
         )
     })?;
 

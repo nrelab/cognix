@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+use serde::Serialize;
 use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::artifact::{
@@ -9,7 +10,6 @@ use cognix_cli::artifact::{
 };
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
-use serde::Serialize;
 
 use super::artifact_upload::{
     CompletedFileArtifactUpload, FileArtifactUploadRequest, FileArtifactUploader,
@@ -153,7 +153,7 @@ async fn download_artifact(
 ) -> Result<DownloadArtifactOutput> {
     let artifact = get_artifact(ai_client, &args.artifact_uid).await?;
     let path = download_destination(&artifact, args.out);
-    download_artifact_bytes(server_api.http_client(), &artifact, &path).await?;
+    download_artifact_bytes(server_api.external_http_client(), &artifact, &path).await?;
     let path = std::path::absolute(&path).unwrap_or(path);
     Ok(DownloadArtifactOutput::new(&artifact, path))
 }
