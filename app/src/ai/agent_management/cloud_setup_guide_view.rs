@@ -1,10 +1,15 @@
 use std::collections::HashMap;
 
+use cloud_object_models::{Argument, ArgumentType, Workflow};
+use serde::Serialize;
+use string_offset::CharCounter;
 use cognix_completer::ParsedTokensSnapshot;
 use cognix_completer::signatures::CommandRegistry;
 use cognix_completer::util::parse_current_commands_and_tokens;
-use cognix_core::report_error;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
+use cognix_errors::report_error;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable};
 use cognixui::elements::{
@@ -16,27 +21,20 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::ChildView;
 use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::{
-    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
-};
-use serde::Serialize;
-use string_offset::CharCounter;
+use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
 use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, SetupGuideStep};
 use crate::ai::blocklist::code_block::{
     CodeBlockOptions, CodeSnippetButtonHandles, render_code_block_plain,
 };
-use crate::appearance::Appearance;
 use crate::completer::SessionAgnosticContext;
-use crate::send_telemetry_from_ctx;
 use crate::view_components::action_button::{ActionButton, SecondaryTheme};
 use crate::workflows::WorkflowType;
-use crate::workflows::workflow::{Argument, ArgumentType, Workflow};
 
-const DOCS_URL: &str = "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/overview";
+const DOCS_URL: &str = "https://docs.khulnasoft.com/platform/";
 const ENV_DOCS_URL: &str =
-    "https://docs.cognix.khulnasoft.com/reference/cli/integration-setup#creating-an-environment";
-const OZ_URL: &str = "https://oz.cognix.khulnasoft.com";
+    "https://docs.khulnasoft.com/reference/cli/integration-setup#creating-an-environment";
+const COGNIX_URL: &str = "https://cognix.khulnasoft.com";
 
 const CONTENT_MAX_WIDTH: f32 = 720.;
 
@@ -72,7 +70,7 @@ pub enum CloudSetupGuideAction {
         workflow: Box<WorkflowType>,
         step: SetupGuideStep,
     },
-    VisitOz,
+    VisitCognix,
     OpenDocs {
         docs: SetupGuideDocs,
     },
@@ -120,8 +118,8 @@ impl CloudSetupGuideView {
         );
 
         let visit_cognix_button = ctx.add_typed_action_view(|_| {
-            ActionButton::new("Visit Cognix web app", SecondaryTheme)
-                .on_click(|ctx| ctx.dispatch_typed_action(CloudSetupGuideAction::VisitOz))
+            ActionButton::new("Visit Cognix", SecondaryTheme)
+                .on_click(|ctx| ctx.dispatch_typed_action(CloudSetupGuideAction::VisitCognix))
         });
 
         Self {
@@ -148,7 +146,7 @@ impl CloudSetupGuideView {
         let mut header_container = Flex::column().with_spacing(8.);
 
         let title = Text::new(
-            "Getting started with cloud agents",
+            "Getting started with Cognix cloud agents",
             appearance.ui_font_family(),
             title_font_size,
         )
@@ -158,7 +156,7 @@ impl CloudSetupGuideView {
         header_container.add_child(title);
 
         let subtitle = Text::new(
-            "Start cloud agents directly in Cognix from an integration (Linear, Slack), with an event (GitHub, built-in schedule), or programmatically with the SDK or CLI.",
+            "Start Cognix cloud agents directly in Cognix from an integration (Linear, Slack, Jira), with an event (GitHub, built-in schedule), or programmatically with the Cognix SDK or CLI.",
             appearance.ui_font_family(),
             subtitle_font_size,
         )
@@ -211,13 +209,13 @@ impl CloudSetupGuideView {
         header_container.finish()
     }
 
-    /// Render the quick start banner with link to oz.cognix.khulnasoft.com.
+    /// Render the quick start banner with link to cognix.khulnasoft.com.
     fn render_quick_start_banner(&self, appearance: &Appearance) -> Box<dyn Element> {
         let theme = appearance.theme();
         let font_size = 16.;
 
         let text = Text::new_inline(
-            "Quick start: Visit oz.cognix.khulnasoft.com for a UI-based setup experience.",
+            "Quick start: Visit cognix.khulnasoft.com for a UI-based setup experience.",
             appearance.ui_font_family(),
             font_size,
         )
@@ -391,10 +389,10 @@ impl CloudSetupGuideView {
             )),
             _ => None,
         }) else {
-            report_error!(anyhow::anyhow!(
-                "Received unknown code in render_code_block: {}",
-                code
-            ));
+            report_error!(
+                "Received unknown code in render_code_block",
+                extra: { "code" => %code }
+            );
             return Empty::new().finish();
         };
 
@@ -420,6 +418,7 @@ impl CloudSetupGuideView {
                 mouse_handles: Some(handles),
                 file_path: None,
             },
+            true,
             app,
             None,
         )
@@ -659,11 +658,11 @@ impl TypedActionView for CloudSetupGuideView {
                     (**workflow).clone(),
                 ));
             }
-            CloudSetupGuideAction::VisitOz => {
-                ctx.open_url(OZ_URL);
+            CloudSetupGuideAction::VisitCognix => {
+                ctx.open_url(COGNIX_URL);
                 send_telemetry_from_ctx!(
                     AgentManagementTelemetryEvent::SetupGuideStepRun {
-                        step: SetupGuideStep::VisitOz
+                        step: SetupGuideStep::VisitCognix
                     },
                     ctx
                 );
