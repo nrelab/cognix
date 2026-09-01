@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
-use cognix_core::ui::appearance::Appearance as CoreAppearance;
+use pathfinder_color::ColorU;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::{Appearance as CoreAppearance, Appearance};
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{CognixTheme, Fill};
+use cognix_core::ui::theme::{Fill, CognixTheme};
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
     ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult,
@@ -13,7 +15,6 @@ use cognixui::elements::{
 use cognixui::fonts::Weight;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{View, ViewContext, ViewHandle};
-use pathfinder_color::ColorU;
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent_management::notifications::item::NotificationSourceAgent;
@@ -22,11 +23,7 @@ use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, Arti
 use crate::ai::artifacts::{
     Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent, open_screenshot_lightbox,
 };
-use crate::appearance::Appearance;
-use crate::send_telemetry_from_ctx;
-use crate::ui_components::icon_with_status::{
-    IconWithStatusSizing, IconWithStatusVariant, render_icon_with_status,
-};
+use crate::ui_components::icon_with_status::{IconWithStatusVariant, render_icon_with_status};
 use crate::util::time_format::format_elapsed_since;
 use crate::view_components::action_button::ActionButtonTheme;
 use crate::workspace::WorkspaceAction;
@@ -398,14 +395,8 @@ fn render_message_text(message: &str, expanded: bool, appearance: &Appearance) -
         .finish()
 }
 
-const NOTIFICATION_AVATAR_SIZING: IconWithStatusSizing = IconWithStatusSizing {
-    icon_size: 16.,
-    padding: 8.,
-    badge_icon_size: 12.,
-    badge_padding: 2.,
-    overall_size_override: None,
-    badge_offset: (6., 6.),
-};
+/// Total size of the agent avatar component rendered alongside each notification.
+const NOTIFICATION_AVATAR_SIZE: f32 = 32.;
 
 fn render_agent_avatar(
     agent: NotificationSourceAgent,
@@ -414,18 +405,20 @@ fn render_agent_avatar(
 ) -> Box<dyn Element> {
     let status = notification_category_to_conversation_status(category);
     let variant = match agent {
-        NotificationSourceAgent::Cognix => IconWithStatusVariant::CognixAgent {
+        NotificationSourceAgent::Cognix { is_ambient } => IconWithStatusVariant::CognixAgent {
             status: Some(status),
-            is_ambient: false,
+            is_ambient,
         },
-        NotificationSourceAgent::CLI(cli) => IconWithStatusVariant::CLIAgent {
-            agent: cli,
+        NotificationSourceAgent::CLI { agent, is_ambient } => IconWithStatusVariant::CLIAgent {
+            agent,
             status: Some(status),
+            is_ambient,
         },
     };
     render_icon_with_status(
         variant,
-        &NOTIFICATION_AVATAR_SIZING,
+        NOTIFICATION_AVATAR_SIZE,
+        0.,
         theme,
         theme.surface_2(),
     )
