@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
+use cloud_object_models::NotebookId;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognixui::elements::{ChildView, Element, Empty, ParentElement, Wrap};
 use cognixui::{AppContext, Entity, TypedActionView, View, ViewContext, ViewHandle};
 
 use super::{Artifact, file_button_label};
-use crate::notebooks::NotebookId;
 use crate::terminal::input::MenuPositioning;
 use crate::view_components::action_button::{
     ActionButton, ActionButtonTheme, ButtonSize, SecondaryTheme, TooltipAlignment,
@@ -189,6 +189,9 @@ fn collect_buttons(
                     make_file_button(button_text, artifact_uid.clone(), theme)
                 }));
             }
+            // External references are reported for reverse-lookup and have no
+            // actionable button in the artifact row.
+            Artifact::ExternalReference { .. } => {}
         }
     }
 
