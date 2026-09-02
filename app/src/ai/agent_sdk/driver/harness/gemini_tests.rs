@@ -10,7 +10,7 @@ fn prepare_gemini_settings_creates_file_with_api_key_auth() {
     let tmp = TempDir::new().unwrap();
     let settings_path = tmp.path().join("settings.json");
 
-    prepare_gemini_settings(&settings_path, false).unwrap();
+    prepare_gemini_settings(&settings_path, false, &HashMap::new()).unwrap();
 
     let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
     assert_eq!(
@@ -35,7 +35,7 @@ fn prepare_gemini_settings_preserves_unrelated_keys() {
     )
     .unwrap();
 
-    prepare_gemini_settings(&settings_path, false).unwrap();
+    prepare_gemini_settings(&settings_path, false, &HashMap::new()).unwrap();
 
     let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
     assert_eq!(settings["ui"]["theme"], "dark");
@@ -60,7 +60,7 @@ fn prepare_gemini_settings_surfaces_malformed_json_as_error() {
     )
     .unwrap();
 
-    assert!(prepare_gemini_settings(&settings_path, false).is_err());
+    assert!(prepare_gemini_settings(&settings_path, false, &HashMap::new()).is_err());
 }
 
 #[test]
@@ -101,12 +101,12 @@ fn prepare_gemini_settings_adds_context_file_name_when_system_prompt_present() {
     let tmp = TempDir::new().unwrap();
     let settings_path = tmp.path().join("settings.json");
 
-    prepare_gemini_settings(&settings_path, true).unwrap();
+    prepare_gemini_settings(&settings_path, true, &HashMap::new()).unwrap();
 
     let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
     assert_eq!(
         settings["context"]["fileName"],
-        Value::Array(vec![Value::String("OZ_SYSTEM_PROMPT.md".to_owned())]),
+        Value::Array(vec![Value::String("COGNIX_SYSTEM_PROMPT.md".to_owned())]),
     );
 }
 
@@ -120,7 +120,7 @@ fn prepare_gemini_settings_appends_to_existing_context_file_name() {
     )
     .unwrap();
 
-    prepare_gemini_settings(&settings_path, true).unwrap();
+    prepare_gemini_settings(&settings_path, true, &HashMap::new()).unwrap();
 
     let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
     let file_names: Vec<String> = settings["context"]["fileName"]
@@ -129,7 +129,7 @@ fn prepare_gemini_settings_appends_to_existing_context_file_name() {
         .iter()
         .map(|v| v.as_str().unwrap().to_owned())
         .collect();
-    assert_eq!(file_names, vec!["existing.md", "OZ_SYSTEM_PROMPT.md"]);
+    assert_eq!(file_names, vec!["existing.md", "COGNIX_SYSTEM_PROMPT.md"]);
 }
 
 #[test]
@@ -138,11 +138,11 @@ fn prepare_gemini_settings_does_not_duplicate_system_prompt_file_name() {
     let settings_path = tmp.path().join("settings.json");
     fs::write(
         &settings_path,
-        r#"{"context":{"fileName":["OZ_SYSTEM_PROMPT.md"]}}"#,
+        r#"{"context":{"fileName":["COGNIX_SYSTEM_PROMPT.md"]}}"#,
     )
     .unwrap();
 
-    prepare_gemini_settings(&settings_path, true).unwrap();
+    prepare_gemini_settings(&settings_path, true, &HashMap::new()).unwrap();
 
     let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
     let file_names: Vec<String> = settings["context"]["fileName"]
@@ -151,7 +151,7 @@ fn prepare_gemini_settings_does_not_duplicate_system_prompt_file_name() {
         .iter()
         .map(|v| v.as_str().unwrap().to_owned())
         .collect();
-    assert_eq!(file_names, vec!["OZ_SYSTEM_PROMPT.md"]);
+    assert_eq!(file_names, vec!["COGNIX_SYSTEM_PROMPT.md"]);
 }
 
 #[test]
@@ -159,8 +159,92 @@ fn prepare_gemini_settings_omits_context_when_no_system_prompt() {
     let tmp = TempDir::new().unwrap();
     let settings_path = tmp.path().join("settings.json");
 
-    prepare_gemini_settings(&settings_path, false).unwrap();
+    prepare_gemini_settings(&settings_path, false, &HashMap::new()).unwrap();
 
     let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
     assert!(settings.get("context").is_none());
+}
+
+#[test]
+fn prepare_gemini_settings_merges_remote_and_command_mcp_servers() {
+    let tmp = TempDir::new().unwrap();
+    let path = tmp.path().join("settings.json");
+    fs::write(
+        &path,
+        r#"{
+            "ui": {"theme": "dark"},
+            "mcpServers": {
+                "existing": {"command": "custom", "timeout": 9000},
+                "github": {"url": "https://old.example/mcp", "disabled": true}
+            }
+        }"#,
+    )
+    .unwrap();
+    let servers = HashMap::from([
+        (
+            "github".to_owned(),
+            JSONMCPServer {
+                transport_type: JSONTransportType::SSEServer {
+                    url: "https://proxy.example/mcp".to_owned(),
+                    headers: HashMap::from([
+                        (
+                            "Authorization".to_owned(),
+                            "Bearer test-proxy-token".to_owned(),
+                        ),
+                        ("X-Cognix-Run-ID".to_owned(), "test-run".to_owned()),
+                    ]),
+                },
+            },
+        ),
+        (
+            "local".to_owned(),
+            JSONMCPServer {
+                transport_type: JSONTransportType::CLIServer {
+                    command: "npx".to_owned(),
+                    args: vec!["example-mcp".to_owned()],
+                    env: HashMap::from([("MODE".to_owned(), "test".to_owned())]),
+                    working_directory: Some("/workspace".to_owned()),
+                },
+            },
+        ),
+    ]);
+
+    prepare_gemini_settings(&path, true, &servers).unwrap();
+    let settings: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert_eq!(settings["ui"]["theme"], "dark");
+    assert_eq!(
+        settings["mcpServers"]["existing"],
+        json!({"command": "custom", "timeout": 9000})
+    );
+    assert_eq!(
+        settings["mcpServers"]["github"],
+        json!({
+            "httpUrl": "https://proxy.example/mcp",
+            "headers": {
+                "Authorization": "Bearer test-proxy-token",
+                "X-Cognix-Run-ID": "test-run"
+            }
+        })
+    );
+    assert_eq!(
+        settings["mcpServers"]["local"],
+        json!({"command": "npx", "args": ["example-mcp"], "env": {"MODE": "test"}, "cwd": "/workspace"})
+    );
+
+    prepare_gemini_settings(&path, true, &servers).unwrap();
+    let repeated: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert_eq!(settings, repeated);
+}
+
+#[test]
+fn prepare_gemini_settings_preserves_mcp_servers_without_terminal_registrations() {
+    let tmp = TempDir::new().unwrap();
+    let path = tmp.path().join("settings.json");
+    let existing = json!({"existing": {"url": "https://existing.example/sse", "timeout": 9000}});
+    fs::write(&path, json!({"mcpServers": existing}).to_string()).unwrap();
+
+    prepare_gemini_settings(&path, false, &HashMap::new()).unwrap();
+
+    let settings: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    assert_eq!(settings["mcpServers"], existing);
 }
