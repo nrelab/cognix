@@ -1,88 +1,27 @@
 use std::collections::HashMap;
 use std::future::Future;
 
-use cognix_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use cloud_object_models::{CloudScheduledAmbientAgent, ScheduledAmbientAgent};
+use cloud_objects::cloud_object::{
+    GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType, Owner, Revision,
+};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::{ClientId, SyncId};
 use futures::FutureExt;
 use futures::channel::oneshot;
-use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use cognix_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
-use super::AgentConfigSnapshot;
-use crate::cloud_object::model::generic_string_model::{
-    GenericStringModel, GenericStringObjectId, StringModel,
-};
-use crate::cloud_object::model::json_model::{JsonModel, JsonSerializer};
+use crate::cloud_object::CloudObjectLookup as _;
+use crate::cloud_object::model::generic_string_model::StringModel;
+use crate::cloud_object::model::json_model::JsonModel;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::cloud_object::{
-    GenericCloudObject, GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType,
-    Owner, Revision, ServerCloudObject,
-};
-use crate::drive::CloudObjectTypeAndId;
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
 };
-use crate::server::ids::{ClientId, SyncId};
 use crate::server::server_api::ServerApiProvider;
 use crate::server::sync_queue::QueueItem;
-
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-/// A ScheduledAmbientAgent represents configuration for ambient agents that run on a cron schedule.
-pub struct ScheduledAmbientAgent {
-    /// Agent name
-    #[serde(default)]
-    pub name: String,
-    /// Cron schedule expression
-    #[serde(default)]
-    pub cron_schedule: String,
-    /// Whether the scheduled agent is enabled
-    #[serde(default)]
-    pub enabled: bool,
-    /// The prompt to use for the scheduled agent
-    #[serde(default)]
-    pub prompt: String,
-    /// The latest failure to execute this scheduled agent.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last_spawn_error: Option<String>,
-    /// Configuration for how the ambient agent should run.
-    #[serde(default, skip_serializing_if = "AgentConfigSnapshot::is_empty")]
-    pub agent_config: AgentConfigSnapshot,
-}
-
-pub type CloudScheduledAmbientAgent =
-    GenericCloudObject<GenericStringObjectId, CloudScheduledAmbientAgentModel>;
-pub type CloudScheduledAmbientAgentModel =
-    GenericStringModel<ScheduledAmbientAgent, JsonSerializer>;
-
-impl CloudScheduledAmbientAgent {
-    pub fn get_all(app: &AppContext) -> Vec<CloudScheduledAmbientAgent> {
-        CloudModel::as_ref(app)
-            .get_all_objects_of_type::<GenericStringObjectId, CloudScheduledAmbientAgentModel>()
-            .cloned()
-            .collect()
-    }
-
-    pub fn get_by_id<'a>(
-        sync_id: &'a SyncId,
-        app: &'a AppContext,
-    ) -> Option<&'a CloudScheduledAmbientAgent> {
-        CloudModel::as_ref(app)
-            .get_object_of_type::<GenericStringObjectId, CloudScheduledAmbientAgentModel>(sync_id)
-    }
-}
-
-impl ScheduledAmbientAgent {
-    pub fn new(name: String, cron_schedule: String, enabled: bool, prompt: String) -> Self {
-        Self {
-            name,
-            cron_schedule,
-            enabled,
-            prompt,
-            last_spawn_error: None,
-            agent_config: Default::default(),
-        }
-    }
-}
 
 impl StringModel for ScheduledAmbientAgent {
     type CloudObjectType = CloudScheduledAmbientAgent;
@@ -111,20 +50,11 @@ impl StringModel for ScheduledAmbientAgent {
         QueueItem::UpdateScheduledAmbientAgent {
             model: object.model().clone().into(),
             id: object.id,
-            revision: revision_ts.or_else(|| object.metadata.revision.clone()),
+            revision: revision_ts.or(object.metadata.revision),
         }
     }
 
     fn uniqueness_key(&self) -> Option<GenericStringObjectUniqueKey> {
-        None
-    }
-
-    fn new_from_server_update(&self, server_cloud_object: &ServerCloudObject) -> Option<Self> {
-        if let ServerCloudObject::ScheduledAmbientAgent(server_scheduled_agent) =
-            server_cloud_object
-        {
-            return Some(server_scheduled_agent.model.clone().string_model);
-        }
         None
     }
 
@@ -209,7 +139,7 @@ impl ScheduledAgentManager {
         &self,
         schedule_id: SyncId,
         app: &AppContext,
-    ) -> impl cognixui::r#async::Spawnable<Output = anyhow::Result<Option<ScheduledAgentHistory>>>
+    ) -> impl cognixui::r#async::Spawnable<Output = anyhow::Result<Option<ScheduledAgentHistory>>> + use<>
     {
         let ai_client = ServerApiProvider::as_ref(app).get_ai_client();
 
@@ -226,6 +156,7 @@ impl ScheduledAgentManager {
 
     fn handle_update_manager_event(
         &mut self,
+        _: ModelHandle<UpdateManager>,
         event: &UpdateManagerEvent,
         _ctx: &mut ModelContext<Self>,
     ) {
@@ -266,7 +197,7 @@ impl ScheduledAgentManager {
         config: ScheduledAmbientAgent,
         owner: Owner,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = anyhow::Result<SyncId>> + use<> + Send + 'static {
+    ) -> impl Future<Output = anyhow::Result<SyncId>> + Send + 'static + use<> {
         let client_id = ClientId::default();
         let create_future = UpdateManager::handle(ctx).update(ctx, |update_manager, ctx| {
             update_manager.create_scheduled_ambient_agent_online(config, client_id, owner, ctx)
@@ -281,7 +212,7 @@ impl ScheduledAgentManager {
         error_message: &'static str,
         modifier: F,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = anyhow::Result<()>> + use<F> + Send + 'static
+    ) -> impl Future<Output = anyhow::Result<()>> + Send + 'static + use<F>
     where
         F: FnOnce(&mut ScheduledAmbientAgent) + Send + 'static,
     {
@@ -292,7 +223,7 @@ impl ScheduledAgentManager {
                 let mut updated_config = schedule_obj.model().string_model.clone();
                 modifier(&mut updated_config);
 
-                let revision = schedule_obj.metadata.revision.clone();
+                let revision = schedule_obj.metadata.revision;
 
                 let update_future =
                     UpdateManager::handle(ctx).update(ctx, |update_manager, ctx| {
@@ -320,7 +251,7 @@ impl ScheduledAgentManager {
         &mut self,
         schedule_id: SyncId,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = anyhow::Result<()>> + use<> + Send + 'static {
+    ) -> impl Future<Output = anyhow::Result<()>> + Send + 'static + use<> {
         self.modify_schedule(
             schedule_id,
             "Failed to pause schedule",
@@ -334,7 +265,7 @@ impl ScheduledAgentManager {
         &mut self,
         schedule_id: SyncId,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = anyhow::Result<()>> + use<> + Send + 'static {
+    ) -> impl Future<Output = anyhow::Result<()>> + Send + 'static + use<> {
         self.modify_schedule(
             schedule_id,
             "Failed to unpause schedule",
@@ -349,7 +280,7 @@ impl ScheduledAgentManager {
         schedule_id: SyncId,
         params: UpdateScheduleParams,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = anyhow::Result<()>> + use<> + Send + 'static {
+    ) -> impl Future<Output = anyhow::Result<()>> + Send + 'static + use<> {
         self.modify_schedule(
             schedule_id,
             "Failed to update schedule",
@@ -421,7 +352,7 @@ impl ScheduledAgentManager {
         &mut self,
         schedule_id: SyncId,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Future<Output = anyhow::Result<()>> + use<> + Send + 'static {
+    ) -> impl Future<Output = anyhow::Result<()>> + Send + 'static + use<> {
         let id_and_type = CloudObjectTypeAndId::GenericStringObject {
             object_type: GenericStringObjectFormat::Json(JsonObjectType::ScheduledAmbientAgent),
             id: schedule_id,
