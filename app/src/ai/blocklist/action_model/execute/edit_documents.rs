@@ -1,19 +1,16 @@
 use std::collections::HashMap;
 
+use ai::agent::action::{AIAgentActionType, EditDocumentsRequest};
+use ai::agent::action_result::{DocumentContext, EditDocumentsResult};
 use ai::diff_validation::DiffDelta;
-use cognixui::{Entity, ModelContext, SingletonEntity};
+use ai::document::AIDocumentId;
 use futures::FutureExt;
 use futures::future::BoxFuture;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
-use crate::ai::agent::{
-    AIAgentAction, AIAgentActionType, DocumentContext, EditDocumentsRequest, EditDocumentsResult,
-};
-use crate::ai::document::ai_document_model::{
-    AIDocumentId, AIDocumentModel, AIDocumentUpdateSource,
-};
-use crate::notebooks::post_process_notebook;
-
+use crate::ai::agent::AIAgentAction;
+use crate::ai::document::ai_document_model::{AIDocumentModel, AIDocumentUpdateSource};
 pub struct EditDocumentsExecutor;
 
 impl EditDocumentsExecutor {
@@ -66,8 +63,8 @@ impl EditDocumentsExecutor {
 
             // Apply the diff using fuzzy matching logic
             let search_replace = ai::diff_validation::SearchAndReplace {
-                search: post_process_notebook(&diff.search),
-                replace: post_process_notebook(&diff.replace),
+                search: diff.search.clone(),
+                replace: diff.replace.clone(),
             };
 
             let content_name = format!("document_{}", diff.document_id);

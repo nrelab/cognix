@@ -1,27 +1,25 @@
 use std::path::{Path, PathBuf};
 
-use futures::{future::BoxFuture, FutureExt};
+use futures::{FutureExt, future::BoxFuture};
 use itertools::Itertools;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
-use crate::{
-    ai::{
-        agent::{
-            conversation::AIConversationId, AIAgentAction, AIAgentActionResultType,
-            AIAgentActionType, FileLocations, GetFilesRequestType, GetFilesResult,
-        },
-        blocklist::BlocklistAIPermissions,
-        get_relevant_files::controller::{
-            GetRelevantFilesController, GetRelevantFilesError, GetRelevantFilesStatus,
-        },
-        paths::host_native_absolute_path,
-    },
-    terminal::model::session::active_session::ActiveSession,
+use crate::ai::agent::{
+    AIAgentAction, AIAgentActionResultType, AIAgentActionType, FileLocations, GetFilesRequestType,
+    GetFilesResult,
 };
+use crate::ai::blocklist::BlocklistAIPermissions;
+use crate::ai::get_relevant_files::controller::{
+    GetRelevantFilesController, GetRelevantFilesError, GetRelevantFilesRequestTarget,
+    GetRelevantFilesStatus,
+};
+use crate::ai::paths::host_native_absolute_path;
+use crate::terminal::model::session::active_session::ActiveSession;
+use ai_types::AIConversationId;
 
 use super::{
-    read_local_file_context, ActionExecution, AnyActionExecution, ExecuteActionInput,
-    PreprocessActionInput,
+    ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput,
+    describe_failed_files, read_local_file_context,
 };
 
 pub struct GetFilesExecutor {
@@ -144,7 +142,7 @@ impl GetFilesExecutor {
         &mut self,
         input: ExecuteActionInput,
         ctx: &mut ModelContext<Self>,
-    ) -> impl Into<AnyActionExecution> + use<> {
+    ) -> impl Into<AnyActionExecution> {
         let ExecuteActionInput {
             action,
             conversation_id,
@@ -199,7 +197,9 @@ impl GetFilesExecutor {
                             .get_relevant_files_controller
                             .update(ctx, |controller, ctx| {
                                 controller.send_request(
-                                    &current_working_directory,
+                                    GetRelevantFilesRequestTarget::Local {
+                                        directory: current_working_directory.clone(),
+                                    },
                                     query.clone(),
                                     partial_paths.as_ref(),
                                     id.clone(),
@@ -308,16 +308,16 @@ impl GetFilesExecutor {
         ActionExecution::Async {
             execute_future: Box::pin(async move {
                 let result =
-                    read_local_file_context(&files, current_working_directory, shell, None, None).await?;
-                if result.missing_files.is_empty() {
+                    read_local_file_context(&files, current_working_directory, shell, None, None)
+                        .await?;
+                if result.failed_files.is_empty() {
                     Ok(GetFilesResult::Success {
                         files: result.file_contexts,
                     })
                 } else {
-                    let missing_files = result.missing_files.join(", ");
+                    let failed_files = describe_failed_files(&result.failed_files);
                     Ok(GetFilesResult::Error(format!(
-                        "These files do not exist: {}",
-                        missing_files
+                        "Failed to read files: {failed_files}"
                     )))
                 }
             }),

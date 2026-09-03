@@ -1,13 +1,15 @@
-use ai::agent::action_result::FetchConversationResult;
-use cognixui::{Entity, ModelContext, SingletonEntity};
+use ai::agent::action::AIAgentActionType;
+use ai::agent::action_result::{AIAgentActionResultType, FetchConversationResult};
 use futures::FutureExt;
 use futures::future::BoxFuture;
+use cognix_errors::report_error;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::BlocklistAIHistoryModel;
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::AIConversation;
-use crate::ai::agent::{AIAgentActionResultType, AIAgentActionType, conversation_yaml};
+use crate::ai::agent::conversation_yaml;
 use crate::ai::blocklist::history_model::CloudConversationData;
 
 pub struct FetchConversationExecutor;
@@ -38,11 +40,12 @@ impl FetchConversationExecutor {
         let conversation_id = conversation_id.clone();
         let server_token = ServerConversationToken::new(conversation_id.clone());
 
-        let history = BlocklistAIHistoryModel::as_ref(ctx);
-        let load_future = history.load_conversation_by_server_token(&server_token, ctx);
+        let load_future = BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
+            history.load_conversation_by_server_token(&server_token, ctx)
+        });
 
         ActionExecution::new_async(load_future, move |cloud_conversation, _ctx| {
-            // TODO(REMOTE-1203): FetchConversation can't materialize non-built-in-harness conversation transcripts yet.
+            // TODO(REMOTE-1203): FetchConversation can't materialize non-Cognix conversation transcripts yet.
             let conversation = cloud_conversation.and_then(|cc| match cc {
                 CloudConversationData::Cognix(c) => Some(c),
                 CloudConversationData::CLIAgent(_) => {
@@ -94,7 +97,9 @@ fn materialize_conversation(
             })
         }
         Err(e) => {
-            log::error!("FetchConversation: failed to materialize YAML: {e}");
+            report_error!(
+                anyhow::anyhow!("{e}").context("FetchConversation: failed to materialize YAML")
+            );
             AIAgentActionResultType::FetchConversation(FetchConversationResult::Error(format!(
                 "Failed to materialize conversation: {e}"
             )))
