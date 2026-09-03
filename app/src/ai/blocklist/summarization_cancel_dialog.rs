@@ -1,16 +1,14 @@
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
-use cognixui::elements::{
-    Align, Container, CrossAxisAlignment, Dismiss, Flex, ParentElement, Stack,
-};
+use cognixui::elements::{Align, Container, CrossAxisAlignment, Dismiss, Flex, ParentElement, Stack};
 use cognixui::fonts::Weight;
 use cognixui::keymap::FixedBinding;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{BorderStyle, Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use pathfinder_geometry::vector::vec2f;
 
-use crate::appearance::Appearance;
 use crate::ui_components::buttons;
 use crate::ui_components::dialog::{Dialog, dialog_styles};
 

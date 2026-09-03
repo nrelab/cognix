@@ -1,7 +1,11 @@
 use std::iter;
 use std::path::Path;
 
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{
     Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
     Expanded, Flex, HighlightedRange, MainAxisAlignment, MainAxisSize, MouseStateHandle,
@@ -15,14 +19,10 @@ use crate::ai::blocklist::inline_action::inline_action_header::{
     INLINE_ACTION_HEADER_VERTICAL_PADDING, INLINE_ACTION_HORIZONTAL_PADDING,
 };
 use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
-use crate::appearance::Appearance;
 use crate::code::editor::view::CodeEditorView;
 use crate::code::editor_management::CodeSource;
-use crate::search::ItemHighlightState;
 use crate::search::files::icon::icon_from_file_path;
-use crate::ui_components::blended_colors;
 use crate::ui_components::buttons::{icon_button, icon_button_with_color};
-use crate::ui_components::icons::Icon;
 
 const CODE_BLOCK_CORNER_RADIUS: f32 = 8.0;
 
@@ -117,6 +117,7 @@ pub fn render_code_block_plain(
     code: &str,
     find_highlight_ranges: impl Iterator<Item = HighlightedRange>,
     options: CodeBlockOptions,
+    selectable: bool,
     app: &AppContext,
     source: Option<CodeSource>,
 ) -> Box<dyn Element> {
@@ -128,9 +129,9 @@ pub fn render_code_block_plain(
         appearance.monospace_font_family(),
         appearance.monospace_font_size(),
     )
-    .with_color(blended_colors::text_main(theme, theme.surface_1()))
+    .with_color(internal_colors::text_main(theme, theme.surface_1()))
     .with_highlights(find_highlight_ranges)
-    .with_selectable(true)
+    .with_selectable(selectable)
     .finish();
 
     render_code_block_internal(code, code_element, options, app, source, false)
@@ -154,7 +155,7 @@ pub fn render_runnable_code_snippet(
             appearance.monospace_font_family(),
             appearance.monospace_font_size(),
         )
-        .with_color(blended_colors::text_sub(theme, theme.surface_3()))
+        .with_color(internal_colors::text_sub(theme, theme.surface_3()))
         .finish()
     });
     let allow_execution = language.is_none_or(|lang| lang.is_shell());
@@ -170,6 +171,7 @@ pub fn render_runnable_code_snippet(
             mouse_handles,
             file_path: None,
         },
+        true,
         app,
         None,
     )
@@ -219,7 +221,7 @@ fn render_linked_code_block_internal(
                 mouse_handles.insert_button,
                 insert_text,
                 on_insert,
-                Some(Fill::from(blended_colors::text_main(
+                Some(Fill::from(internal_colors::text_main(
                     theme,
                     theme.surface_1(),
                 ))),
@@ -238,7 +240,7 @@ fn render_linked_code_block_internal(
                 mouse_handles.copy_button,
                 code_clone.clone(),
                 on_copy,
-                Some(Fill::from(blended_colors::text_main(
+                Some(Fill::from(internal_colors::text_main(
                     theme,
                     theme.surface_1(),
                 ))),
@@ -253,11 +255,11 @@ fn render_linked_code_block_internal(
             let open_button = render_button(
                 appearance,
                 Icon::LinkExternal,
-                "Open in Cognix",
+                "Open file",
                 mouse_handles.open_button,
                 code_clone.clone(),
                 on_open,
-                Some(Fill::from(blended_colors::text_main(
+                Some(Fill::from(internal_colors::text_main(
                     theme,
                     theme.surface_1(),
                 ))),
@@ -434,7 +436,7 @@ fn render_code_block_internal(
                 appearance.ui_font_family(),
                 appearance.monospace_font_size(),
             )
-            .with_color(blended_colors::text_main(theme, theme.background()))
+            .with_color(internal_colors::text_main(theme, theme.background()))
             .finish();
             let formatted_insert_text = {
                 let line_number =
