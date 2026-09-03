@@ -6,15 +6,18 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use cognixui::r#async::SpawnedFutureHandle;
-use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
+use ai::agent::action::AIAgentActionType;
+use ai::agent::action_result::{AIAgentActionResultType, WaitForEventsResult};
+use ai_types::AIConversationId;
 use futures::FutureExt;
 use futures::future::BoxFuture;
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
-use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
-use crate::ai::agent::{AIAgentActionResultType, AIAgentActionType, WaitForEventsResult};
+use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
+use crate::ai::blocklist::orchestration_event_streamer::OrchestrationEventStreamer;
 
 /// Fallback when `idle_timeout_seconds` is unset (0). Matches the worker
 /// VM idle ceiling.
@@ -103,6 +106,13 @@ impl WaitForEventsExecutor {
         let conversation_id = input.conversation_id;
         let timeout = watchdog_timeout_for_stamped_seconds(*idle_timeout_seconds);
 
+        // Blocking on descendants is the trigger to confirm parent status
+        // against the server and register for the owner-side ancestor stream,
+        // so children created out-of-band (Cognix CLI / web API) are delivered.
+        OrchestrationEventStreamer::handle(ctx).update(ctx, |streamer, ctx| {
+            streamer.register_parent_on_wait(conversation_id, ctx);
+        });
+
         // Bump the counter so any prior watchdog closure observes a
         // stale generation.
         let generation = self
@@ -189,8 +199,8 @@ impl WaitForEventsExecutor {
         let Some(pending) = self.pending.remove(&conversation_id) else {
             return;
         };
-        if let Some(generation) = self.conversation_generation.get_mut(&conversation_id) {
-            *generation += 1;
+        if let Some(r#gen) = self.conversation_generation.get_mut(&conversation_id) {
+            *r#gen += 1;
         }
         pending.watchdog_handle.abort();
         drop(pending.sender);

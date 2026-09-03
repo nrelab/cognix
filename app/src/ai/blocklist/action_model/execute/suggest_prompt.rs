@@ -1,14 +1,13 @@
-use cognix_core::features::FeatureFlag;
-use cognixui::{Entity, ModelContext};
+use ai::agent::action::{AIAgentActionType, SuggestPromptRequest};
+use ai::agent::action_result::{AIAgentActionResultType, SuggestPromptResult};
+use ai_types::{AIAgentActionId, AIConversationId};
 use futures::FutureExt;
 use futures::channel::oneshot;
 use futures::future::BoxFuture;
+use cognix_features::FeatureFlag;
+use cognixui::{Entity, ModelContext};
 
-use crate::AIAgentActionResultType;
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::agent::{
-    AIAgentAction, AIAgentActionId, AIAgentActionType, SuggestPromptRequest, SuggestPromptResult,
-};
+use crate::ai::agent::AIAgentAction;
 use crate::ai::blocklist::action_model::execute::{
     ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput,
 };
