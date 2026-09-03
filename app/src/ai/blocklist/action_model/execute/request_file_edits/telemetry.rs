@@ -3,10 +3,10 @@
 /// This distinguishes the legacy search/replace edit format from the structured
 /// V4A patch format used by `apply_patch`.
 use ai::diff_validation::DiffMatchFailures;
-use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use serde::Serialize;
 use serde_json::json;
 use strum_macros::{EnumDiscriminants, EnumIter};
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 
 use crate::ai::agent::AIIdentifiers;
 use crate::ai::blocklist::RequestedEditResolution;
@@ -23,6 +23,21 @@ pub enum RequestFileEditsTelemetryEvent {
     EditReceived(EditReceivedEvent),
     MissingLineNumbers(MissingLineNumbersEvent),
     MalformedFinalLineProxy(MalformedFinalLineProxyEvent),
+    V4AMatchFinished(V4AMatchFinishedEvent),
+}
+
+#[derive(Serialize, Debug)]
+pub struct V4AMatchFinishedEvent {
+    #[serde(flatten)]
+    pub identifiers: AIIdentifiers,
+    #[serde(flatten)]
+    pub outcomes: V4AMatchOutcomes,
+}
+#[derive(Default, Serialize, Debug)]
+pub struct V4AMatchOutcomes {
+    pub total_hunks: usize,
+    pub noop_hunks: usize,
+    pub unmatched_hunks: usize,
 }
 
 /// Emitted when a user Accepts or Rejects a code diff suggestsion from Agent Mode.
@@ -180,6 +195,7 @@ impl TelemetryEvent for RequestFileEditsTelemetryEvent {
             RequestFileEditsTelemetryEvent::MalformedFinalLineProxy(
                 malformed_final_line_proxy_event,
             ) => Some(json!(malformed_final_line_proxy_event)),
+            Self::V4AMatchFinished(event) => Some(json!(event)),
         }
     }
 
@@ -219,6 +235,7 @@ impl TelemetryEventDesc for RequestFileEditsTelemetryEventDiscriminants {
             Self::EditReceived => "AgentMode.Code.SuggestedEditReceived",
             Self::MissingLineNumbers => "AgentMode.Code.MissingLineNumbers",
             Self::MalformedFinalLineProxy => "AgentMode.Code.MalformedFinalLineProxy",
+            Self::V4AMatchFinished => "AgentMode.Code.V4AMatchFinished",
         }
     }
 
@@ -238,6 +255,7 @@ impl TelemetryEventDesc for RequestFileEditsTelemetryEventDiscriminants {
             Self::MalformedFinalLineProxy => {
                 "Suggested code diff likely required malformed trailing line correction (heuristic)"
             }
+            Self::V4AMatchFinished => "V4A hunk matching outcomes",
         }
     }
 
