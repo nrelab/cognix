@@ -1,3 +1,4 @@
+use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, Shrinkable, Text,
@@ -10,7 +11,6 @@ use cognixui::{AppContext, Element, Entity, SingletonEntity, View, ViewContext};
 use crate::settings_view::SettingsSection;
 use crate::terminal::view::TerminalAction;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons::Icon;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::workspaces::workspace::UgcCollectionEnablementSetting;
 use crate::{Appearance, FeatureFlag, WorkspaceAction};
@@ -18,7 +18,7 @@ use crate::{Appearance, FeatureFlag, WorkspaceAction};
 const TITLE_EXISTING_USERS: &str = "We've updated our telemetry policy.";
 const TITLE_NEW_USERS: &str = "Help improve Cognix.";
 const DESCRIPTION: &str = "We may collect certain console interactions to improve Cognix's AI capabilities. You can opt out any time.";
-const PRIVACY_URL: &str = "https://cognix.khulnasoft.com/privacy";
+const PRIVACY_URL: &str = "https://khulnasoft.com/privacy";
 
 #[derive(Default, Debug, Clone)]
 pub struct TelemetryBanner {

@@ -4,21 +4,30 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use ai::agent::FileLocations;
+use ai::agent::action::{
+    AIAgentActionType, AIAgentPtyWriteMode, AskUserQuestionItem, ReadFilesRequest,
+    RequestComputerUseRequest, SearchCodebaseRequest, UseComputerRequest,
+};
+use ai::llm_id::LLMId;
+use ai_types::AIConversationId;
 use anyhow::anyhow;
 use chrono::{DateTime, Local};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use uuid::Uuid;
+use cognix_terminal::model::BlockId;
+use cognixui::{AppContext, EntityId, SingletonEntity};
 
-use super::AIQueryHistoryOutputStatus;
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::agent::{
-    AIAgentActionType, AIAgentAttachment, AIAgentContext, AIAgentExchangeId, AIAgentInput,
-    AIAgentPtyWriteMode, AskUserQuestionItem, FileLocations, PassiveSuggestionResultType,
-    ReadFilesRequest, RequestComputerUseRequest, SearchCodebaseRequest, UseComputerRequest,
-    UserQueryMode,
+use super::history_model::{
+    AIQueryHistoryOutputStatus, BlocklistAIHistoryEvent, BlocklistAIHistoryModel,
 };
-use crate::ai::llms::LLMId;
-use crate::terminal::model::block::{BlockId, SerializedBlock};
+use crate::ai::agent::{
+    AIAgentAttachment, AIAgentContext, AIAgentExchangeId, AIAgentInput,
+    PassiveSuggestionResultType, UserQueryMode,
+};
+use crate::persistence::ModelEvent;
+use crate::terminal::model::block::SerializedBlock;
+
 /// Data we persist for each [`AIAgentExchange`] for use in history. Does not contain output data.
 #[derive(Debug, Deserialize, Clone)]
 pub struct PersistedAIInput {
@@ -92,12 +101,13 @@ impl TryFrom<&AIAgentInput> for PersistedAIInputType {
             | AIAgentInput::CreateNewProject { .. }
             | AIAgentInput::CloneRepository { .. }
             | AIAgentInput::CodeReview { .. }
-            | AIAgentInput::FetchReviewComments { .. }
             | AIAgentInput::SummarizeConversation { .. }
             | AIAgentInput::InvokeSkill { .. }
             | AIAgentInput::StartFromAmbientRunPrompt { .. }
             | AIAgentInput::MessagesReceivedFromAgents { .. }
-            | AIAgentInput::EventsFromAgents { .. } => Err(anyhow::anyhow!(
+            | AIAgentInput::EventsFromAgents { .. }
+            | AIAgentInput::OrchestrationConfigUpdate { .. }
+            | AIAgentInput::AgentWake => Err(anyhow::anyhow!(
                 "This input type is not persisted. Only Query inputs are persisted for up-arrow history."
             )),
         }
@@ -121,9 +131,84 @@ impl TryFrom<PersistedAIInputType> for AIAgentInput {
                 user_query_mode: UserQueryMode::default(),
                 running_command: None,
                 intended_agent: None,
+                base: None,
             }),
         }
     }
+}
+
+/// Builds the persistence-writer event for a query-bearing exchange update.
+///
+/// GUI panes and TUI sessions both consume the global history model, so the
+/// serialization and filtering rules must stay shared even though each
+/// frontend writes to its own persistence scope.
+///
+/// Returns `None` when the event is irrelevant to this terminal surface or the
+/// exchange should not be persisted.
+pub fn maybe_build_ai_query_upsert_event(
+    event: &BlocklistAIHistoryEvent,
+    terminal_surface_id: EntityId,
+    is_shared_ambient_agent_session: bool,
+    app: &AppContext,
+) -> Option<ModelEvent> {
+    if event
+        .terminal_surface_id()
+        .is_some_and(|id| id != terminal_surface_id)
+    {
+        return None;
+    }
+
+    let (exchange_id, conversation_id, is_hidden) = match event {
+        BlocklistAIHistoryEvent::AppendedExchange {
+            exchange_id,
+            conversation_id,
+            is_hidden,
+            ..
+        }
+        | BlocklistAIHistoryEvent::UpdatedStreamingExchange {
+            exchange_id,
+            conversation_id,
+            is_hidden,
+            ..
+        } => (*exchange_id, *conversation_id, *is_hidden),
+        _ => return None,
+    };
+
+    let history_model = BlocklistAIHistoryModel::as_ref(app);
+    let Some(conversation) = history_model.conversation(&conversation_id) else {
+        log::warn!("Received event with invalid conversation ID: {conversation_id:?}");
+        return None;
+    };
+    let Some(exchange) = conversation.exchange_with_id(exchange_id) else {
+        log::warn!("Received event with invalid exchange ID: {exchange_id:?}");
+        return None;
+    };
+
+    if is_hidden || conversation.is_entirely_passive() || is_shared_ambient_agent_session {
+        return None;
+    }
+
+    let inputs: Vec<_> = exchange
+        .input
+        .iter()
+        .filter_map(|input| PersistedAIInputType::try_from(input).ok())
+        .collect();
+    if inputs.is_empty() {
+        return None;
+    }
+
+    Some(ModelEvent::UpsertAIQuery {
+        query: Arc::new(PersistedAIInput {
+            start_ts: exchange.start_time,
+            inputs,
+            exchange_id: exchange.id,
+            conversation_id,
+            output_status: AIQueryHistoryOutputStatus::from(&exchange.output_status),
+            working_directory: exchange.working_directory.clone(),
+            model_id: exchange.model_id.clone(),
+            coding_model_id: exchange.coding_model_id.clone(),
+        }),
+    })
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -204,7 +289,8 @@ pub(crate) enum PersistedAIAgentActionType {
     InitProject,
     UseComputer {
         action_summary: String,
-        actions: Vec<computer_use::Action>,
+        #[serde(deserialize_with = "deserialize_targeted_actions")]
+        actions: Vec<computer_use::TargetedAction>,
         screenshot_params: Option<computer_use::ScreenshotParams>,
     },
     RequestComputerUse {
@@ -221,6 +307,45 @@ pub(crate) enum PersistedAIAgentActionType {
 
     /// Actions that don't need data persisted (since they're restored from conversation tasks) can be mapped to this.
     NotPersisted,
+}
+
+/// Deserializes the persisted `UseComputer` actions, accepting both the current `{ action, target }`
+/// shape and the legacy bare-`Action` shape.
+///
+/// Conversations persisted before `actions` became `Vec<TargetedAction>` stored each element as a
+/// bare [`computer_use::Action`]; those decode with the target defaulting to `Target::Screen`. New
+/// data round-trips unchanged, and serialization still emits the `{ action, target }` shape via the
+/// derived `Serialize` impl.
+fn deserialize_targeted_actions<'de, D>(
+    deserializer: D,
+) -> Result<Vec<computer_use::TargetedAction>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    // Accepts either the new `{ action, target }` wrapper (with `target` optional) or a bare legacy
+    // `Action` value. `Action`'s variant names never collide with the `action`/`target` keys, so
+    // the untagged match is unambiguous.
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum TargetedActionCompat {
+        Targeted {
+            action: computer_use::Action,
+            #[serde(default)]
+            target: computer_use::Target,
+        },
+        Bare(computer_use::Action),
+    }
+
+    let actions = Vec::<TargetedActionCompat>::deserialize(deserializer)?;
+    Ok(actions
+        .into_iter()
+        .map(|compat| match compat {
+            TargetedActionCompat::Targeted { action, target } => {
+                computer_use::TargetedAction { action, target }
+            }
+            TargetedActionCompat::Bare(action) => computer_use::TargetedAction::screen(action),
+        })
+        .collect())
 }
 
 impl From<&AIAgentActionType> for PersistedAIAgentActionType {
@@ -321,12 +446,19 @@ impl From<&AIAgentActionType> for PersistedAIAgentActionType {
             AIAgentActionType::FetchConversation { conversation_id } => Self::FetchConversation {
                 conversation_id: conversation_id.clone(),
             },
-            AIAgentActionType::StartAgent { .. } => Self::NotPersisted,
             AIAgentActionType::SendMessageToAgent { .. } => Self::NotPersisted,
+            // Orchestrate is rendered from the in-history tool call message;
+            // there is no per-action state we need to persist locally.
+            AIAgentActionType::RunAgents(_) => Self::NotPersisted,
             // The wait is dropped on restart; the unresolved tool call
             // stays in the transcript as an orphan until the next
             // outbound request triggers the server's supersede.
             AIAgentActionType::WaitForEvents { .. } => Self::NotPersisted,
+            // Recordings are tied to a live capture process that cannot survive
+            // a restart, so there is nothing useful to persist.
+            AIAgentActionType::StartRecording { .. }
+            | AIAgentActionType::Narrate { .. }
+            | AIAgentActionType::StopRecording { .. } => Self::NotPersisted,
         }
     }
 }
@@ -470,8 +602,8 @@ impl SerializedBlockListItem {
     }
 }
 
-impl From<crate::persistence::model::Block> for SerializedBlockListItem {
-    fn from(value: crate::persistence::model::Block) -> Self {
+impl From<persistence::model::Block> for SerializedBlockListItem {
+    fn from(value: persistence::model::Block) -> Self {
         Self::Command {
             block: Box::new(SerializedBlock::from(value)),
         }
@@ -485,3 +617,7 @@ impl From<SerializedBlock> for SerializedBlockListItem {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "persistence_tests.rs"]
+mod tests;
