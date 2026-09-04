@@ -31,58 +31,62 @@ mod todos;
 
 use std::collections::{HashMap, HashSet};
 
-use cognix_core::features::FeatureFlag;
+use ai::agent::AIAgentCitation;
+use common::get_highlight_ranges_for_find_matches;
+use itertools::Itertools;
+use pathfinder_color::ColorU;
+use settings::Setting as _;
 use cognix_core::semantic_selection::SemanticSelection;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::Rgb;
 use cognix_core::ui::color::contrast::{
     MinimumAllowedContrast, foreground_color_with_minimum_contrast,
 };
-use cognix_core::ui::theme::{CognixTheme, Fill};
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_features::FeatureFlag;
+use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognixui::elements::{
-    Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Expanded,
-    Flex, FormattedTextElement, Highlight, HighlightedRange, Hoverable, MainAxisAlignment,
-    MainAxisSize, MouseStateHandle, ParentElement, Radius, SavePosition, SelectableArea, Text,
+    Align, Border, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
+    Expanded, Flex, FormattedTextElement, Highlight, HighlightedRange, Hoverable,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, SavePosition,
+    SelectableArea, Text,
 };
 use cognixui::fonts::Properties;
 use cognixui::platform::Cursor;
 use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, Element, SingletonEntity, View, ViewContext};
-use common::get_highlight_ranges_for_find_matches;
-use itertools::Itertools;
-use pathfinder_color::ColorU;
-use settings::Setting as _;
 
 use super::secret_redaction::SecretRedactionState;
 use super::{
     AIBlock, AIBlockAction, DISPATCHED_REQUESTED_EDIT_KEYMAP_CONTEXT, HAS_PENDING_ACTION,
     RICH_CONTENT_SECRET_FIRST_CHAR_POSITION_ID, TextLocation, attachment_names,
 };
-use crate::ai::agent::{AIAgentCitation, AIAgentInput};
+use crate::ai::agent::AIAgentInput;
+use crate::ai::blocklist::block::DetectedLinksState;
 use crate::ai::blocklist::block::view_impl::comments::address_comment_chips;
 use crate::ai::blocklist::block::view_impl::header::{
     OVERFLOW_BUTTON_SIZE, render_overflow_menu_button,
 };
-use crate::ai::blocklist::block::{DetectedLinksState, RICH_CONTENT_LINK_FIRST_CHAR_POSITION_ID};
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
 use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
 use crate::ai::blocklist::model::AIBlockModelHelper;
-use crate::appearance::Appearance;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::settings::{AISettings, InputModeSettings, InputSettings};
 use crate::settings_view::SettingsSection;
 use crate::terminal::TerminalView;
 use crate::terminal::block_list_element::BlockListMenuSource;
 use crate::terminal::grid_renderer::URL_COLOR;
-use crate::terminal::model::ObfuscateSecrets;
 use crate::terminal::model::blocks::{BlockHeightItem, RemovableBlocklistItem, RichContentItem};
 use crate::terminal::model::rich_content::RichContentType;
 use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::terminal::view::TerminalAction;
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
+use crate::terminal::view::ambient_agent::is_cloud_agent_pre_first_exchange;
 use crate::util::link_detection::DetectedLinkType;
 use crate::util::truncation::truncate_from_end;
+use crate::view_components::dropdown::DropdownItemAction;
 use crate::workspace::WorkspaceAction;
 
 /// Helper function to create gray strikethrough highlight for secrets
@@ -143,27 +147,6 @@ fn add_slash_command_highlight(
             .with_foreground_color(slash_command_foreground_color)
             .with_properties(default_properties)
     }
-}
-
-/// In shared ambient sessions, the first prompt is already shown by
-/// `InitialUserQuery` during live startup/streaming.
-///
-/// To avoid duplicate UI, we suppress the first AI block's header/query only while the viewer is
-/// live (not replaying historical conversation events).
-///
-/// That first prompt is rendered in the ambient-agent query block UI, so this helper only gates
-/// duplicate rendering in the AI block path when that optimistic block was actually inserted.
-fn should_hide_first_ai_block_query_and_header(
-    has_inserted_cloud_mode_user_query_block: bool,
-    is_shared_ambient_agent_session: bool,
-    is_first_exchange: bool,
-    is_receiving_agent_conversation_replay: bool,
-) -> bool {
-    FeatureFlag::CloudModeSetupV2.is_enabled()
-        && has_inserted_cloud_mode_user_query_block
-        && is_shared_ambient_agent_session
-        && is_first_exchange
-        && !is_receiving_agent_conversation_replay
 }
 
 /// Adds the appropriate highlighting for secrets and links to the given text element.
@@ -275,7 +258,7 @@ fn add_highlights_to_text(
             }
             text_element = text_element.with_saved_char_position(
                 open_link_tooltip.link_range.start,
-                RICH_CONTENT_LINK_FIRST_CHAR_POSITION_ID.to_owned(),
+                detected_links_state.resolved_tooltip_position_id(),
             );
         }
         // Also highlight any currently hovered link if it's different.
@@ -524,7 +507,7 @@ pub(crate) fn add_highlights_to_rich_text(
                 formatted_text_element = formatted_text_element.with_saved_glyph_position(
                     open_link_tooltip.link_range.start,
                     i,
-                    RICH_CONTENT_LINK_FIRST_CHAR_POSITION_ID.to_owned(),
+                    detected_links_state.resolved_tooltip_position_id(),
                 );
             }
         }
@@ -688,6 +671,15 @@ pub fn render_citation(
             let name = url.clone();
             (Some(icon), name)
         }
+        AIAgentCitation::AgentMemory { content, .. } => {
+            let icon = Icon::Cognition.to_cognixui_icon(theme.foreground()).finish();
+            let name = if content.is_empty() {
+                String::from("Memory")
+            } else {
+                content.clone()
+            };
+            (Some(icon), name)
+        }
     };
 
     // Shorten the name to 30 chars.
@@ -718,7 +710,7 @@ pub fn render_citation(
     let chip = Container::new(row.finish())
         .with_uniform_padding(padding)
         .with_corner_radius(CornerRadius::with_all(Radius::Pixels(4.)))
-        .with_background(blended_colors::neutral_3(theme))
+        .with_background(internal_colors::neutral_3(theme))
         .finish();
     let citation_clone = citation.clone();
     Some(
@@ -729,6 +721,76 @@ pub fn render_citation(
             .with_cursor(Cursor::PointingHand)
             .finish(),
     )
+}
+
+/// Renders the Ask-User-Question speedbump footer: a short description label, a
+/// dropdown for the `ask_user_question` permission, and a right-aligned
+/// "Manage AI Autonomy permissions" link. Matches the visual rhythm of
+/// [`render_autonomy_checkbox_setting_speedbump_footer`].
+pub fn render_autonomy_dropdown_setting_speedbump_footer<A>(
+    description: &'static str,
+    dropdown: &cognixui::ViewHandle<crate::view_components::dropdown::Dropdown<A>>,
+    settings_link_handle: MouseStateHandle,
+    app: &AppContext,
+) -> Box<dyn Element>
+where
+    A: DropdownItemAction,
+{
+    let appearance = Appearance::as_ref(app);
+    let theme = appearance.theme();
+    Clipped::new(
+        Flex::row()
+            .with_cross_axis_alignment(CrossAxisAlignment::Center)
+            .with_main_axis_size(MainAxisSize::Max)
+            .with_child(
+                Container::new(
+                    Text::new(
+                        description,
+                        appearance.ui_font_family(),
+                        appearance.monospace_font_size() - 1.,
+                    )
+                    .with_color(internal_colors::text_sub(theme, theme.surface_1()))
+                    .with_selectable(false)
+                    .finish(),
+                )
+                .with_margin_right(8.)
+                .finish(),
+            )
+            .with_child(
+                Container::new(cognixui::elements::ChildView::new(dropdown).finish())
+                    .with_margin_right(8.)
+                    .finish(),
+            )
+            .with_child(
+                Expanded::new(
+                    1.,
+                    Align::new(
+                        appearance
+                            .ui_builder()
+                            .link(
+                                "Manage AI Autonomy permissions".into(),
+                                None,
+                                Some(Box::new(move |ctx| {
+                                    ctx.dispatch_typed_action(
+                                        WorkspaceAction::ShowSettingsPageWithSearch {
+                                            search_query: "Autonomy".to_string(),
+                                            section: Some(SettingsSection::CognixAgent),
+                                        },
+                                    );
+                                })),
+                                settings_link_handle,
+                            )
+                            .build()
+                            .finish(),
+                    )
+                    .right()
+                    .finish(),
+                )
+                .finish(),
+            )
+            .finish(),
+    )
+    .finish()
 }
 
 /// TODO: All AIBlock footer-related rendering logic should probably be put into its own View.
@@ -767,7 +829,7 @@ pub fn render_autonomy_checkbox_setting_speedbump_footer(
                     appearance.ui_font_family(),
                     appearance.monospace_font_size() - 1.,
                 )
-                .with_color(blended_colors::text_sub(theme, theme.surface_1()))
+                .with_color(internal_colors::text_sub(theme, theme.surface_1()))
                 .with_selectable(false)
                 .finish(),
             )
@@ -829,26 +891,6 @@ impl View for AIBlock {
         };
         let addressed_comment_ids = conversation.addressed_comment_ids();
         let mut contents = Flex::column();
-        let (is_shared_ambient_agent_session, is_receiving_agent_conversation_replay) = {
-            let terminal_model = self.terminal_model.lock();
-            (
-                terminal_model.is_shared_ambient_agent_session(),
-                terminal_model.is_receiving_agent_conversation_replay(),
-            )
-        };
-        let is_first_exchange = conversation
-            .first_exchange()
-            .is_some_and(|exchange| exchange.id == self.client_ids.client_exchange_id);
-        let has_inserted_cloud_mode_user_query_block = self
-            .ambient_agent_view_model
-            .as_ref(app)
-            .has_inserted_cloud_mode_user_query_block();
-        let should_hide_first_block_query_and_header = should_hide_first_ai_block_query_and_header(
-            has_inserted_cloud_mode_user_query_block,
-            is_shared_ambient_agent_session,
-            is_first_exchange,
-            is_receiving_agent_conversation_replay,
-        );
 
         let input_props = input::Props {
             comments: &self.comment_states,
@@ -876,21 +918,18 @@ impl View for AIBlock {
                     element_below_user_query,
                 ))
             });
-        let query_and_index_is_some =
-            query_and_index.is_some() && !should_hide_first_block_query_and_header;
+        let query_and_index_is_some = query_and_index.is_some();
         let attachment_name_list = if FeatureFlag::ImageAsContext.is_enabled() {
             attachment_names(self.model.inputs_to_render(app))
         } else {
             vec![]
         };
-
-        if !should_hide_first_block_query_and_header
-            && let Some((
-                query_for_display,
-                input_index,
-                query_prefix_highlight_len,
-                elements_below_query,
-            )) = query_and_index
+        if let Some((
+            query_for_display,
+            input_index,
+            query_prefix_highlight_len,
+            elements_below_query,
+        )) = query_and_index
         {
             let mut did_render_header = false;
             if let Some(header) = header::render(
@@ -958,6 +997,10 @@ impl View for AIBlock {
                     user_display_name: &avatar_display_name,
                     profile_image_path: profile_image_path.as_ref(),
                     avatar_color,
+                    query_sent_at: self.query_sent_at(app),
+                    query_timestamp_tooltip_handle: &self
+                        .state_handles
+                        .query_timestamp_tooltip_handle,
                     query_and_index: Some((&query_for_display, input_index)),
                     query_prefix_highlight_len,
                     detected_links_state: &self.detected_links_state,
@@ -975,6 +1018,8 @@ impl View for AIBlock {
                             state: &self.find_state,
                         },
                     ),
+                    is_agent_transcript_navigation_target: self
+                        .is_agent_transcript_navigation_target(),
                 },
                 app,
             ) {
@@ -1015,7 +1060,21 @@ impl View for AIBlock {
         let terminal_model = self.terminal_model.lock();
         let shared_session_status = terminal_model.shared_session_status().clone();
         let is_conversation_transcript_viewer = terminal_model.is_conversation_transcript_viewer();
+
+        let is_cloud_agent_pre_first_exchange = is_cloud_agent_pre_first_exchange(
+            self.ambient_agent_view_model.as_ref(),
+            &self.agent_view_controller,
+            &terminal_model,
+            app,
+        );
         drop(terminal_model);
+
+        #[cfg(not(target_family = "wasm"))]
+        let is_cloud_agent_context = FeatureFlag::CloudMode.is_enabled()
+            && self
+                .ambient_agent_view_model
+                .as_ref()
+                .is_some_and(|model| model.as_ref(app).is_ambient_agent());
 
         contents.add_child(output::render(
             output::Props {
@@ -1023,7 +1082,10 @@ impl View for AIBlock {
                 state_handles: &self.state_handles,
                 action_buttons: &self.action_buttons,
                 view_screenshot_buttons: &self.view_screenshot_buttons,
+                open_recording_buttons: &self.open_recording_buttons,
+                has_recording_related_actions: self.has_recording_related_actions,
                 action_model: &self.action_model,
+                active_session: &self.active_session,
                 editor_views: &self.code_editor_views,
                 current_working_directory: self.current_working_directory.as_ref(),
                 shell_launch_data: self.shell_launch_data.as_ref(),
@@ -1066,13 +1128,21 @@ impl View for AIBlock {
                 current_todo_list: self.current_todo_list(app),
                 finish_reason: self.finish_reason.as_ref(),
                 is_usage_footer_expanded: self.is_usage_footer_expanded,
+                is_turn_panel_expanded: self.is_turn_panel_expanded,
+                turn_panel_view: self.turn_panel_view.as_ref(),
                 shared_session_status: &shared_session_status,
                 terminal_view_id: self.terminal_view_id,
                 is_conversation_transcript_viewer,
+                #[cfg(not(target_family = "wasm"))]
+                is_cloud_agent_context,
                 aws_bedrock_credentials_error_view: self
                     .aws_bedrock_credentials_error_view
                     .as_ref(),
+                gemini_enterprise_credentials_error_view: self
+                    .gemini_enterprise_credentials_error_view
+                    .as_ref(),
                 imported_comments: &self.imported_comments,
+                run_agents_card_views: &self.run_agents_card_views,
                 #[cfg(feature = "local_fs")]
                 resolved_code_block_paths: &self.resolved_code_block_paths,
                 #[cfg(feature = "local_fs")]
@@ -1080,9 +1150,10 @@ impl View for AIBlock {
                 thinking_display_mode: AISettings::as_ref(app).thinking_display_mode,
                 conversation_has_imported_comments: self
                     .model
-                    .is_latest_non_passive_exchange_in_root_task(app)
+                    .is_latest_visible_exchange_in_root_task(app)
                     && self.has_imported_comments_in_current_thread(app),
                 ask_user_question_view: self.ask_user_question_view.as_ref(),
+                is_cloud_agent_pre_first_exchange,
             },
             app,
         ));
@@ -1160,10 +1231,9 @@ impl View for AIBlock {
                     false
                 }
             });
-        let should_add_top_padding = !should_hide_first_block_query_and_header
-            && (contains_user_query_and_is_not_pin_to_top
-                || renders_below_requested_command_view
-                || (!is_previous_blocklist_item_ai_block && !self.is_passive_conversation()));
+        let should_add_top_padding = contains_user_query_and_is_not_pin_to_top
+            || renders_below_requested_command_view
+            || (!is_previous_blocklist_item_ai_block && !self.is_passive_conversation());
 
         if should_add_top_padding {
             content = content.with_padding_top(CONTENT_VERTICAL_PADDING);
@@ -1175,8 +1245,11 @@ impl View for AIBlock {
 
         let mut selectable = SelectableArea::new(
             self.state_handles.selection_handle.clone(),
-            move |selection_args, _, _| {
-                *selected_text.write() = selection_args.selection;
+            move |selection_args, ctx, _| {
+                *selected_text.write() = selection_args
+                    .selection
+                    .filter(|selection| !selection.is_empty());
+                ctx.dispatch_typed_action(AIBlockAction::SelectText);
             },
             SavePosition::new(content.finish(), self.saved_position_id().as_str()).finish(),
         )
@@ -1314,14 +1387,15 @@ impl AIAgentInput {
             | AIAgentInput::TriggerPassiveSuggestion { .. }
             | AIAgentInput::CreateNewProject { .. }
             | AIAgentInput::CloneRepository { .. }
-            | AIAgentInput::FetchReviewComments { .. }
             | AIAgentInput::SummarizeConversation { .. }
             | AIAgentInput::InvokeSkill { .. }
             | AIAgentInput::StartFromAmbientRunPrompt { .. }
             | AIAgentInput::ActionResult { .. }
             | AIAgentInput::MessagesReceivedFromAgents { .. }
             | AIAgentInput::EventsFromAgents { .. }
-            | AIAgentInput::PassiveSuggestionResult { .. } => None,
+            | AIAgentInput::PassiveSuggestionResult { .. }
+            | AIAgentInput::OrchestrationConfigUpdate { .. }
+            | AIAgentInput::AgentWake => None,
         }
     }
 }

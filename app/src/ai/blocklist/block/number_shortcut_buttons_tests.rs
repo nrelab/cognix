@@ -1,6 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::new_scrollable::SingleAxisConfig;
 use cognixui::elements::{ChildView, Clipped, ClippedScrollStateHandle, ConstrainedBox, Fill};
@@ -9,7 +10,6 @@ use cognixui::{
     App, Entity, Event, Presenter, TypedActionView, View, ViewContext, ViewHandle, WindowId,
     WindowInvalidation,
 };
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::*;
 
