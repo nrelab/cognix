@@ -1,20 +1,22 @@
 use std::marker::PhantomData;
 
+use ai::llm_id::LLMId;
+use ai_types::AIConversationId;
 use anyhow::{Result, anyhow};
-use chrono::{Local, TimeDelta};
-use cognix_session::common::ParticipantId;
-use cognixui::{AppContext, SingletonEntity, View, ViewContext};
+use chrono::{DateTime, Local, TimeDelta};
 use history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
+use session_sharing_protocol::common::ParticipantId;
+use cognix_errors::report_error;
+use cognixui::{AppContext, Entity, SingletonEntity, ViewContext};
 
 use super::{AIBlockModel, AIBlockOutputStatus, OutputStatusUpdateCallback};
-use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::{
     AIAgentExchange, AIAgentExchangeId, AIAgentInput, AIAgentOutputStatus, FinishedAIAgentOutput,
     ServerOutputId, Shared,
 };
 use crate::ai::blocklist::history_model;
 use crate::ai::blocklist::model::{AIRequestType, PassiveRequestType};
-use crate::ai::llms::LLMId;
+use crate::util::time_format::is_trustworthy_message_timestamp;
 
 /// Standard [`AIBlock`] impl for live outputs corresponding to an `OutputStream`.
 pub struct AIBlockModelImpl<V> {
@@ -27,7 +29,7 @@ pub struct AIBlockModelImpl<V> {
 
 impl<V> AIBlockModelImpl<V>
 where
-    V: View,
+    V: Entity,
 {
     pub fn new(
         exchange_id: AIAgentExchangeId,
@@ -81,7 +83,7 @@ where
 
 impl<V> AIBlockModel for AIBlockModelImpl<V>
 where
-    V: View,
+    V: Entity,
 {
     type View = V;
 
@@ -140,10 +142,17 @@ where
         match exchange {
             Ok(exchange) => Some(Local::now().signed_duration_since(exchange.start_time)),
             Err(err) => {
-                log::error!("Failed to get time since request start. {err}");
+                report_error!(err.context("Failed to get time since request start"));
                 None
             }
         }
+    }
+
+    fn query_sent_at(&self, app: &AppContext) -> Option<DateTime<Local>> {
+        self.exchange(app)
+            .ok()
+            .map(|exchange| exchange.start_time)
+            .filter(is_trustworthy_message_timestamp)
     }
 
     fn base_model<'a>(&'a self, app: &'a AppContext) -> Option<&'a LLMId> {
@@ -151,7 +160,7 @@ where
         match exchange {
             Ok(exchange) => Some(&exchange.model_id),
             Err(err) => {
-                log::error!("Failed to get base model. {err}");
+                report_error!(err.context("Failed to get base model"));
                 None
             }
         }
@@ -200,18 +209,32 @@ where
         let conversation_id = self.conversation_id;
         let history_model = BlocklistAIHistoryModel::handle(ctx);
         ctx.subscribe_to_model(&history_model, move |me, _, event, ctx| {
-            let BlocklistAIHistoryEvent::UpdatedStreamingExchange {
-                exchange_id: event_exchange_id,
-                conversation_id: event_conversation_id,
-                ..
-            } = event
-            else {
-                return;
-            };
-            if *event_exchange_id == exchange_id {
-                callback(me, ctx);
-            } else if *event_conversation_id == conversation_id {
-                ctx.notify();
+            match event {
+                BlocklistAIHistoryEvent::UpdatedStreamingExchange {
+                    exchange_id: event_exchange_id,
+                    conversation_id: event_conversation_id,
+                    ..
+                } => {
+                    if *event_exchange_id == exchange_id {
+                        callback(me, ctx);
+                    } else if *event_conversation_id == conversation_id {
+                        ctx.notify();
+                    }
+                }
+                BlocklistAIHistoryEvent::ConversationUsageMetadataUpdated { .. } => {
+                    // Cross-pane orchestration credit rollup: the collapsed
+                    // footer pill on an orchestrator's AIBlock derives its
+                    // headline number from descendant credits, which the
+                    // existing exchange-scoped notify path above doesn't
+                    // cover. Trigger a re-render on any usage metadata
+                    // change so the pill stays live. Filtering to only
+                    // descendants of this block's conversation would
+                    // require an O(depth) walk per event for every AI
+                    // block in the app; an unconditional notify is cheap
+                    // and tracks live status accurately.
+                    ctx.notify();
+                }
+                _ => {}
             }
         });
     }

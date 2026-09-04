@@ -1,12 +1,8 @@
 use cognixui::{AppContext, ViewContext};
 
-use crate::ai::{
-    agent::{
-        conversation::AIConversationId, AIAgentInput, AIAgentOutput, RenderableAIError,
-        ServerOutputId, Shared,
-    },
-    llms::LLMId,
-};
+use crate::ai::agent::{AIAgentInput, AIAgentOutput, RenderableAIError, ServerOutputId, Shared};
+use crate::ai::llms::LLMId;
+use ai_types::AIConversationId;
 
 use super::{super::AIBlock, AIBlockModel, AIBlockOutputStatus, OutputStatusUpdateCallback};
 
@@ -27,6 +23,7 @@ impl AIBlockModel for DebugAIBlockModel {
                     error_message: "No output received.".to_owned(),
                     will_attempt_resume: false,
                     waiting_for_network: false,
+                    is_user_error: false,
                 },
             },
         }
