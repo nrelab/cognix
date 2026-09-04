@@ -3,12 +3,20 @@ use std::cmp::Reverse;
 use std::path::Path;
 use std::sync::Arc;
 
-use cognix_core::features::FeatureFlag;
-use cognix_core::report_if_error;
+use ai_types::AIConversationId;
+use itertools::Itertools as _;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine, parse_markdown};
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use settings::Setting;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_errors::report_if_error;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
-    Clipped, Container, CornerRadius, CrossAxisAlignment, Flex, FormattedTextElement,
-    HighlightedHyperlink, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
+    Clipped, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult, EventHandler, Flex,
+    FormattedTextElement, HighlightedHyperlink, MainAxisSize, MouseStateHandle, ParentElement,
+    Radius, Shrinkable, Text,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::keymap::Keystroke;
@@ -16,23 +24,20 @@ use cognixui::prelude::{
     Align, ConstrainedBox, Cursor, Empty, Hoverable, MainAxisAlignment, SavePosition,
 };
 use cognixui::scene::Border;
+use cognixui::ui_components::components::{UiComponent as _, UiComponentStyles};
 use cognixui::{
-    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext,
 };
-use itertools::Itertools as _;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine, parse_markdown};
-use parking_lot::FairMutex;
-use settings::Setting;
 
 use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};
-use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::blocklist::agent_view::{
     AgentViewController, AgentViewEntryOrigin, ENTER_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE,
-    ENTER_CLOUD_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE, agent_view_bg_color,
+    ENTER_CLOUD_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE,
 };
 use crate::ai::blocklist::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
+use crate::ai::blocklist::view_util::format_dollars;
 use crate::ai::conversation_navigation::ConversationNavigationData;
-use crate::appearance::Appearance;
 use crate::changelog_model::{self, ChangelogModel};
 use crate::settings::{AISettings, AISettingsChangedEvent};
 use crate::terminal::event::BlockType;
@@ -44,14 +49,16 @@ use crate::terminal::model_events::{AnsiHandlerEvent, ModelEvent, ModelEventDisp
 use crate::terminal::view::TerminalAction;
 use crate::terminal::view::ambient_agent::{AmbientAgentViewModel, AmbientAgentViewModelEvent};
 use crate::terminal::{self, TerminalModel, prompt};
+use crate::ui_components::icon_with_status::{
+    CIRCLE_RATIO, IconWithStatusVariant, render_icon_with_status,
+};
 use crate::util::time_format::format_approx_duration_from_now_utc;
 
-const CLOUD_AGENT_DOCS_URL: &str =
-    "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/overview";
-const COGNIX_UPDATES_SECTION_HEADER: &str = "What's new in Cognix";
+const CLOUD_AGENT_DOCS_URL: &str = "https://docs.khulnasoft.com/platform/";
+const COGNIX_UPDATES_SECTION_HEADER: &str = "Latest updates";
 
-// The maximum number of `cognix_updates` entries from the changelog rendered in-line in the 'What's new in Cognix' section.
-const MAX_OZ_UPDATE_COUNT: usize = 4;
+// The maximum number of Cognix Agent updates from the changelog rendered in-line in the 'Latest updates' section.
+const MAX_COGNIX_UPDATE_COUNT: usize = 4;
 
 const MAX_RECENT_CONVERSATION_COUNT: usize = 3;
 
@@ -91,13 +98,14 @@ impl AgentViewZeroStateBlock {
         origin: AgentViewEntryOrigin,
         agent_view_controller: ModelHandle<AgentViewController>,
         sessions: &ModelHandle<Sessions>,
-        cloud_agent_view_model: &ModelHandle<AmbientAgentViewModel>,
+        cloud_agent_view_model: Option<&ModelHandle<AmbientAgentViewModel>>,
         terminal_model: Arc<FairMutex<TerminalModel>>,
         model_events_dispatcher: &ModelHandle<ModelEventDispatcher>,
         should_show_init_callout: bool,
         ctx: &mut ViewContext<Self>,
     ) -> Self {
-        let cloud_agent_view_model_clone = cloud_agent_view_model.clone();
+        let cloud_agent_view_model_clone = cloud_agent_view_model.cloned();
+
         let model_events_clone = model_events_dispatcher.clone();
         ctx.subscribe_to_model(
             &BlocklistAIHistoryModel::handle(ctx),
@@ -110,7 +118,9 @@ impl AgentViewZeroStateBlock {
                     me.should_hide = true;
                     ctx.unsubscribe_to_model(&model_events_clone);
                     ctx.unsubscribe_to_model(&history_model);
-                    ctx.unsubscribe_to_model(&cloud_agent_view_model_clone);
+                    if let Some(cloud_agent_view_model) = cloud_agent_view_model_clone.as_ref() {
+                        ctx.unsubscribe_to_model(cloud_agent_view_model);
+                    }
                     ctx.notify();
                     return;
                 }
@@ -133,7 +143,7 @@ impl AgentViewZeroStateBlock {
             ctx.notify();
         });
 
-        let cloud_agent_view_model_clone = cloud_agent_view_model.clone();
+        let cloud_agent_view_model_clone = cloud_agent_view_model.cloned();
         ctx.subscribe_to_model(
             model_events_dispatcher,
             move |me, model_events_dispatcher, event, ctx| {
@@ -145,7 +155,11 @@ impl AgentViewZeroStateBlock {
                             me.should_hide = true;
                             ctx.unsubscribe_to_model(&model_events_dispatcher);
                             ctx.unsubscribe_to_model(&BlocklistAIHistoryModel::handle(ctx));
-                            ctx.unsubscribe_to_model(&cloud_agent_view_model_clone);
+                            if let Some(cloud_agent_view_model) =
+                                cloud_agent_view_model_clone.as_ref()
+                            {
+                                ctx.unsubscribe_to_model(cloud_agent_view_model);
+                            }
                             ctx.notify();
                         }
                     }
@@ -159,46 +173,58 @@ impl AgentViewZeroStateBlock {
             },
         );
 
-        let model_events_clone = model_events_dispatcher.clone();
-        ctx.subscribe_to_model(cloud_agent_view_model, move |me, model, event, ctx| {
-            if FeatureFlag::CloudModeSetupV2.is_enabled() {
-                match event {
-                    AmbientAgentViewModelEvent::DispatchedAgent
-                    | AmbientAgentViewModelEvent::Cancelled
-                        if !me.should_hide =>
-                    {
-                        me.should_hide = true;
-                        ctx.unsubscribe_to_model(&model);
-                        ctx.unsubscribe_to_model(&model_events_clone);
-                        ctx.unsubscribe_to_model(&BlocklistAIHistoryModel::handle(ctx));
-                        ctx.notify();
-                    }
-                    _ => (),
+        if let Some(cloud_agent_view_model) = cloud_agent_view_model {
+            let model_events_clone = model_events_dispatcher.clone();
+            ctx.subscribe_to_model(cloud_agent_view_model, move |me, model, event, ctx| {
+                if me.should_hide {
+                    return;
                 }
-            } else if model.as_ref(ctx).should_show_status_footer() {
-                me.should_hide = true;
-                ctx.unsubscribe_to_model(&model);
-                ctx.unsubscribe_to_model(&model_events_clone);
-                ctx.unsubscribe_to_model(&BlocklistAIHistoryModel::handle(ctx));
-                ctx.notify();
-            }
-        });
 
-        let cloud_agent_view = cloud_agent_view_model.as_ref(ctx);
+                // Hide the zero state when this pane becomes a local-to-cloud handoff
+                // pane (REMOTE-1486). The fresh cloud-mode banner is suppressed because
+                // the pane is actually pre-loaded with a forked source conversation, not
+                // a brand-new one.
+                if matches!(event, AmbientAgentViewModelEvent::PendingHandoffChanged)
+                    && model.as_ref(ctx).is_local_to_cloud_handoff()
+                {
+                    me.should_hide = true;
+                } else if FeatureFlag::CloudModeSetupV2.is_enabled() {
+                    if matches!(
+                        event,
+                        AmbientAgentViewModelEvent::DispatchedAgent
+                            | AmbientAgentViewModelEvent::Cancelled
+                    ) {
+                        me.should_hide = true;
+                    }
+                } else if model.as_ref(ctx).should_show_status_footer() {
+                    me.should_hide = true;
+                }
+
+                if me.should_hide {
+                    ctx.unsubscribe_to_model(&model);
+                    ctx.unsubscribe_to_model(&model_events_clone);
+                    ctx.unsubscribe_to_model(&BlocklistAIHistoryModel::handle(ctx));
+                    ctx.notify();
+                }
+            });
+        }
+
         let has_parent_terminal =
-            !cloud_agent_view.is_ambient_agent() || cloud_agent_view.has_parent_terminal();
+            cloud_agent_view_model.is_none_or(|model| !model.as_ref(ctx).is_ambient_agent());
+        let is_local_to_cloud_handoff = cloud_agent_view_model
+            .is_some_and(|model| model.as_ref(ctx).is_local_to_cloud_handoff());
         let changelog_model = ChangelogModel::handle(ctx);
         ctx.subscribe_to_model(&changelog_model, |me, changelog_model, event, ctx| {
             if let changelog_model::Event::ChangelogRequestComplete { .. } = event {
-                let oz_update_count = changelog_model
+                let cognix_update_count = changelog_model
                     .as_ref(ctx)
                     .cognix_updates
                     .len()
-                    .min(MAX_OZ_UPDATE_COUNT);
-                if oz_update_count != me.state_handles.update_hyperlinks.len() {
+                    .min(MAX_COGNIX_UPDATE_COUNT);
+                if cognix_update_count != me.state_handles.update_hyperlinks.len() {
                     me.state_handles
                         .update_hyperlinks
-                        .resize(oz_update_count, Default::default());
+                        .resize(cognix_update_count, Default::default());
                 }
             }
         });
@@ -208,7 +234,7 @@ impl AgentViewZeroStateBlock {
                     event,
                     AISettingsChangedEvent::ShouldShowCognixUpdatesInZeroState { .. }
                 )
-                && FeatureFlag::ChangelogUpdates.is_enabled()
+                && FeatureFlag::CognixChangelogUpdates.is_enabled()
                 && !ChangelogModel::as_ref(ctx).cognix_updates.is_empty();
             if should_rerender_for_cognix_updates_visibility {
                 ctx.notify();
@@ -221,7 +247,7 @@ impl AgentViewZeroStateBlock {
                 .as_ref(ctx)
                 .cognix_updates
                 .len()
-                .min(MAX_OZ_UPDATE_COUNT),
+                .min(MAX_COGNIX_UPDATE_COUNT),
             Default::default(),
         );
         let current_working_directory = {
@@ -234,6 +260,10 @@ impl AgentViewZeroStateBlock {
                 Self::recent_conversations_for_working_directory(current_working_directory, ctx)
             })
             .unwrap_or_default();
+        let should_hide = matches!(origin, AgentViewEntryOrigin::AcceptedPassiveCodeDiff)
+            || is_local_to_cloud_handoff;
+        let is_cognix_updates_expanded = !origin.is_cloud_agent()
+            && *AISettings::handle(ctx).as_ref(ctx).should_expand_cognix_updates;
 
         Self {
             conversation_id,
@@ -243,14 +273,11 @@ impl AgentViewZeroStateBlock {
             terminal_model,
             current_working_directory,
             cached_recent_conversations,
-            should_hide: matches!(origin, AgentViewEntryOrigin::AcceptedPassiveCodeDiff),
+            should_hide,
             should_show_init_callout,
             has_parent_terminal,
             state_handles,
-            is_cognix_updates_expanded: !origin.is_cloud_agent()
-                && *AISettings::handle(ctx)
-                    .as_ref(ctx)
-                    .should_expand_cognix_updates,
+            is_cognix_updates_expanded,
         }
     }
 
@@ -382,7 +409,10 @@ impl View for AgentViewZeroStateBlock {
             HeaderProps {
                 title: "New cloud agent conversation".into(),
                 description: AgentViewDescription::CloudModeWithDocsLink,
-                icon: Icon::OzCloud,
+                icon: IconWithStatusVariant::CognixAgent {
+                    status: None,
+                    is_ambient: true,
+                },
             }
         } else {
             let mut local_description =
@@ -396,9 +426,12 @@ impl View for AgentViewZeroStateBlock {
             }
 
             HeaderProps {
-                title: "New agent conversation".into(),
+                title: "New Cognix Agent conversation".into(),
                 description: AgentViewDescription::PlainText(vec![local_description.into()]),
-                icon: Icon::Oz,
+                icon: IconWithStatusVariant::CognixAgent {
+                    status: None,
+                    is_ambient: false,
+                },
             }
         };
 
@@ -424,7 +457,7 @@ impl View for AgentViewZeroStateBlock {
         let active_session = self.active_session(app);
         let body = render_body(
             ZeroStateBodyProps {
-                origin: self.origin,
+                origin: self.origin.clone(),
                 has_parent_terminal: self.has_parent_terminal,
                 should_show_init_callout: self.should_show_init_callout,
                 recent_conversations: &self.cached_recent_conversations,
@@ -547,7 +580,7 @@ enum AgentViewDescription {
 struct HeaderProps {
     title: Cow<'static, str>,
     description: AgentViewDescription,
-    icon: Icon,
+    icon: IconWithStatusVariant,
 }
 
 fn render_title_and_description(props: HeaderProps, app: &AppContext) -> Vec<Box<dyn Element>> {
@@ -561,23 +594,17 @@ fn render_title_and_description(props: HeaderProps, app: &AppContext) -> Vec<Box
     } = props;
 
     let title_font_size = styles::title_font_size(appearance);
+    let icon_size = title_font_size / CIRCLE_RATIO;
     let title = Flex::row()
         .with_cross_axis_alignment(CrossAxisAlignment::Center)
         .with_child(
-            Container::new(
-                ConstrainedBox::new(
-                    icon.to_cognixui_icon(
-                        theme
-                            .main_text_color(theme.background())
-                            .into_solid()
-                            .into(),
-                    )
-                    .finish(),
-                )
-                .with_height(title_font_size)
-                .with_width(title_font_size)
-                .finish(),
-            )
+            Container::new(render_icon_with_status(
+                icon,
+                icon_size,
+                0.,
+                theme,
+                theme.background(),
+            ))
             .with_margin_right(8.)
             .finish(),
         )
@@ -596,9 +623,9 @@ fn render_title_and_description(props: HeaderProps, app: &AppContext) -> Vec<Box
             .finish(),
     );
 
-    let bg = agent_view_bg_color(app);
-    let sub_text_color = theme.sub_text_color(bg.into()).into_solid();
-    let main_text_color = theme.main_text_color(bg.into()).into_solid();
+    let bg = theme.background();
+    let sub_text_color = theme.sub_text_color(bg).into_solid();
+    let main_text_color = theme.main_text_color(bg).into_solid();
 
     match description {
         AgentViewDescription::PlainText(text_items) => {
@@ -694,94 +721,100 @@ fn render_body(props: ZeroStateBodyProps<'_>, app: &AppContext) -> Vec<Box<dyn E
     if origin.is_cloud_agent() {
         return vec![];
     }
-    let mut body_items = if let Some(recent_conversations_section) =
-        render_recent_conversations_section(
-            RecentConversationProps {
-                recent_conversations,
-                active_session,
-                current_working_directory,
-                state_handles,
-            },
-            app,
-        ) {
-        vec![recent_conversations_section]
-    } else {
-        let mut body_items = vec![
-            render_standard_message(
-                Message::new(vec![MessageItem::clickable(
-                    vec![
-                        MessageItem::keystroke(ENTER_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE.clone()),
-                        MessageItem::text("start a new agent conversation"),
-                    ],
-                    |ctx| {
-                        ctx.dispatch_typed_action(TerminalAction::StartNewAgentConversation);
-                    },
-                    state_handles.start_new_conversation.clone(),
-                )]),
-                app,
-            ),
-            render_standard_message(
-                Message::new(vec![MessageItem::clickable(
-                    vec![
-                        MessageItem::keystroke(
-                            ENTER_CLOUD_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE.clone(),
-                        ),
-                        MessageItem::text("start a new cloud agent conversation"),
-                    ],
-                    |ctx| {
-                        ctx.dispatch_typed_action(TerminalAction::EnterCloudAgentView);
-                    },
-                    state_handles.start_cloud_conversation.clone(),
-                )]),
-                app,
-            ),
-            render_standard_message(
-                Message::new(vec![MessageItem::clickable(
-                    vec![
-                        MessageItem::keystroke(Keystroke {
-                            key: "/model".to_owned(),
-                            ..Default::default()
-                        }),
-                        MessageItem::text("switch model"),
-                    ],
-                    |ctx| {
-                        ctx.dispatch_typed_action(TerminalAction::OpenModelSelector);
-                    },
-                    state_handles.switch_model.clone(),
-                )]),
-                app,
-            ),
-        ];
-
-        // Only show "escape to go back" if there's a parent terminal
-        if has_parent_terminal {
-            body_items.push(render_standard_message(
-                Message::new(vec![MessageItem::clickable(
-                    vec![
-                        MessageItem::keystroke(Keystroke {
-                            key: "escape".to_owned(),
-                            ..Default::default()
-                        }),
-                        MessageItem::text("go back to terminal"),
-                    ],
-                    |ctx| {
-                        ctx.dispatch_typed_action(TerminalAction::ExitAgentView);
-                    },
-                    state_handles.exit.clone(),
-                )]),
-                app,
-            ));
+    let mut body_items = match render_recent_conversations_section(
+        RecentConversationProps {
+            recent_conversations,
+            active_session,
+            current_working_directory,
+            state_handles,
+        },
+        app,
+    ) {
+        Some(recent_conversations_section) => {
+            vec![recent_conversations_section]
         }
+        _ => {
+            let mut body_items = vec![
+                render_standard_message(
+                    Message::new(vec![MessageItem::clickable(
+                        vec![
+                            MessageItem::keystroke(
+                                ENTER_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE.clone(),
+                            ),
+                            MessageItem::text("start a new agent conversation"),
+                        ],
+                        |ctx| {
+                            ctx.dispatch_typed_action(TerminalAction::StartNewAgentConversation {
+                                origin: AgentViewEntryOrigin::Input {
+                                    was_prompt_autodetected: false,
+                                },
+                            });
+                        },
+                        state_handles.start_new_conversation.clone(),
+                    )]),
+                    app,
+                ),
+                render_standard_message(
+                    Message::new(vec![MessageItem::clickable(
+                        vec![
+                            MessageItem::keystroke(
+                                ENTER_CLOUD_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE.clone(),
+                            ),
+                            MessageItem::text("start a new cloud agent conversation"),
+                        ],
+                        |ctx| {
+                            ctx.dispatch_typed_action(TerminalAction::EnterCloudAgentView);
+                        },
+                        state_handles.start_cloud_conversation.clone(),
+                    )]),
+                    app,
+                ),
+                render_standard_message(
+                    Message::new(vec![MessageItem::clickable(
+                        vec![
+                            MessageItem::keystroke(Keystroke {
+                                key: "/model".to_owned(),
+                                ..Default::default()
+                            }),
+                            MessageItem::text("switch model"),
+                        ],
+                        |ctx| {
+                            ctx.dispatch_typed_action(TerminalAction::OpenModelSelector);
+                        },
+                        state_handles.switch_model.clone(),
+                    )]),
+                    app,
+                ),
+            ];
 
-        body_items
+            // Only show "escape to go back" if there's a parent terminal
+            if has_parent_terminal {
+                body_items.push(render_standard_message(
+                    Message::new(vec![MessageItem::clickable(
+                        vec![
+                            MessageItem::keystroke(Keystroke {
+                                key: "escape".to_owned(),
+                                ..Default::default()
+                            }),
+                            MessageItem::text("go back to terminal"),
+                        ],
+                        |ctx| {
+                            ctx.dispatch_typed_action(TerminalAction::ExitAgentView);
+                        },
+                        state_handles.exit.clone(),
+                    )]),
+                    app,
+                ));
+            }
+
+            body_items
+        }
     };
 
     if should_show_init_callout {
         let appearance = Appearance::as_ref(app);
         let theme = appearance.theme();
-        let main_text_color = theme
-            .main_text_color(agent_view_bg_color(app).into())
-            .into_solid();
+        let main_text_color = theme.main_text_color(theme.background()).into_solid();
         let init_message = Message::new(vec![
             MessageItem::keystroke(Keystroke {
                 key: "/init".to_owned(),
@@ -969,23 +1002,20 @@ struct CognixUpdatesProps<'a> {
     state_handles: &'a StateHandles,
 }
 fn should_render_cognix_updates_section(
-    is_oz_changelog_updates_enabled: bool,
+    is_cognix_changelog_updates_enabled: bool,
     should_show_cognix_updates: bool,
     has_cognix_updates: bool,
 ) -> bool {
-    is_oz_changelog_updates_enabled && should_show_cognix_updates && has_cognix_updates
+    is_cognix_changelog_updates_enabled && should_show_cognix_updates && has_cognix_updates
 }
 
-fn render_cognix_updates(
-    props: CognixUpdatesProps<'_>,
-    app: &AppContext,
-) -> Option<Box<dyn Element>> {
+fn render_cognix_updates(props: CognixUpdatesProps<'_>, app: &AppContext) -> Option<Box<dyn Element>> {
     let changelog_model = ChangelogModel::as_ref(app);
     let should_show_cognix_updates = *AISettings::as_ref(app)
         .should_show_cognix_updates_in_zero_state
         .value();
     if !should_render_cognix_updates_section(
-        FeatureFlag::ChangelogUpdates.is_enabled(),
+        FeatureFlag::CognixChangelogUpdates.is_enabled(),
         should_show_cognix_updates,
         !changelog_model.cognix_updates.is_empty(),
     ) {
@@ -1055,7 +1085,7 @@ fn render_cognix_updates(
                                             changelog_model
                                                 .cognix_updates
                                                 .len()
-                                                .min(MAX_OZ_UPDATE_COUNT)
+                                                .min(MAX_COGNIX_UPDATE_COUNT)
                                         )
                                     },
                                     appearance.ui_font_family(),
@@ -1119,8 +1149,7 @@ fn render_cognix_updates(
                         })
                         .with_reset_cursor_after_click()
                         .on_click(|_, app, _| {
-                            const CHANGELOG_URL: &str =
-                                "https://docs.cognix.khulnasoft.com/changelog";
+                            const CHANGELOG_URL: &str = "https://docs.khulnasoft.com/changelog";
                             app.open_url(CHANGELOG_URL);
                         })
                         .with_cursor(Cursor::PointingHand)
@@ -1150,16 +1179,14 @@ fn render_cognix_updates(
             .cognix_updates
             .iter()
             .enumerate()
-            .take(MAX_OZ_UPDATE_COUNT)
+            .take(MAX_COGNIX_UPDATE_COUNT)
         {
             let mut text = FormattedTextElement::new(
                 update.clone(),
                 appearance.monospace_font_size() - 2.,
                 appearance.ui_font_family(),
                 appearance.monospace_font_family(),
-                theme
-                    .main_text_color(agent_view_bg_color(app).into())
-                    .into_solid(),
+                theme.main_text_color(theme.background()).into_solid(),
                 state_handles
                     .update_hyperlinks
                     .get(i)
@@ -1172,12 +1199,7 @@ fn render_cognix_updates(
             .with_line_height_ratio(1.2)
             .finish();
 
-            if i < changelog_model
-                .cognix_updates
-                .len()
-                .min(MAX_OZ_UPDATE_COUNT)
-                - 1
-            {
+            if i < changelog_model.cognix_updates.len().min(MAX_COGNIX_UPDATE_COUNT) - 1 {
                 text = Container::new(text).with_margin_bottom(8.).finish();
             }
             body.add_child(text);
@@ -1203,26 +1225,99 @@ fn render_cognix_updates(
     )
 }
 
-/// Renders the ambient credits banner showing free cloud credits.
-/// If `link_mouse_state` is provided, a "Launch cloud agent" link is shown.
-pub fn render_ambient_credits_banner(credits: i32, app: &AppContext) -> Box<dyn Element> {
+/// Renders the ambient credits banner showing free cloud credits, as dollars when `usage_cents`
+/// is given (a plan charged in cents whose grants carry a dollar value).
+pub fn render_ambient_credits_banner<A>(
+    credits: i32,
+    usage_cents: Option<f64>,
+    close_button_mouse_state: MouseStateHandle,
+    dismiss_action: A,
+    app: &AppContext,
+) -> Box<dyn Element>
+where
+    A: Action + Clone + 'static,
+{
     let appearance = Appearance::as_ref(app);
-    let theme = appearance.theme();
+    render_dismissible_promo_pill(
+        ambient_credits_banner_label(credits, usage_cents),
+        appearance.theme().terminal_colors().normal.blue.into(),
+        None,
+        None,
+        close_button_mouse_state,
+        dismiss_action,
+        app,
+    )
+}
+
+fn ambient_credits_banner_label(credits: i32, usage_cents: Option<f64>) -> String {
+    match usage_cents {
+        Some(cents) => format!("{} free cloud agent usage", format_dollars(cents as f32)),
+        None => format!("{credits} free cloud agent credits"),
+    }
+}
+
+pub fn render_dismissible_promo_pill<A>(
+    label: String,
+    text_color: ColorU,
+    click_mouse_state: Option<MouseStateHandle>,
+    click_action: Option<A>,
+    close_button_mouse_state: MouseStateHandle,
+    dismiss_action: A,
+    app: &AppContext,
+) -> Box<dyn Element>
+where
+    A: Action + Clone + 'static,
+{
+    let appearance = Appearance::as_ref(app);
     let font_family = appearance.ui_font_family();
     let font_size = styles::CREDITS_BANNER_FONT_SIZE;
-
-    // Use ANSI terminal colors for the pill styling.
-    let text_color = theme.terminal_colors().normal.blue;
-
-    let credits_text = format!("{credits} free cloud agent credits");
-    let text = Text::new(credits_text, font_family, font_size)
-        .with_color(text_color.into())
-        .with_style(Properties::default().weight(Weight::Semibold))
-        .soft_wrap(false)
+    let label_element: Box<dyn Element> = match (click_mouse_state, click_action) {
+        (Some(mouse_state), Some(action)) => {
+            let label_for_hover = label.clone();
+            let clickable_label = Hoverable::new(mouse_state, move |_| {
+                Text::new(label_for_hover.clone(), font_family, font_size)
+                    .with_color(text_color)
+                    .with_style(Properties::default().weight(Weight::Semibold))
+                    .soft_wrap(false)
+                    .finish()
+            })
+            .with_cursor(Cursor::PointingHand)
+            .finish();
+            EventHandler::new(clickable_label)
+                .on_left_mouse_down(|_, _, _| DispatchEventResult::StopPropagation)
+                .on_left_mouse_up(move |ctx, _, _| {
+                    ctx.dispatch_typed_action(action.clone());
+                    DispatchEventResult::StopPropagation
+                })
+                .finish()
+        }
+        _ => Text::new(label, font_family, font_size)
+            .with_color(text_color)
+            .with_style(Properties::default().weight(Weight::Semibold))
+            .soft_wrap(false)
+            .finish(),
+    };
+    let close_button = appearance
+        .ui_builder()
+        .close_button(12., close_button_mouse_state)
+        .with_style(UiComponentStyles {
+            font_color: Some(text_color),
+            ..Default::default()
+        })
+        .build()
+        .on_click(move |ctx, _, _| {
+            ctx.dispatch_typed_action(dismiss_action.clone());
+        })
         .finish();
 
-    Container::new(text)
-        .with_border(Border::all(1.).with_border_color(text_color.into()))
+    let content = Flex::row()
+        .with_cross_axis_alignment(CrossAxisAlignment::Center)
+        .with_child(label_element)
+        .with_child(Container::new(close_button).with_margin_left(4.).finish())
+        .finish();
+
+    Container::new(content)
+        .with_border(Border::all(1.).with_border_color(text_color))
         .with_corner_radius(CornerRadius::with_all(Radius::Percentage(50.)))
         .with_vertical_padding(2.)
         .with_horizontal_padding(6.)
