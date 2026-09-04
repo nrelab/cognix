@@ -1,25 +1,39 @@
 use std::cmp::Ordering;
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use cognix_core::features::FeatureFlag;
-use cognix_core::report_error;
+use ai::agent::action::{AIAgentActionType, AIAgentPtyWriteMode};
+use ai_types::{AIConversationId, TaskId};
+use lazy_static::lazy_static;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use parking_lot::{FairMutex, RwLock};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting as _;
 use cognix_core::semantic_selection::SemanticSelection;
+use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::render::element::VerticalExpansionBehavior;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_terminal::model::BlockId;
+use cognix_terminal::shell::ShellLaunchData;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::new_scrollable::SingleAxisConfig;
 use cognixui::elements::{
     Border, ChildAnchor, ChildView, ClippedScrollStateHandle, ConstrainedBox, Container,
-    CornerRadius, CrossAxisAlignment, DropShadow, Empty, Expanded, Fill, Flex,
+    CornerRadius, CrossAxisAlignment, DragBarSide, DropShadow, Empty, Expanded, Fill, Flex,
     FormattedTextElement, Highlight, HighlightedHyperlink, Hoverable, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, NewScrollable, OffsetPositioning, ParentElement,
-    PositionedElementAnchor, PositionedElementOffsetBounds, Radius, SavePosition, SelectableArea,
-    SelectionHandle, Shrinkable, SizeConstraintCondition, SizeConstraintSwitch, Stack, Text,
+    PositionedElementAnchor, PositionedElementOffsetBounds, Radius, Resizable,
+    ResizableStateHandle, SavePosition, SelectableArea, SelectionHandle, Shrinkable,
+    SizeConstraintCondition, SizeConstraintSwitch, Stack, Text, resizable_state_handle,
 };
 use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::keymap::{EditableBinding, Keystroke};
@@ -29,12 +43,6 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
-use lazy_static::lazy_static;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use parking_lot::{FairMutex, RwLock};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting as _;
 
 use super::cli_controller::{CLISubagentController, CLISubagentEvent, UserTakeOverReason};
 use super::model::{AIBlockModel, AIBlockModelHelper, AIBlockModelImpl, AIBlockOutputStatus};
@@ -44,12 +52,10 @@ use super::view_impl::common::{
 };
 use super::view_impl::output::are_all_text_sections_empty;
 use super::{EmbeddedCodeEditorView, SecretRedactionState, TableSectionHandles};
-use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::icons::yellow_stop_icon;
-use crate::ai::agent::task::TaskId;
 use crate::ai::agent::{
-    AIAgentActionType, AIAgentInput, AIAgentOutput, AIAgentOutputMessageType, AIAgentPtyWriteMode,
-    AIAgentText, AIAgentTextSection, CancellationReason, ProgrammingLanguage, WebSearchStatus,
+    AIAgentInput, AIAgentOutput, AIAgentOutputMessageType, AIAgentText, AIAgentTextSection,
+    CancellationReason, ProgrammingLanguage, WebSearchStatus,
 };
 use crate::ai::blocklist::block::TextLocation;
 use crate::ai::blocklist::block::view_impl::common::{
@@ -77,12 +83,9 @@ use crate::menu::{Event as MenuEvent, Menu, MenuItemFields, MenuVariant};
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::AISettings;
 use crate::settings_view::SettingsSection;
+use crate::terminal::TerminalModel;
 use crate::terminal::input::SET_INPUT_MODE_TERMINAL_ACTION_NAME;
-use crate::terminal::model::block::BlockId;
 use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
-use crate::terminal::{ShellLaunchData, TerminalModel};
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
 use crate::util::link_detection::{DetectedLinksState, detect_links};
 use crate::view_components::DismissibleToast;
 use crate::view_components::action_button::{
@@ -93,9 +96,13 @@ use crate::view_components::compactible_action_button::{
 };
 use crate::view_components::compactible_split_action_button::CompactibleSplitActionButton;
 use crate::workspace::WorkspaceAction;
-use crate::{BlocklistAIHistoryModel, ToastStack, send_telemetry_from_ctx};
+use crate::{BlocklistAIHistoryModel, ToastStack};
 const MENU_WIDTH: f32 = 200.0;
 const MAX_HEIGHT: f32 = 320.0;
+const MIN_RESIZABLE_WIDTH: f32 = 360.0;
+const MIN_RESIZABLE_HEIGHT: f32 = 40.0;
+const MIN_REMAINING_WINDOW_WIDTH: f32 = 200.0;
+const MIN_REMAINING_WINDOW_HEIGHT: f32 = 100.0;
 const AVATAR_RIGHT_MARGIN: f32 = 8.;
 const CONTENT_PADDING: f32 = 12.;
 const ALLOW_ACTION_POSITION_ID: &str = "allow-action-position-id";
@@ -170,6 +177,7 @@ pub fn init(app: &mut AppContext) {
 #[derive(Default)]
 struct StateHandles {
     invalid_api_key_button_handle: MouseStateHandle,
+    subscribe_button_handle: MouseStateHandle,
     debug_copy_button_handle: MouseStateHandle,
     submit_issue_button_handle: MouseStateHandle,
     query_selection_handle: SelectionHandle,
@@ -214,6 +222,8 @@ pub struct CLISubagentView {
 
     is_input_dismissed: bool,
     input_dismiss_timer_handle: Option<SpawnedFutureHandle>,
+    resizable_width: ResizableStateHandle,
+    resizable_height: ResizableStateHandle,
 
     current_working_directory: Option<String>,
     shell_launch_data: Option<ShellLaunchData>,
@@ -314,21 +324,29 @@ impl CLISubagentView {
 
         // We want to default the checkbox to true when rendering the speedbump for the first time.
         // Otherwise, update it when the permission changes.
-        let always_allow_write_to_pty_checked = if should_show_write_to_pty_speedbump(ctx) {
-            true
-        } else {
-            BlocklistAIPermissions::as_ref(ctx)
-                .can_write_to_pty(&conversation_id, Some(ctx.view_id()), ctx)
-                .is_always_allow()
-        };
-
-        let always_allow_read_files_checked = if should_show_read_files_speedbump(ctx) {
-            true
-        } else {
-            BlocklistAIPermissions::as_ref(ctx)
-                .can_read_files(Some(&conversation_id), Vec::new(), Some(ctx.view_id()), ctx)
-                .is_allowed()
-        };
+        let scope = subagent_controller.as_ref(ctx).team_context(ctx);
+        let always_allow_write_to_pty_checked =
+            if should_show_write_to_pty_speedbump(&subagent_controller, ctx) {
+                true
+            } else {
+                BlocklistAIPermissions::as_ref(ctx)
+                    .can_write_to_pty(&conversation_id, Some(ctx.view_id()), &scope, ctx)
+                    .is_always_allow()
+            };
+        let always_allow_read_files_checked =
+            if should_show_read_files_speedbump(&subagent_controller, ctx) {
+                true
+            } else {
+                BlocklistAIPermissions::as_ref(ctx)
+                    .can_read_files(
+                        Some(&conversation_id),
+                        Vec::new(),
+                        Some(ctx.view_id()),
+                        &scope,
+                        ctx,
+                    )
+                    .is_allowed()
+            };
 
         let history_model = BlocklistAIHistoryModel::handle(ctx);
         let mut task_id_clone = task_id.clone();
@@ -393,15 +411,21 @@ impl CLISubagentView {
                     _ => false,
                 };
                 if should_update_permissions {
+                    let scope = me.subagent_controller.as_ref(ctx).team_context(ctx);
                     let ai_permission = BlocklistAIPermissions::as_ref(ctx);
-                    if should_show_write_to_pty_speedbump(ctx) {
+                    if should_show_write_to_pty_speedbump(&me.subagent_controller, ctx) {
                         me.always_allow_write_to_pty_checked = ai_permission
-                            .can_write_to_pty(&me.conversation_id, Some(me.terminal_view_id), ctx)
+                            .can_write_to_pty(
+                                &me.conversation_id,
+                                Some(me.terminal_view_id),
+                                &scope,
+                                ctx,
+                            )
                             .is_always_allow();
                     }
-                    if should_show_read_files_speedbump(ctx) {
+                    if should_show_read_files_speedbump(&me.subagent_controller, ctx) {
                         me.always_allow_read_files_checked = ai_permission
-                            .get_read_files_setting(ctx, Some(me.terminal_view_id))
+                            .get_read_files_setting(Some(me.terminal_view_id), &scope, ctx)
                             .is_always_allow();
                     }
                     ctx.notify();
@@ -468,6 +492,8 @@ impl CLISubagentView {
             always_allow_read_files_checked,
             is_input_dismissed: false,
             input_dismiss_timer_handle: None,
+            resizable_width: resizable_state_handle(MIN_RESIZABLE_WIDTH),
+            resizable_height: resizable_state_handle(MAX_HEIGHT),
             current_working_directory,
             shell_launch_data,
             selected_text: Arc::new(RwLock::new(None)),
@@ -596,7 +622,7 @@ impl CLISubagentView {
     fn maybe_update_speedbump(&mut self, action: &AIAgentActionType, ctx: &mut ViewContext<Self>) {
         match action {
             AIAgentActionType::WriteToLongRunningShellCommand { .. }
-                if should_show_write_to_pty_speedbump(ctx) =>
+                if should_show_write_to_pty_speedbump(&self.subagent_controller, ctx) =>
             {
                 AISettings::handle(ctx).update(ctx, |settings, ctx| {
                     let _ = settings
@@ -619,7 +645,7 @@ impl CLISubagentView {
             | AIAgentActionType::ReadFiles(_)
             | AIAgentActionType::Grep { .. }
             | AIAgentActionType::FileGlobV2 { .. }
-                if should_show_read_files_speedbump(ctx) =>
+                if should_show_read_files_speedbump(&self.subagent_controller, ctx) =>
             {
                 AISettings::handle(ctx).update(ctx, |settings, ctx| {
                     let _ = settings
@@ -714,9 +740,8 @@ impl CLISubagentView {
                             .and_then(|language| language.to_extension())
                         {
                             // Since this is a code snippet, construct a fake path name for looking up the language.
-                            let fake_path_string = format!("snippet.{extension}");
-                            let fake_path = std::path::Path::new(&fake_path_string);
-                            view.set_language_with_path(fake_path, ctx);
+                            let fake_path = format!("/snippet.{extension}");
+                            view.set_language_with_local_path(Path::new(&fake_path), ctx);
                         }
                     }
                     let starting_line_number = source.as_ref().and_then(|s| {
@@ -957,6 +982,11 @@ impl View for CLISubagentView {
         let appearance = Appearance::as_ref(app);
         let theme = appearance.theme();
         let semantic_selection = SemanticSelection::handle(app).as_ref(app);
+        let resizable_height = self
+            .resizable_height
+            .lock()
+            .map(|g| g.size())
+            .unwrap_or(MAX_HEIGHT);
 
         let mut result = Flex::column()
             .with_main_axis_size(MainAxisSize::Min)
@@ -1015,6 +1045,7 @@ impl View for CLISubagentView {
                         child: selectable_text.finish(),
                         background_color: internal_colors::accent_bg(theme).into(),
                         border: Some(Border::all(1.).with_border_fill(theme.accent())),
+                        max_height: resizable_height,
                     },
                     app,
                 )
@@ -1067,7 +1098,7 @@ impl View for CLISubagentView {
                     AIAgentOutputMessageType::Text(AIAgentText { sections })
                         if !are_all_text_sections_empty(sections) =>
                     {
-                        let text_color = blended_colors::text_main(theme, theme.surface_1());
+                        let text_color = internal_colors::text_main(theme, theme.surface_1());
                         output_items.add_child(render_text_sections(
                             TextSectionsProps {
                                 model: self.model.as_ref(),
@@ -1132,6 +1163,7 @@ impl View for CLISubagentView {
                                                 internal_colors::neutral_3(theme),
                                             ),
                                         ),
+                                        max_height: resizable_height,
                                     },
                                     app,
                                 )
@@ -1155,6 +1187,7 @@ impl View for CLISubagentView {
                                         Border::all(1.)
                                             .with_border_fill(internal_colors::neutral_3(theme)),
                                     ),
+                                    max_height: resizable_height,
                                 },
                                 app,
                             )
@@ -1169,57 +1202,77 @@ impl View for CLISubagentView {
 
         let mut output_border = Border::all(1.).with_border_fill(internal_colors::neutral_3(theme));
         if let AIBlockOutputStatus::Failed { error, .. } = &status {
-            output_border = Border::all(1.).with_border_color(theme.ui_error_color());
-            output_items.add_child(render_failed_output(
-                FailedOutputProps {
-                    error,
-                    is_ai_input_enabled: false,
-                    invalid_api_key_button_handle: &self
-                        .state_handles
-                        .invalid_api_key_button_handle,
-                    aws_bedrock_credentials_error_view: None,
-                    icon_right_margin: AVATAR_RIGHT_MARGIN,
-                },
-                app,
-            ));
+            // While an automatic resume is still in flight, keep the failed exchange
+            // quiet: don't switch to the error border, and skip the banner, the "won't
+            // count towards usage" notice, and the debug footer. The full failure UI is
+            // surfaced only once recovery has actually failed. Dogfood builds (Local/Dev)
+            // opt out so developers still see every transport failure aggressively.
+            if !error.should_suppress_during_recovery() {
+                output_border = Border::all(1.).with_border_color(theme.ui_error_color());
+                let conversation_uses_cognix_credits_instead_of_chatgpt = self
+                    .model
+                    .conversation(app)
+                    .is_some_and(|conversation| conversation.use_cognix_credits_instead_of_chatgpt());
+                output_items.add_child(render_failed_output(
+                    FailedOutputProps {
+                        error,
+                        is_ai_input_enabled: false,
+                        invalid_api_key_button_handle: &self
+                            .state_handles
+                            .invalid_api_key_button_handle,
+                        subscribe_button_handle: &self.state_handles.subscribe_button_handle,
+                        aws_bedrock_credentials_error_view: None,
+                        gemini_enterprise_credentials_error_view: None,
+                        // The CLI subagent block cannot resume the conversation itself; the
+                        // user takes over instead.
+                        chatgpt_subscription_actions: None,
+                        conversation_uses_cognix_credits_instead_of_chatgpt,
+                        icon_right_margin: AVATAR_RIGHT_MARGIN,
+                    },
+                    app,
+                ));
 
-            if !self.model.is_restored() && !error.is_invalid_api_key() {
-                output_items.add_child(
-                    Container::new(render_informational_footer(
-                        app,
-                        "This response won't count towards your usage. \"Take over\" to continue."
-                            .to_string(),
-                    ))
-                    .with_margin_top(8.)
-                    .with_margin_left(icon_size(app) + AVATAR_RIGHT_MARGIN)
-                    .finish(),
-                );
+                if !self.model.is_restored()
+                    && !error.is_invalid_api_key()
+                    && !error.is_chatgpt_subscription_error()
+                {
+                    output_items.add_child(
+                        Container::new(render_informational_footer(
+                            app,
+                            "This response won't count towards your usage. \"Take over\" to continue."
+                                .to_string(),
+                        ))
+                        .with_margin_top(8.)
+                        .with_margin_left(icon_size(app) + AVATAR_RIGHT_MARGIN)
+                        .finish(),
+                    );
 
-                output_items.add_child(
-                    Container::new(render_debug_footer(
-                        DebugFooterProps {
-                            conversation: self.model.conversation(app),
-                            model: self.model.as_ref(),
-                            debug_copy_button_handle: self
-                                .state_handles
-                                .debug_copy_button_handle
-                                .clone(),
-                            submit_issue_button_handle: self
-                                .state_handles
-                                .submit_issue_button_handle
-                                .clone(),
-                            should_render_feedback_below: true,
-                        },
-                        |debug_id, ctx| {
-                            ctx.dispatch_typed_action(CLISubagentAction::CopyDebugId(debug_id))
-                        },
-                        |ctx| ctx.dispatch_typed_action(CLISubagentAction::OpenFeedbackDocs),
-                        app,
-                    ))
-                    .with_margin_top(8.)
-                    .with_margin_left(icon_size(app) + AVATAR_RIGHT_MARGIN)
-                    .finish(),
-                );
+                    output_items.add_child(
+                        Container::new(render_debug_footer(
+                            DebugFooterProps {
+                                conversation: self.model.conversation(app),
+                                model: self.model.as_ref(),
+                                debug_copy_button_handle: self
+                                    .state_handles
+                                    .debug_copy_button_handle
+                                    .clone(),
+                                submit_issue_button_handle: self
+                                    .state_handles
+                                    .submit_issue_button_handle
+                                    .clone(),
+                                should_render_feedback_below: true,
+                            },
+                            |debug_id, ctx| {
+                                ctx.dispatch_typed_action(CLISubagentAction::CopyDebugId(debug_id))
+                            },
+                            |ctx| ctx.dispatch_typed_action(CLISubagentAction::OpenFeedbackDocs),
+                            app,
+                        ))
+                        .with_margin_top(8.)
+                        .with_margin_left(icon_size(app) + AVATAR_RIGHT_MARGIN)
+                        .finish(),
+                    );
+                }
             }
         }
 
@@ -1256,6 +1309,7 @@ impl View for CLISubagentView {
                         child: output.finish(),
                         background_color: internal_colors::neutral_2(appearance.theme()),
                         border: Some(output_border),
+                        max_height: resizable_height,
                     },
                     app,
                 )
@@ -1275,6 +1329,7 @@ impl View for CLISubagentView {
                                 input: input.clone(),
                                 mode,
                                 scroll_state: self.state_handles.input_scroll_state.clone(),
+                                max_height: resizable_height,
                             },
                             app,
                         )),
@@ -1285,17 +1340,19 @@ impl View for CLISubagentView {
                             &self.reject_button,
                             &self.take_over_button,
                         ],
-                        speedbump: should_show_write_to_pty_speedbump(app).then_some(
-                            PermissionsSpeedbumpProps {
-                                always_allow_checked: self.always_allow_write_to_pty_checked,
-                                speedbump_checkbox_handle: &self
-                                    .state_handles
-                                    .speedbump_checkbox_handle,
-                                speedbump_checkbox_action:
-                                    CLISubagentAction::ToggleAlwaysAllowWriteToPty,
-                                ai_settings_link: &self.state_handles.ai_settings_link,
-                            },
-                        ),
+                        speedbump: should_show_write_to_pty_speedbump(
+                            &self.subagent_controller,
+                            app,
+                        )
+                        .then_some(PermissionsSpeedbumpProps {
+                            always_allow_checked: self.always_allow_write_to_pty_checked,
+                            speedbump_checkbox_handle: &self
+                                .state_handles
+                                .speedbump_checkbox_handle,
+                            speedbump_checkbox_action:
+                                CLISubagentAction::ToggleAlwaysAllowWriteToPty,
+                            ai_settings_link: &self.state_handles.ai_settings_link,
+                        }),
                     },
                     app,
                 ))
@@ -1327,8 +1384,8 @@ impl View for CLISubagentView {
                         &self.reject_button,
                         &self.take_over_button,
                     ],
-                    speedbump: should_show_read_files_speedbump(app).then_some(
-                        PermissionsSpeedbumpProps {
+                    speedbump: should_show_read_files_speedbump(&self.subagent_controller, app)
+                        .then_some(PermissionsSpeedbumpProps {
                             always_allow_checked: self.always_allow_read_files_checked,
                             speedbump_checkbox_handle: &self
                                 .state_handles
@@ -1336,8 +1393,7 @@ impl View for CLISubagentView {
                             speedbump_checkbox_action:
                                 CLISubagentAction::ToggleAlwaysAllowReadFiles,
                             ai_settings_link: &self.state_handles.ai_settings_link,
-                        },
-                    ),
+                        }),
                 },
                 app,
             )),
@@ -1375,7 +1431,24 @@ impl View for CLISubagentView {
             );
         }
 
-        result.finish()
+        let content = result.finish();
+        let width_resizable = Resizable::new(self.resizable_width.clone(), content)
+            .with_dragbar_side(DragBarSide::Left)
+            .on_resize(|ctx, _| ctx.notify())
+            .with_bounds_callback(Box::new(|window_size| {
+                let max = (window_size.x() - MIN_REMAINING_WINDOW_WIDTH).max(MIN_RESIZABLE_WIDTH);
+                (MIN_RESIZABLE_WIDTH, max)
+            }))
+            .finish();
+
+        Resizable::new(self.resizable_height.clone(), width_resizable)
+            .with_dragbar_side(DragBarSide::Top)
+            .on_resize(|ctx, _| ctx.notify())
+            .with_bounds_callback(Box::new(|window_size| {
+                let max = (window_size.y() - MIN_REMAINING_WINDOW_HEIGHT).max(MIN_RESIZABLE_HEIGHT);
+                (MIN_RESIZABLE_HEIGHT, max)
+            }))
+            .finish()
     }
 
     fn keymap_context(&self, app: &AppContext) -> cognixui::keymap::Context {
@@ -1501,21 +1574,26 @@ impl TypedActionView for CLISubagentView {
                     .write(ClipboardContent::plain_text(debug_id.clone()));
             }
             CLISubagentAction::OpenFeedbackDocs => {
-                ctx.open_url(
-                    "https://docs.cognix.khulnasoft.com/support-and-billing/sending-us-feedback",
-                );
+                ctx.open_url("https://docs.khulnasoft.com/support-and-billing/sending-us-feedback");
             }
         }
     }
 }
 
-fn should_show_write_to_pty_speedbump(app: &AppContext) -> bool {
-    is_agent_mode_autonomy_allowed(app)
+fn should_show_write_to_pty_speedbump(
+    subagent_controller: &ModelHandle<CLISubagentController>,
+    app: &AppContext,
+) -> bool {
+    let scope = subagent_controller.as_ref(app).team_context(app);
+    is_agent_mode_autonomy_allowed(&scope, app)
         && *AISettings::as_ref(app).should_show_agent_mode_write_to_pty_speedbump
 }
-
-fn should_show_read_files_speedbump(app: &AppContext) -> bool {
-    is_agent_mode_autonomy_allowed(app)
+fn should_show_read_files_speedbump(
+    subagent_controller: &ModelHandle<CLISubagentController>,
+    app: &AppContext,
+) -> bool {
+    let scope = subagent_controller.as_ref(app).team_context(app);
+    is_agent_mode_autonomy_allowed(&scope, app)
         && *AISettings::as_ref(app).should_show_agent_mode_autoread_files_speedbump
 }
 
@@ -1566,7 +1644,7 @@ fn render_action(action: AIAgentActionType, app: &AppContext) -> Option<Box<dyn 
             appearance.monospace_font_family(),
             appearance.monospace_font_size(),
         )
-        .with_color(blended_colors::text_main(theme, theme.surface_1()))
+        .with_color(internal_colors::text_main(theme, theme.surface_1()))
         .finish(),
     )
     .finish();
@@ -1609,7 +1687,7 @@ fn render_web_search(query: Option<String>, app: &AppContext) -> Box<dyn Element
             appearance.monospace_font_family(),
             appearance.monospace_font_size(),
         )
-        .with_color(blended_colors::text_main(theme, theme.surface_1()))
+        .with_color(internal_colors::text_main(theme, theme.surface_1()))
         .finish(),
     )
     .finish();
@@ -1650,7 +1728,7 @@ fn render_dismissable_container(
                 ui_builder
                     .close_button(16., dismiss_mouse_state.clone())
                     .with_style(UiComponentStyles {
-                        font_color: Some(blended_colors::text_main(theme, theme.surface_1())),
+                        font_color: Some(internal_colors::text_main(theme, theme.surface_1())),
                         background: Some(internal_colors::accent_bg(theme).into()),
                         border_radius: Some(CornerRadius::with_all(Radius::Percentage(50.))),
                         border_width: Some(1.),
@@ -1689,6 +1767,7 @@ struct ScrollableContainerProps {
     child: Box<dyn Element>,
     background_color: ColorU,
     border: Option<Border>,
+    max_height: f32,
 }
 
 fn render_scrollable_container(props: ScrollableContainerProps, _app: &AppContext) -> Container {
@@ -1697,6 +1776,7 @@ fn render_scrollable_container(props: ScrollableContainerProps, _app: &AppContex
         child,
         background_color,
         border,
+        max_height,
     } = props;
 
     let scrollable = NewScrollable::vertical(
@@ -1712,7 +1792,7 @@ fn render_scrollable_container(props: ScrollableContainerProps, _app: &AppContex
     .finish();
 
     let clipped = ConstrainedBox::new(scrollable)
-        .with_max_height(MAX_HEIGHT)
+        .with_max_height(max_height)
         .finish();
 
     let mut container = Container::new(clipped)
@@ -1820,7 +1900,7 @@ fn render_permissions_speedbump(
         font_color,
         props.ai_settings_link.clone(),
     )
-    .with_hyperlink_font_color(blended_colors::accent_fg_strong(theme).into())
+    .with_hyperlink_font_color(internal_colors::accent_fg_strong(theme).into())
     .register_default_click_handlers(|_, ctx, _| {
         ctx.dispatch_typed_action(WorkspaceAction::ShowSettingsPage(
             SettingsSection::CognixAgent,
@@ -1861,7 +1941,7 @@ fn render_transfer_control_reason(reason: &str, app: &AppContext) -> Box<dyn Ele
         appearance.ai_font_family(),
         appearance.monospace_font_size(),
     )
-    .with_color(blended_colors::text_main(
+    .with_color(internal_colors::text_main(
         appearance.theme(),
         appearance.theme().surface_1(),
     ))
@@ -1896,6 +1976,7 @@ struct WriteToPtyInputProps {
     input: bytes::Bytes,
     mode: AIAgentPtyWriteMode,
     scroll_state: ClippedScrollStateHandle,
+    max_height: f32,
 }
 
 fn render_write_to_pty_input(props: WriteToPtyInputProps, app: &AppContext) -> Box<dyn Element> {
@@ -1903,6 +1984,7 @@ fn render_write_to_pty_input(props: WriteToPtyInputProps, app: &AppContext) -> B
         input,
         mode,
         scroll_state,
+        max_height,
     } = props;
 
     let appearance = Appearance::as_ref(app);
@@ -1948,7 +2030,7 @@ fn render_write_to_pty_input(props: WriteToPtyInputProps, app: &AppContext) -> B
     .finish();
 
     let clipped = ConstrainedBox::new(scrollable)
-        .with_max_height(MAX_HEIGHT)
+        .with_max_height(max_height)
         .finish();
 
     Container::new(clipped)
@@ -2027,7 +2109,7 @@ fn render_search_action_input(
         appearance.monospace_font_family(),
         appearance.monospace_font_size(),
     )
-    .with_color(blended_colors::text_main(theme, theme.surface_1()))
+    .with_color(internal_colors::text_main(theme, theme.surface_1()))
     .finish();
 
     Some(
