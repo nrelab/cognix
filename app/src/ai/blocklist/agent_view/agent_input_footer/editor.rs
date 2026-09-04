@@ -3,11 +3,14 @@
 //! Uses the shared [`ChipConfigurator`] with `LeftRightZones` layout to let users
 //! drag/drop chips between left, right, and unused banks.
 
+use settings::Setting as _;
+use cognix_core::ui::appearance::AppearanceEvent;
+use cognix_errors::report_if_error;
 use cognixui::keymap::FixedBinding;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use settings::Setting as _;
 
 use super::toolbar_item::AgentToolbarItemKind;
+use crate::Appearance;
 use crate::chip_configurator::{
     ChipConfigurator, ChipConfiguratorAction, ChipConfiguratorLayout, ChipEditorModalConfig,
     ChipEditorMouseHandles, ChipEditorSectionsConfig, render_chip_editor_modal,
@@ -17,7 +20,6 @@ use crate::terminal::session_settings::{
     AgentToolbarChipSelection, CLIAgentToolbarChipSelection, SessionSettings,
     SessionSettingsChangedEvent, ToolbarChipSelection,
 };
-use crate::{Appearance, report_if_error};
 
 const AGENT_MODAL_TITLE: &str = "Edit agent toolbelt";
 const CLI_MODAL_TITLE: &str = "Edit CLI agent toolbelt";
@@ -89,6 +91,25 @@ fn open_toolbar_items_from_settings<V: View>(
             )
         }
     };
+
+    // Filter out items that are unavailable due to runtime state (user settings,
+    // workspace config, etc.) on top of the feature-flag checks in all_available().
+    let available: Vec<AgentToolbarItemKind> = available
+        .into_iter()
+        .filter(|item| item.is_available(ctx))
+        .collect();
+
+    // Drop saved items that are no longer available (e.g. their feature flag was disabled
+    // or a setting was turned off).
+    let filter_unavailable = |items: Vec<AgentToolbarItemKind>| -> Vec<AgentToolbarItemKind> {
+        items
+            .into_iter()
+            .filter(|item| available.contains(item))
+            .collect()
+    };
+    let current_left = filter_unavailable(current_left);
+    let current_right = filter_unavailable(current_right);
+
     chip_configurator.open_left_right_zones_with_items(
         current_left,
         current_right,
@@ -104,6 +125,15 @@ fn open_default_toolbar_items<V: View>(
 ) {
     let appearance = Appearance::as_ref(ctx);
     let (left, right, available) = AgentToolbarItemKind::defaults_for_mode(mode);
+    let filter_runtime = |items: Vec<AgentToolbarItemKind>| -> Vec<AgentToolbarItemKind> {
+        items
+            .into_iter()
+            .filter(|item| item.is_available(ctx))
+            .collect()
+    };
+    let left = filter_runtime(left);
+    let right = filter_runtime(right);
+    let available = filter_runtime(available);
     chip_configurator.open_left_right_zones_with_items(left, right, available, appearance);
 }
 
@@ -147,6 +177,19 @@ impl AgentToolbarInlineEditor {
             );
 
             if should_refresh && me.chip_configurator.current_dragging_state.is_none() {
+                me.reset_from_settings(ctx);
+                ctx.notify();
+            }
+        });
+
+        // Chip colors are derived from the theme, so rebuild the chips from
+        // settings when the theme changes to keep an open editor readable after a
+        // theme switch (this inline editor persists its arrangement on every
+        // edit, so reloading preserves the user's layout).
+        ctx.subscribe_to_model(&Appearance::handle(ctx), |me, _, event, ctx| {
+            if matches!(event, AppearanceEvent::ThemeChanged)
+                && me.chip_configurator.current_dragging_state.is_none()
+            {
                 me.reset_from_settings(ctx);
                 ctx.notify();
             }
@@ -270,7 +313,21 @@ fn save_toolbar_selection<V: View>(
 }
 
 impl AgentToolbarEditorModal {
-    pub fn new(_ctx: &mut ViewContext<Self>) -> Self {
+    pub fn new(ctx: &mut ViewContext<Self>) -> Self {
+        // Chip colors are derived from the theme, so rebuild the chips when the
+        // theme changes to keep an open editor readable after a theme switch.
+        // Only rebuild while the modal is actually open (has chips) and not
+        // mid-drag.
+        ctx.subscribe_to_model(&Appearance::handle(ctx), |me, _, event, ctx| {
+            if matches!(event, AppearanceEvent::ThemeChanged)
+                && me.chip_configurator.current_dragging_state.is_none()
+                && me.chip_configurator.has_items()
+            {
+                let mode = me.mode;
+                open_toolbar_items_from_settings(&mut me.chip_configurator, mode, ctx);
+                ctx.notify();
+            }
+        });
         Self {
             mouse_handles: Default::default(),
             chip_configurator: ChipConfigurator::new(ChipConfiguratorLayout::LeftRightZones),
