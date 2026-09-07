@@ -1,4 +1,7 @@
+use settings::Setting as _;
 use cognix_core::ui::Icon;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_errors::report_if_error;
 use cognixui::elements::{
     ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, ParentElement, Shrinkable, SizeConstraintCondition,
@@ -9,14 +12,12 @@ use cognixui::{
     AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use settings::Setting as _;
 
 use super::inline_action_icons::icon_size;
+use crate::Appearance;
 use crate::ai::blocklist::view_util::error_color;
 use crate::settings::{AISettings, AISettingsChangedEvent};
-use crate::ui_components::blended_colors;
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme, PrimaryTheme};
-use crate::{Appearance, report_if_error};
 
 #[derive(Clone, Debug)]
 pub enum AwsBedrockCredentialsErrorAction {
@@ -115,7 +116,7 @@ impl View for AwsBedrockCredentialsErrorView {
                         appearance.ui_font_family(),
                         14.,
                     )
-                    .with_color(blended_colors::text_sub(theme, theme.surface_1()))
+                    .with_color(internal_colors::text_sub(theme, theme.surface_1()))
                     .with_selectable(false)
                     .finish(),
                 )
@@ -157,7 +158,7 @@ impl View for AwsBedrockCredentialsErrorView {
                 appearance.ui_font_family(),
                 14.,
             )
-            .with_color(blended_colors::text_sub(theme, theme.surface_1()))
+            .with_color(internal_colors::text_sub(theme, theme.surface_1()))
             .with_selectable(false)
             .finish()
         };
@@ -191,7 +192,7 @@ impl View for AwsBedrockCredentialsErrorView {
                 appearance.ui_font_family(),
                 appearance.monospace_font_size() - 1.,
             )
-            .with_color(blended_colors::text_sub(theme, theme.surface_1()))
+            .with_color(internal_colors::text_sub(theme, theme.surface_1()))
             .with_selectable(false)
             .finish();
 
