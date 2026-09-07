@@ -1,9 +1,8 @@
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::{AppContext, SingletonEntity};
-
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
 
 /// Returns the size for icons in the AI block, scaled to the user's current font size.
 pub fn icon_size(app: &AppContext) -> f32 {
@@ -28,16 +27,25 @@ pub fn red_x_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     )
 }
 
+/// Yellow warning triangle for terminal states that only partially succeeded
+/// (e.g. some child agents launched and others failed).
+pub fn warning_icon(appearance: &Appearance) -> cognixui::elements::Icon {
+    cognixui::elements::Icon::new(
+        Icon::Triangle.into(),
+        AnsiColorIdentifier::Yellow.to_ansi_color(&appearance.theme().terminal_colors().normal),
+    )
+}
+
 pub fn cancelled_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(
         Icon::Cancelled.into(),
-        blended_colors::neutral_6(appearance.theme()),
+        internal_colors::neutral_6(appearance.theme()),
     )
 }
 
 pub fn reverted_icon(appearance: &Appearance) -> cognixui::elements::Icon {
     cognixui::elements::Icon::new(
         Icon::ReverseLeft.into(),
-        blended_colors::neutral_6(appearance.theme()),
+        internal_colors::neutral_6(appearance.theme()),
     )
 }
