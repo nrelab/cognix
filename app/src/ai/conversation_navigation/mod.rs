@@ -1,11 +1,12 @@
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
+use ai_types::AIConversationId;
 use chrono::TimeZone;
 use cognixui::{AppContext, EntityId, SingletonEntity, WindowId};
 
 use crate::ai::agent::api::ServerConversationToken;
-use crate::ai::agent::conversation::{AIConversation, AIConversationId};
+use crate::ai::agent::conversation::AIConversation;
 use crate::ai::blocklist::history_model::{AIConversationMetadata, BlocklistAIHistoryModel};
 use crate::terminal::view::blocklist_filter;
 use crate::undo_close::UndoCloseStack;
@@ -186,7 +187,7 @@ impl ConversationNavigationData {
                     // Skip conversation transcript viewers, as they are stored elsewhere
                     // and should not be presented as regular user conversations.
                     if history_model
-                        .is_terminal_view_conversation_transcript_viewer(terminal_view_id)
+                        .is_terminal_surface_conversation_transcript_viewer(terminal_view_id)
                     {
                         continue;
                     }
@@ -199,7 +200,7 @@ impl ConversationNavigationData {
 
                     // Get all continuable conversations for this terminal view
                     for conversation in
-                        history_model.all_live_conversations_for_terminal_view(terminal_view_id)
+                        history_model.all_live_conversations_for_terminal_surface(terminal_view_id)
                     {
                         if !all_conversation_ids.contains(&conversation.id()) {
                             if conversation.should_exclude_from_navigation() {
@@ -256,7 +257,8 @@ impl ConversationNavigationData {
             .iter()
             .for_each(|(terminal_id, conversation)| {
                 if conversation.should_exclude_from_navigation()
-                    || history_model.is_terminal_view_conversation_transcript_viewer(*terminal_id)
+                    || history_model
+                        .is_terminal_surface_conversation_transcript_viewer(*terminal_id)
                     || !blocklist_filter::conversation_would_render_in_blocklist(conversation)
                 {
                     // Track the ID so the historical loop below doesn't re-add it.
@@ -287,7 +289,8 @@ impl ConversationNavigationData {
             .iter()
             .for_each(|(terminal_id, conversation)| {
                 if conversation.should_exclude_from_navigation()
-                    || history_model.is_terminal_view_conversation_transcript_viewer(*terminal_id)
+                    || history_model
+                        .is_terminal_surface_conversation_transcript_viewer(*terminal_id)
                     || !blocklist_filter::conversation_would_render_in_blocklist(conversation)
                 {
                     // Track the ID so the historical loop below doesn't re-add it.
