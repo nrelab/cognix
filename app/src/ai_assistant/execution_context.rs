@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-pub use ai_types::{CognixAiExecutionContext, CognixAiOsContext};
+use ai_types::{CognixAiExecutionContext, CognixAiOsContext};
 
 use crate::terminal::model::session::Session;
 
