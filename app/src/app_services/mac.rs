@@ -1,8 +1,6 @@
-#[allow(deprecated)]
-use cocoa::base::id;
-use cognixui::platform::mac::make_nsstring;
-
-use crate::channel::ChannelState;
+use objc2::rc::Retained;
+use objc2_foundation::NSString;
+use cognix_core::channel::ChannelState;
 
 unsafe extern "C" {
     /// ObjC function to create and register the NSServices provider for the
@@ -22,9 +20,9 @@ pub fn init() {
 ///
 /// Called synchronously from the NSServices dispatch path in
 /// `services.m::forFilesFromPasteboard:performAction:`, which wraps the body in
-/// an `@autoreleasepool` block. That ambient pool owns the returned NSString.
-#[allow(deprecated)]
+/// an `@autoreleasepool` block. `autorelease_return` hands the string to that
+/// ambient pool, which takes ownership of it.
 #[unsafe(no_mangle)]
-extern "C-unwind" fn cognix_services_provider_custom_url_scheme() -> id {
-    make_nsstring(ChannelState::url_scheme())
+extern "C-unwind" fn cognix_services_provider_custom_url_scheme() -> *mut NSString {
+    Retained::autorelease_return(NSString::from_str(ChannelState::url_scheme()))
 }
