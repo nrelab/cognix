@@ -2,7 +2,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::Local;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::editor::NavigationKey;
+use cognix_errors::report_error;
 use cognixui::r#async::Timer;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
@@ -20,9 +25,8 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
-    ViewContext, ViewHandle,
+    ViewContext, ViewHandle, WeakViewHandle,
 };
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::execution_context::execution_context_for_session;
 use super::requests::{Event as RequestsEvent, RequestStatus, Requests};
@@ -32,17 +36,15 @@ use super::{
     AI_ASSISTANT_FEATURE_NAME, AI_ASSISTANT_LOGO_COLOR, AI_ASSISTANT_SVG_PATH,
     ASK_AI_ASSISTANT_TEXT, AskAIType, PROMPT_CHARACTER_LIMIT,
 };
-use crate::appearance::Appearance;
+use crate::ai::AIRequestUsageModel;
 use crate::editor::{
     EditorOptions, EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, TextOptions,
 };
 use crate::input_suggestions::{Event as InputSuggestionsEvent, InputSuggestions};
-use crate::send_telemetry_from_ctx;
 use crate::server::server_api::ServerApi;
 use crate::server::server_api::ai::AIClient;
-use crate::server::telemetry::{CognixAIActionType, TelemetryEvent};
+use crate::server::telemetry::{TelemetryEvent, CognixAIActionType};
 use crate::terminal::resizable_data::{DEFAULT_COGNIX_AI_WIDTH, ModalType, ResizableData};
-use crate::ui_components::blended_colors;
 use crate::ui_components::buttons::icon_button;
 use crate::util::bindings::{CustomAction, cmd_or_ctrl_shift};
 use crate::workspace::{ActiveSession, TAB_BAR_HEIGHT};
@@ -68,8 +70,7 @@ const BODY_FONT_SIZE: f32 = 13.;
 const TITLE_FONT_SIZE: f32 = 16.;
 const ZERO_STATE_HELP_TEXT_FONT_SIZE: f32 = 12.;
 
-const ZERO_STATE_HELP_TEXT: &str =
-    "Shift + ctrl + space a block or text selection to ask Cognix AI.";
+const ZERO_STATE_HELP_TEXT: &str = "Shift + ctrl + space a block or text selection to ask Cognix AI.";
 const SCRIPT_ZERO_STATE_PROMPT: &str = "Write a script to connect to an AWS EC2 instance.";
 const GIT_ZERO_STATE_PROMPT: &str = "How do I undo the most recent commits in git?";
 const FILES_ZERO_STATE_PROMPT: &str = "How do I find all files containing specific text?";
@@ -116,6 +117,7 @@ enum InputSuggestionsMode {
 /// TODO: we should eventually refactor this and other panels into a more
 /// general Panel view.
 pub struct AIAssistantPanelView {
+    view_handle: WeakViewHandle<Self>,
     editor: ViewHandle<EditorView>,
     transcript_view: ViewHandle<Transcript>,
     input_suggestions_view: ViewHandle<InputSuggestions>,
@@ -231,12 +233,13 @@ impl AIAssistantPanelView {
         {
             Some(handle) => handle,
             None => {
-                log::error!("Couldn't retrieve cognix ai resizable state handle.");
+                report_error!("Couldn't retrieve cognix ai resizable state handle.");
                 resizable_state_handle(DEFAULT_COGNIX_AI_WIDTH)
             }
         };
 
         let mut panel = Self {
+            view_handle: ctx.handle(),
             editor,
             transcript_view,
             input_suggestions_view,
@@ -612,8 +615,11 @@ impl AIAssistantPanelView {
     }
 
     fn issue_request(&mut self, request: String, ctx: &mut ViewContext<Self>) {
+        let team_uid = UserWorkspaces::as_ref(ctx)
+            .team_for_view(ctx)
+            .map(|team| team.uid);
         self.requests_model.update(ctx, |requests_model, ctx| {
-            requests_model.issue_request(request, ctx);
+            requests_model.issue_request(request, team_uid, ctx);
         });
         self.transcript_view.update(ctx, |transcript_view, ctx| {
             transcript_view.clear_selected_block(ctx);
@@ -683,10 +689,6 @@ impl AIAssistantPanelView {
         self.requests_model.as_ref(app).request_status()
     }
 
-    fn num_remaining_reqs(&self, app: &AppContext) -> usize {
-        self.requests_model.as_ref(app).num_remaining_reqs()
-    }
-
     #[cfg(feature = "integration_tests")]
     pub fn editor(&self) -> &ViewHandle<EditorView> {
         &self.editor
@@ -751,7 +753,7 @@ impl AIAssistantPanelView {
             Container::new(
                 icon_button(
                     appearance,
-                    crate::ui_components::icons::Icon::X,
+                    cognix_core::ui::icons::Icon::X,
                     false,
                     self.mouse_state_handles.close_panel_state.clone(),
                 )
@@ -771,7 +773,7 @@ impl AIAssistantPanelView {
         let ui_builder = appearance.ui_builder().clone();
         icon_button(
             appearance,
-            crate::ui_components::icons::Icon::Copy,
+            cognix_core::ui::icons::Icon::Copy,
             false,
             self.mouse_state_handles.copy_transcript_button.clone(),
         )
@@ -890,7 +892,7 @@ impl AIAssistantPanelView {
         let theme = appearance.theme();
 
         // TODO: fill should be Copy. it's cheap (a few ColorU's at most).
-        let sub_text_color = blended_colors::text_sub(theme, theme.surface_2());
+        let sub_text_color = internal_colors::text_sub(theme, theme.surface_2());
         let thick_overlay_color = theme.surface_3();
 
         let mut column = Flex::column()
@@ -911,7 +913,9 @@ impl AIAssistantPanelView {
                 .finish(),
             );
 
-        if self.num_remaining_reqs(app) > 0 {
+        let user_workspaces = UserWorkspaces::as_ref(app);
+        let scope = user_workspaces.team_context(&self.view_handle, app);
+        if AIRequestUsageModel::as_ref(app).has_any_ai_remaining(&scope, app) {
             column.add_children([
                 Container::new(render_prepared_response_button(
                     appearance,
@@ -984,9 +988,9 @@ impl AIAssistantPanelView {
             .finish(),
         );
 
-        let is_custom_llm_enabled: bool = UserWorkspaces::as_ref(app)
-            .current_team()
-            .is_some_and(|team| team.is_custom_llm_enabled());
+        let is_custom_llm_enabled = user_workspaces.is_custom_llm_enabled_for_team(
+            user_workspaces.team_for_view_handle(&self.view_handle, app),
+        );
 
         if !is_custom_llm_enabled {
             column.add_child(
@@ -1042,10 +1046,7 @@ impl TypedActionView for AIAssistantPanelView {
             }
             PreparedPrompt(prompt) => {
                 self.issue_request(prompt.to_string(), ctx);
-                send_telemetry_from_ctx!(
-                    TelemetryEvent::UsedCognixAIPreparedPrompt { prompt },
-                    ctx
-                );
+                send_telemetry_from_ctx!(TelemetryEvent::UsedCognixAIPreparedPrompt { prompt }, ctx);
             }
             ClickedUrl(url) => {
                 ctx.open_url(&url.url);
