@@ -1,13 +1,12 @@
 use std::collections::HashMap;
 
-use cognixui::r#async::executor::BackgroundTask;
-use cognixui::{AppContext, SingletonEntity};
 use futures_util::FutureExt as _;
 use itertools::Itertools as _;
+use cognix_core::channel::ChannelState;
+use cognix_errors::report_if_error;
+use cognixui::r#async::executor::BackgroundTask;
+use cognixui::{AppContext, SingletonEntity};
 use zbus::{interface, proxy, zvariant};
-
-use crate::channel::ChannelState;
-use crate::report_if_error;
 
 /// Initializes application services.
 pub fn init(ctx: &mut AppContext) {
@@ -32,6 +31,9 @@ pub fn pass_startup_args_to_existing_instance(
     if args.finish_update {
         return Err(StartupArgsForwardingError::IgnoredAfterAutoUpdate);
     }
+    // Guarded because this module also compiles on FreeBSD, where
+    // enable_crash_recovery is not set and crate::crash_recovery doesn't exist.
+    #[cfg(target_os = "linux")]
     if crate::crash_recovery::is_crash_recovery_process(args) {
         return Err(StartupArgsForwardingError::IgnoredForCrashRecoveryProcess);
     }
