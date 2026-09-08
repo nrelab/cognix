@@ -1,8 +1,8 @@
+use typed_path::TypedPathBuf;
 use cognix_completer::meta::SpannedItem;
 use cognix_completer::parsers::ParsedToken;
 use cognix_completer::signatures::CommandRegistry;
 use cognixui::App;
-use typed_path::TypedPathBuf;
 
 use super::*;
 use crate::completer::SessionContext;
