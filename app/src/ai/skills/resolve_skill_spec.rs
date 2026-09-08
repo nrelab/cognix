@@ -11,15 +11,18 @@
 //! - Applies consistent skill-directory precedence (e.g. `.claude/` vs `.codex/`, etc.).
 //! - Falls back to scanning disk when the manager cache has not warmed yet.
 
+use std::collections::HashMap;
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use ai::skills::{
     ParsedSkill, SKILL_PROVIDER_DEFINITIONS, SkillProvider, home_skills_path, parse_skill,
 };
-use cognix_cli::skill::SkillSpec;
-use cognixui::{AppContext, SingletonEntity as _};
 use command::r#async::Command as AsyncCommand;
 use command::blocking::Command;
+use cognix_cli::skill::SkillSpec;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
+use cognixui::{AppContext, SingletonEntity as _};
 
 use super::SkillManager;
 use crate::cognix_managed_paths_watcher::cognix_managed_skill_dirs;
@@ -145,6 +148,7 @@ pub async fn clone_repo_for_skill(
     org: &str,
     repo: &str,
     working_dir: &Path,
+    environment: &HashMap<OsString, OsString>,
 ) -> Result<(), ResolveSkillError> {
     let repo_url = format!("https://github.com/{org}/{repo}.git");
     let target_dir = working_dir.join(repo);
@@ -177,6 +181,7 @@ pub async fn clone_repo_for_skill(
     );
 
     let output = AsyncCommand::new("git")
+        .envs(environment)
         .arg("clone")
         .arg(&repo_url)
         .arg(&target_dir)
@@ -301,7 +306,7 @@ fn resolve_unqualified(
     let home_matches: Vec<PathBuf> = all_matching_paths
         .iter()
         .filter(|p| home_skill_paths.contains(p))
-        .cloned()
+        .filter_map(|p| p.to_local_path().map(Path::to_path_buf))
         .collect();
 
     if let Some(skill_path) = best_match_by_directory_precedence(home_matches, home_dir.as_deref())
@@ -318,7 +323,8 @@ fn resolve_unqualified(
 
     // Next, try to scope to the current repo root (if known).
     let repo_root = repo_metadata::repositories::DetectedRepositories::as_ref(ctx)
-        .get_root_for_path(working_dir);
+        .get_root_for_path(&LocalOrRemotePath::Local(working_dir.to_path_buf()))
+        .and_then(|r| PathBuf::try_from(r).ok());
 
     if let Some(repo_root) = repo_root {
         match resolve_in_single_repo_root(spec, &repo_root, skill_manager) {
@@ -331,6 +337,7 @@ fn resolve_unqualified(
     // If we're not in a known repo, try searching across repos under the working directory.
     let in_scope_matches: Vec<PathBuf> = all_matching_paths
         .into_iter()
+        .filter_map(|path| path.to_local_path().map(Path::to_path_buf))
         .filter(|p| {
             // Only include project skills (not home skills) that are under working_dir
             skill_manager.skill_paths_in_scope(working_dir).contains(p)
@@ -382,6 +389,7 @@ fn resolve_in_single_repo_root(
     let cached_paths: Vec<PathBuf> = skill_manager
         .skill_paths_by_name(&spec.skill_identifier)
         .into_iter()
+        .filter_map(|path| path.to_local_path().map(Path::to_path_buf))
         .filter(|p| repo_skill_paths.contains(p))
         .collect();
 
@@ -452,7 +460,10 @@ fn parsed_skill_from_manager_or_disk(
     skill_manager: &SkillManager,
     skill_path: &Path,
 ) -> Result<ParsedSkill, ResolveSkillError> {
-    if let Some(parsed) = skill_manager.skill_by_path(skill_path).cloned() {
+    if let Some(parsed) = skill_manager
+        .skill_by_path(&LocalOrRemotePath::Local(skill_path.to_path_buf()))
+        .cloned()
+    {
         return Ok(parsed);
     }
 
