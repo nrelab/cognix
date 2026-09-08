@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use uuid::Uuid;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use super::MCPProvider;
 use crate::ai::mcp::templatable_installation::TemplatableMCPServerInstallation;

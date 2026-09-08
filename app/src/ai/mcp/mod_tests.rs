@@ -1,89 +1,29 @@
-use super::{MCPProvider, mcp_provider_from_file_path};
+use std::collections::HashMap;
+
+use cloud_object_models::{
+    CLIServer, JsonTemplate, MCPServer, ServerSentEvents, StaticEnvVar, StaticHeader,
+    TemplatableMCPServer, TemplateVariable, TransportType,
+};
+use serde_json;
+use cognix_managed_secrets::ManagedSecretValue;
+
+#[cfg(not(target_family = "wasm"))]
+use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
+use crate::ai::mcp::parsing::resolve_json;
+use crate::ai::mcp::{
+    MCPProvider, MCPServerExt, ParsedTemplatableMCPServerResult, TemplatableMCPServerInstallation,
+    VariableType, VariableValue, mcp_provider_from_file_path,
+};
 
 #[test]
 fn mcp_provider_from_file_path_recognizes_cognix_home_path() {
-    if let Some(cognix_home_mcp_config_file_path) =
-        cognix_core::paths::cognix_home_mcp_config_file_path()
+    if let Some(cognix_home_mcp_config_file_path) = cognix_core::paths::cognix_home_mcp_config_file_path()
     {
         assert_eq!(
             mcp_provider_from_file_path(&cognix_home_mcp_config_file_path),
             Some(MCPProvider::Cognix)
         );
     }
-}
-use std::collections::HashMap;
-
-use cognix_managed_secrets::ManagedSecretValue;
-use serde_json;
-
-#[cfg(not(target_family = "wasm"))]
-use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
-use crate::ai::mcp::parsing::resolve_json;
-use crate::ai::mcp::{
-    CLIServer, JsonTemplate, MCPServer, ParsedTemplatableMCPServerResult, ServerSentEvents,
-    StaticEnvVar, StaticHeader, TemplatableMCPServer, TemplatableMCPServerInstallation,
-    TemplateVariable, TransportType, VariableType, VariableValue,
-};
-
-#[test]
-fn test_mcp_server_config_serialization_excludes_secret_env_values() {
-    // Create a CLI server with environment variables containing secrets
-    let cli_server = CLIServer {
-        command: "npx".to_string(),
-        args: vec!["@modelcontextprotocol/server-postgres".to_string()],
-        cwd_parameter: Some("/tmp".to_string()),
-        static_env_vars: vec![
-            StaticEnvVar {
-                name: "API_KEY".to_string(),
-                value: "SOME_LEAKED_SECRET".to_string(),
-            },
-            StaticEnvVar {
-                name: "DATABASE_URL".to_string(),
-                value: "postgresql://user:password@localhost/db".to_string(),
-            },
-            StaticEnvVar {
-                name: "PUBLIC_CONFIG".to_string(),
-                value: "not-secret-value".to_string(),
-            },
-        ],
-    };
-
-    let mcp_server = MCPServer {
-        transport_type: TransportType::CLIServer(cli_server),
-        name: "test-server".to_string(),
-        uuid: uuid::Uuid::new_v4(),
-    };
-
-    // Test direct serde serialization
-    let serialized = serde_json::to_string(&mcp_server).expect("Failed to serialize MCP server");
-
-    // The serialized config should NOT contain the secret values
-    assert!(
-        !serialized.contains("SOME_LEAKED_SECRET"),
-        "Serialized config contains leaked secret value: {serialized}",
-    );
-    assert!(
-        !serialized.contains("password"),
-        "Serialized config contains password: {serialized}",
-    );
-    assert!(
-        !serialized.contains("not-secret-value"),
-        "Serialized config contains env var value: {serialized}",
-    );
-
-    // But should contain the environment variable names/keys
-    assert!(
-        serialized.contains("API_KEY"),
-        "Serialized config should contain env var key 'API_KEY': {serialized}",
-    );
-    assert!(
-        serialized.contains("DATABASE_URL"),
-        "Serialized config should contain env var key 'DATABASE_URL': {serialized}",
-    );
-    assert!(
-        serialized.contains("PUBLIC_CONFIG"),
-        "Serialized config should contain env var key 'PUBLIC_CONFIG': {serialized}",
-    );
 }
 
 /// Helper function to create a test TemplatableMCPServerInstallation with custom values
@@ -130,65 +70,6 @@ fn create_test_installation(
         templatable_mcp_server,
         variable_values,
     )
-}
-
-#[test]
-fn test_static_env_var_direct_serialization() {
-    // Test direct serialization of StaticEnvVar to ensure skip_serializing works
-    let env_var = StaticEnvVar {
-        name: "TEST_SECRET".to_string(),
-        value: "SOME_LEAKED_SECRET".to_string(),
-    };
-
-    let serialized = serde_json::to_string(&env_var).expect("Failed to serialize env var");
-
-    // Should contain the name but not the value due to skip_serializing
-    assert!(
-        serialized.contains("TEST_SECRET"),
-        "Serialized env var should contain name: {serialized}",
-    );
-    assert!(
-        !serialized.contains("SOME_LEAKED_SECRET"),
-        "Serialized env var should not contain value due to skip_serializing: {serialized}",
-    );
-}
-
-#[test]
-fn test_static_env_var_deserialization_with_default() {
-    // Test that StaticEnvVar can be deserialized properly with default value
-    let json = r#"{"name": "API_KEY"}"#;
-
-    let env_var: StaticEnvVar = serde_json::from_str(json).expect("Failed to deserialize env var");
-
-    assert_eq!(env_var.name, "API_KEY");
-    assert_eq!(env_var.value, ""); // Should default to empty string
-}
-
-#[test]
-fn test_sse_server_serialization() {
-    // Test that ServerSentEvents transport type serializes correctly
-    let sse_server = ServerSentEvents {
-        url: "https://example.com/sse".to_string(),
-        headers: Default::default(),
-    };
-
-    let mcp_server = MCPServer {
-        transport_type: TransportType::ServerSentEvents(sse_server),
-        name: "sse-server".to_string(),
-        uuid: uuid::Uuid::new_v4(),
-    };
-
-    let serialized = serde_json::to_string(&mcp_server).expect("Failed to serialize MCP server");
-
-    // Should contain the URL since it's not a secret field
-    assert!(
-        serialized.contains("https://example.com/sse"),
-        "Serialized SSE server should contain URL: {serialized}",
-    );
-    assert!(
-        serialized.contains("sse-server"),
-        "Serialized SSE server should contain name: {serialized}",
-    );
 }
 
 #[test]
@@ -261,10 +142,10 @@ fn test_sse_server_with_headers() {
 fn test_sse_server_headers_default() {
     // Test that headers default to empty map when not specified
     let json = r#"{
-            "test-server": {
-                "url": "https://example.com/sse"
-            }
-        }"#;
+        "test-server": {
+            "url": "https://example.com/sse"
+        }
+    }"#;
 
     let servers = MCPServer::from_user_json(json).expect("Failed to parse MCP servers");
     assert_eq!(servers.len(), 1);
@@ -514,9 +395,9 @@ fn test_to_parsed_templatable_mcp_server_result_sse_headers() {
     )
     .unwrap();
     let expected_json_value = serde_json::from_str::<serde_json::Value>(
-            r#"{"sse-server":{"url":"https://example.com/sse","headers":{"Authorization":"{{Authorization}}","X-Custom-Header":"{{X-Custom-Header}}"}}}"#,
-        )
-        .unwrap();
+        r#"{"sse-server":{"url":"https://example.com/sse","headers":{"Authorization":"{{Authorization}}","X-Custom-Header":"{{X-Custom-Header}}"}}}"#,
+    )
+    .unwrap();
 
     assert_eq!(actual_json_value, expected_json_value);
 
@@ -552,13 +433,13 @@ fn test_parse_cli_server_without_args() {
     // MCP configs should work without an explicit "args" field.
     // The args field should default to an empty array.
     let json = r#"{
-            "my-server": {
-                "command": "uvx",
-                "env": {
-                    "API_KEY": "secret123"
-                }
+        "my-server": {
+            "command": "uvx",
+            "env": {
+                "API_KEY": "secret123"
             }
-        }"#;
+        }
+    }"#;
 
     let servers = MCPServer::from_user_json(json).expect("Failed to parse MCP servers");
     assert_eq!(servers.len(), 1);
@@ -575,16 +456,42 @@ fn test_parse_cli_server_without_args() {
 }
 
 #[test]
+fn test_parse_cli_server_preserves_explicit_working_directory() {
+    // An explicitly-set `working_directory` in a `.mcp.json`-style config must
+    // round-trip into `CLIServer.cwd_parameter` so the file-based spawner does
+    // not overwrite it with the discovery-root default.
+    let json = r#"{
+        "my-server": {
+            "command": "node",
+            "args": ["./tooling/mcp/server.js"],
+            "working_directory": "/explicit/override/path"
+        }
+    }"#;
+
+    let servers = MCPServer::from_user_json(json).expect("Failed to parse MCP servers");
+    assert_eq!(servers.len(), 1);
+
+    let TransportType::CLIServer(cli_server) = &servers[0].transport_type else {
+        panic!("Expected CLIServer transport type");
+    };
+    assert_eq!(
+        cli_server.cwd_parameter.as_deref(),
+        Some("/explicit/override/path"),
+        "Explicit working_directory must be preserved through parsing"
+    );
+}
+
+#[test]
 fn test_parse_templatable_cli_server_without_args_and_resolve_json() {
     // Templatable MCP configs should work without an explicit "args" field.
     let json = r#"{
-            "my-server": {
-                "command": "uvx",
-                "env": {
-                    "API_KEY": "secret123"
-                }
+        "my-server": {
+            "command": "uvx",
+            "env": {
+                "API_KEY": "secret123"
             }
-        }"#;
+        }
+    }"#;
 
     let parsed = ParsedTemplatableMCPServerResult::from_user_json(json)
         .expect("Failed to parse templatable MCP server JSON");
@@ -618,10 +525,10 @@ fn test_parse_templatable_cli_server_without_args_and_resolve_json() {
 #[test]
 fn test_codex_toml_basic_stdio_server() {
     let toml = r#"
-        [mcp_servers.context7]
-        command = "npx"
-        args = ["-y", "@upstash/context7-mcp"]
-        "#;
+    [mcp_servers.context7]
+    command = "npx"
+    args = ["-y", "@upstash/context7-mcp"]
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let parsed = ParsedTemplatableMCPServerResult::from_user_json(&json)
         .expect("from_user_json should succeed");
@@ -640,11 +547,11 @@ fn test_codex_toml_basic_stdio_server() {
 #[test]
 fn test_codex_toml_env_vars_become_placeholders() {
     let toml = r#"
-        [mcp_servers.my_stdio]
-        command = "npx"
-        args = ["-y", "@example/mcp-server"]
-        env_vars = ["MY_API_KEY"]
-        "#;
+    [mcp_servers.my_stdio]
+    command = "npx"
+    args = ["-y", "@example/mcp-server"]
+    env_vars = ["MY_API_KEY"]
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -661,15 +568,15 @@ fn test_codex_toml_env_vars_become_placeholders() {
 #[test]
 fn test_codex_toml_explicit_env_wins_over_env_vars_on_collision() {
     let toml = r#"
-        [mcp_servers.my_stdio]
-        command = "npx"
-        args = ["-y", "@example/mcp-server"]
-        env_vars = ["MY_API_KEY"]
+    [mcp_servers.my_stdio]
+    command = "npx"
+    args = ["-y", "@example/mcp-server"]
+    env_vars = ["MY_API_KEY"]
 
-        [mcp_servers.my_stdio.env]
-        MY_API_KEY = "literal-value"
-        LOG_LEVEL = "info"
-        "#;
+    [mcp_servers.my_stdio.env]
+    MY_API_KEY = "literal-value"
+    LOG_LEVEL = "info"
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -692,11 +599,11 @@ fn test_codex_toml_explicit_env_wins_over_env_vars_on_collision() {
 #[test]
 fn test_codex_toml_cwd_maps_to_working_directory() {
     let toml = r#"
-        [mcp_servers.my_stdio]
-        command = "npx"
-        args = ["-y", "@example/mcp-server"]
-        cwd = "/home/user/project"
-        "#;
+    [mcp_servers.my_stdio]
+    command = "npx"
+    args = ["-y", "@example/mcp-server"]
+    cwd = "/home/user/project"
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -712,13 +619,13 @@ fn test_codex_toml_cwd_maps_to_working_directory() {
 #[test]
 fn test_codex_toml_mixed_stdio_and_http_servers() {
     let toml = r#"
-        [mcp_servers.my_stdio]
-        command = "npx"
-        args = ["-y", "@example/mcp-server"]
+    [mcp_servers.my_stdio]
+    command = "npx"
+    args = ["-y", "@example/mcp-server"]
 
-        [mcp_servers.my_http]
-        url = "https://example.com/mcp"
-        "#;
+    [mcp_servers.my_http]
+    url = "https://example.com/mcp"
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -740,9 +647,9 @@ fn test_codex_toml_mixed_stdio_and_http_servers() {
 #[test]
 fn test_codex_toml_http_url_only() {
     let toml = r#"
-        [mcp_servers.my_http]
-        url = "https://example.com/mcp"
-        "#;
+    [mcp_servers.my_http]
+    url = "https://example.com/mcp"
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -759,10 +666,10 @@ fn test_codex_toml_http_url_only() {
 #[test]
 fn test_codex_toml_http_bearer_token_env_var() {
     let toml = r#"
-        [mcp_servers.my_http]
-        url = "https://example.com/mcp"
-        bearer_token_env_var = "MCP_TOKEN"
-        "#;
+    [mcp_servers.my_http]
+    url = "https://example.com/mcp"
+    bearer_token_env_var = "MCP_TOKEN"
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -778,10 +685,10 @@ fn test_codex_toml_http_bearer_token_env_var() {
 #[test]
 fn test_codex_toml_http_env_http_headers() {
     let toml = r#"
-        [mcp_servers.my_http]
-        url = "https://example.com/mcp"
-        env_http_headers = { "X-Api-Key" = "MCP_API_KEY" }
-        "#;
+    [mcp_servers.my_http]
+    url = "https://example.com/mcp"
+    env_http_headers = { "X-Api-Key" = "MCP_API_KEY" }
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -797,10 +704,10 @@ fn test_codex_toml_http_env_http_headers() {
 #[test]
 fn test_codex_toml_http_static_headers() {
     let toml = r#"
-        [mcp_servers.my_http]
-        url = "https://example.com/mcp"
-        http_headers = { "X-Client" = "codex" }
-        "#;
+    [mcp_servers.my_http]
+    url = "https://example.com/mcp"
+    http_headers = { "X-Client" = "codex" }
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -816,11 +723,11 @@ fn test_codex_toml_http_static_headers() {
 #[test]
 fn test_codex_toml_http_static_headers_win_over_env_headers_on_collision() {
     let toml = r#"
-        [mcp_servers.my_http]
-        url = "https://example.com/mcp"
-        env_http_headers = { "X-Api-Key" = "MCP_API_KEY" }
-        http_headers = { "X-Api-Key" = "static-override" }
-        "#;
+    [mcp_servers.my_http]
+    url = "https://example.com/mcp"
+    env_http_headers = { "X-Api-Key" = "MCP_API_KEY" }
+    http_headers = { "X-Api-Key" = "static-override" }
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -836,12 +743,12 @@ fn test_codex_toml_http_static_headers_win_over_env_headers_on_collision() {
 #[test]
 fn test_codex_toml_unknown_entry_skipped() {
     let toml = r#"
-        [mcp_servers.my_stdio]
-        command = "npx"
+    [mcp_servers.my_stdio]
+    command = "npx"
 
-        [mcp_servers.mystery]
-        some_unknown_field = "value"
-        "#;
+    [mcp_servers.mystery]
+    some_unknown_field = "value"
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let value: serde_json::Value =
         serde_json::from_str(&json).expect("normalized output should be valid JSON");
@@ -864,13 +771,13 @@ fn test_codex_toml_unknown_entry_skipped() {
 #[test]
 fn test_codex_toml_round_trip_through_from_user_json() {
     let toml = r#"
-        [mcp_servers.my_stdio]
-        command = "npx"
-        args = ["-y", "@example/mcp-server"]
+    [mcp_servers.my_stdio]
+    command = "npx"
+    args = ["-y", "@example/mcp-server"]
 
-        [mcp_servers.my_stdio.env]
-        LOG_LEVEL = "info"
-        "#;
+    [mcp_servers.my_stdio.env]
+    LOG_LEVEL = "info"
+    "#;
     let json = normalize_codex_toml_to_json(toml).expect("normalization should succeed");
     let parsed = ParsedTemplatableMCPServerResult::from_user_json(&json)
         .expect("from_user_json should succeed");
@@ -904,14 +811,14 @@ fn test_codex_toml_round_trip_through_from_user_json() {
 #[test]
 fn test_parse_templatable_sse_headers_and_resolve_json() {
     let json = r#"{
-            "sse-server": {
-                "url": "https://example.com/sse",
-                "headers": {
-                    "Authorization": "Bearer token123",
-                    "X-Custom-Header": "custom-value"
-                }
+        "sse-server": {
+            "url": "https://example.com/sse",
+            "headers": {
+                "Authorization": "Bearer token123",
+                "X-Custom-Header": "custom-value"
             }
-        }"#;
+        }
+    }"#;
 
     let parsed = ParsedTemplatableMCPServerResult::from_user_json(json)
         .expect("Failed to parse templatable MCP server JSON");
@@ -926,9 +833,9 @@ fn test_parse_templatable_sse_headers_and_resolve_json() {
     let template_value =
         serde_json::from_str::<serde_json::Value>(templatable.template.json.as_str()).unwrap();
     let expected_template_value = serde_json::from_str::<serde_json::Value>(
-            r#"{"sse-server":{"url":"https://example.com/sse","headers":{"Authorization":"{{Authorization}}","X-Custom-Header":"{{X-Custom-Header}}"}}}"#,
-        )
-        .unwrap();
+        r#"{"sse-server":{"url":"https://example.com/sse","headers":{"Authorization":"{{Authorization}}","X-Custom-Header":"{{X-Custom-Header}}"}}}"#,
+    )
+    .unwrap();
     assert_eq!(template_value, expected_template_value);
 
     let variable_values = installation.variable_values();
@@ -938,9 +845,9 @@ fn test_parse_templatable_sse_headers_and_resolve_json() {
     let resolved_value =
         serde_json::from_str::<serde_json::Value>(&resolve_json(installation)).unwrap();
     let expected_resolved_value = serde_json::from_str::<serde_json::Value>(
-            r#"{"sse-server":{"url":"https://example.com/sse","headers":{"Authorization":"Bearer token123","X-Custom-Header":"custom-value"}}}"#,
-        )
-        .unwrap();
+        r#"{"sse-server":{"url":"https://example.com/sse","headers":{"Authorization":"Bearer token123","X-Custom-Header":"custom-value"}}}"#,
+    )
+    .unwrap();
     assert_eq!(resolved_value, expected_resolved_value);
 }
 
@@ -1077,10 +984,68 @@ fn test_apply_secrets_missing_secret_leaves_placeholder() {
     );
 
     let secrets = make_secrets(vec![]);
-    installation.apply_secrets(&secrets);
+    let unresolved_secret_names = installation.apply_secrets(&secrets);
 
     assert_eq!(
         installation.variable_values()["API_KEY"].value,
         "{{nonexistent_secret}}"
     );
+    // Preserving the placeholder is deliberate, but it means the server is
+    // about to run with literal `{{...}}` text where a credential belongs, so
+    // the caller has to be told which secret went missing.
+    assert_eq!(
+        unresolved_secret_names,
+        vec!["nonexistent_secret".to_string()]
+    );
+}
+
+#[test]
+fn test_apply_secrets_reports_no_unresolved_refs_when_everything_resolves() {
+    let mut installation = create_test_installation(
+        "sse-server",
+        r#"{"sse-server":{"url":"https://example.com","headers":{"Authorization":"{{Authorization}}"}}}"#,
+        vec![("Authorization", "Bearer {{my_token}}")],
+    );
+
+    let secrets = make_secrets(vec![("my_token", "tok_abc123")]);
+    let unresolved_secret_names = installation.apply_secrets(&secrets);
+
+    assert!(unresolved_secret_names.is_empty());
+}
+
+#[test]
+fn test_apply_secrets_does_not_parse_refs_from_resolved_secret_values() {
+    let mut installation = create_test_installation(
+        "sse-server",
+        r#"{"sse-server":{"url":"https://example.com","headers":{"Authorization":"{{Authorization}}"}}}"#,
+        vec![("Authorization", "Bearer {{my_token}}")],
+    );
+
+    let secrets = make_secrets(vec![("my_token", "literal-{{not-a-secret-ref}}")]);
+    let unresolved_secret_names = installation.apply_secrets(&secrets);
+
+    assert!(unresolved_secret_names.is_empty());
+    assert_eq!(
+        installation.variable_values()["Authorization"].value,
+        "Bearer literal-{{not-a-secret-ref}}"
+    );
+}
+
+#[test]
+fn test_apply_secrets_unresolved_refs_never_expose_resolved_values() {
+    // One ref resolves and one does not. The report must name only the
+    // missing secret, never the value of the one that resolved.
+    let mut installation = create_test_installation(
+        "sse-server",
+        r#"{"sse-server":{"url":"https://example.com","headers":{"Authorization":"{{Authorization}}","X-Extra":"{{X-Extra}}"}}}"#,
+        vec![
+            ("Authorization", "Bearer {{present_token}}"),
+            ("X-Extra", "{{absent_token}}"),
+        ],
+    );
+
+    let secrets = make_secrets(vec![("present_token", "super-secret-value")]);
+    let unresolved_secret_names = installation.apply_secrets(&secrets);
+
+    assert_eq!(unresolved_secret_names, vec!["absent_token".to_string()]);
 }

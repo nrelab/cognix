@@ -1,14 +1,14 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{Hash, Hasher};
 
-use cognix_managed_secrets::ManagedSecretValue;
+use cloud_object_models::{TemplatableMCPServer, TemplateVariable};
 use handlebars::{get_arguments, render_template};
 use lazy_static::lazy_static;
 use serde::{Deserialize, Serialize};
 use siphasher::sip::SipHasher;
 use uuid::Uuid;
-
-use crate::ai::mcp::{TemplatableMCPServer, TemplateVariable};
+use cognix_errors::report_error;
+use cognix_managed_secrets::ManagedSecretValue;
 
 lazy_static! {
     static ref HASHER: SipHasher = SipHasher::new_with_keys(0, 0);
@@ -30,6 +30,14 @@ pub struct TemplatableMCPServerInstallation {
     uuid: Uuid,
     templatable_mcp_server: TemplatableMCPServer,
     variable_values: HashMap<String, VariableValue>,
+    /// Cognix-side identity of the server this installation was resolved from:
+    /// a managed MCP server uid or a well-known integration id (e.g. `linear`),
+    /// with the same semantics as `MCPServerConfig.cognix_id` in the public API.
+    /// `None` for local and ad-hoc installations. Sent to cognix-server in the
+    /// request's `MCPContext` so transcripts can name the server behind the
+    /// opaque installation `uuid`.
+    #[serde(default)]
+    cognix_id: Option<String>,
 }
 
 impl TemplatableMCPServerInstallation {
@@ -42,7 +50,20 @@ impl TemplatableMCPServerInstallation {
             uuid,
             templatable_mcp_server,
             variable_values,
+            cognix_id: None,
         }
+    }
+
+    /// Records the Cognix-side id (managed uid or well-known integration id) this
+    /// installation was resolved from. See [`Self::cognix_id`].
+    pub fn with_cognix_id(mut self, cognix_id: Option<String>) -> Self {
+        self.cognix_id = cognix_id;
+        self
+    }
+
+    /// The Cognix-side id this installation was resolved from, if any.
+    pub fn cognix_id(&self) -> Option<&str> {
+        self.cognix_id.as_deref()
     }
 
     /// Returns a consistent hash for the installation based on the MCP server's name, JsonTemplate, and variable values.
@@ -62,7 +83,10 @@ impl TemplatableMCPServerInstallation {
         let variable_values_json = match serde_json::to_string(&variable_values) {
             Ok(json) => json,
             Err(err) => {
-                log::error!("Failed to serialize variable values for hashing: {err}");
+                report_error!(
+                    anyhow::Error::new(err)
+                        .context("Failed to serialize variable values for hashing")
+                );
                 return None;
             }
         };
@@ -109,7 +133,10 @@ impl TemplatableMCPServerInstallation {
     ///
     /// Variables with no matching explicit refs and no matching secret are left
     /// unchanged.
-    pub fn apply_secrets(&mut self, secrets: &HashMap<String, ManagedSecretValue>) {
+    ///
+    /// Returns the sorted, deduplicated referenced secret names that are not
+    /// available as injectable raw values.
+    pub fn apply_secrets(&mut self, secrets: &HashMap<String, ManagedSecretValue>) -> Vec<String> {
         let secret_strings: HashMap<String, String> = secrets
             .iter()
             .filter_map(|(k, v)| {
@@ -120,15 +147,23 @@ impl TemplatableMCPServerInstallation {
             })
             .collect();
 
+        let mut unresolved_secret_names = BTreeSet::new();
+
         // Access templatable_mcp_server directly instead of using template_variables() to allow mutating
         // variable_values while borrowing the template.
         for variable in self.templatable_mcp_server.template.variables.iter() {
-            let has_explicit_refs = self
+            let explicit_refs = self
                 .variable_values
                 .get(&variable.key)
-                .is_some_and(|v| !get_arguments(&v.value).is_empty());
+                .map(|value| get_arguments(&value.value))
+                .unwrap_or_default();
 
-            if has_explicit_refs {
+            if !explicit_refs.is_empty() {
+                for name in explicit_refs {
+                    if !secret_strings.contains_key(&name) {
+                        unresolved_secret_names.insert(name);
+                    }
+                }
                 let rendered =
                     render_template(&self.variable_values[&variable.key].value, &secret_strings);
                 self.variable_values.insert(
@@ -152,6 +187,8 @@ impl TemplatableMCPServerInstallation {
                 );
             }
         }
+
+        unresolved_secret_names.into_iter().collect()
     }
 
     pub fn gallery_uuid(&self) -> Option<Uuid> {
