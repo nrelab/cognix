@@ -1,6 +1,14 @@
 use std::path::PathBuf;
 
+use cloud_object_models::{AIFact, CloudAIFact, CloudAIFactModel};
+use cloud_objects::cloud_object::{
+    CloudObjectSyncStatus, GenericStringObjectFormat, JsonObjectType,
+};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::SyncId;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::elements::{
     Align, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CrossAxisAlignment, Expanded, Flex, MainAxisAlignment, MainAxisSize, ParentElement,
@@ -12,18 +20,12 @@ use cognixui::{
     ViewContext, ViewHandle,
 };
 
-use super::{AIFact, CloudAIFact, CloudAIFactModel};
-use crate::cloud_object::{
-    CloudObject, CloudObjectSyncStatus, GenericStringObjectFormat, JsonObjectType,
-};
-use crate::drive::CloudObjectTypeAndId;
+use crate::cloud_object::CloudObject;
 use crate::network::NetworkStatus;
 use crate::pane_group::focus_state::PaneFocusHandle;
 use crate::pane_group::pane::view;
 use crate::pane_group::{BackingView, PaneConfiguration, PaneEvent};
-use crate::server::ids::SyncId;
 use crate::server::sync_queue::SyncQueue;
-use crate::ui_components::icons::Icon;
 
 pub mod rule;
 pub mod rule_editor;
@@ -55,7 +57,7 @@ impl std::fmt::Display for AIFactPage {
 pub enum AIFactViewEvent {
     Pane(PaneEvent),
     OpenSettings,
-    OpenFile(PathBuf),
+    OpenFile(LocalOrRemotePath),
     InitializeProject(PathBuf),
 }
 
@@ -161,7 +163,7 @@ impl AIFactView {
                         name.clone(),
                         content.clone(),
                         *sync_id,
-                        revision_ts.clone(),
+                        *revision_ts,
                         ctx,
                     );
                 });
