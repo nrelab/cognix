@@ -5,10 +5,8 @@
 //!
 //! Documentation on the types here is directly borrowed from the documentation on the go schema;
 //! see the go schema for the source-of-truth.
+use ai::agent::FileLocations;
 use serde::{Deserialize, Serialize};
-
-use crate::ai::agent::FileLocations;
-
 /// Top-level response type for the `GenerateAMQuerySuggestions` API endpoint.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GenerateAMQuerySuggestionsResponse {
@@ -57,7 +55,7 @@ impl From<GeneratedFileLocations> for FileLocations {
     fn from(value: GeneratedFileLocations) -> Self {
         Self {
             name: value.file_name,
-            // We are explicitly disgarding the line_numbers right now.
+            // We are explicitly discarding the line_numbers right now.
             // TODO(kevin): Convert them into Range<usize>.
             lines: Vec::new(),
         }
