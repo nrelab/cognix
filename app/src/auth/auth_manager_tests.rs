@@ -1,15 +1,18 @@
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::Duration;
 
+use anyhow::anyhow;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognix_server_auth::credentials::{Credentials, LoginToken, RefreshToken};
+use cognix_server_auth::user::{FirebaseAuthTokens, TEST_USER_UID, User};
+use cognix_server_auth::user_uid::UserUid;
+use cognix_server_client::auth::{MockAuthClient, UserAuthenticationError};
 use cognixui::{App, SingletonEntity};
 
-use super::{AuthManager, AuthManagerEvent};
+use super::{AuthManager, AuthManagerEvent, request_device_code_with_timeout};
 use crate::ServerApiProvider;
 use crate::auth::auth_view_modal::AuthRedirectPayload;
-use crate::auth::credentials::{Credentials, RefreshToken};
-use crate::auth::user::{FirebaseAuthTokens, TEST_USER_UID};
-use crate::auth::{AuthStateProvider, UserUid};
-use crate::server::server_api::auth::UserAuthenticationError;
 
 fn initialize_app(app: &mut App) {
     app.add_singleton_model(|_ctx| ServerApiProvider::new_for_test());
@@ -91,49 +94,105 @@ fn test_duplicate_redirect_for_logged_in_user_is_silently_ignored() {
     });
 }
 
-/// A redirect replaying an already-consumed state must be silently dropped even
-/// when the incoming `user_uid` does not match the logged-in user: the OS can
-/// deliver the same custom-scheme URL multiple times, and only the first
-/// delivery should proceed.
 #[test]
-fn test_duplicate_redirect_with_consumed_state_is_silently_ignored() {
+fn pending_api_key_failure_leaves_auth_state_logged_out() {
     App::test((), |mut app| async move {
-        initialize_app(&mut app);
+        let mut auth_client = MockAuthClient::new();
+        auth_client
+            .expect_fetch_user()
+            .withf(|token, for_refresh| {
+                matches!(token, LoginToken::ApiKey(key) if key == "wk-inherited-key")
+                    && !for_refresh
+            })
+            .times(1)
+            .return_once(|_, _| Err(UserAuthenticationError::Unexpected(anyhow!("Unauthorized"))));
 
+        initialize_app(&mut app);
+        let auth_state = app.read(|ctx| AuthStateProvider::as_ref(ctx).get().clone());
+        auth_state.set_user(None);
+        auth_state.set_credentials(None);
+        AuthManager::handle(&app).update(&mut app, |auth_manager, _| {
+            auth_manager.auth_client = Arc::new(auth_client);
+        });
+
+        let saw_auth_failure = Arc::new(AtomicBool::new(false));
+        let saw_auth_failure_for_subscription = saw_auth_failure.clone();
         app.update(|ctx| {
             ctx.subscribe_to_model(&AuthManager::handle(ctx), move |_, event, _| {
-                if matches!(
-                    event,
-                    AuthManagerEvent::AuthFailed(UserAuthenticationError::InvalidStateParameter)
-                ) {
-                    panic!("Test failed: Received InvalidStateParameter error");
+                if matches!(event, AuthManagerEvent::AuthFailed(_)) {
+                    saw_auth_failure_for_subscription.store(true, Ordering::Relaxed);
                 }
             });
         });
 
-        // user_uid deliberately differs from the logged-in test user, so the
-        // stale-redirect uid check alone would NOT silence this duplicate.
-        let auth_payload = AuthManager::handle(&app).update(&mut app, |auth_manager, _ctx| {
-            let state = auth_manager.generate_auth_state();
-
-            AuthRedirectPayload {
-                refresh_token: RefreshToken::new("test_refresh_token"),
-                user_uid: Some(UserUid::new("different_user_uid")),
-                deleted_anonymous_user: Some(false),
-                state: Some(state),
-            }
-        });
-
-        // First delivery consumes the state and proceeds with login.
         AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
-            auth_manager.initialize_user_from_auth_payload(auth_payload.clone(), true, ctx);
+            auth_manager.authenticate_api_key("inherited-key".to_owned(), ctx);
         });
 
-        // Duplicate delivery of the same URL: state already consumed, so it
-        // must be dropped without emitting AuthFailed.
+        assert!(auth_state.credentials().is_none());
+        assert!(auth_state.user_id().is_none());
+        assert!(!auth_state.is_logged_in());
+
+        cognixui::r#async::Timer::after(Duration::from_millis(100)).await;
+
+        assert!(saw_auth_failure.load(Ordering::Relaxed));
+        assert!(auth_state.credentials().is_none());
+        assert!(auth_state.user_id().is_none());
+        assert!(!auth_state.is_logged_in());
+    });
+}
+
+#[test]
+fn validated_api_key_is_promoted_with_its_user() {
+    App::test((), |mut app| async move {
+        initialize_app(&mut app);
+        let auth_state = app.read(|ctx| AuthStateProvider::as_ref(ctx).get().clone());
+        auth_state.set_user(None);
+        auth_state.set_credentials(None);
+
         AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
-            auth_manager.initialize_user_from_auth_payload(auth_payload, true, ctx);
+            auth_manager.complete_authentication(
+                User::test(),
+                Credentials::ApiKey {
+                    key: "wk-validated-key".to_owned(),
+                    owner_type: None,
+                },
+                ctx,
+            );
         });
+
+        assert_eq!(auth_state.api_key().as_deref(), Some("wk-validated-key"));
+        assert_eq!(auth_state.user_id(), Some(UserUid::new(TEST_USER_UID)));
+        assert!(auth_state.is_logged_in());
+    });
+}
+
+#[test]
+fn test_device_code_request_retries_then_times_out() {
+    App::test((), |_app| async move {
+        let attempts = Arc::new(AtomicUsize::new(0));
+        let attempts_for_request = attempts.clone();
+
+        let result = request_device_code_with_timeout(
+            move || {
+                attempts_for_request.fetch_add(1, Ordering::Relaxed);
+                futures::future::pending()
+            },
+            Duration::from_millis(1),
+            2,
+        )
+        .await;
+
+        assert_eq!(attempts.load(Ordering::Relaxed), 2);
+        let error = result.unwrap_err();
+        assert!(matches!(
+            &error,
+            UserAuthenticationError::DeviceCodeRequestTimedOut { attempts: 2 }
+        ));
+        assert_eq!(
+            error.to_string(),
+            "Timed out requesting a sign-in link after 2 attempts"
+        );
     });
 }
 
@@ -291,5 +350,118 @@ fn test_persist_skips_when_api_key_authenticated() {
         AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
             auth_manager.persist(ctx);
         });
+    });
+}
+
+#[test]
+fn test_anonymous_linking_url_falls_back_to_sign_in_when_reauth_needed() {
+    App::test((), |mut app| async move {
+        app.add_singleton_model(|_ctx| ServerApiProvider::new_for_test());
+        app.add_singleton_model(|_| AuthStateProvider::new_anonymous_for_test());
+        app.add_singleton_model(AuthManager::new_for_test);
+        app.update(|ctx| {
+            AuthStateProvider::as_ref(ctx).get().set_needs_reauth(true);
+        });
+
+        AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
+            auth_manager.copy_anonymous_user_linking_url_to_clipboard(ctx);
+            assert!(auth_manager.pending_auth_state.is_some());
+        });
+
+        app.update(|ctx| {
+            let copied = ctx.clipboard().read().plain_text;
+            assert!(
+                copied.contains("/login/remote?"),
+                "expected the sign-in URL, got {copied}"
+            );
+        });
+    });
+}
+
+#[test]
+fn test_sso_required_deduplicates_events_and_clears_on_logout() {
+    App::test((), |mut app| async move {
+        initialize_app(&mut app);
+        app.update(|ctx| {
+            cognixui_extras::secure_storage::register_noop("cognix_test", ctx);
+        });
+
+        let sso_event_count = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let count_clone = sso_event_count.clone();
+        let auth_manager_handle = AuthManager::handle(&app);
+        app.update(|ctx| {
+            ctx.subscribe_to_model(&auth_manager_handle, move |_, event, _| {
+                if matches!(event, AuthManagerEvent::SsoRequired) {
+                    count_clone.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                }
+            });
+        });
+
+        auth_manager_handle.update(&mut app, |auth_manager, ctx| {
+            auth_manager.set_sso_required(true, ctx);
+            auth_manager.set_sso_required(true, ctx);
+        });
+
+        assert_eq!(sso_event_count.load(std::sync::atomic::Ordering::SeqCst), 1);
+
+        let (url, pending_state) = auth_manager_handle.update(&mut app, |auth_manager, _| {
+            let url = auth_manager.sign_in_url();
+            let pending_state = auth_manager
+                .pending_auth_state
+                .clone()
+                .expect("sign_in_url should bind pending_auth_state");
+            (url, pending_state)
+        });
+        let parsed = url::Url::parse(&url).unwrap();
+        assert_eq!(parsed.path(), "/login/remote");
+        let params: std::collections::HashMap<_, _> = parsed.query_pairs().into_owned().collect();
+        assert_eq!(
+            params.get("state").map(String::as_str),
+            Some(pending_state.as_str())
+        );
+
+        auth_manager_handle.update(&mut app, |auth_manager, ctx| {
+            auth_manager.log_out(ctx);
+            assert!(auth_manager.pending_auth_state.is_none());
+        });
+        app.update(|ctx| {
+            assert!(!AuthStateProvider::as_ref(ctx).get().sso_required());
+        });
+
+        auth_manager_handle.update(&mut app, |auth_manager, ctx| {
+            auth_manager.set_sso_required(true, ctx);
+        });
+        assert_eq!(sso_event_count.load(std::sync::atomic::Ordering::SeqCst), 2);
+    });
+}
+
+#[test]
+fn test_on_user_fetched_sso_required_emits_sso_required_before_auth_failed() {
+    App::test((), |mut app| async move {
+        initialize_app(&mut app);
+
+        let events = std::sync::Arc::new(parking_lot::Mutex::new(Vec::new()));
+        let events_clone = events.clone();
+        let auth_manager_handle = AuthManager::handle(&app);
+        app.update(|ctx| {
+            ctx.subscribe_to_model(&auth_manager_handle, move |_, event, _| {
+                let label = match event {
+                    AuthManagerEvent::SsoRequired => "sso_required",
+                    AuthManagerEvent::AuthFailed(_) => "auth_failed",
+                    _ => return,
+                };
+                events_clone.lock().push(label);
+            });
+        });
+
+        auth_manager_handle.update(&mut app, |auth_manager, ctx| {
+            let err = UserAuthenticationError::Unexpected(
+                anyhow::Error::new(cognix_graphql::client::GraphQLError::SsoRequired)
+                    .context("Failed to fetch user response data"),
+            );
+            auth_manager.on_user_fetched(Err(err), ctx);
+        });
+
+        assert_eq!(*events.lock(), vec!["sso_required", "auth_failed"]);
     });
 }

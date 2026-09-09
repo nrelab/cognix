@@ -1,7 +1,13 @@
 use anyhow::anyhow;
-use cognix_core::features::FeatureFlag;
-use cognix_core::ui::appearance::DEFAULT_COMMAND_PALETTE_FONT_SIZE;
+use lazy_static::lazy_static;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::{Appearance, DEFAULT_COMMAND_PALETTE_FONT_SIZE};
 use cognix_core::ui::builder::UiBuilder;
+use cognix_core::ui::color::{darken, lighten};
+use cognix_core::ui::theme::Fill as ThemeFill;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::clipboard::ClipboardContent;
 use cognixui::color::ColorU;
@@ -16,9 +22,7 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateModel, View,
     ViewContext, ViewHandle,
 };
-use lazy_static::lazy_static;
 
-use super::AuthStateProvider;
 use super::auth_manager::AuthManager;
 use super::auth_view_modal::AuthViewVariant;
 use super::auth_view_shared_helpers::{
@@ -26,7 +30,6 @@ use super::auth_view_shared_helpers::{
     render_offline_info_overlay_body, render_overlay, render_privacy_settings_overlay_body,
     render_square_logo,
 };
-use crate::appearance::Appearance;
 use crate::auth::auth_view_shared_helpers::render_offline_contents;
 use crate::editor::{
     EditorView, InteractionState, SingleLineEditorOptions, TextColors, TextOptions,
@@ -34,13 +37,11 @@ use crate::editor::{
 use crate::experiments::{AuthFlowInstructions, Experiment};
 use crate::modal::MODAL_CORNER_RADIUS;
 use crate::network::NetworkStatus;
+use crate::send_telemetry_sync_from_ctx;
 use crate::server::telemetry::{AnonymousUserSignupEntrypoint, LoginEventSource, TelemetryEvent};
 use crate::settings::{AISettings, PrivacySettings};
-use crate::themes::theme::Fill as ThemeFill;
-use crate::util::color::{darken, lighten};
-use crate::{report_error, send_telemetry_from_ctx, send_telemetry_sync_from_ctx};
 
-const TOS_URL: &str = "https://www.cognix.khulnasoft.com/terms-of-service";
+const TOS_URL: &str = "https://www.khulnasoft.com/terms-of-service";
 
 const COMMON_BODY_UI_FONT_SIZE: f32 = 12.;
 const AUTH_MODAL_GAP: f32 = 16.;
@@ -805,13 +806,10 @@ impl AuthViewBody {
 
         let mut contents = vec![logo, header, hint];
 
-        let auth_token = Container::new(
-            if let Some(auth_token_input) = self.render_auth_token_input(appearance) {
-                auth_token_input
-            } else {
-                self.render_auth_token_suggest(ui_builder)
-            },
-        )
+        let auth_token = Container::new(match self.render_auth_token_input(appearance) {
+            Some(auth_token_input) => auth_token_input,
+            _ => self.render_auth_token_suggest(ui_builder),
+        })
         .with_margin_top(AUTH_MODAL_GAP)
         .finish();
 
