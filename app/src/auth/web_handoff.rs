@@ -1,17 +1,17 @@
 use anyhow::anyhow;
+use cognix_errors::report_error;
+use cognix_server_auth::credentials::RefreshToken;
 use cognixui::ui_components::components::UiComponent as _;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, View, ViewContext};
 use wasm_bindgen::prelude::*;
 
 use super::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::auth_view_modal::AuthRedirectPayload;
-use crate::auth::credentials::RefreshToken;
 use crate::auth::login_error_modal::LoginErrorModal;
 use crate::platform::wasm::{AuthHandoffError, user_handoff};
-use crate::report_error;
 
 #[wasm_bindgen]
-unsafe extern "C" {}
+extern "C" {}
 
 pub struct WebHandoffView {
     state: HandoffState,
@@ -99,7 +99,7 @@ impl WebHandoffView {
                     return;
                 }
 
-                log::error!("Failed to import user from host application: {err:#}");
+                report_error!(err);
                 self.state = HandoffState::Failed;
                 ctx.notify();
             }

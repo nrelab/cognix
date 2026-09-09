@@ -1,9 +1,10 @@
+use pathfinder_color::ColorU;
 use cognix_core::channel::ChannelState;
-use cognix_core::features::FeatureFlag;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
 use cognix_core::ui::color::{darken, lighten};
 use cognix_core::ui::theme::ColorScheme;
+use cognix_features::FeatureFlag;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{
     Border, CacheOption, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill, Flex,
@@ -14,12 +15,11 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{Action, AppContext, Element, SingletonEntity as _};
-use pathfinder_color::ColorU;
 
 use crate::settings::PrivacySettings;
 use crate::themes::theme::ThemeKind;
 
-const PRIVACY_URL: &str = "https://cognix.khulnasoft.com/privacy";
+const PRIVACY_URL: &str = "https://khulnasoft.com/privacy";
 
 pub const AUTH_MODAL_GAP: f32 = 16.;
 const MODAL_CORNER_RADIUS: Radius = Radius::Pixels(8.);

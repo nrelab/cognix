@@ -6,7 +6,13 @@
 //! This lives in the app crate (not the onboarding crate) because it reuses
 //! `EditorView` for the text input, which the onboarding crate doesn't
 //! depend on.
+use pathfinder_color::ColorU;
+use ui_components::{Component as _, Options as _, button};
+use cognix_core::safe_error;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill as ThemeFill;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_server_client::auth::UserAuthenticationError;
 use cognixui::actions::StandardAction;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Fill,
@@ -21,18 +27,13 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use pathfinder_color::ColorU;
-use ui_components::{Component as _, Options as _, button};
 
-use crate::appearance::Appearance;
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::auth_view_modal::AuthRedirectPayload;
 use crate::auth::login_failure_notification::LoginFailureReason;
 use crate::editor::{
     EditorView, InteractionState, SingleLineEditorOptions, TextColors, TextOptions,
 };
-use crate::server::server_api::auth::UserAuthenticationError;
-use crate::themes::theme::Fill as ThemeFill;
 use crate::util::bindings::CustomAction;
 
 const MODAL_WIDTH: f32 = 460.;
@@ -64,7 +65,7 @@ pub fn init(app: &mut AppContext) {
         ),
     ]);
 
-    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows"))]
     app.register_fixed_bindings([FixedBinding::new(
         "cmdorctrl-v",
         PasteAuthTokenModalAction::PasteIntoEditor,
@@ -152,6 +153,7 @@ impl PasteAuthTokenModalView {
                     }
                     UserAuthenticationError::DeniedAccessToken(_)
                     | UserAuthenticationError::UserAccountDisabled(_)
+                    | UserAuthenticationError::DeviceCodeRequestTimedOut { .. }
                     | UserAuthenticationError::Unexpected(_) => {
                         LoginFailureReason::FailedUserAuthentication
                     }
@@ -199,7 +201,10 @@ impl PasteAuthTokenModalView {
                 });
             }
             Err(error) => {
-                log::error!("Failed to parse pasted auth URL: {error:#}");
+                safe_error!(
+                    safe: ("Failed to parse pasted auth URL"),
+                    full: ("Failed to parse pasted auth URL: {error:#}")
+                );
                 self.last_failure_reason =
                     Some(LoginFailureReason::InvalidRedirectUrl { was_pasted: true });
                 self.set_editor_enabled(true, ctx);

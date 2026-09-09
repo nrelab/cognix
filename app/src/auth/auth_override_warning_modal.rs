@@ -1,3 +1,4 @@
+use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{ChildView, Container, Fill};
 use cognixui::ui_components::components::{Coords, UiComponentStyles};
@@ -5,7 +6,6 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use pathfinder_color::ColorU;
 
 use super::auth_manager::{AuthManager, AuthManagerEvent};
 use super::auth_override_warning_body::AuthOverrideWarningBodyEvent;
