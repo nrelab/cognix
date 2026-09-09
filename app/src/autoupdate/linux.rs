@@ -3,10 +3,10 @@ use std::path::PathBuf;
 
 use anyhow::{Context as _, Result, bail};
 use channel_versions::VersionInfo;
+use instant::Duration;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_terminal::shell::ShellType;
 use cognixui::ViewContext;
-use instant::Duration;
 
 use super::{DownloadReady, ReadyForRelaunch, release_assets_directory_url};
 use crate::workspace::Workspace;
@@ -159,14 +159,14 @@ mod appimage {
 }
 
 mod package_manager {
-    use cognixui::elements::{Container, FormattedTextElement, HighlightedHyperlink};
-    use cognixui::{Element, SingletonEntity as _};
     use markdown_parser::{
         FormattedText, FormattedTextFragment, FormattedTextHeader, FormattedTextLine,
     };
+    use cognix_core::ui::appearance::Appearance;
+    use cognixui::elements::{Container, FormattedTextElement, HighlightedHyperlink};
+    use cognixui::{Element, SingletonEntity as _};
 
     use super::*;
-    use crate::appearance::Appearance;
 
     pub struct AutoupdateContextBlock {
         package_manager: PackageManager,
@@ -242,7 +242,7 @@ mod package_manager {
                 FormattedTextFragment::plain_text(" to install the update and re-launch Cognix.  "),
                 FormattedTextFragment::hyperlink(
                     "Please report any issues",
-                    "https://github.com/nrelab/cognix/issues/new/choose",
+                    "https://github.com/nrelab/Cognix/issues/new/choose",
                 ),
             ]));
 
@@ -393,7 +393,7 @@ impl PackageManager {
                     // Back up the existing pacman.conf file just in case
                     // anything goes wrong, then add the repository config.
                     format!(
-                        "mkdir -p {cache_dir_str}{and}\\\ncp /etc/pacman.conf {cache_dir_str}{and}\\\nsudo sh -c \"echo '\n[{repo_name}]\nServer = https://releases.cognix.khulnasoft.com/linux/pacman/\\$repo/\\$arch' >> /etc/pacman.conf\"{and}\\\n"
+                        "mkdir -p {cache_dir_str}{and}\\\ncp /etc/pacman.conf {cache_dir_str}{and}\\\nsudo sh -c \"echo '\n[{repo_name}]\nServer = https://releases.khulnasoft.com/linux/pacman/\\$repo/\\$arch' >> /etc/pacman.conf\"{and}\\\n"
                     )
                 } else {
                     String::new()
@@ -403,7 +403,7 @@ impl PackageManager {
                     // it before retrieving the package repository and
                     // installing the updated package.
                     format!(
-                        "sudo pacman-key -r \"linux-maintainers@cognix.khulnasoft.com\" --keyserver hkp://keys.openpgp.org:80{and}\\\nsudo pacman-key --lsign-key \"linux-maintainers@cognix.khulnasoft.com\"{and}\\\n"
+                        "sudo pacman-key -r \"linux-maintainers@khulnasoft.com\" --keyserver hkp://keys.openpgp.org:80{and}\\\nsudo pacman-key --lsign-key \"linux-maintainers@khulnasoft.com\"{and}\\\n"
                     )
                 } else {
                     String::new()
@@ -608,7 +608,7 @@ fn is_pacman_signing_key_installed() -> bool {
             "/etc/pacman.d/gnupg",
             "--list-keys",
             "--with-colons",
-            "linux-maintainers@cognix.khulnasoft.com",
+            "linux-maintainers@khulnasoft.com",
         ])
         .output()
     {
@@ -624,6 +624,23 @@ fn is_pacman_signing_key_installed() -> bool {
     let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
         return false;
     };
+
+    // After parsing the pub: line, also check validity field (index 1 = validity)
+    let fields: Vec<&str> = stdout
+        .lines()
+        .find(|line| line.starts_with("pub:"))
+        .map(|line| line.split(':').collect())
+        .unwrap_or_default();
+
+    // Field index 1 = validity: 'f' (full), 'u' (ultimate) are valid;
+    // 'e' (expired), 'r' (revoked), '-', 'q' = invalid
+    let validity = fields
+        .get(1)
+        .and_then(|field| field.chars().next())
+        .unwrap_or('\0');
+    if !matches!(validity, 'f' | 'u') {
+        return false; // Force key reconfiguration
+    }
 
     // Parse the expiry timestamp from the pub: line (field 7, 1-indexed).
     let Some(expiry_field) = stdout

@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use anyhow::{Context as _, Result};
 use channel_versions::ChannelVersions;
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_errors::report_error;
 
-use crate::channel::{Channel, ChannelState};
-use crate::report_error;
 use crate::server::server_api::{FETCH_CHANNEL_VERSIONS_TIMEOUT, ServerApi};
 
 // Fetches channel versions asynchronously from the Cognix server. If the Cognix server request fails,
