@@ -1,9 +1,12 @@
-use cognixui::AppContext;
 use registry::register_uri_handler;
 #[cfg(feature = "release_bundle")]
+use cognix_errors::report_error;
+use cognixui::AppContext;
+#[cfg(feature = "release_bundle")]
 use {
-    cognix_core::channel::ChannelState, service_impl::forward_uri_to_sole_running_instance,
+    service_impl::forward_uri_to_sole_running_instance,
     single_instance_manager::SingleInstanceManager, thiserror::Error, url::Url,
+    cognix_core::channel::ChannelState,
 };
 
 mod registry;
@@ -55,7 +58,10 @@ pub fn pass_startup_args_to_existing_instance(
                 match current_dir.into_os_string().into_string() {
                     Ok(current_dir) => open_new_url.push_str(&format!("?path={}", current_dir)),
                     Err(os_string) => {
-                        log::error!("Failed to convert OsString {os_string:?} to ");
+                        report_error!(
+                            "Failed to convert OsString to String",
+                            extra: { "os_string" => ?os_string }
+                        );
                     }
                 }
             }
