@@ -1,3 +1,4 @@
+use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{Container, Element, MouseStateHandle, Text};
 use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::platform::Cursor;
@@ -5,7 +6,6 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
-use crate::appearance::Appearance;
 use crate::ui_components::buttons::close_button;
 use crate::ui_components::dialog::{Dialog, dialog_styles};
 
