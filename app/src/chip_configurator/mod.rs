@@ -5,6 +5,14 @@
 //! and the agent input footer editor.
 pub(crate) mod modal_shell;
 
+pub(crate) use modal_shell::{
+    ChipEditorModalConfig, ChipEditorMouseHandles, ChipEditorSectionsConfig,
+    render_chip_editor_modal, render_chip_editor_sections,
+};
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons;
 use cognix_core::ui::theme::Fill;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CrossAxisAlignment, Dash, DispatchEventResult, Draggable,
@@ -15,19 +23,11 @@ use cognixui::fonts::Properties;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{Action, View, ViewContext};
-pub(crate) use modal_shell::{
-    ChipEditorModalConfig, ChipEditorMouseHandles, ChipEditorSectionsConfig,
-    render_chip_editor_modal, render_chip_editor_sections,
-};
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::agent_view::toolbar_item::AgentToolbarItemKind;
-use crate::appearance::Appearance;
 use crate::context_chips::display_chip::{chip_container, udi_font_size};
 use crate::context_chips::renderer::{ChipDragState, Renderer as ContextChipRenderer};
 use crate::context_chips::{ChipAvailability, ContextChipKind, spacing};
-use crate::ui_components::icons;
 
 const USED_CHIPS_POSITION_ID: &str = "chip_cfg_used";
 const LEFT_CHIPS_POSITION_ID: &str = "chip_cfg_left";
@@ -123,7 +123,7 @@ impl ConfigurableItem {
 pub struct ControlItemRenderer {
     kind: Option<AgentToolbarItemKind>,
     custom_label: Option<String>,
-    custom_icon: Option<crate::ui_components::icons::Icon>,
+    custom_icon: Option<cognix_core::ui::icons::Icon>,
     /// An opaque string identifier for round-tripping items through the configurator.
     /// Used by the header toolbar editor to recover the `HeaderToolbarItemKind`.
     identifier: Option<String>,
@@ -147,7 +147,7 @@ impl ControlItemRenderer {
         }
     }
 
-    pub fn new_with_label_and_icon(label: String, icon: crate::ui_components::icons::Icon) -> Self {
+    pub fn new_with_label_and_icon(label: String, icon: cognix_core::ui::icons::Icon) -> Self {
         Self {
             kind: None,
             custom_label: Some(label),
@@ -206,7 +206,7 @@ impl ControlItemRenderer {
         }
     }
 
-    fn display_icon(&self) -> Option<crate::ui_components::icons::Icon> {
+    fn display_icon(&self) -> Option<cognix_core::ui::icons::Icon> {
         if let Some(icon) = self.custom_icon {
             Some(icon)
         } else {
@@ -231,7 +231,8 @@ impl ControlItemRenderer {
             } else {
                 appearance.theme().surface_1()
             };
-            let color = appearance.theme().sub_text_color(background).into_solid();
+            let color =
+                crate::context_chips::readable_chip_label_color(appearance.theme(), background);
 
             let mut content = Flex::row().with_cross_axis_alignment(CrossAxisAlignment::Center);
 
@@ -327,7 +328,7 @@ pub struct CurrentDraggingState {
     pub current_location: ChipLocation,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ChipConfiguratorAction {
     StartDraggingChip { location: ChipLocation },
     DragChip { current_position: RectF },
@@ -418,6 +419,15 @@ impl ChipConfigurator {
         self.right_chips.clear();
         self.unused_chips.clear();
         self.current_dragging_state = None;
+    }
+
+    /// Whether any zone currently holds chips (i.e. the configurator is open /
+    /// populated).
+    pub fn has_items(&self) -> bool {
+        !self.used_chips.is_empty()
+            || !self.left_chips.is_empty()
+            || !self.right_chips.is_empty()
+            || !self.unused_chips.is_empty()
     }
 
     pub fn left_item_kinds(&self) -> Vec<AgentToolbarItemKind> {
