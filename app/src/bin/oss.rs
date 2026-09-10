@@ -4,7 +4,7 @@
 
 use anyhow::Result;
 use cognix_core::AppId;
-use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixServerConfig, OzConfig};
+use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig};
 
 // Simple wrapper around cognix::run() for Cognix OSS builds.
 fn main() -> Result<()> {
@@ -14,7 +14,7 @@ fn main() -> Result<()> {
             app_id: AppId::new("dev", "cognix", "CognixOss"),
             logfile_name: "cognix-oss.log".into(),
             server_config: CognixServerConfig::production(),
-            oz_config: OzConfig::production(),
+            cognix_config: CognixConfig::production(),
             telemetry_config: None,
             crash_reporting_config: None,
             autoupdate_config: None,
@@ -22,7 +22,7 @@ fn main() -> Result<()> {
         },
     );
     if cfg!(debug_assertions) {
-        state = state.with_additional_features(cognix_core::features::DEBUG_FLAGS);
+        state = state.with_additional_features(cognix_features::DEBUG_FLAGS);
     }
     ChannelState::set(state);
 
