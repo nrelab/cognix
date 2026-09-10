@@ -1,6 +1,12 @@
 use std::marker::PhantomData;
 use std::rc::Rc;
 
+use markdown_parser::{
+    FormattedText, FormattedTextFragment, FormattedTextInline, FormattedTextLine,
+};
+use pathfinder_geometry::vector::Vector2F;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, FormattedTextElement,
     HighlightedHyperlink, HyperlinkLens, HyperlinkUrl, MainAxisAlignment, MainAxisSize,
@@ -13,13 +19,6 @@ use cognixui::{
     Action, AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
-use markdown_parser::{
-    FormattedText, FormattedTextFragment, FormattedTextInline, FormattedTextLine,
-};
-use pathfinder_geometry::vector::Vector2F;
-
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 
 const CLOSE_BUTTON_DIAMETER: f32 = 20.;
 const INNER_MARGIN: f32 = 12.;
@@ -203,6 +202,19 @@ impl<T: Action + Clone> Banner<T> {
     pub fn set_content(&mut self, content: BannerTextContent<T>, ctx: &mut ViewContext<Self>) {
         self.text_content = content;
         ctx.notify();
+    }
+
+    /// Updates the label of an action button at the given index.
+    pub fn set_action_button_label(
+        &mut self,
+        index: usize,
+        label: &str,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        if let Some(button) = self.end_buttons.get_mut(index) {
+            button.text = label.to_owned();
+            ctx.notify();
+        }
     }
 
     pub fn with_icon(mut self, icon: Icon) -> Self {
