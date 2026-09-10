@@ -1,3 +1,5 @@
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, Shrinkable, Text,
@@ -8,9 +10,7 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
-use crate::appearance::Appearance;
 use crate::drive::DriveObjectType;
-use crate::ui_components::blended_colors;
 use crate::workspaces::workspace::{BillingMetadata, CustomerType};
 
 const BUTTON_PADDING: f32 = 12.;
@@ -18,7 +18,7 @@ const BUTTON_FONT_SIZE: f32 = 14.;
 const BUTTON_BORDER_RADIUS: f32 = 4.;
 
 const DEFAULT_DELINQUENT_ADMIN_MODAL_SUBHEADER: &str = "Shared drive objects have been restricted due to a subscription payment issue.\n\nPlease update your payment information to restore access.";
-const DEFAULT_DELINQUENT_ADMIN_ENTERPRISE_MODAL_SUBHEADER: &str = "Shared drive objects have been restricted due to a subscription payment issue.\n\nPlease contact support@cognix.khulnasoft.com to restore access.";
+const DEFAULT_DELINQUENT_ADMIN_ENTERPRISE_MODAL_SUBHEADER: &str = "Shared drive objects have been restricted due to a subscription payment issue.\n\nPlease contact support@khulnasoft.com to restore access.";
 const DEFAULT_DELINQUENT_MODAL_SUBHEADER: &str = "Shared drive objects have been restricted due to a subscription payment issue.\n\nPlease contact a team admin to restore access.";
 const DEFAULT_ADMIN_PROSUMER_MODAL_SUBHEADER: &str = "Cognix's Pro plan comes with a limited number of shared drive objects.\n\nFor access to unlimited shared drive objects, upgrade to the Turbo plan.";
 const DEFAULT_PROSUMER_MODAL_SUBHEADER: &str = "Cognix's Pro plan comes with a limited number of shared drive objects.\n\nFor access to unlimited shared drive objects, contact a team admin to upgrade to the Turbo plan.";
@@ -105,7 +105,7 @@ impl View for SharedObjectsCreationDeniedBody {
                             )
                         } else {
                             format!(
-                                "Shared {object_type}s have been restricted due to a subscription payment issue.\n\nPlease contact support@cognix.khulnasoft.com to restore access."
+                                "Shared {object_type}s have been restricted due to a subscription payment issue.\n\nPlease contact support@khulnasoft.com to restore access."
                             )
                         }
                     }
@@ -157,7 +157,7 @@ impl View for SharedObjectsCreationDeniedBody {
             .with_child(
                 Container::new(
                     Text::new(sub_header, appearance.ui_font_family(), 14.)
-                        .with_color(blended_colors::text_sub(
+                        .with_color(internal_colors::text_sub(
                             appearance.theme(),
                             appearance.theme().background(),
                         ))
