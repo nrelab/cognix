@@ -4,7 +4,7 @@
 
 use anyhow::Result;
 use cognix_core::channel::{Channel, ChannelState};
-use cognix_core::features;
+use cognix_features::{FeatureFlag, PREVIEW_FLAGS};
 
 // Simple wrapper around cognix::run() for feature preview channel builds.
 fn main() -> Result<()> {
@@ -13,8 +13,8 @@ fn main() -> Result<()> {
             Channel::Preview,
             cognix_channel_config::load_config!("preview"),
         )
-        .with_additional_features(features::PREVIEW_FLAGS)
-        .with_additional_features(&[features::FeatureFlag::ForceLogin]),
+        .with_additional_features(PREVIEW_FLAGS)
+        .with_additional_features(&[FeatureFlag::ForceLogin]),
     );
 
     cognix::run()

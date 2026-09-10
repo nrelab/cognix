@@ -4,15 +4,15 @@
 
 use anyhow::Result;
 use cognix_core::channel::{Channel, ChannelState};
-use cognix_core::features;
+use cognix_features::{DEBUG_FLAGS, DOGFOOD_FLAGS, PREVIEW_FLAGS};
 
 // Simple wrapper around cognix::run() for dev channel builds.
 fn main() -> Result<()> {
     ChannelState::set(
         ChannelState::new(Channel::Dev, cognix_channel_config::load_config!("dev"))
-            .with_additional_features(features::DEBUG_FLAGS)
-            .with_additional_features(features::DOGFOOD_FLAGS)
-            .with_additional_features(features::PREVIEW_FLAGS),
+            .with_additional_features(DEBUG_FLAGS)
+            .with_additional_features(DOGFOOD_FLAGS)
+            .with_additional_features(PREVIEW_FLAGS),
     );
 
     cognix::run()
