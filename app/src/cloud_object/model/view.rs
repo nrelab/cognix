@@ -2,19 +2,21 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use chrono::{Duration, Utc};
+use cloud_object_models::CloudFolder;
+use cloud_objects::drive::sharing::SharingAccessLevel;
+use cloud_objects::ids::{ObjectUid, SyncId};
+use cognix_core::safe_info;
 use cognix_graphql::scalars::time::ServerTimestamp;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognix_server_auth::user_uid::UserUid;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::persistence::{CloudModel, CloudModelEvent};
-use crate::auth::{AuthStateProvider, UserUid};
 use crate::cloud_object::{CloudObject, CloudObjectLocation, Space};
-use crate::drive::folders::CloudFolder;
-use crate::drive::sharing::{ContentEditability, SharingAccessLevel};
-use crate::safe_info;
+use crate::drive::sharing::ContentEditability;
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
 };
-use crate::server::ids::{ObjectUid, SyncId};
 use crate::workspaces::user_profiles::UserProfiles;
 
 pub const EDITOR_TIMEOUT_DURATION_MINUTES: i64 = 15;
@@ -49,11 +51,11 @@ impl Editor {
 }
 
 /// Singleton model for storing and querying the data and logic logic needed by various view, based on the information
-/// stored in [CloudModel]. As a general, rule, any new API that requires logic beyond just retriving the raw value
+/// stored in [CloudModel]. As a general, rule, any new API that requires logic beyond just retrieving the raw value
 /// in [CloudModel], should be stored here. This includes logic such as object trashed status, the object current editor,
 /// and object location.
 ///
-/// Any API added to this model should be unit tested in model_tests.rs
+/// Any API added to this model should be unit tested in model_test.rs
 pub struct CloudViewModel {
     folder_timestamp_cache: FolderTimestampCache,
 }
@@ -268,7 +270,7 @@ impl CloudViewModel {
         let folder: Option<&CloudFolder> = object.into();
         match folder {
             // For non-folder objects, always use the object's own timestamp.
-            None => object.metadata().revision.clone().map(Into::into),
+            None => object.metadata().revision.map(Into::into),
             Some(folder) => self
                 .folder_timestamp_cache
                 // Skip the cache if it's already mutably borrowed. This should not happen in practice,
@@ -288,7 +290,7 @@ impl CloudViewModel {
                         .max();
                     // The `Ord` implementation of `Option` always considers `None` less than
                     // `Some`.
-                    let folder_timestamp = folder.metadata().revision.clone().map(Into::into);
+                    let folder_timestamp = folder.metadata().revision.map(Into::into);
                     let timestamp = max_child_timestamp.max(folder_timestamp);
 
                     if let Some(timestamp) = timestamp
@@ -302,7 +304,12 @@ impl CloudViewModel {
         }
     }
 
-    fn handle_cloud_model_event(&mut self, event: &CloudModelEvent, ctx: &mut ModelContext<Self>) {
+    fn handle_cloud_model_event(
+        &mut self,
+        _: ModelHandle<CloudModel>,
+        event: &CloudModelEvent,
+        ctx: &mut ModelContext<Self>,
+    ) {
         match event {
             CloudModelEvent::ObjectUpdated { type_and_id, .. }
             | CloudModelEvent::ObjectTrashed { type_and_id, .. }
@@ -357,12 +364,14 @@ impl CloudViewModel {
             CloudModelEvent::NotebookEditorChangedFromServer { .. }
             | CloudModelEvent::ObjectForceExpanded { .. }
             | CloudModelEvent::ObjectSynced { .. }
-            | CloudModelEvent::InitialLoadCompleted => (),
+            | CloudModelEvent::InitialLoadCompleted
+            | CloudModelEvent::EnvironmentLastTaskRunTimestampsUpdated => (),
         }
     }
 
     fn handle_update_manager_event(
         &mut self,
+        _: ModelHandle<UpdateManager>,
         event: &UpdateManagerEvent,
         ctx: &mut ModelContext<Self>,
     ) {
