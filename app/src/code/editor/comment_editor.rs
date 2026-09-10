@@ -1,7 +1,11 @@
 use std::cell::RefCell;
 
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::render::element::VerticalExpansionBehavior;
 use cognixui::elements::{
     Border, ChildView, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
@@ -14,8 +18,6 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
 
 use crate::code::editor::comments::{EditorCommentsModel, PendingCommentEvent};
 use crate::code::editor::line::EditorLineLocation;
@@ -26,8 +28,6 @@ use crate::notebooks::editor::rich_text_styles;
 use crate::notebooks::editor::view::{EditorViewEvent, RichTextEditorConfig, RichTextEditorView};
 use crate::notebooks::link::{NotebookLinks, SessionSource};
 use crate::settings::FontSettings;
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, DangerNakedTheme, KeystrokeSource, NakedTheme, PrimaryTheme,
 };
@@ -166,7 +166,10 @@ impl CommentEditor {
         let save_button = ctx.add_typed_action_view(|ctx| {
             ActionButton::new("Comment", PrimaryTheme)
                 .with_keybinding(
-                    KeystrokeSource::Fixed(Keystroke::parse("cmdorctrl-enter").unwrap_or_default()),
+                    KeystrokeSource::Fixed(
+                        Keystroke::parse(crate::code_review::CODE_REVIEW_SUBMIT_KEYSTROKE)
+                            .unwrap_or_default(),
+                    ),
                     ctx,
                 )
                 .on_click(|ctx| {
@@ -401,8 +404,8 @@ impl View for CommentEditor {
     fn render(&self, ctx: &AppContext) -> Box<dyn Element> {
         let appearance = Appearance::handle(ctx).as_ref(ctx);
         let theme = appearance.theme();
-        let background = blended_colors::neutral_2(theme);
-        let border_color = blended_colors::neutral_4(theme);
+        let background = internal_colors::neutral_2(theme);
+        let border_color = internal_colors::neutral_4(theme);
 
         let footer_row = self.render_footer_row(appearance, background);
 
@@ -424,8 +427,8 @@ impl View for CommentEditor {
                     )
                     .with_child(
                         Container::new(footer_row)
-                            .with_vertical_padding(8.)
-                            .with_horizontal_padding(8.)
+                            .with_vertical_padding(4.)
+                            .with_horizontal_padding(4.)
                             .with_border(Border::top(1.).with_border_fill(border_color))
                             .finish(),
                     )

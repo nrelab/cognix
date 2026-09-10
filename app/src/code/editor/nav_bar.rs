@@ -2,6 +2,7 @@
 // Adding this file level gate as some of the code around editability is not used in WASM yet.
 
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_editor::model::CoreEditorModel;
 use cognixui::elements::{
@@ -19,7 +20,6 @@ use cognixui::{
 
 use super::model::{CodeEditorModel, CodeEditorModelEvent};
 use crate::editor::InteractionState;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme};
 use crate::view_components::find::FIND_BAR_PADDING;
 

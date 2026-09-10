@@ -1,14 +1,20 @@
 #![cfg_attr(target_family = "wasm", allow(dead_code, unused_imports))]
 // Adding this file level gate as some of the code around editability is not used in WASM yet.
-
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 use std::ops::Range;
 use std::path::Path;
-use std::rc::Rc;
 
 use ai::diff_validation::DiffDelta;
+use lazy_static::lazy_static;
+use num_traits::SaturatingSub;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting as _;
+use string_offset::CharOffset;
+use vec1::{Vec1, vec1};
+use vim::vim::{Direction, InsertPosition, VimMode, VimModel, VimState, VimSubscriber};
 use cognix_core::platform::SessionPlatform;
+use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::{
     Buffer, BufferEditAction, EditOrigin, InitialBufferState, ToBufferCharOffset as _,
     ToBufferPoint,
@@ -26,7 +32,9 @@ use cognix_editor::render::model::{
     ExpansionType, LineCount, ParagraphStyles, RichTextStyles,
 };
 use cognix_editor::search::{MATCH_FILL, SELECTED_MATCH_FILL, SearchEvent, Searcher};
+use cognix_features::FeatureFlag;
 use cognix_util::content_version::ContentVersion;
+use cognix_util::standardized_path::StandardizedPath;
 use cognixui::elements::new_scrollable::{
     AxisConfiguration, DualAxisConfig, NewScrollableElement, ScrollableAppearance,
 };
@@ -42,17 +50,10 @@ use cognixui::prelude::RectF;
 use cognixui::text::point::Point;
 use cognixui::units::Pixels;
 use cognixui::{
-    AppContext, BlurContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, View,
-    ViewContext, ViewHandle, WeakViewHandle, WindowId,
+    AppContext, BlurContext, CursorInfo, Element, Entity, FocusContext, ModelHandle,
+    SingletonEntity, View, ViewContext, ViewHandle, WeakViewHandle, WindowId,
 };
-use lazy_static::lazy_static;
-use num_traits::SaturatingSub;
-use pathfinder_geometry::vector::vec2f;
-use string_offset::CharOffset;
-use vec1::{Vec1, vec1};
-use vim::vim::{Direction, InsertPosition, VimMode, VimModel, VimState, VimSubscriber};
 
-use crate::appearance::Appearance;
 use crate::code::editor::EditorReviewComment;
 use crate::code::editor::comment_editor::{CommentEditor, CommentEditorEvent};
 use crate::code::editor::comments::PendingComment;
@@ -70,14 +71,13 @@ use crate::code::editor::model::{
 use crate::code::editor::nav_bar::{NavBar, NavBarBehavior, NavBarEvent};
 use crate::code::editor::scroll::{ScrollPosition, ScrollTrigger, ScrollWheelBehavior};
 use crate::code::{
-    DiffResult, NoopCommentEditorProvider, NoopFindReferencesCardProvider,
-    ShowCommentEditorProvider, ShowFindReferencesCardProvider,
+    NoopCommentEditorProvider, NoopFindReferencesCardProvider, ShowCommentEditorProvider,
+    ShowFindReferencesCardProvider,
 };
 use crate::code_review::comments::{CommentId, CommentOrigin};
 use crate::editor::InteractionState;
-use crate::features::FeatureFlag;
 use crate::notebooks::editor::rich_text_styles;
-use crate::settings::{AppEditorSettings, FontSettings};
+use crate::settings::{AppEditorSettings, CodeEditorLineNumberMode, FontSettings};
 use crate::view_components::find::FindDirection;
 
 mod actions;
@@ -100,7 +100,8 @@ pub enum CodeEditorEvent {
     ContentChanged {
         origin: EditOrigin,
     },
-    UnifiedDiffComputed(Rc<DiffResult>),
+    /// Emitted when a unified diff computation completes.
+    UnifiedDiffComputed,
     SelectionChanged,
     SelectionStart,
     SelectionEnd,
@@ -119,6 +120,8 @@ pub enum CodeEditorEvent {
     },
     /// Emitted when a diff hunk is reverted
     DiffReverted,
+    /// Emitted when the inline comment editor is opened.
+    CommentEditorOpened,
     HiddenSectionExpanded,
     /// Emitted when a comment is saved. This gets propagated up so that it
     /// can be augmented with the file and repo paths and saved to the comment model.
@@ -304,6 +307,10 @@ impl CodeEditorView {
         });
         ctx.subscribe_to_model(&font_settings_handle, |me, _, _, ctx| {
             me.handle_appearance_or_font_change(ctx);
+        });
+        let app_editor_settings_handle = AppEditorSettings::handle(ctx);
+        ctx.subscribe_to_model(&app_editor_settings_handle, |_, _, _, ctx| {
+            ctx.notify();
         });
 
         let model = ctx.add_model(|ctx| {
@@ -896,6 +903,36 @@ impl CodeEditorView {
         ctx.emit(CodeEditorEvent::HiddenSectionExpanded);
     }
 
+    /// The number of collapsed hidden sections currently in this editor. Fully
+    /// expanding a section removes its range (count drops by one); a chunked
+    /// reveal only shrinks a range (count unchanged).
+    #[cfg(feature = "integration_tests")]
+    pub fn hidden_section_count_for_test(&self, ctx: &AppContext) -> usize {
+        self.model.as_ref(ctx).hidden_ranges(ctx).iter().count()
+    }
+
+    /// Fully expand the first hidden section the same way a bar double-click
+    /// does: resolve the section's full line range from its offset and expand
+    /// with [`ExpansionType::Both`]. Returns whether a section was expanded.
+    #[cfg(feature = "integration_tests")]
+    pub fn fully_expand_first_hidden_section_for_test(
+        &mut self,
+        ctx: &mut ViewContext<Self>,
+    ) -> bool {
+        let Some(line_range) = self
+            .model
+            .as_ref(ctx)
+            .render_state()
+            .as_ref(ctx)
+            .content()
+            .first_hidden_section_line_range()
+        else {
+            return false;
+        };
+        self.expand_hidden_section(line_range, &ExpansionType::Both, ctx);
+        true
+    }
+
     pub(crate) fn with_can_show_diff_ui(mut self, can_show_diff_ui: bool) -> Self {
         self.display_options.can_show_diff_ui = can_show_diff_ui;
         self
@@ -1200,16 +1237,30 @@ impl CodeEditorView {
         let appearance = Appearance::as_ref(ctx);
         let theme = appearance.theme();
         if self.display_options.show_line_numbers {
+            let editor_settings = AppEditorSettings::as_ref(ctx);
             Some(LineNumberConfig {
                 font_family: appearance.monospace_font_family(),
                 font_size: appearance.monospace_font_size(),
                 text_color: theme.sub_text_color(theme.background()).into(),
                 highlight_text_color: theme.main_text_color(theme.background()).into(),
                 starting_line_number: self.display_options.starting_line_number,
+                mode: *editor_settings.code_editor_line_number_mode.value(),
+                active_line_number: self.active_cursor_line_for_line_numbers(ctx),
+                active_cursor_is_visible: self.is_focused(ctx) && self.is_editable(ctx),
             })
         } else {
             None
         }
+    }
+
+    fn active_cursor_line_for_line_numbers(&self, ctx: &AppContext) -> Option<LineCount> {
+        let model = self.model.as_ref(ctx);
+        let selection = *model.selections(ctx).first();
+        let buffer = model.content().as_ref(ctx);
+        let point = selection.head.to_buffer_point(buffer);
+        // `LineCount`s used by render blocks are zero-based, while buffer points report rows using
+        // the editor's one-based convention.
+        Some(LineCount::from(point.row.saturating_sub(1) as usize))
     }
 
     fn run_find(&mut self, query: &str, ctx: &mut ViewContext<Self>) {
@@ -1237,6 +1288,14 @@ impl CodeEditorView {
                 self.reset_for_editing_change();
                 self.vim_maybe_enforce_cursor_line_cap(ctx);
                 ctx.emit(CodeEditorEvent::SelectionChanged);
+                if *AppEditorSettings::as_ref(ctx)
+                    .code_editor_line_number_mode
+                    .value()
+                    == CodeEditorLineNumberMode::Relative
+                {
+                    // Repaint relative line-number gutters when the cursor origin changes.
+                    ctx.notify();
+                }
             }
             CodeEditorModelEvent::ContentChanged { origin } => {
                 if origin.from_user() {
@@ -1245,8 +1304,8 @@ impl CodeEditorView {
                 }
                 ctx.emit(CodeEditorEvent::ContentChanged { origin: *origin });
             }
-            CodeEditorModelEvent::UnifiedDiffComputed(diff) => {
-                ctx.emit(CodeEditorEvent::UnifiedDiffComputed(diff.clone()));
+            CodeEditorModelEvent::UnifiedDiffComputed(_) => {
+                ctx.emit(CodeEditorEvent::UnifiedDiffComputed);
             }
             CodeEditorModelEvent::ViewportUpdated(version) => {
                 if let Some(trigger) = self
@@ -1259,6 +1318,9 @@ impl CodeEditorView {
                         }
                         ScrollPosition::FocusedDiffHunk => {
                             self.navigate_current_diff_hunk(ctx);
+                        }
+                        ScrollPosition::Fraction(fraction) => {
+                            self.scroll_to_fraction(fraction, ctx);
                         }
                     }
                 }
@@ -1410,9 +1472,15 @@ impl CodeEditorView {
         });
     }
 
-    pub fn set_language_with_path(&mut self, path: &Path, ctx: &mut ViewContext<Self>) {
+    pub fn set_language_with_path(&mut self, path: &StandardizedPath, ctx: &mut ViewContext<Self>) {
         self.model.update(ctx, |model, ctx| {
             model.set_language_with_path(path, ctx);
+        });
+    }
+
+    pub fn set_language_with_local_path(&mut self, path: &Path, ctx: &mut ViewContext<Self>) {
+        self.model.update(ctx, |model, ctx| {
+            model.set_language_with_local_path(path, ctx);
         });
     }
 
@@ -1532,6 +1600,26 @@ impl CodeEditorView {
     /// Returns the total content height of the editor.
     pub fn content_height(&self, ctx: &AppContext) -> Pixels {
         self.model.as_ref(ctx).render_state().as_ref(ctx).height()
+    }
+
+    /// The current vertical scroll position as a fraction of the scrollable range, in `0..=1`.
+    pub fn scroll_fraction(&self, ctx: &AppContext) -> f32 {
+        self.model
+            .as_ref(ctx)
+            .render_state()
+            .as_ref(ctx)
+            .scroll_fraction()
+    }
+
+    fn scroll_to_fraction(&self, fraction: f32, ctx: &mut ViewContext<Self>) {
+        self.model.update(ctx, |model, ctx| {
+            // Content is already rendered here (this runs from `ViewportUpdated`), so the current
+            // buffer version is the one to wait for.
+            let version = model.buffer_version(ctx);
+            model.render_state().update(ctx, |render_state, _ctx| {
+                render_state.scroll_to_fraction(fraction, version);
+            });
+        });
     }
 
     pub fn interaction_state(&self, ctx: &AppContext) -> InteractionState {
@@ -1999,20 +2087,20 @@ impl CodeEditorView {
                             .all(|sel| buffer.char_at(sel.head).is_some_and(|c| c == first_char));
                         if should_step_over {
                             self.model.update(ctx, |model, ctx| {
-                                    model.selection_model().update(ctx, |selection, ctx| {
-                                        selection.update_selection(
-                                            cognix_editor::content::buffer::BufferSelectAction::MoveRight,
-                                            cognix_editor::content::buffer::AutoScrollBehavior::Selection,
-                                            ctx,
-                                        );
-                                    });
+                                model.selection_model().update(ctx, |selection, ctx| {
+                                    selection.update_selection(
+                                        cognix_editor::content::buffer::BufferSelectAction::MoveRight,
+                                        cognix_editor::content::buffer::AutoScrollBehavior::Selection,
+                                        ctx,
+                                    );
                                 });
+                            });
                             return;
                         }
                     }
                 }
 
-                // If the character is opening autcomplete symbol, we want to autocomplete it with a closing symbol.
+                // If the character is opening autocomplete symbol, we want to autocomplete it with a closing symbol.
                 if let Some(close) = AUTOCOMPLETE_SYMBOLS.get(&first_char) {
                     self.model.update(ctx, |model, ctx| {
                         model.autocomplete_symbol(first_char, *close, ctx);
@@ -2097,6 +2185,7 @@ impl CodeEditorView {
         self.model.update(ctx, |editor_model, ctx| {
             editor_model.reopen_comment_line(id, location, comment_text, origin, ctx);
         });
+        ctx.emit(CodeEditorEvent::CommentEditorOpened);
 
         ctx.notify();
     }
@@ -2327,6 +2416,18 @@ impl View for CodeEditorView {
         }
     }
 
+    fn active_cursor_position(&self, ctx: &ViewContext<Self>) -> Option<CursorInfo> {
+        let render_state = self.model.as_ref(ctx).render_state().as_ref(ctx);
+        let cursor_id = render_state.saved_positions().cursor_id();
+        let font_size = render_state.styles().base_text.font_size;
+
+        ctx.element_position_by_id(cursor_id.as_str())
+            .map(|position| CursorInfo {
+                position,
+                font_size,
+            })
+    }
+
     fn on_blur(&mut self, blur_ctx: &BlurContext, ctx: &mut ViewContext<Self>) {
         if blur_ctx.is_self_blurred() {
             ctx.notify();
@@ -2341,8 +2442,14 @@ impl View for CodeEditorView {
         }
         if let Some(vim_mode) = self.vim_mode(app) {
             context.set.insert("Vim");
-            if vim_mode == VimMode::Normal {
-                context.set.insert("VimNormalMode");
+            match vim_mode {
+                VimMode::Normal => {
+                    context.set.insert("VimNormalMode");
+                }
+                VimMode::Visual(_) => {
+                    context.set.insert("VimVisualMode");
+                }
+                _ => {}
             }
         }
         if self.find_bar.is_some() {
@@ -2392,6 +2499,17 @@ impl CodeEditorView {
             input: input.to_string(),
         };
         self.handle_goto_line_event(&event, ctx);
+    }
+
+    pub fn displayed_line_number_for_test(
+        &self,
+        one_based_line_number: usize,
+        ctx: &AppContext,
+    ) -> Option<usize> {
+        let line_number_config = self.line_number_config(ctx)?;
+        let line_count = LineCount::from(one_based_line_number.checked_sub(1)?);
+
+        Some(line_number_config.display_line_number(line_count))
     }
 }
 
