@@ -1,6 +1,9 @@
 use std::default::Default;
 
+use cloud_objects::ids::ServerId;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::Fill;
 use cognixui::fonts::Weight;
 use cognixui::keymap::FixedBinding;
 use cognixui::presenter::ChildView;
@@ -15,9 +18,6 @@ use super::shared_objects_creation_denied_body::{
 use crate::drive::DriveObjectType;
 use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::modal::{Modal, ModalEvent};
-use crate::server::ids::ServerId;
-use crate::themes::theme::Fill;
-use crate::ui_components::icons::Icon;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::workspaces::workspace::CustomerType;
 
