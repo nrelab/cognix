@@ -1,11 +1,22 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use lsp::supported_servers::LSPServerType;
+use lsp::{
+    LanguageId, LanguageServerId, LspManagerModel, LspManagerModelEvent, LspServerModel,
+    LspState as LspModelState,
+};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+#[cfg(feature = "local_fs")]
+use repo_metadata::repositories::DetectedRepositories;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{AnsiColorIdentifier, CognixTheme, Fill as ThemeFill};
+use cognix_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill, CognixTheme};
+#[cfg(feature = "local_fs")]
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::elements::{
     Border, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Dismiss, Empty, Fill, Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
@@ -18,15 +29,6 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakModelHandle,
 };
-use lsp::supported_servers::LSPServerType;
-use lsp::{
-    LanguageId, LanguageServerId, LspManagerModel, LspManagerModelEvent, LspServerModel,
-    LspState as LspModelState,
-};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-#[cfg(feature = "local_fs")]
-use repo_metadata::repositories::DetectedRepositories;
 
 #[cfg(feature = "local_fs")]
 use crate::ai::persisted_workspace::PersistedWorkspaceEvent;
@@ -35,7 +37,6 @@ use crate::ai::persisted_workspace::{
 };
 use crate::code::lsp_telemetry::{LspControlActionType, LspEnablementSource, LspTelemetryEvent};
 use crate::settings::AISettings;
-use crate::ui_components::blended_colors;
 #[cfg(feature = "local_fs")]
 use crate::user_config::is_tab_config_toml;
 use crate::view_components::action_button::{
@@ -272,7 +273,7 @@ impl CodeFooterView {
     fn create_tab_config_skill_button(ctx: &mut ViewContext<Self>) -> ViewHandle<ActionButton> {
         ctx.add_typed_action_view(|_ctx| {
             ActionButton::new("/update-tab-config", NakedTheme)
-                .with_icon(Icon::Oz)
+                .with_icon(Icon::Agent)
                 .with_size(ButtonSize::Small)
                 .with_disabled_theme(PaneHeaderTheme)
                 .on_click(|ctx| {
@@ -695,7 +696,8 @@ impl CodeFooterView {
 
         let repo_root = DetectedRepositories::handle(ctx)
             .as_ref(ctx)
-            .get_root_for_path(file_path)
+            .get_root_for_path(&LocalOrRemotePath::Local(file_path.to_path_buf()))
+            .and_then(|r| r.to_local_path().map(std::path::Path::to_path_buf))
             .or_else(|| file_path.parent().map(|p| p.to_path_buf()));
 
         let Some(repo_root) = repo_root else {
@@ -910,7 +912,7 @@ impl CodeFooterView {
         Container::new(
             ConstrainedBox::new(
                 Rect::new()
-                    .with_background_color(blended_colors::neutral_4(appearance.theme()))
+                    .with_background_color(internal_colors::neutral_4(appearance.theme()))
                     .finish(),
             )
             .with_height(1.)
@@ -1726,7 +1728,7 @@ impl View for CodeFooterView {
                     Self::render_status_text(
                         theme,
                         appearance,
-                        "Use Cognix to update this config".to_string(),
+                        "Use the Cognix Agent to update this config".to_string(),
                     ),
                 )
                 .finish(),
