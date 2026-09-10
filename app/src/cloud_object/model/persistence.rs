@@ -2,34 +2,35 @@ use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::SyncSender;
 
 use chrono::{DateTime, Duration, Utc};
-use cognix_core::features::FeatureFlag;
-use cognix_graphql::scalars::time::ServerTimestamp;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use cloud_object_models::{
+    CloudAIExecutionProfile, CloudEnvVarCollection, CloudEnvVarCollectionModel, CloudFolder,
+    CloudFolderModel, CloudNotebook, CloudPreference, CloudPreferenceModel, CloudWorkflow,
+    CloudWorkflowEnum, CloudWorkflowEnumModel, CloudWorkflowModel, EnvVarCollection,
+    ServerCloudObject, ServerFolder, ServerNotebook, ServerWorkflow, Workflow, WorkflowEnum,
+};
+use cloud_objects::cloud_object::{
+    CloudObjectPermissions, GenericCloudObject, GenericServerObject, GenericStringObjectFormat,
+    JsonObjectType, ObjectIdType, ObjectType, ObjectsToUpdate, Owner, Revision,
+    RevisionAndLastEditor, ServerCreationInfo, ServerMetadata, ServerPermissions,
+};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::{
+    ClientId, GenericStringObjectId, HashableId, ObjectUid, ServerId, SyncId, ToServerId,
+};
 use itertools::Itertools;
 use rand::Rng;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_graphql::scalars::time::ServerTimestamp;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
-use super::generic_string_model::GenericStringObjectId;
-use crate::ai::execution_profiles::CloudAIExecutionProfile;
-use crate::auth::AuthStateProvider;
-use crate::cloud_object::{
-    CloudModelType, CloudObject, CloudObjectLocation, CloudObjectPermissions, GenericCloudObject,
-    GenericServerObject, GenericStringObjectFormat, JsonObjectType, ObjectIdType, ObjectType,
-    ObjectsToUpdate, Owner, Revision, RevisionAndLastEditor, ServerCloudObject, ServerCreationInfo,
-    ServerFolder, ServerMetadata, ServerNotebook, ServerPermissions, ServerWorkflow, Space,
-};
-use crate::drive::folders::{CloudFolder, CloudFolderModel};
+use crate::cloud_object::{CloudModelType, CloudObject, CloudObjectLocation, Space};
 use crate::drive::{
-    CloudObjectTypeAndId, DriveIndexVariant, should_auto_open_welcome_folder,
+    DriveIndexVariant, should_auto_open_welcome_folder,
     write_has_auto_opened_welcome_folder_to_user_defaults,
 };
-use crate::env_vars::{CloudEnvVarCollection, CloudEnvVarCollectionModel, EnvVarCollection};
-use crate::notebooks::CloudNotebook;
 use crate::persistence::ModelEvent;
-use crate::server::ids::{ClientId, HashableId, ObjectUid, ServerId, SyncId, ToServerId};
-use crate::settings::cloud_preferences::{CloudPreference, CloudPreferenceModel};
-use crate::workflows::workflow::Workflow;
-use crate::workflows::workflow_enum::{CloudWorkflowEnum, CloudWorkflowEnumModel, WorkflowEnum};
-use crate::workflows::{CloudWorkflow, CloudWorkflowModel};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 // Equivalent to 24 hours
@@ -95,6 +96,8 @@ pub enum CloudModelEvent {
     },
     /// The initial bulk load of cloud objects from the server has completed.
     InitialLoadCompleted,
+    /// Environment last-task timestamps fetched outside the generic cloud-object sync were merged.
+    EnvironmentLastTaskRunTimestampsUpdated,
 }
 
 enum FolderOpenState {
@@ -106,7 +109,7 @@ enum FolderOpenState {
 /// Persistence model for [CloudObject] information. In an ideal world, this singleton model
 /// is a 1:1 mapping for what we persisting in sqlite, and on the server. Any logic beyond a basic update
 /// or query to data in [CloudModel] should instead be stored in [CloudViewModel] and tested in
-/// model_tests.rs.
+/// model_test.rs.
 pub struct CloudModel {
     objects_by_id: HashMap<ObjectUid, Box<dyn CloudObject>>,
     model_event_sender: Option<SyncSender<ModelEvent>>,
@@ -174,7 +177,7 @@ impl CloudModel {
     ///
     /// We do NOT support
     /// - Moving folders across spaces
-    /// - Transfering from team space to personal space
+    /// - Transferring from team space to personal space
     /// - Moving directly into a folder across spaces
     pub fn can_move_object_to_location(
         &self,
@@ -268,7 +271,7 @@ impl CloudModel {
     ) {
         if let Some(object) = self.objects_by_id.get_mut(uid)
             && let Some(conflicting_revision) = object.conflicting_object_revision()
-            && let Some(current_revision) = object.metadata().revision.clone()
+            && let Some(current_revision) = object.metadata().revision
         {
             // If the pending conflict is out of date compared to the current revision, clear it.
             // If we received the RTC update for an edit before the server response, the
@@ -543,7 +546,7 @@ impl CloudModel {
         ctx: &mut ModelContext<Self>,
     ) {
         if let Some(folder) = self.get_folder(&server_folder.id) {
-            server_folder.model.is_open = folder.model.is_open;
+            server_folder.model.is_open = folder.model().is_open;
         }
 
         self.upsert_from_server_object(server_folder, ctx);
@@ -770,6 +773,7 @@ impl CloudModel {
                 object.metadata_mut().last_task_run_ts = Some(timestamp.into());
             }
         }
+        ctx.emit(CloudModelEvent::EnvironmentLastTaskRunTimestampsUpdated);
         ctx.notify();
     }
 
@@ -788,7 +792,7 @@ impl CloudModel {
                     metadata: object.metadata().clone(),
                 })
             {
-                log::error!("Error saving to cache: {e:?}");
+                report_error!(anyhow::Error::new(e).context("Error saving to cache"));
             }
             ctx.notify();
         }
@@ -891,20 +895,20 @@ impl CloudModel {
             let is_open = match open_state {
                 FolderOpenState::Open => true,
                 FolderOpenState::Closed => false,
-                FolderOpenState::Reversed => !folder.model.is_open,
+                FolderOpenState::Reversed => !folder.model().is_open,
             };
 
             folder.set_model(CloudFolderModel {
                 is_open,
-                is_cognix_pack: folder.model.is_cognix_pack,
-                name: folder.model.name.clone(),
+                is_cognix_pack: folder.model().is_cognix_pack,
+                name: folder.model().name.clone(),
             });
 
             let folder_clone = folder.clone();
             if let Some(model_event_sender) = &self.model_event_sender
                 && let Err(e) = model_event_sender.send(folder_clone.upsert_event())
             {
-                log::error!("Error persisting folder: {e:?}");
+                report_error!(anyhow::Error::new(e).context("Error persisting folder"));
             }
 
             ctx.notify();
@@ -1059,7 +1063,9 @@ impl CloudModel {
                 {
                     self.force_expand_object_and_ancestors(id, ctx)
                 } else {
-                    log::error!("Attempted to force expand an unsupported GenericStringObject type")
+                    report_error!(
+                        "Attempted to force expand an unsupported GenericStringObject type"
+                    )
                 }
             }
         }
@@ -1682,7 +1688,7 @@ impl CloudModel {
             .collect::<HashMap<_, _>>()
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, all(feature = "tui", feature = "test-util")))]
     pub fn mock(_ctx: &mut ModelContext<Self>) -> Self {
         Self::new(None, Vec::new(), None)
     }
@@ -1781,10 +1787,13 @@ impl CloudModel {
 
         if let Some(model_event_sender) = &self.model_event_sender
             && let Err(e) = model_event_sender.send(M::bulk_upsert_event(
-                objects_without_pending_changes.as_slice(),
+                objects_without_pending_changes
+                    .iter()
+                    .map(|object| object.upsert_params(object.object_type()))
+                    .collect(),
             ))
         {
-            log::error!("Error saving team objects to cache: {e:?}");
+            report_error!(anyhow::Error::new(e).context("Error saving team objects to cache"));
         }
     }
 
