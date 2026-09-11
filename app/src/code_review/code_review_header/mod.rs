@@ -1,6 +1,9 @@
 mod header_revamp;
 
-use cognix_core::features::FeatureFlag;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Align, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CrossAxisAlignment, Flex,
     Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
@@ -12,16 +15,13 @@ use cognixui::platform::Cursor;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, ModelHandle, ViewHandle};
-use pathfinder_geometry::vector::vec2f;
 
-use crate::appearance::Appearance;
 use crate::code_review::code_review_view::{
     CONTENT_TOP_MARGIN, CodeReviewAction, CodeReviewHeaderFields, CodeReviewView, LoadedState,
     get_discard_button_disabled_tooltip,
 };
 use crate::code_review::diff_state::DiffStateModel;
 use crate::menu::Menu;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::ActionButton;
 
 // This is a best effort guess of the size of all of the elements in the header to know when we should start to wrap to the second row
@@ -437,9 +437,7 @@ impl CodeReviewHeader {
                     .build()
                     .finish()
             })
-            .with_tooltip_position(
-                cognixui::ui_components::button::ButtonTooltipPosition::AboveLeft,
-            )
+            .with_tooltip_position(cognixui::ui_components::button::ButtonTooltipPosition::AboveLeft)
             .build()
             .on_click(|ctx, _, _| {
                 ctx.dispatch_typed_action(CodeReviewAction::AddDiffSetAsContext(
@@ -489,7 +487,8 @@ impl CodeReviewHeader {
     }
 
     fn get_header_text(diff_state_model: &ModelHandle<DiffStateModel>, app: &AppContext) -> String {
-        let branch_name = diff_state_model.read(app, |model, _| model.get_current_branch_name());
+        let branch_name =
+            diff_state_model.read(app, |model, ctx| model.get_current_branch_name(ctx));
         branch_name.unwrap_or("Reviewing open changes".to_string())
     }
 }
