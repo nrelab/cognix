@@ -1,4 +1,4 @@
-//! Module for utlities related to editing items in the file tree.
+//! Module for utilities related to editing items in the file tree.
 
 #[cfg(test)]
 #[path = "editing_tests.rs"]
@@ -7,22 +7,22 @@ mod tests;
 use std::cmp::Ordering;
 use std::sync::Arc;
 
+use repo_metadata::file_tree_store::FileTreeEntryState;
+use repo_metadata::{FileMetadata, FileTreeEntry};
+use cognix_core::send_telemetry_from_ctx;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::ViewContext;
 use cognixui::elements::MouseStateHandle;
-use repo_metadata::file_tree_store::FileTreeEntryState;
-use repo_metadata::{FileMetadata, FileTreeEntry};
 
 use super::{FileTreeIdentifier, FileTreeItem, FileTreeView};
 use crate::code::file_tree::FileTreeEvent;
 use crate::code::file_tree::view::{PendingEdit, PendingEditKind};
-use crate::send_telemetry_from_ctx;
 use crate::server::telemetry::TelemetryEvent;
 
 /// Custom ordering function for items in the file tree.
 ///
-/// Directories are ordered first, sorted alphabetically.
-/// Files are ordered second, sorted alphabetically.
+/// Directories are ordered first, sorted by natural (numeric-aware) order.
+/// Files are ordered second, sorted by natural (numeric-aware) order.
 /// Within each group, dotfiles (entries starting with a dot) are ordered first.
 pub(super) fn sort_entries_for_file_tree(
     entry_1: &StandardizedPath,
@@ -68,7 +68,7 @@ pub(super) fn sort_entries_for_file_tree(
     match (starts_with_dot_1, starts_with_dot_2) {
         (true, false) => Ordering::Less,
         (false, true) => Ordering::Greater,
-        _ => name_1.cmp(name_2),
+        _ => alphanumeric_sort::compare_str(name_1, name_2),
     }
 }
 
@@ -238,7 +238,7 @@ impl FileTreeView {
                 });
 
                 // Rebuild and select the renamed item using its FileTreeIdentifier
-                self.rebuild_flatten_items_and_select_path(Some(&file_tree_id), None);
+                self.rebuild_flatten_items_impl(Some(&file_tree_id), None, None);
                 ctx.notify();
             }
         }
