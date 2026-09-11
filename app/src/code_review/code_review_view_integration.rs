@@ -1,9 +1,10 @@
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use cognix_editor::model::CoreEditorModel;
 use cognix_editor::render::model::{
     BlockItem, HitTestOptions, LineCount, Location, RenderLineLocation,
 };
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::units::Pixels;
 use cognixui::{AppContext, ViewContext};
 
@@ -12,7 +13,7 @@ use crate::code::editor::line::EditorLineLocation;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CodeReviewVisibleAnchorForTest {
-    pub file_path: PathBuf,
+    pub file_path: String,
     pub line_number: usize,
     pub line_text: String,
 }
@@ -70,7 +71,7 @@ impl CodeReviewView {
 
     pub fn scroll_to_line_for_test(
         &mut self,
-        path: &Path,
+        path: &str,
         line_number: usize,
         ctx: &mut ViewContext<Self>,
     ) -> bool {
@@ -131,7 +132,7 @@ impl CodeReviewView {
 
     /// Scrolls the code review to the header region of the given file.
     /// The header region is the area above the editor content (< FILE_HEADER_HEIGHT).
-    pub fn scroll_to_header_for_test(&mut self, path: &Path, ctx: &mut ViewContext<Self>) -> bool {
+    pub fn scroll_to_header_for_test(&mut self, path: &str, ctx: &mut ViewContext<Self>) -> bool {
         let CodeReviewViewState::Loaded(state) = self.state() else {
             return false;
         };
@@ -167,7 +168,7 @@ impl CodeReviewView {
     }
 
     /// Scrolls the code review past the end of editor content into the footer region.
-    pub fn scroll_to_footer_for_test(&mut self, path: &Path, ctx: &mut ViewContext<Self>) -> bool {
+    pub fn scroll_to_footer_for_test(&mut self, path: &str, ctx: &mut ViewContext<Self>) -> bool {
         let CodeReviewViewState::Loaded(state) = self.state() else {
             return false;
         };
@@ -218,7 +219,7 @@ impl CodeReviewView {
     /// Scans forward from the y-offset of `near_line` to find the first TemporaryBlock.
     pub fn scroll_to_deleted_range_for_test(
         &mut self,
-        path: &Path,
+        path: &str,
         near_line: usize,
         ctx: &mut ViewContext<Self>,
     ) -> bool {
@@ -356,11 +357,14 @@ impl CodeReviewView {
 
     pub fn line_text_for_test(
         &self,
-        path: &Path,
+        path: &str,
         line_number: usize,
         ctx: &AppContext,
     ) -> Option<String> {
-        let editor = if let Some(editor) = self.editor_for_path(path, ctx) {
+        // Test helper: probe by both the raw path (wrapped as a local
+        // `LocalOrRemotePath`) and by the repo-joined absolute path.
+        let local_path = LocalOrRemotePath::Local(PathBuf::from(path));
+        let editor = if let Some(editor) = self.editor_for_path(&local_path, ctx) {
             editor
         } else {
             let absolute_path = self.repo_path()?.join(path);
@@ -374,5 +378,64 @@ impl CodeReviewView {
             .into_string();
         let line_index = line_number.checked_sub(1)?;
         text.lines().nth(line_index).map(ToOwned::to_owned)
+    }
+
+    /// The number of collapsed hidden sections in the given file's diff editor.
+    pub fn hidden_section_count_for_test(&self, path: &str, ctx: &AppContext) -> Option<usize> {
+        let CodeReviewViewState::Loaded(state) = self.state() else {
+            return None;
+        };
+        let editor_index = state
+            .file_states
+            .iter()
+            .position(|(_, file_state)| file_state.file_diff.file_path == path)?;
+        let editor_state = state
+            .file_states
+            .get_index(editor_index)
+            .and_then(|(_, file_state)| file_state.editor_state.as_ref())?;
+        let editor = editor_state.editor().clone();
+        Some(
+            editor
+                .as_ref(ctx)
+                .editor()
+                .read(ctx, |code_editor_view, ctx| {
+                    code_editor_view.hidden_section_count_for_test(ctx)
+                }),
+        )
+    }
+
+    /// Fully expand the first hidden section of the given file's diff editor,
+    /// mirroring what a bar double-click does. Returns whether a section was
+    /// expanded.
+    pub fn fully_expand_first_hidden_section_for_test(
+        &mut self,
+        path: &str,
+        ctx: &mut ViewContext<Self>,
+    ) -> bool {
+        let CodeReviewViewState::Loaded(state) = self.state() else {
+            return false;
+        };
+        let Some(editor_index) = state
+            .file_states
+            .iter()
+            .position(|(_, file_state)| file_state.file_diff.file_path == path)
+        else {
+            return false;
+        };
+        let Some(editor_state) = state
+            .file_states
+            .get_index(editor_index)
+            .and_then(|(_, file_state)| file_state.editor_state.as_ref())
+        else {
+            return false;
+        };
+        let editor = editor_state.editor().clone();
+        editor
+            .as_ref(ctx)
+            .editor()
+            .clone()
+            .update(ctx, |code_editor_view, ctx| {
+                code_editor_view.fully_expand_first_hidden_section_for_test(ctx)
+            })
     }
 }
