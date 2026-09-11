@@ -1,4 +1,4 @@
-use cognix_core::features::FeatureFlag;
+use cognix_features::FeatureFlag;
 use cognixui::elements::ScrollOffset;
 use cognixui::units::Pixels;
 #[cfg(not(target_family = "wasm"))]
