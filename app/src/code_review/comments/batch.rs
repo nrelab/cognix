@@ -1,8 +1,7 @@
 use std::collections::HashMap;
-use std::path::Path;
 
-use cognix_core::features::FeatureFlag;
 use cognix_editor::render::model::LineCount;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{Entity, ModelContext};
 
 use super::{
@@ -58,27 +57,23 @@ impl ReviewCommentBatch {
         self.comments.iter().all(|comment| comment.outdated)
     }
 
-    /// `file` param should always be the filepath from the root of the repository.
-    /// This ensures we'll never confuse files in different subdirectories with
-    /// the same suffix, for example `/my_repo/src/a/file.txt` and `/my_repo/src/b/file.txt`.
+    /// `file` should be the host-aware absolute path for the editor file.
     pub fn file_comments<'a>(
         &'a self,
-        file: &'a Path,
+        file: &'a LocalOrRemotePath,
     ) -> impl Iterator<Item = &'a AttachedReviewComment> + 'a {
         self.comments.iter().filter(move |comment| {
             comment
                 .target
                 .absolute_file_path()
-                .is_some_and(|comment_file| comment_file.ends_with(file))
+                .is_some_and(|comment_file| comment_file == file)
         })
     }
 
-    /// `file` param should always be the filepath from the root of the repository.
-    /// This ensures we'll never confuse files in different subdirectories with
-    /// the same suffix, for example `/my_repo/src/a/file.txt` and `/my_repo/src/b/file.txt`.
+    /// `file` should be the host-aware absolute path for the editor file.
     pub fn comment_line_numbers_for_file<'a>(
         &'a self,
-        file: &'a Path,
+        file: &'a LocalOrRemotePath,
     ) -> impl Iterator<Item = LineCount> + 'a {
         self.file_comments(file).filter_map(move |comment| {
             if let AttachedReviewCommentTarget::Line {
@@ -87,7 +82,7 @@ impl ReviewCommentBatch {
                 ..
             } = &comment.target
             {
-                if comment_file_path.ends_with(file) {
+                if comment_file_path == file {
                     line.line_number()
                 } else {
                     None
@@ -98,15 +93,12 @@ impl ReviewCommentBatch {
         })
     }
 
-    pub(crate) fn editor_comments_for_file(&self, file: &Path) -> Vec<EditorReviewComment> {
+    pub(crate) fn editor_comments_for_file(
+        &self,
+        file: &LocalOrRemotePath,
+    ) -> Vec<EditorReviewComment> {
         self.file_comments(file)
-            .filter(|comment| {
-                if FeatureFlag::PRCommentsSlashCommand.is_enabled() {
-                    !comment.outdated
-                } else {
-                    true
-                }
-            })
+            .filter(|comment| !comment.outdated)
             .filter_map(|comment| EditorReviewComment::try_from(comment.clone()).ok())
             .collect()
     }
