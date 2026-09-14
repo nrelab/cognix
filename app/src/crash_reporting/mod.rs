@@ -11,24 +11,24 @@ use std::collections::{BTreeMap, HashMap};
 use std::ops::DerefMut;
 use std::sync::Arc;
 
-use cognix_core::channel::Channel;
-use cognixui::r#async::block_on;
-use cognixui::rendering::GPUDeviceInfo;
-use cognixui::windowing::state::ApplicationStage;
-use cognixui::windowing::{self, StateEvent, WindowManager};
-use cognixui::{AppContext, SingletonEntity};
 use lazy_static::lazy_static;
 use parking_lot::{Mutex, RwLock};
 use regex::Regex;
 use sentry::{ClientInitGuard, IntoDsn, SessionMode};
 #[cfg(linux_or_windows)]
 pub use sentry_minidump::run_server as run_minidump_server;
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_features::FeatureFlag;
+use cognix_server_auth::anonymous_id::get_or_create_anonymous_id;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognix_server_auth::user_uid::UserUid;
+use cognixui::r#async::block_on;
+use cognixui::rendering::GPUDeviceInfo;
+use cognixui::windowing::state::ApplicationStage;
+use cognixui::windowing::{self, StateEvent, WindowManager};
+use cognixui::{AppContext, SingletonEntity};
 
 use crate::antivirus::{AntivirusInfo, AntivirusInfoEvent};
-use crate::auth::anonymous_id::get_or_create_anonymous_id;
-use crate::auth::{AuthStateProvider, UserUid};
-use crate::channel::ChannelState;
-use crate::features::FeatureFlag;
 use crate::settings::{PrivacySettings, PrivacySettingsChangedEvent};
 
 lazy_static! {
@@ -178,7 +178,7 @@ impl ToSentryTags for CrashRecoveryMetadata {
     }
 }
 
-/// Initializes the crash reporting susbsystem.  Returns whether or not crash
+/// Initializes the crash reporting subsystem.  Returns whether or not crash
 /// reporting is active.
 pub(crate) fn init(ctx: &mut AppContext) -> bool {
     if !FeatureFlag::CrashReporting.is_enabled() {
@@ -331,23 +331,18 @@ fn init_sentry(user_id: Option<UserUid>, email: Option<String>, ctx: &mut AppCon
             // If the crash recovery process is running, mark any exception as "handled".
             // The crash recovery process will attempt to the handle that crash, if
             // we crash when handling we'll report that as an unhandled event to sentry.
-            if crash_recovery_metadata.is_crash_recovery_process_running {
-                if let Some(mechanism) = exception.mechanism.as_mut() {
-                    if let Some(false) = mechanism.handled {
-                        crash_recovery_metadata.was_unhandled_event();
-                    }
-
-                    mechanism.handled = Some(true);
+            if crash_recovery_metadata.is_crash_recovery_process_running
+                && let Some(mechanism) = exception.mechanism.as_mut()
+            {
+                if let Some(false) = mechanism.handled {
+                    crash_recovery_metadata.was_unhandled_event();
                 }
+
+                mechanism.handled = Some(true);
             }
         }
 
-        for (k, v) in APPLICATION_LIFECYCLE_STAGE.read().to_sentry_tags() {
-            event.tags.insert(k.to_string(), v);
-        }
-        for (k, v) in TAGS.read().iter() {
-            event.tags.insert(k.clone(), v.clone());
-        }
+        set_event_tags(&mut event);
 
         Some(event)
     }));
@@ -408,6 +403,14 @@ fn sentry_client_options() -> sentry::ClientOptions {
         session_mode: SessionMode::Application,
         ..Default::default()
     }
+}
+
+/// Returns whether the Rust Sentry client is currently initialized.
+pub(crate) fn is_initialized() -> bool {
+    matches!(
+        &*RUST_SENTRY_CLIENT_GUARD.lock(),
+        RustSentryClientGuard::Initialized { .. }
+    )
 }
 
 /// Uninitializes sentry, effectively ending reporting on crashes and errors.
@@ -510,9 +513,23 @@ fn release_version() -> &'static str {
     ChannelState::app_version().unwrap_or("<no tag>")
 }
 
+fn set_event_tags(event: &mut sentry::protocol::Event<'_>) {
+    for (key, value) in APPLICATION_LIFECYCLE_STAGE.read().to_sentry_tags() {
+        event.tags.insert(key.to_string(), value);
+    }
+    for (key, value) in TAGS.read().iter() {
+        event.tags.insert(key.clone(), value.clone());
+    }
+}
+
 /// Sets the cognix.client_type Sentry tag.
 pub fn set_client_type_tag(client_id: &str) {
     set_tag("cognix.client_type", client_id);
+}
+
+/// Sets the cognix.task_id Sentry tag.
+pub fn set_task_id_tag(task_id: &str) {
+    set_tag("cognix.task_id", task_id);
 }
 
 /// Initializes the cognix.virtual_env Sentry tag group.
@@ -607,3 +624,7 @@ impl ToSentryTags for &AntivirusInfo {
         )]
     }
 }
+
+#[cfg(test)]
+#[path = "mod_tests.rs"]
+mod tests;
