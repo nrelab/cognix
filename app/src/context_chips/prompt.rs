@@ -1,12 +1,14 @@
-use cognixui::{Entity, GetSingletonModelHandle, ModelContext, SingletonEntity, UpdateModel};
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use settings::Setting as _;
+use cognixui::{
+    Entity, GetSingletonModelHandle, ModelContext, ModelHandle, SingletonEntity, UpdateModel,
+};
 
 pub use super::ContextChipKind;
 use crate::settings::{
-    AISettings, AISettingsChangedEvent, CognixPromptSeparator, InputSettings,
-    InputSettingsChangedEvent,
+    AISettings, AISettingsChangedEvent, InputSettings, InputSettingsChangedEvent,
+    CognixPromptSeparator,
 };
 use crate::terminal::session_settings::{SessionSettings, SessionSettingsChangedEvent};
 
@@ -244,7 +246,7 @@ impl Prompt {
         }
     }
 
-    /// Wehther same line prompt is enabled for Cognix prompt.
+    /// Whether same line prompt is enabled for Cognix prompt.
     pub fn same_line_prompt_enabled(&self) -> bool {
         self.config.same_line_prompt_enabled
     }
@@ -262,6 +264,7 @@ impl Prompt {
     /// Updates the in-memory prompt configuration to reflect a settings change.
     fn handle_session_settings_change(
         &mut self,
+        _: ModelHandle<SessionSettings>,
         event: &SessionSettingsChangedEvent,
         ctx: &mut ModelContext<Self>,
     ) {
@@ -278,6 +281,7 @@ impl Prompt {
 
     fn handle_input_settings_change(
         &mut self,
+        _: ModelHandle<InputSettings>,
         event: &InputSettingsChangedEvent,
         ctx: &mut ModelContext<Self>,
     ) {
@@ -290,6 +294,7 @@ impl Prompt {
     /// Updates the in-memory prompt configuration to reflect an AI settings change.
     fn handle_ai_settings_change(
         &mut self,
+        _: ModelHandle<AISettings>,
         event: &AISettingsChangedEvent,
         ctx: &mut ModelContext<Self>,
     ) {
@@ -322,7 +327,7 @@ impl PromptConfiguration {
     }
 
     pub fn default_prompt_with_pr_chip_suppressed(suppress_pr_chip: bool) -> Self {
-        use crate::features::FeatureFlag;
+        use cognix_features::FeatureFlag;
 
         let mut chips = vec![
             ContextChipKind::CondaEnvironment,

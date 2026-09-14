@@ -1,10 +1,17 @@
 use std::cmp;
 use std::collections::HashMap;
 use std::fmt::Debug;
+use std::rc::Rc;
 use std::sync::Arc;
 
+use cloud_object_models::CloudAmbientAgentEnvironment;
+use cloud_objects::ids::{ClientId, HashableId, ServerId, SyncId};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
+use instant::Instant;
+use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::MIN_FONT_SIZE;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::editor::NavigationKey;
@@ -27,17 +34,12 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle, WindowId,
 };
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
-use instant::Instant;
-use pathfinder_geometry::vector::vec2f;
 
-use crate::ai::cloud_environments::CloudAmbientAgentEnvironment;
+use crate::cloud_object::CloudObjectLookup as _;
 use crate::cloud_object::model::generic_string_model::StringModel;
 use crate::editor::{
     EditorOptions, EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, TextOptions,
 };
-use crate::server::ids::{ClientId, HashableId, ServerId, SyncId};
-use crate::ui_components::icons::Icon;
 use crate::view_components::copyable_text_field::{
     COPY_FEEDBACK_DURATION, CopyButtonPlacement, CopyableTextFieldConfig,
     render_copyable_text_field,
@@ -169,17 +171,53 @@ enum EnvironmentSidecarSide {
     Right,
 }
 
+/// Builds an optional synthetic menu item from the current search query.
+///
+/// When set, [`DisplayChipMenu`] calls the builder on every search-query
+/// change. If the builder returns `Some(item)` and no existing menu item
+/// already has the same name (compared ASCII case-insensitively), the
+/// returned item is prepended to the filtered results so the user can act on
+/// the unmatched query (for example, "Create new branch <name>"). The
+/// builder itself is responsible for validating the query (e.g. rejecting
+/// empty / invalid inputs) and returning `None` when no synthetic item
+/// should be offered.
+pub type CreateItemFromQueryFn =
+    dyn Fn(&str) -> Option<Arc<dyn GenericMenuItem>> + Send + Sync + 'static;
+
+/// Returns whether `query` matches any of `item_names`, ignoring ASCII case.
+///
+/// Used by [`DisplayChipMenu::update_filtered_items`] to suppress the
+/// "create from query" affordance when an existing item already covers the
+/// query. The comparison is case-insensitive on purpose: case-insensitive
+/// filesystems (the default on macOS and Windows) treat refs like `main` and
+/// `Main` as the same branch, so offering "Create new branch \"Main\"" while
+/// `main` already exists would just hand the user a `branch already exists`
+/// failure from git.
+fn query_matches_existing_name<I, S>(item_names: I, query: &str) -> bool
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    item_names
+        .into_iter()
+        .any(|name| name.as_ref().eq_ignore_ascii_case(query))
+}
+
 pub struct DisplayChipMenu {
     list_state: UniformListState,
     scroll_state: ScrollStateHandle,
     menu_items: Vec<Arc<dyn GenericMenuItem>>,
-    filtered_items: Vec<FilteredMenuItem>,
+    filtered_items: Rc<Vec<FilteredMenuItem>>,
     selected_index: usize,
     is_footer_selected: bool,
     fixed_footer: Option<FixedFooter>,
     search_input: Option<ViewHandle<EditorView>>,
     search_query: String,
     chip_menu_type: ChipMenuType,
+    /// When set, the menu offers a synthetic "create from query" item whenever
+    /// the user's query doesn't exactly match an existing item. See
+    /// [`CreateItemFromQueryFn`].
+    create_item_from_query: Option<Arc<CreateItemFromQueryFn>>,
 
     // Environment sidecar state
     window_id: WindowId,
@@ -331,13 +369,15 @@ impl DisplayChipMenu {
             })
             .collect();
 
-        let filtered_items: Vec<FilteredMenuItem> = menu_items
-            .iter()
-            .map(|item| FilteredMenuItem {
-                item: item.clone(),
-                match_result: None,
-            })
-            .collect();
+        let filtered_items: Rc<Vec<FilteredMenuItem>> = Rc::new(
+            menu_items
+                .iter()
+                .map(|item| FilteredMenuItem {
+                    item: item.clone(),
+                    match_result: None,
+                })
+                .collect(),
+        );
 
         // Always start selection at the top (first item) for consistent behavior
         let initial_selected_index = 0;
@@ -353,6 +393,7 @@ impl DisplayChipMenu {
             search_input,
             search_query: String::new(),
             chip_menu_type,
+            create_item_from_query: None,
 
             window_id: ctx.window_id(),
             env_sidecar_copy_id_mouse_state: Default::default(),
@@ -360,6 +401,13 @@ impl DisplayChipMenu {
             env_sidecar_copy_feedback_times: HashMap::new(),
             env_sidecar_scroll_state: Default::default(),
         }
+    }
+
+    /// Register a builder that produces a synthetic top-of-list item for
+    /// otherwise-unmatched search queries. See [`CreateItemFromQueryFn`].
+    pub fn with_create_item_from_query(mut self, builder: Arc<CreateItemFromQueryFn>) -> Self {
+        self.create_item_from_query = Some(builder);
+        self
     }
 
     pub fn reset_selected_index(&mut self) {
@@ -399,37 +447,62 @@ impl DisplayChipMenu {
     fn update_filtered_items(&mut self) {
         if self.search_query.is_empty() {
             // No search query - show all items
-            self.filtered_items = self
-                .menu_items
-                .iter()
-                .map(|item| FilteredMenuItem {
-                    item: item.clone(),
-                    match_result: None,
-                })
-                .collect();
-        } else {
-            // Filter items based on search query
-            self.filtered_items = self
-                .menu_items
-                .iter()
-                .filter_map(|item| {
-                    let item_name = item.name();
-                    match_indices_case_insensitive(&item_name, &self.search_query).map(
-                        |match_result| FilteredMenuItem {
-                            item: item.clone(),
-                            match_result: Some(match_result),
-                        },
-                    )
-                })
-                .collect();
-
-            // Sort by match score (higher scores first)
-            self.filtered_items.sort_by(|a, b| {
-                let score_a = a.match_result.as_ref().map(|r| r.score).unwrap_or(0);
-                let score_b = b.match_result.as_ref().map(|r| r.score).unwrap_or(0);
-                score_b.cmp(&score_a)
-            });
+            self.filtered_items = Rc::new(
+                self.menu_items
+                    .iter()
+                    .map(|item| FilteredMenuItem {
+                        item: item.clone(),
+                        match_result: None,
+                    })
+                    .collect(),
+            );
+            return;
         }
+
+        // Filter items based on search query
+        let mut filtered_items: Vec<FilteredMenuItem> = self
+            .menu_items
+            .iter()
+            .filter_map(|item| {
+                let item_name = item.name();
+                match_indices_case_insensitive(&item_name, &self.search_query).map(|match_result| {
+                    FilteredMenuItem {
+                        item: item.clone(),
+                        match_result: Some(match_result),
+                    }
+                })
+            })
+            .collect();
+
+        // Sort by match score (higher scores first)
+        filtered_items.sort_by(|a, b| {
+            let score_a = a.match_result.as_ref().map(|r| r.score).unwrap_or(0);
+            let score_b = b.match_result.as_ref().map(|r| r.score).unwrap_or(0);
+            score_b.cmp(&score_a)
+        });
+
+        // Offer a synthetic top-of-list "create from query" item when the
+        // current query has no exact match against an existing item. This is
+        // what powers the "Create new branch …" affordance in the branch
+        // switcher.
+        if let Some(builder) = self.create_item_from_query.as_ref() {
+            let trimmed = self.search_query.trim();
+            let already_matches_existing = query_matches_existing_name(
+                self.menu_items.iter().map(|item| item.name()),
+                trimmed,
+            );
+            if !already_matches_existing && let Some(synthetic) = builder(trimmed) {
+                filtered_items.insert(
+                    0,
+                    FilteredMenuItem {
+                        item: synthetic,
+                        match_result: None,
+                    },
+                );
+            }
+        }
+
+        self.filtered_items = Rc::new(filtered_items);
     }
 
     pub fn update_search_query(&mut self, query: String, ctx: &mut ViewContext<Self>) {
@@ -458,6 +531,15 @@ impl DisplayChipMenu {
             self.env_sidecar_scroll_state.scroll_to(Pixels::zero());
         }
         ctx.notify();
+    }
+
+    pub fn select_index(&mut self, index: usize, ctx: &mut ViewContext<Self>) {
+        if index >= self.filtered_items.len() {
+            return;
+        }
+        self.is_footer_selected = false;
+        self.select(index, ctx);
+        self.list_state.scroll_to(self.selected_index);
     }
 
     fn is_footer_selected(&self) -> bool {
@@ -580,7 +662,7 @@ impl DisplayChipMenu {
         Some(EnvironmentSidecarData {
             name: env.model().string_model.display_name(),
             id: env.id.to_string(),
-            image: env.model().string_model.base_image.to_string(),
+            image: env.model().string_model.base_image_display(),
             repos_text,
         })
     }
@@ -695,13 +777,10 @@ impl DisplayChipMenu {
         let image_key = format!("env-sidecar:{}:image", data.id);
 
         let icon = |icon: Icon| {
-            ConstrainedBox::new(
-                icon.to_cognixui_icon(Fill::Solid(label_text_color))
-                    .finish(),
-            )
-            .with_width(ENV_SIDE_CAR_ICON_SIZE)
-            .with_height(ENV_SIDE_CAR_ICON_SIZE)
-            .finish()
+            ConstrainedBox::new(icon.to_cognixui_icon(Fill::Solid(label_text_color)).finish())
+                .with_width(ENV_SIDE_CAR_ICON_SIZE)
+                .with_height(ENV_SIDE_CAR_ICON_SIZE)
+                .finish()
         };
 
         let label_text = |text: &str| {
@@ -1422,3 +1501,7 @@ impl TypedActionView for DisplayChipMenu {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "display_menu_tests.rs"]
+mod tests;

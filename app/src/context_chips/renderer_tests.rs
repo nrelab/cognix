@@ -1,5 +1,5 @@
-use cognixui::fonts::Properties;
 use pathfinder_color::ColorU;
+use cognixui::fonts::Properties;
 
 use super::{Renderer, RendererStyles};
 use crate::context_chips::{ChipAvailability, ChipDisabledReason, ContextChipKind};
