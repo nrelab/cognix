@@ -1,4 +1,5 @@
 use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
     ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded, Fill, Flex,
@@ -13,7 +14,6 @@ use cognixui::{
 
 use crate::TelemetryEvent;
 use crate::ai::blocklist::telemetry_banner::should_collect_ai_ugc_telemetry;
-use crate::appearance::Appearance;
 use crate::coding_entrypoints::glowing_editor::{GlowingEditor, GlowingEditorEvent};
 use crate::settings::PrivacySettings;
 
