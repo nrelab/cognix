@@ -18,7 +18,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use anyhow::Context as _;
-use cognix_core::report_error;
 use command::blocking::Command;
 use crash_handler::{CrashContext, CrashHandler};
 use lazy_static::lazy_static;
@@ -27,6 +26,7 @@ use sentry::protocol::{Attachment, AttachmentType};
 use sentry::{Breadcrumb, Level};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+use cognix_errors::report_error;
 
 use super::ToSentryTags;
 
@@ -160,6 +160,15 @@ pub fn run_server(socket_path: &Path) -> anyhow::Result<()> {
             minidumper::LoopAction::Exit
         }
 
+        fn on_client_disconnected(&self, num_clients: usize) -> minidumper::LoopAction {
+            if num_clients == 0 {
+                log::info!("All clients disconnected, shutting down minidump server");
+                minidumper::LoopAction::Exit
+            } else {
+                minidumper::LoopAction::Continue
+            }
+        }
+
         fn on_message(&self, _kind: u32, buffer: Vec<u8>) {
             match bincode::deserialize::<MinidumpCommand>(&buffer) {
                 Ok(MinidumpCommand::Shutdown) => {
@@ -208,7 +217,7 @@ pub fn run_server(socket_path: &Path) -> anyhow::Result<()> {
         .run(handler, &shutdown, Some(2 * PING_INTERVAL))
         .context("Error running minidump server");
     if let Err(ref err) = result {
-        log::error!("Error running minidump server: {err:#}");
+        report_error!(err);
     }
 
     result
