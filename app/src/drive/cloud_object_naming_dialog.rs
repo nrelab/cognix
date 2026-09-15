@@ -1,3 +1,6 @@
+use cloud_objects::ids::SyncId;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     Border, Clipped, Container, CornerRadius, Dismiss, Empty, Flex, MainAxisSize, MouseStateHandle,
     ParentElement, Radius, Shrinkable, Text,
@@ -11,11 +14,8 @@ use cognixui::{AppContext, Element, ViewHandle};
 
 use super::DriveObjectType;
 use super::index::DriveIndexAction;
-use crate::appearance::Appearance;
 use crate::cloud_object::Space;
 use crate::editor::EditorView;
-use crate::server::ids::SyncId;
-use crate::ui_components::blended_colors;
 
 const DIALOG_PADDING: f32 = 24.;
 const INPUT_MARGIN_TOP: f32 = 16.;
@@ -36,7 +36,7 @@ const CREATE_BUTTON_TEXT: &str = "Create";
 const CANCEL_BUTTON_TEXT: &str = "Cancel";
 const RENAME_BUTTON_TEXT: &str = "Rename";
 
-/// Struct holding necessary infromation and states for the dialog
+/// Struct holding necessary information and states for the dialog
 /// that opens when creating or updating a folder or notebook.
 ///
 /// This dialog can be opened for a folder or a space. If open_for_folder_id = None, it's a space.
@@ -217,8 +217,8 @@ impl CloudObjectNamingDialog {
         };
 
         let primary_hovered_and_clicked_styles = UiComponentStyles {
-            background: Some(blended_colors::accent_hover(appearance.theme()).into()),
-            border_color: Some(blended_colors::accent_hover(appearance.theme()).into()),
+            background: Some(internal_colors::accent_hover(appearance.theme()).into()),
+            border_color: Some(internal_colors::accent_hover(appearance.theme()).into()),
             ..primary_button_styles
         };
 

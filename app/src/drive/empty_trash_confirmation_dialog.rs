@@ -1,3 +1,4 @@
+use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::MouseStateHandle;
 use cognixui::fonts::Weight;
 use cognixui::platform::Cursor;
@@ -5,7 +6,6 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
-use crate::appearance::Appearance;
 use crate::ui_components::dialog::{Dialog, dialog_styles};
 
 const CANCEL_TEXT: &str = "Cancel";
