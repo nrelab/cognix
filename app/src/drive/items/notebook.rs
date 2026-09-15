@@ -1,16 +1,16 @@
+use cloud_object_models::CloudNotebook;
+use cloud_objects::cloud_object::CloudObjectMetadata;
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::{Flex, MouseStateHandle, ParentElement};
 use cognixui::fonts::Weight;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element};
 
 use super::{CognixDriveItem, CognixDriveItemId};
-use crate::appearance::Appearance;
-use crate::cloud_object::CloudObjectMetadata;
+use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
-use crate::drive::{CloudObjectTypeAndId, DriveObjectType};
-use crate::notebooks::CloudNotebook;
-use crate::themes::theme::Fill;
-
 #[derive(Clone)]
 pub struct CognixDriveNotebook {
     id: CloudObjectTypeAndId,

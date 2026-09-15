@@ -1,3 +1,10 @@
+use cloud_objects::cloud_object::Owner;
+use cloud_objects::drive::CloudObjectTypeAndId;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::Vector2F;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     AcceptedByDropTarget, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, Draggable, DraggableState, DropShadow, Empty, Flex, Hoverable,
@@ -11,15 +18,11 @@ use cognixui::presenter::PositionCache;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::ui_components::text::Span;
 use cognixui::{AppContext, Element, SingletonEntity, ViewHandle};
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::Vector2F;
 
 use super::CognixDriveItemId;
-use crate::appearance::Appearance;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::model::view::CloudViewModel;
-use crate::cloud_object::{CloudObject, CloudObjectLocation, CloudObjectMetadataExt, Owner, Space};
-use crate::drive::CloudObjectTypeAndId;
+use crate::cloud_object::{CloudObject, CloudObjectLocation, CloudObjectMetadataExt, Space};
 use crate::drive::index::{
     AUTOSCROLL_DETECTION_DISTANCE, AUTOSCROLL_SPEED_MULTIPLIER, DRIVE_INDEX_VIEW_POSITION_ID,
     DriveIndexAction, FOLDER_DEPTH_INDENT, INDEX_CONTENT_MARGIN_LEFT, ITEM_FONT_SIZE,
@@ -28,8 +31,6 @@ use crate::drive::index::{
 use crate::drive::items::CognixDriveItem;
 use crate::drive::panel::COGNIX_DRIVE_POSITION_ID;
 use crate::menu::Menu;
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::{ICON_DIMENSIONS, Icon};
 use crate::ui_components::menu_button::{
     MenuDirection, highlight_icon_button_with_context_menu_drive,
     icon_button_with_context_menu_drive,
@@ -88,7 +89,7 @@ impl CognixDriveItemStyles {
         CognixDriveItemStyles {
             item_height,
             default: UiComponentStyles::default()
-                .set_font_color(blended_colors::text_sub(theme, background))
+                .set_font_color(internal_colors::text_sub(theme, background))
                 .set_font_family_id(appearance.ui_builder().ui_font_family())
                 .set_font_size(ITEM_FONT_SIZE),
             dragged: UiComponentStyles::default()
@@ -102,7 +103,7 @@ impl CognixDriveItemStyles {
             hovered: UiComponentStyles::default()
                 .set_font_family_id(appearance.ui_builder().ui_font_family())
                 .set_font_size(ITEM_FONT_SIZE)
-                .set_font_color(blended_colors::text_main(theme, background))
+                .set_font_color(internal_colors::text_main(theme, background))
                 .set_background(
                     cognix_core::ui::theme::color::internal_colors::fg_overlay_2(theme).into(),
                 ),
@@ -120,7 +121,7 @@ pub struct CognixDriveRow<'a> {
     space: Space,
     item_states: ItemStates,
     overflow_button: Box<dyn Element>,
-    /// how many levels into a folder hierachy the row is.
+    /// how many levels into a folder hierarchy the row is.
     /// 0 means the object is in the root directory.
     folder_depth: usize,
     sync_icon: Option<Box<dyn Element>>,
@@ -567,7 +568,7 @@ impl<'a> CognixDriveRow<'a> {
             };
 
             let icon_color = style.font_color.unwrap_or_else(|| {
-                blended_colors::text_sub(
+                internal_colors::text_sub(
                     self.appearance.theme(),
                     self.appearance.theme().background(),
                 )
@@ -885,7 +886,7 @@ impl UiComponent for CognixDriveRow<'_> {
                                         return;
                                     }
 
-                                    // Otherwize, check to see if we should scroll downwards (revealing more content at the
+                                    // Otherwise, check to see if we should scroll downwards (revealing more content at the
                                     // bottom).
                                     // This computes the distance between the bottom of the *currently-dragging* item
                                     // and the bottom of the drive index view. If distance < 10, emit a scroll event.

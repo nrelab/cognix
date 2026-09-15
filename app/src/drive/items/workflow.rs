@@ -1,18 +1,20 @@
+use cloud_object_client::ObjectActionType;
+use cloud_object_models::CloudWorkflow;
+use cloud_objects::cloud_object::CloudObjectMetadata;
+use cloud_objects::drive::CloudObjectTypeAndId;
 use cognix_core::context_flag::ContextFlag;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::{Container, Flex, MouseStateHandle, ParentElement};
 use cognixui::fonts::Weight;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
 
 use super::{CognixDriveItem, CognixDriveItemId};
-use crate::appearance::Appearance;
-use crate::cloud_object::CloudObjectMetadata;
-use crate::cloud_object::model::actions::{ObjectActionType, ObjectActions};
+use crate::cloud_object::model::actions::ObjectActions;
+use crate::drive::DriveObjectType;
 use crate::drive::index::DriveIndexAction;
-use crate::drive::{CloudObjectTypeAndId, DriveObjectType};
-use crate::themes::theme::Fill;
-use crate::workflows::{CloudWorkflow, WorkflowViewMode};
-
+use crate::workflows::WorkflowViewMode;
 #[derive(Clone)]
 pub struct CognixDriveWorkflow {
     id: CloudObjectTypeAndId,
@@ -64,8 +66,8 @@ impl CognixDriveItem for CognixDriveWorkflow {
     }
 
     fn preview(&self, appearance: &Appearance) -> Option<Box<dyn Element>> {
-        let mut modal = Flex::column()
-            .with_cross_axis_alignment(cognixui::elements::CrossAxisAlignment::Stretch);
+        let mut modal =
+            Flex::column().with_cross_axis_alignment(cognixui::elements::CrossAxisAlignment::Stretch);
 
         let mut text = Flex::column()
             .with_child(Container::new(self.render_workflow_name(appearance)).finish());
