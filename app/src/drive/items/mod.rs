@@ -1,13 +1,15 @@
+use cloud_objects::cloud_object::CloudObjectMetadata;
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::MouseStateHandle;
 use cognixui::{AppContext, Element};
 
+use super::DriveObjectType;
 use super::cloud_object_styling::cognix_drive_icon_color;
 use super::index::{DriveIndexAction, DriveIndexSection, cognix_drive_section_header_position_id};
-use super::{CloudObjectTypeAndId, DriveObjectType};
-use crate::appearance::Appearance;
-use crate::cloud_object::{CloudObjectMetadata, Space};
-use crate::themes::theme::Fill;
-use crate::ui_components::icons::Icon;
+use crate::cloud_object::Space;
 
 pub mod ai_fact;
 pub mod ai_fact_collection;
