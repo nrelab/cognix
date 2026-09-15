@@ -1,4 +1,8 @@
-use cognix_core::ui::theme::Fill;
+use cloud_objects::cloud_object::Owner;
+use cloud_objects::ids::SyncId;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::{Fill, CognixTheme};
 use cognixui::elements::{
     Align, Border, ChildAnchor, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
     Container, CornerRadius, CrossAxisAlignment, Flex, Highlight, MouseStateHandle,
@@ -12,15 +16,11 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use pathfinder_geometry::vector::vec2f;
 
 use super::modal_body::{ImportModalBody, ImportModalBodyAction, ImportModalBodyEvent};
-use crate::appearance::Appearance;
+use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::cloud_object::{CloudObject, Owner};
-use crate::server::ids::SyncId;
 use crate::server::sync_queue::SyncQueue;
-use crate::themes::theme::CognixTheme;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 const CLOSE_BUTTON_SIZE: f32 = 24.;
