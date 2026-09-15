@@ -1,7 +1,13 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use cloud_object_models::ArgumentType;
+use cloud_objects::ids::SyncId;
+use itertools::Itertools;
+use strum::IntoEnumIterator;
+use strum_macros::{EnumIter, IntoStaticStr};
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::{self, Icon};
 use cognix_core::ui::theme::Fill;
 use cognix_editor::editor::NavigationKey;
 use cognixui::elements::{
@@ -20,19 +26,13 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use itertools::Itertools;
-use strum::IntoEnumIterator;
-use strum_macros::{EnumIter, IntoStaticStr};
 
 use super::enum_creation_dialog::WorkflowEnumData;
 use crate::editor::{
     EditorOptions, EditorView, EnterAction, EnterSettings, Event as EditorEvent, InteractionState,
     PropagateAndNoOpNavigationKeys, TextOptions,
 };
-use crate::server::ids::SyncId;
 use crate::ui_components::buttons::{highlight, icon_button};
-use crate::ui_components::icons::{self, Icon};
-use crate::workflows::workflow::ArgumentType;
 
 const ARGUMENT_DEFAULT_VALUE_PLACEHOLDER_TEXT: &str = "Default value (optional)";
 const ARGUMENT_EDITOR_FONT_SIZE: f32 = 14.;
