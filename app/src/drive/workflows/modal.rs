@@ -2,8 +2,20 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use cognix_core::ui::theme::Fill;
+use cloud_object_models::{Argument, CloudWorkflow, Workflow};
+use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, ObjectType, Owner, Revision};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::{ClientId, ServerId, SyncId};
+use itertools::Itertools;
+use pathfinder_geometry::vector::vec2f;
+use string_offset::CharOffset;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::{self, ICON_DIMENSIONS, Icon};
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognix_editor::editor::NavigationKey;
+use cognix_errors::report_error;
+use cognix_server_auth::user_uid::UserUid;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
     Align, Border, ChildAnchor, Clipped, ClippedScrollStateHandle, ClippedScrollable,
@@ -20,9 +32,6 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateView, View,
     ViewContext, ViewHandle,
 };
-use itertools::Itertools;
-use pathfinder_geometry::vector::vec2f;
-use string_offset::CharOffset;
 
 use super::arguments::ArgumentsState;
 use super::enum_creation_dialog::{EnumCreationDialog, EnumCreationDialogEvent, WorkflowEnumData};
@@ -30,14 +39,12 @@ use super::workflow_arg_selector::{
     WorkflowArgSelector, WorkflowArgSelectorEvent, WorkflowArgSelectorStyles,
 };
 use super::workflow_arg_type_helpers::{self, ArgumentEditorRowIndex};
-use crate::appearance::Appearance;
-use crate::auth::UserUid;
+use crate::cloud_object::CloudObject;
 use crate::cloud_object::breadcrumbs::{ContainingObject, ContainingObjectKind};
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
-use crate::cloud_object::{CloudObject, CloudObjectEventEntrypoint, ObjectType, Owner, Revision};
+use crate::drive::DriveObjectType;
 use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::drive::items::CognixDriveItemId;
-use crate::drive::{CloudObjectTypeAndId, DriveObjectType};
 use crate::editor::{
     EditorOptions, EditorView, EnterAction, EnterSettings, Event as EditorEvent, InteractionState,
     PlainTextEditorViewAction as EditorAction, PropagateAndNoOpNavigationKeys, TextOptions,
@@ -46,17 +53,11 @@ use crate::editor::{
 use crate::menu::{Event, Menu, MenuItem, MenuItemFields};
 use crate::network::NetworkStatus;
 use crate::server::cloud_objects::update_manager::UpdateManager;
-use crate::server::ids::{ClientId, ServerId, SyncId};
 use crate::server::server_api::ai::AIClient;
-use crate::themes::theme::AnsiColorIdentifier;
-use crate::ui_components::blended_colors;
 use crate::ui_components::breadcrumb::{self, BreadcrumbState};
 use crate::ui_components::buttons::icon_button;
 use crate::ui_components::dialog::{Dialog, dialog_styles};
-use crate::ui_components::icons::{self, ICON_DIMENSIONS, Icon};
 use crate::ui_components::menu_button::{MenuDirection, icon_button_with_context_menu};
-use crate::workflows::CloudWorkflow;
-use crate::workflows::workflow::{Argument, Workflow};
 
 const BREADCRUMBS_VERTICAL_MARGIN: f32 = 6.;
 const MODAL_WIDTH: f32 = 900.;
@@ -731,12 +732,7 @@ impl WorkflowModal {
         match (self.workflow_id, self.owner) {
             (Some(workflow_id), None) => {
                 UpdateManager::handle(ctx).update(ctx, |update_manager, ctx| {
-                    update_manager.update_workflow(
-                        workflow,
-                        workflow_id,
-                        self.revision_ts.clone(),
-                        ctx,
-                    );
+                    update_manager.update_workflow(workflow, workflow_id, self.revision_ts, ctx);
                 });
                 ctx.emit(WorkflowModalEvent::UpdatedWorkflow(workflow_id));
             }
@@ -753,7 +749,7 @@ impl WorkflowModal {
                     );
                 });
             }
-            _ => log::error!(
+            _ => report_error!(
                 "Only one of a workflow ID or space can be specified for saving workflows, but both or neither were specified instead"
             ),
         }
@@ -802,7 +798,7 @@ impl WorkflowModal {
                 .map(|workflow| workflow.permissions.owner),
             (None, Some(owner)) => Some(owner),
             _ => {
-                log::error!("Only one of a workflow ID or space can be specified");
+                report_error!("Only one of a workflow ID or space can be specified");
                 None
             }
         };
@@ -924,7 +920,8 @@ impl WorkflowModal {
             | CloudModelEvent::ObjectDeleted { .. }
             | CloudModelEvent::ObjectForceExpanded { .. }
             | CloudModelEvent::ObjectSynced { .. }
-            | CloudModelEvent::InitialLoadCompleted => {}
+            | CloudModelEvent::InitialLoadCompleted
+            | CloudModelEvent::EnvironmentLastTaskRunTimestampsUpdated => {}
         }
     }
 
@@ -1628,8 +1625,8 @@ impl WorkflowModal {
         };
 
         let primary_hovered_and_clicked_styles = UiComponentStyles {
-            background: Some(blended_colors::accent_hover(appearance.theme()).into()),
-            border_color: Some(blended_colors::accent_hover(appearance.theme()).into()),
+            background: Some(internal_colors::accent_hover(appearance.theme()).into()),
+            border_color: Some(internal_colors::accent_hover(appearance.theme()).into()),
             ..primary_button_styles
         };
 
