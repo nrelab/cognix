@@ -4,8 +4,18 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use std::{cmp, mem};
 
-use cognix_core::features::FeatureFlag;
-use cognix_core::ui::appearance::DEFAULT_UI_FONT_SIZE;
+use instant::Instant;
+use itertools::Itertools;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use smallvec::SmallVec;
+use vim::vim::{MotionType, VimMode};
+use cognix_core::ui::appearance::{Appearance, DEFAULT_UI_FONT_SIZE};
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
 use cognix_util::user_input::UserInput;
 use cognixui::elements::{
     AfterLayoutContext, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
@@ -24,12 +34,6 @@ use cognixui::text_selection_utils::{
 };
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, SingletonEntity, TaskId, ViewHandle};
-use instant::Instant;
-use itertools::Itertools;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use smallvec::SmallVec;
-use vim::vim::{MotionType, VimMode};
 
 use super::super::soft_wrap::{
     ClampDirection, DisplayPointAndClampDirection, FrameLayouts, SoftWrapPoint, SoftWrapState,
@@ -40,7 +44,6 @@ use super::{
     CursorColors, DisplayPoint, DrawableSelection, EditorAction, LocalDrawableSelectionData,
     ReplicaId, ScrollState, SelectAction, position_id_for_cached_point, position_id_for_cursor,
 };
-use crate::appearance::Appearance;
 use crate::editor::accept_autosuggestion_keybinding_view::{
     AUTOSUGGESTION_HINT_MINIMUM_HEIGHT, AcceptAutosuggestionKeybinding,
 };
@@ -48,9 +51,6 @@ use crate::editor::autosuggestion_ignore_view::AutosuggestionIgnore;
 use crate::editor::position_id_for_first_cursor;
 use crate::editor::view::AutosuggestionLocation;
 use crate::settings::CursorDisplayType;
-use crate::themes::theme::Fill;
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
 
 // Similar to the terminal::model::ansi::CursorShape, this Editor Element has different cursor
 // shapes. However, this element doesn't implement all the same variants, so we don't share that
@@ -451,12 +451,12 @@ impl EditorElement {
         state: &KeyState,
         ctx: &mut EventContext,
     ) {
-        if let Some(voice_input_toggle_key_code) = self.voice_input_toggle_key_code {
-            if *key_code == voice_input_toggle_key_code {
-                ctx.dispatch_typed_action(EditorAction::ToggleVoiceInput(
-                    voice_input::VoiceInputToggledFrom::Key { state: *state },
-                ));
-            }
+        if let Some(voice_input_toggle_key_code) = self.voice_input_toggle_key_code
+            && *key_code == voice_input_toggle_key_code
+        {
+            ctx.dispatch_typed_action(EditorAction::ToggleVoiceInput(
+                voice_input::VoiceInputToggledFrom::Key { state: *state },
+            ));
         }
     }
 
@@ -1007,7 +1007,7 @@ impl EditorElement {
                         }
                         MarkedTextState::Inactive => selection.end.column() as usize,
                     };
-                    // Use baseline position to get to bottom of text line, then substract the font size to
+                    // Use baseline position to get to bottom of text line, then subtract the font size to
                     // get to top of text. We have the multipliers of default line height ratio and top bottom ratio
                     // to get to the "correct" spot above the normal characters within a font.
                     // Note that we don't want to start from top of line (don't want
@@ -1478,7 +1478,7 @@ impl EditorElement {
             let appearance = Appearance::as_ref(ctx);
             Some(
                 self.render_cycle_next_command_hint(cognix_core::ui::theme::Fill::Solid(
-                    blended_colors::semantic_text_disabled(appearance.theme()),
+                    internal_colors::semantic_text_disabled(appearance.theme()),
                 )),
             )
         } else {
@@ -1585,7 +1585,7 @@ impl Element for EditorElement {
             app,
         ) {
             Err(error) => {
-                log::error!("error laying out lines: {error}");
+                report_error!(error.context("error laying out lines"));
                 return size;
             }
             Ok(layouts) => layouts,
@@ -2207,7 +2207,7 @@ struct LayoutState {
     // Will hold either the suggestion text or placeholder text or empty vector, if neither exist.
     // Suggestion text should take precedence.
     placeholder_suggestion_text_line_layouts: Vec<Arc<text_layout::Line>>,
-    // This contains the shorcut icon that shows new users how to accept the autosuggestion.
+    // This contains the shortcut icon that shows new users how to accept the autosuggestion.
     max_visible_line_width: f32,
     /// True if the `autoscroll_vertically` function on the editor view returns true
     /// and the soft wrap setting is off.

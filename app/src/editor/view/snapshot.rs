@@ -6,7 +6,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Result;
+use instant::Instant;
+use parking_lot::Mutex;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use rayon::prelude::*;
+use string_offset::ByteOffset;
 use cognix_completer::completer::Description;
+use cognix_errors::report_error;
 use cognixui::fonts::{Cache as FontCache, FamilyId, Properties};
 use cognixui::platform::LineStyle;
 use cognixui::text::point::Point;
@@ -15,11 +21,6 @@ use cognixui::text_layout::{
     StyleAndFont, TextAlignment, TextStyle, default_compute_baseline_position_fn,
 };
 use cognixui::{AppContext, EntityId, ModelHandle};
-use instant::Instant;
-use parking_lot::Mutex;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use rayon::prelude::*;
-use string_offset::ByteOffset;
 
 use super::model::EditorModel;
 use super::{
@@ -414,13 +415,13 @@ impl ViewSnapshot {
                 {
                     Some(point) => point.row() as f32 + top_section_height_lines,
                     None => {
-                        log::error!("Failed to get softwrapped point from display point");
+                        report_error!("Failed to get softwrapped point from display point");
                         return false;
                     }
                 }
             }
             Err(err) => {
-                log::error!("Error trying to turn selection into display point {err:?}");
+                report_error!(err.context("Error trying to turn selection into display point"));
                 return false;
             }
         };
@@ -435,13 +436,13 @@ impl ViewSnapshot {
                 {
                     Some(point) => point.row() as f32 + 1.0 + top_section_height_lines,
                     None => {
-                        log::error!("Failed to get softwrapped point from display point");
+                        report_error!("Failed to get softwrapped point from display point");
                         return false;
                     }
                 }
             }
             Err(err) => {
-                log::error!("Error trying to turn selection into display point {err:?}");
+                report_error!(err.context("Error trying to turn selection into display point"));
                 return false;
             }
         };
@@ -625,7 +626,7 @@ impl ViewSnapshot {
     pub fn vim_visual_tails<'a>(
         &self,
         app: &'a AppContext,
-    ) -> impl Iterator<Item = DisplayPoint> + 'a {
+    ) -> impl Iterator<Item = DisplayPoint> + 'a + use<'a> {
         let editor_model = self.editor_model.as_ref(app);
         let map = editor_model.display_map(app);
         editor_model
