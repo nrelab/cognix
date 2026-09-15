@@ -1,18 +1,16 @@
 use std::collections::HashMap;
 
+use cloud_object_models::{CloudNotebookModel, Workflow, WorkflowEnum};
+use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, Owner};
+use cloud_objects::ids::{ClientId, FolderId, SyncId};
+use cognix_errors::report_error;
 use cognixui::{Entity, ModelContext, SingletonEntity};
 
 use super::nodes::{self, FileId};
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::cloud_object::{CloudObjectEventEntrypoint, Owner};
-use crate::drive::folders::FolderId;
-use crate::notebooks::CloudNotebookModel;
 use crate::server::cloud_objects::update_manager::{
     InitiatedBy, ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
 };
-use crate::server::ids::{ClientId, SyncId};
-use crate::workflows::workflow::Workflow;
-use crate::workflows::workflow_enum::WorkflowEnum;
 
 pub(super) enum ImportQueueEvent {
     FileCompleted {
@@ -74,7 +72,7 @@ impl FileCompletionCounter {
                     *counter == 0
                 }
                 None => {
-                    log::error!("File completion counter should exist but it doesn't");
+                    report_error!("File completion counter should exist but it doesn't");
                     false
                 }
             };
@@ -102,7 +100,7 @@ pub(super) struct ImportQueue {
 impl ImportQueue {
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {
         let update_manager = UpdateManager::handle(ctx);
-        ctx.subscribe_to_model(&update_manager, |me, event, ctx| {
+        ctx.subscribe_to_model(&update_manager, |me, _, event, ctx| {
             me.handle_update_manager_event(event, ctx);
         });
 
@@ -114,7 +112,7 @@ impl ImportQueue {
         }
     }
 
-    // Whether all dependcies of an item has been sync-ed.
+    // Whether all dependencies of an item has been sync-ed.
     fn dependency_synced(&self, item: &ImportQueueArgs) -> bool {
         match &item.parent_id {
             ParentId::FolderToUpload(id) => self
