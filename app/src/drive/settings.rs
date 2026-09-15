@@ -1,6 +1,6 @@
-use cognix_core::features::FeatureFlag;
 use settings::macros::define_settings_group;
 use settings::{RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
+use cognix_features::FeatureFlag;
 
 use super::DriveSortOrder;
 
@@ -39,15 +39,24 @@ define_settings_group!(CognixDriveSettings, settings: [
 ]);
 
 impl CognixDriveSettings {
+    /// Returns whether Cognix Drive is available for the current auth state.
+    ///
+    /// This is intentionally separate from the stored `enable_cognix_drive`
+    /// preference. Logged-out and anonymous users can retain their onboarding
+    /// preference so Cognix Drive appears automatically after signup, while the
+    /// feature remains unavailable until then.
+    pub fn is_cognix_drive_available(app: &cognixui::AppContext) -> bool {
+        use cognixui::SingletonEntity as _;
+        !FeatureFlag::SkipFirebaseAnonymousUser.is_enabled()
+            || !cognix_server_auth::auth_state::AuthStateProvider::as_ref(app)
+                .get()
+                .is_anonymous_or_logged_out()
+    }
     /// Returns whether Cognix Drive should be considered enabled.
     /// Returns `false` when the user is anonymous or fully logged out,
     /// regardless of the user setting.
     pub fn is_cognix_drive_enabled(app: &cognixui::AppContext) -> bool {
         use cognixui::SingletonEntity as _;
-        let is_anonymous_or_logged_out = FeatureFlag::SkipFirebaseAnonymousUser.is_enabled()
-            && crate::auth::AuthStateProvider::as_ref(app)
-                .get()
-                .is_anonymous_or_logged_out();
-        *Self::as_ref(app).enable_cognix_drive && !is_anonymous_or_logged_out
+        *Self::as_ref(app).enable_cognix_drive && Self::is_cognix_drive_available(app)
     }
 }

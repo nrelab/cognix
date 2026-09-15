@@ -2,9 +2,32 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use ::settings::Setting;
+use ai::document::AIDocumentId;
+use cloud_object_models::{
+    AIFact, AIMemory, CloudEnvVarCollection, CloudFolder, CloudNotebookModel, CloudWorkflow,
+};
+use cloud_objects::cloud_object::{
+    CloudObjectEventEntrypoint, CloudObjectSyncStatus, GenericCloudObject,
+    GenericStringObjectFormat, JsonObjectType, NumInFlightRequests, ObjectType,
+};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::{ClientId, ObjectUid, ServerId, SyncId};
+use futures::Future;
+use itertools::Itertools;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use url::Url;
 use cognix_core::context_flag::ContextFlag;
-use cognix_core::settings::Setting;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::coloru_with_opacity;
+use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_errors::{report_error, report_if_error};
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
+use cognix_util::sync::Condition;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
     Align, AnchorPair, Border, ChildAnchor, ChildView, ClippedScrollStateHandle, ClippedScrollable,
@@ -25,11 +48,6 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView,
     UpdateView, View, ViewContext, ViewHandle, WindowId,
 };
-use futures::Future;
-use itertools::Itertools;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use url::Url;
 
 use super::cloud_object_naming_dialog::CloudObjectNamingDialog;
 use super::drive_helpers::{
@@ -40,63 +58,46 @@ use super::drive_helpers::{
 use super::empty_trash_confirmation_dialog::{
     EmptyTrashConfirmationDialog, EmptyTrashConfirmationEvent,
 };
-use super::folders::CloudFolder;
 use super::items::CognixDriveItemId;
 use super::items::ai_fact_collection::CognixDriveAIFactCollection;
-use super::items::item::{CognixDriveRow, ItemStates, tools_panel_menu_direction};
+use super::items::item::{ItemStates, CognixDriveRow, tools_panel_menu_direction};
 use super::items::mcp_server_collection::CognixDriveMCPServerCollection;
 use super::settings::CognixDriveSettings;
 use super::sharing::dialog::{SharingDialog, SharingDialogEvent};
 use super::sharing::{ContentEditability, ShareableObject};
-use super::{CloudObjectTypeAndId, DriveObjectType, DriveSortOrder};
-use crate::ai::document::ai_document_model::AIDocumentId;
-use crate::ai::facts::{AIFact, AIMemory};
-use crate::appearance::Appearance;
-use crate::auth::AuthStateProvider;
+use super::{DriveObjectType, DriveSortOrder};
+use crate::ObjectActions;
 use crate::auth::auth_manager::{AuthManager, LoginGatedFeature};
-use crate::auth::auth_state::AuthState;
 use crate::auth::auth_view_modal::AuthViewVariant;
+use crate::banner::BannerState;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
 use crate::cloud_object::model::view::{CloudViewModel, CloudViewModelEvent, UpdateTimestamp};
-use crate::cloud_object::{
-    CloudObject, CloudObjectEventEntrypoint, CloudObjectLocation, CloudObjectSyncStatus,
-    GenericCloudObject, GenericStringObjectFormat, JsonObjectType, NumInFlightRequests, ObjectType,
-    Space,
-};
+use crate::cloud_object::{CloudObject, CloudObjectLocation, Space};
 use crate::drive::panel::DrivePanelAction;
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions};
-use crate::env_vars::CloudEnvVarCollection;
-use crate::features::FeatureFlag;
 use crate::menu::{Event, Menu, MenuItem, MenuItemFields};
 use crate::network::NetworkStatus;
-use crate::notebooks::CloudNotebookModel;
 use crate::server::cloud_objects::update_manager::{
     FetchSingleObjectOption, InitiatedBy, UpdateManager,
 };
-use crate::server::ids::{ClientId, ObjectUid, ServerId, SyncId};
 use crate::server::sync_queue::SyncQueue;
 use crate::server::telemetry::{
     AnonymousUserSignupEntrypoint, SharingDialogSource, TelemetryEvent,
 };
+use crate::settings::SharedObjectLimitBannerSettings;
 use crate::settings::app_installation_detection::{
     UserAppInstallDetectionSettings, UserAppInstallStatus,
 };
-use crate::ui_components::blended_colors;
 use crate::ui_components::buttons::{highlight, icon_button};
-use crate::ui_components::icons::{ICON_DIMENSIONS, Icon};
 use crate::ui_components::menu_button::{MenuDirection, icon_button_with_context_menu};
 #[cfg(target_family = "wasm")]
 use crate::uri::web_intent_parser::open_url_on_desktop;
-use crate::util::color::coloru_with_opacity;
-use crate::util::sync::Condition;
 use crate::view_components::{Dropdown, DropdownItem};
-use crate::workflows::{CloudWorkflow, WorkflowViewMode};
+use crate::workflows::WorkflowViewMode;
 use crate::workspace::active_terminal_in_window;
 use crate::workspaces::update_manager::TeamUpdateManager;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use crate::workspaces::workspace::WorkspaceUid;
-use crate::{ObjectActions, report_if_error, send_telemetry_from_ctx};
-
+use crate::workspaces::workspace::{Workspace, WorkspaceUid};
 const COGNIX_DRIVE_TITLE: &str = "Cognix Drive";
 
 // Team zero state consts
@@ -146,6 +147,7 @@ const HOVER_PREVIEW_Y_OFFSET: f32 = 0.;
 const CREATE_TEAM_ICON_WIDTH: f32 = 16.;
 const CREATE_TEAM_ICON_HEIGHT: f32 = 16.;
 const CREATE_TEAM_TEXT: &str = "Share commands & knowledge with your teammates.";
+const JOIN_OPEN_TEAM_TEXT: &str = "Join an open team in your workspace.";
 
 const LOADING_ICON_WIDTH: f32 = 16.;
 const LOADING_ICON_HEIGHT: f32 = 16.;
@@ -195,7 +197,7 @@ const PAYMENT_ISSUE_BANNER_LINE_2_ADMIN: &str =
     "Please update your payment information to restore access.";
 
 const PAYMENT_ISSUE_BANNER_LINE_2_ADMIN_ENTERPRISE: &str =
-    "Please contact support@cognix.khulnasoft.com to restore access.";
+    "Please contact support@khulnasoft.com to restore access.";
 
 const PAYMENT_ISSUE_BANNER_LINE_2_NONADMIN: &str = "Please contact a team admin to restore access.";
 
@@ -232,7 +234,16 @@ pub enum DriveIndexSection {
     JoinTeam,
 }
 
-#[derive(Debug, Clone)]
+/// Which "you've run out of <object>s on your plan" banner a dismiss action
+/// refers to. Mirrors the two [`ObjectType`] cases that render the banner, but
+/// is `PartialEq` so it can live inside [`DriveIndexAction`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum SharedObjectLimitBannerKind {
+    Notebook,
+    Workflow,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub enum DriveIndexAction {
     OpenObject(CloudObjectTypeAndId),
     OpenWorkflowInPane {
@@ -358,6 +369,11 @@ pub enum DriveIndexAction {
     },
     SignupAnonymousUser,
     DismissPersonalObjectLimits,
+    /// Dismiss (and remember dismissing) the shared object limit banner shown
+    /// in the Cognix Drive sidebar when a plan's notebook/workflow limit is hit.
+    DismissObjectLimitBanner {
+        banner_kind: SharedObjectLimitBannerKind,
+    },
     SetCurrentWorkspace(WorkspaceUid),
     AttachPlanAsContext(AIDocumentId),
 }
@@ -480,6 +496,7 @@ struct MouseStateHandles {
     join_team_button_mouse_state: MouseStateHandle,
     create_team_button_mouse_state: MouseStateHandle,
     shared_object_limit_hit_banner_button_mouse_state: MouseStateHandle,
+    shared_object_limit_hit_banner_close_mouse_state: MouseStateHandle,
     payment_issue_banner_button_mouse_state: MouseStateHandle,
     anonymous_sign_up_button_mouse_state: MouseStateHandle,
     anonymous_object_limit_close_button_mouse_state: MouseStateHandle,
@@ -601,18 +618,19 @@ impl DriveIndex {
 
         self.workspace_dropdown.update(ctx, |dropdown, ctx| {
             let workspaces = user_workspaces.as_ref(ctx).workspaces();
-            let selected_index =
-                if let Some(current_workspace) = user_workspaces.as_ref(ctx).current_workspace() {
-                    workspaces
-                        .iter()
-                        .position(|workspace| workspace.uid == current_workspace.uid)
-                        .unwrap_or_else(|| {
-                            log::error!("Could not find current workspace in dropdown option list");
-                            0
-                        })
-                } else {
-                    0
-                };
+            let selected_index = if let Some(current_workspace) =
+                user_workspaces.as_ref(ctx).current_workspace()
+            {
+                workspaces
+                    .iter()
+                    .position(|workspace| workspace.uid == current_workspace.uid)
+                    .unwrap_or_else(|| {
+                        report_error!("Could not find current workspace in dropdown option list");
+                        0
+                    })
+            } else {
+                0
+            };
             dropdown.set_items(
                 workspaces
                     .iter()
@@ -631,7 +649,7 @@ impl DriveIndex {
         let cloud_model = CloudModel::handle(ctx);
 
         let spaces = user_workspaces.update(ctx, |user_workspaces, ctx| {
-            user_workspaces.all_user_spaces(ctx)
+            user_workspaces.spaces_for_window(self.window_id, ctx)
         });
         let num_cloud_objects_per_space = match self.index_variant {
             DriveIndexVariant::MainIndex => cloud_model
@@ -646,18 +664,12 @@ impl DriveIndex {
             .map(|space| DriveIndexSection::Space(*space))
             .collect::<Vec<_>>();
 
-        if !user_workspaces.as_ref(ctx).has_teams() {
-            if user_workspaces
-                .as_ref(ctx)
-                .total_teammates_in_joinable_teams()
-                > 0
-            {
-                sections.insert(0, DriveIndexSection::JoinTeam);
-                sections.insert(1, DriveIndexSection::CreateATeam);
-            } else {
-                sections.insert(0, DriveIndexSection::CreateATeam);
-            }
-        }
+        let team_cta_sections = Self::team_cta_sections(
+            user_workspaces.as_ref(ctx).has_teams(),
+            user_workspaces.as_ref(ctx).current_workspace(),
+            user_workspaces.as_ref(ctx).num_joinable_teams(),
+        );
+        sections.splice(0..0, team_cta_sections);
 
         // Item UI state is attached by index, not by id, so this is re-initialized whenever there's any type of change
         let item_mouse_states = num_cloud_objects_per_space
@@ -711,6 +723,39 @@ impl DriveIndex {
         } else {
             self.compute_ordered_items(cloud_model.as_ref(ctx));
         }
+    }
+
+    fn team_cta_sections(
+        has_teams: bool,
+        current_workspace: Option<&Workspace>,
+        num_joinable_teams: usize,
+    ) -> Vec<DriveIndexSection> {
+        if has_teams {
+            return Vec::new();
+        }
+        let is_native_workspace =
+            current_workspace.is_some_and(Workspace::is_native_workspaces_enabled);
+
+        let mut sections = Vec::new();
+        if num_joinable_teams > 0 {
+            sections.push(DriveIndexSection::JoinTeam);
+        }
+        if !is_native_workspace {
+            sections.push(DriveIndexSection::CreateATeam);
+        }
+        sections
+    }
+
+    fn join_team_header_text(total_teammates: i64) -> String {
+        if total_teammates == 0 {
+            JOIN_OPEN_TEAM_TEXT.to_owned()
+        } else {
+            format!("Collaborate with {total_teammates} of your teammates already on Cognix.")
+        }
+    }
+
+    fn should_show_join_separator(&self) -> bool {
+        self.sections.contains(&DriveIndexSection::CreateATeam)
     }
 
     pub fn has_initialized_sections(&self) -> impl Future<Output = ()> + use<> {
@@ -959,18 +1004,19 @@ impl DriveIndex {
 
             let workspaces = user_workspaces.as_ref(ctx).workspaces();
 
-            let selected_index =
-                if let Some(current_workspace) = user_workspaces.as_ref(ctx).current_workspace() {
-                    workspaces
-                        .iter()
-                        .position(|workspace| workspace.uid == current_workspace.uid)
-                        .unwrap_or_else(|| {
-                            log::error!("Could not find current workspace in dropdown option list");
-                            0
-                        })
-                } else {
-                    0
-                };
+            let selected_index = if let Some(current_workspace) =
+                user_workspaces.as_ref(ctx).current_workspace()
+            {
+                workspaces
+                    .iter()
+                    .position(|workspace| workspace.uid == current_workspace.uid)
+                    .unwrap_or_else(|| {
+                        report_error!("Could not find current workspace in dropdown option list");
+                        0
+                    })
+            } else {
+                0
+            };
 
             dropdown.add_items(
                 workspaces
@@ -1054,11 +1100,7 @@ impl DriveIndex {
         NetworkStatus::as_ref(app).is_online()
     }
 
-    pub fn scroll_item_into_view(
-        &mut self,
-        item_id: CognixDriveItemId,
-        ctx: &mut ViewContext<Self>,
-    ) {
+    pub fn scroll_item_into_view(&mut self, item_id: CognixDriveItemId, ctx: &mut ViewContext<Self>) {
         self.clipped_scroll_state.scroll_to_position(ScrollTarget {
             position_id: item_id.drive_row_position_id(),
             mode: ScrollToPositionMode::FullyIntoView,
@@ -1218,7 +1260,8 @@ impl DriveIndex {
             | CloudModelEvent::ObjectPermissionsUpdated { .. }
             | CloudModelEvent::NotebookEditorChangedFromServer { .. }
             | CloudModelEvent::ObjectSynced { .. }
-            | CloudModelEvent::InitialLoadCompleted => {}
+            | CloudModelEvent::InitialLoadCompleted
+            | CloudModelEvent::EnvironmentLastTaskRunTimestampsUpdated => {}
         }
     }
 
@@ -1548,13 +1591,13 @@ impl DriveIndex {
                 .is_some_and(|item| item == &CognixDriveItemId::Space(space_clone))
             {
                 (
-                    blended_colors::text_main(appearance.theme(), appearance.theme().background()),
+                    internal_colors::text_main(appearance.theme(), appearance.theme().background()),
                     appearance.theme().active_ui_text_color().into(),
                 )
             } else {
                 (
                     appearance.theme().active_ui_text_color().into(),
-                    blended_colors::text_main(appearance.theme(), appearance.theme().background()),
+                    internal_colors::text_main(appearance.theme(), appearance.theme().background()),
                 )
             };
 
@@ -1696,7 +1739,7 @@ impl DriveIndex {
                     && self.ordered_items.get(self.focused_index.unwrap())
                         == Some(&CognixDriveItemId::Space(space))
                 {
-                    blended_colors::text_main(appearance.theme(), appearance.theme().background())
+                    internal_colors::text_main(appearance.theme(), appearance.theme().background())
                 } else {
                     appearance.theme().active_ui_text_color().into()
                 };
@@ -1718,11 +1761,10 @@ impl DriveIndex {
             }
             (DriveIndexVariant::MainIndex, DriveIndexSection::JoinTeam) => {
                 if self.is_online(app) {
-                    let join_teams_text = format!(
-                        "Collaborate with {} of your teammates already on Cognix.",
+                    let join_teams_text = Self::join_team_header_text(
                         UserWorkspaces::handle(app)
                             .as_ref(app)
-                            .total_teammates_in_joinable_teams()
+                            .total_teammates_in_joinable_teams(),
                     );
                     Some(self.render_team_section_header(join_teams_text, appearance))
                 } else {
@@ -1790,8 +1832,7 @@ impl DriveIndex {
     }
 
     fn render_trash_row(&self, appearance: &Appearance, _: &AppContext) -> Box<dyn Element> {
-        let font_color =
-            self.font_color_based_on_focused_state(appearance, CognixDriveItemId::Trash);
+        let font_color = self.font_color_based_on_focused_state(appearance, CognixDriveItemId::Trash);
         let icon = Container::new(
             ConstrainedBox::new(Icon::Trash.to_cognixui_icon(font_color.into()).finish())
                 .with_width(SECTION_HEADER_FONT_SIZE)
@@ -1890,8 +1931,7 @@ impl DriveIndex {
         let is_selected = self.selected == Some(cognix_drive_item_id);
         let mut is_focused = false;
         if let Some(focused_index) = self.focused_index
-            && let Some(&CognixDriveItemId::AIFactCollection) =
-                self.ordered_items.get(focused_index)
+            && let Some(&CognixDriveItemId::AIFactCollection) = self.ordered_items.get(focused_index)
         {
             is_focused = true;
         }
@@ -1903,9 +1943,7 @@ impl DriveIndex {
             0,
             self.menu.clone(),
             false, /* can_move */
-            !self
-                .menu_items(&space, &cognix_drive_item_id, app)
-                .is_empty(),
+            !self.menu_items(&space, &cognix_drive_item_id, app).is_empty(),
             false,
             false, /* share_dialog_open */
             is_selected,
@@ -1941,9 +1979,7 @@ impl DriveIndex {
             0,
             self.menu.clone(),
             false, /* can_move */
-            !self
-                .menu_items(&space, &cognix_drive_item_id, app)
-                .is_empty(),
+            !self.menu_items(&space, &cognix_drive_item_id, app).is_empty(),
             false,
             false, /* share_dialog_open */
             is_selected,
@@ -2130,8 +2166,7 @@ impl DriveIndex {
         app: &AppContext,
     ) -> Box<dyn Element> {
         let button_text = "Create team".to_owned();
-        let create_button = if UserWorkspaces::as_ref(app).total_teammates_in_joinable_teams() == 0
-        {
+        let create_button = if UserWorkspaces::as_ref(app).num_joinable_teams() == 0 {
             appearance
                 .ui_builder()
                 .button(
@@ -2193,6 +2228,7 @@ impl DriveIndex {
 
     fn render_join_discoverable_team_section(
         &self,
+        show_or_separator: bool,
         appearance: &Appearance,
         app: &AppContext,
     ) -> Box<dyn Element> {
@@ -2234,23 +2270,28 @@ impl DriveIndex {
         .with_margin_top(16.)
         .finish();
 
-        let or_text = Container::new(
-            Text::new_inline("Or", appearance.ui_font_family(), ITEM_FONT_SIZE)
-                .with_color(appearance.theme().nonactive_ui_text_color().into())
-                .with_style(Properties::default().weight(Weight::Medium))
-                .finish(),
-        )
-        .with_margin_top(14.)
-        .finish();
-
-        let or_row = Flex::row()
-            .with_main_axis_size(MainAxisSize::Max)
-            .with_main_axis_alignment(MainAxisAlignment::Center)
-            .with_cross_axis_alignment(CrossAxisAlignment::Center)
-            .with_child(or_text)
+        let mut children = vec![join_button];
+        if show_or_separator {
+            let or_text = Container::new(
+                Text::new_inline("Or", appearance.ui_font_family(), ITEM_FONT_SIZE)
+                    .with_color(appearance.theme().nonactive_ui_text_color().into())
+                    .with_style(Properties::default().weight(Weight::Medium))
+                    .finish(),
+            )
+            .with_margin_top(14.)
             .finish();
 
-        Container::new(Flex::column().with_children([join_button, or_row]).finish())
+            children.push(
+                Flex::row()
+                    .with_main_axis_size(MainAxisSize::Max)
+                    .with_main_axis_alignment(MainAxisAlignment::Center)
+                    .with_cross_axis_alignment(CrossAxisAlignment::Center)
+                    .with_child(or_text)
+                    .finish(),
+            );
+        }
+
+        Container::new(Flex::column().with_children(children).finish())
             .with_margin_left(INDEX_CONTENT_MARGIN_LEFT)
             .with_margin_right(INDEX_CONTENT_MARGIN_LEFT)
             .finish()
@@ -2264,7 +2305,7 @@ impl DriveIndex {
         appearance: &Appearance,
         cloud_model: &CloudModel,
         app: &AppContext,
-    ) -> Option<impl Iterator<Item = Box<dyn Element>>> {
+    ) -> Option<impl Iterator<Item = Box<dyn Element>> + use<>> {
         let mut rendered_space = vec![];
 
         // Do not render "Create team" or "Join team" sections in the trash index
@@ -2357,8 +2398,11 @@ impl DriveIndex {
                     }
                     DriveIndexSection::JoinTeam => {
                         if self.is_online(app) {
-                            rendered_space
-                                .push(self.render_join_discoverable_team_section(appearance, app));
+                            rendered_space.push(self.render_join_discoverable_team_section(
+                                self.should_show_join_separator(),
+                                appearance,
+                                app,
+                            ));
                         }
                     }
                 }
@@ -2415,7 +2459,10 @@ impl DriveIndex {
         .finish()
     }
 
-    fn render_all_sections(&self, app: &AppContext) -> impl Iterator<Item = Box<dyn Element>> {
+    fn render_all_sections(
+        &self,
+        app: &AppContext,
+    ) -> impl Iterator<Item = Box<dyn Element>> + use<> {
         let appearance = Appearance::as_ref(app);
         let cloud_model = CloudModel::as_ref(app);
 
@@ -2676,8 +2723,7 @@ impl DriveIndex {
         let is_selected = self.selected == Some(cognix_drive_item_id);
         if let Some(focused_index) = self.focused_index
             && !self.ordered_items.is_empty()
-            && let Some(&CognixDriveItemId::Object(cloud_id)) =
-                self.ordered_items.get(focused_index)
+            && let Some(&CognixDriveItemId::Object(cloud_id)) = self.ordered_items.get(focused_index)
         {
             is_focused = row_object_id == cloud_id;
         }
@@ -2689,9 +2735,7 @@ impl DriveIndex {
             folder_depth,
             self.menu.clone(),
             can_move,
-            !self
-                .menu_items(&space, &cognix_drive_item_id, app)
-                .is_empty(),
+            !self.menu_items(&space, &cognix_drive_item_id, app).is_empty(),
             menu_open,
             share_dialog_open,
             is_selected,
@@ -2919,7 +2963,7 @@ impl DriveIndex {
                     && self.ordered_items.get(self.focused_index.unwrap())
                         == Some(&CognixDriveItemId::Space(space))
                 {
-                    blended_colors::text_main(appearance.theme(), appearance.theme().background())
+                    internal_colors::text_main(appearance.theme(), appearance.theme().background())
                         .into()
                 } else {
                     appearance.theme().foreground()
@@ -2939,10 +2983,7 @@ impl DriveIndex {
         .finish()
     }
 
-    fn render_cognix_drive_loading_icon(
-        &self,
-        appearance: &Appearance,
-    ) -> Box<dyn cognixui::Element> {
+    fn render_cognix_drive_loading_icon(&self, appearance: &Appearance) -> Box<dyn cognixui::Element> {
         // Use same padding as icon_button (4px) to center the icon within ICON_DIMENSIONS
         let icon_button_padding = (ICON_DIMENSIONS - LOADING_ICON_WIDTH) / 2.;
         let loading_icon = Container::new(
@@ -3180,7 +3221,7 @@ impl DriveIndex {
         if self.focused_index.is_some()
             && self.ordered_items.get(self.focused_index.unwrap()) == Some(&item)
         {
-            blended_colors::text_main(appearance.theme(), appearance.theme().background())
+            internal_colors::text_main(appearance.theme(), appearance.theme().background())
         } else {
             appearance.theme().active_ui_text_color().into()
         }
@@ -3902,6 +3943,40 @@ impl DriveIndex {
         ctx.notify();
     }
 
+    /// Whether the user has dismissed the shared object limit banner for the
+    /// given object type. Persisted across restarts via settings.
+    fn is_object_limit_banner_dismissed(
+        banner_kind: SharedObjectLimitBannerKind,
+        app: &AppContext,
+    ) -> bool {
+        SharedObjectLimitBannerSettings::handle(app).read(app, |settings, _| {
+            let state = match banner_kind {
+                SharedObjectLimitBannerKind::Notebook => *settings.notebook_limit_banner_state,
+                SharedObjectLimitBannerKind::Workflow => *settings.workflow_limit_banner_state,
+            };
+            state == BannerState::Dismissed
+        })
+    }
+
+    fn dismiss_object_limit_banner(
+        &mut self,
+        banner_kind: SharedObjectLimitBannerKind,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        SharedObjectLimitBannerSettings::handle(ctx).update(ctx, |settings, model_ctx| {
+            let result = match banner_kind {
+                SharedObjectLimitBannerKind::Notebook => settings
+                    .notebook_limit_banner_state
+                    .set_value(BannerState::Dismissed, model_ctx),
+                SharedObjectLimitBannerKind::Workflow => settings
+                    .workflow_limit_banner_state
+                    .set_value(BannerState::Dismissed, model_ctx),
+            };
+            report_if_error!(result);
+        });
+        ctx.notify();
+    }
+
     fn render_personal_limit_status(
         &self,
         appearance: &Appearance,
@@ -3922,7 +3997,7 @@ impl DriveIndex {
         let theme = appearance.theme();
         let background_color = theme.surface_2();
         let border_color = theme.outline().into();
-        let sub_text_color = blended_colors::text_sub(theme, background_color);
+        let sub_text_color = internal_colors::text_sub(theme, background_color);
 
         let close_icon_button = Hoverable::new(
             self.mouse_state_handles
@@ -4214,13 +4289,62 @@ impl DriveIndex {
             })
             .finish();
 
+        let banner_kind = match object_type {
+            ObjectType::Notebook => SharedObjectLimitBannerKind::Notebook,
+            ObjectType::Workflow => SharedObjectLimitBannerKind::Workflow,
+            // No other object type renders this banner (see the visibility gate
+            // in `render`); fall back to the workflow variant defensively. Matched
+            // explicitly so a future `ObjectType` addition surfaces here at compile
+            // time instead of being silently treated as a workflow banner.
+            ObjectType::Folder | ObjectType::GenericStringObject(_) => {
+                SharedObjectLimitBannerKind::Workflow
+            }
+        };
+
+        let close_button = Hoverable::new(
+            self.mouse_state_handles
+                .shared_object_limit_hit_banner_close_mouse_state
+                .clone(),
+            move |_| {
+                ConstrainedBox::new(
+                    Icon::X
+                        .to_cognixui_icon(appearance.theme().main_text_color(background_color))
+                        .finish(),
+                )
+                .with_width(12.)
+                .with_height(12.)
+                .finish()
+            },
+        )
+        .on_click(move |ctx, _, _| {
+            ctx.dispatch_typed_action(DriveIndexAction::DismissObjectLimitBanner { banner_kind })
+        })
+        .with_cursor(Cursor::PointingHand)
+        .finish();
+
+        // Pushes the close button to the top-right corner, matching other
+        // dismissible pop-ups in the sidebar.
+        let header = Flex::row()
+            .with_cross_axis_alignment(CrossAxisAlignment::Start)
+            .with_child(Shrinkable::new(1., Empty::new().finish()).finish())
+            .with_child(close_button)
+            .finish();
+
+        // Keep the existing message + CTA centered while the header stretches
+        // full width so the close affordance sits in the top-right corner.
+        let content = Flex::column()
+            .with_main_axis_alignment(MainAxisAlignment::Center)
+            .with_cross_axis_alignment(CrossAxisAlignment::Center)
+            .with_child(body)
+            .with_child(button)
+            .finish();
+
         Container::new(
             Container::new(
                 Flex::column()
-                    .with_main_axis_alignment(MainAxisAlignment::Center)
-                    .with_cross_axis_alignment(CrossAxisAlignment::Center)
-                    .with_child(body)
-                    .with_child(button)
+                    .with_cross_axis_alignment(CrossAxisAlignment::Stretch)
+                    .with_child(header)
+                    .with_child(content)
                     .finish(),
             )
             .with_background(background_color)
@@ -5093,8 +5217,8 @@ impl View for DriveIndex {
                     self.clipped_scroll_state.clone(),
                     content.finish(),
                     SCROLLBAR_WIDTH,
-                    blended_colors::text_disabled(theme, theme.background()).into(),
-                    blended_colors::text_main(theme, theme.background()).into(),
+                    internal_colors::text_disabled(theme, theme.background()).into(),
+                    internal_colors::text_main(theme, theme.background()).into(),
                     theme.surface_1().into(),
                 )
                 .with_overlayed_scrollbar()
@@ -5108,30 +5232,31 @@ impl View for DriveIndex {
         )
         .finish();
 
-        let index_content = if let (true, Some(personal_object_limit_card)) = (
+        let index_content = match (
             self.should_show_personal_object_limit_status,
             self.render_personal_limit_status(appearance, app),
         ) {
-            // Render column with a spacer to ensure the tip appears at the bottom of drive
-            let col = Flex::column()
-                .with_child(index)
-                .with_child(Shrinkable::new(1., Empty::new().finish()).finish())
-                .finish();
+            (true, Some(personal_object_limit_card)) => {
+                // Render column with a spacer to ensure the tip appears at the bottom of drive
+                let col = Flex::column()
+                    .with_child(index)
+                    .with_child(Shrinkable::new(1., Empty::new().finish()).finish())
+                    .finish();
 
-            let mut stack = Stack::new().with_constrain_absolute_children();
-            stack.add_child(col);
-            stack.add_positioned_child(
-                personal_object_limit_card,
-                OffsetPositioning::offset_from_parent(
-                    vec2f(0., 0.),
-                    ParentOffsetBounds::WindowByPosition,
-                    ParentAnchor::BottomMiddle,
-                    ChildAnchor::BottomMiddle,
-                ),
-            );
-            stack.finish()
-        } else {
-            index
+                let mut stack = Stack::new().with_constrain_absolute_children();
+                stack.add_child(col);
+                stack.add_positioned_child(
+                    personal_object_limit_card,
+                    OffsetPositioning::offset_from_parent(
+                        vec2f(0., 0.),
+                        ParentOffsetBounds::WindowByPosition,
+                        ParentAnchor::BottomMiddle,
+                        ChildAnchor::BottomMiddle,
+                    ),
+                );
+                stack.finish()
+            }
+            _ => index,
         };
 
         let mut drive = Flex::column();
@@ -5153,7 +5278,7 @@ impl View for DriveIndex {
             }
         };
 
-        if let Some(team) = workspaces.current_team() {
+        if let Some(team) = workspaces.team_for_window(self.window_id) {
             if team.billing_metadata.is_delinquent_due_to_payment_issue() {
                 let current_user_email = self.auth_state.user_email().unwrap_or_default();
                 let has_admin_permissions = team.has_admin_permissions(&current_user_email);
@@ -5168,6 +5293,9 @@ impl View for DriveIndex {
                 team.uid,
                 ObjectType::Workflow,
                 app,
+            ) && !Self::is_object_limit_banner_dismissed(
+                SharedObjectLimitBannerKind::Workflow,
+                app,
             ) {
                 drive.add_child(self.render_shared_object_limit_hit_banner(
                     appearance,
@@ -5177,6 +5305,9 @@ impl View for DriveIndex {
             } else if UserWorkspaces::is_at_tier_limit_for_object_type(
                 team.uid,
                 ObjectType::Notebook,
+                app,
+            ) && !Self::is_object_limit_banner_dismissed(
+                SharedObjectLimitBannerKind::Notebook,
                 app,
             ) {
                 drive.add_child(self.render_shared_object_limit_hit_banner(
@@ -5386,20 +5517,20 @@ impl TypedActionView for DriveIndex {
                         ctx.focus(&self.cloud_object_naming_dialog.title_editor);
                     }
                     DriveObjectType::Workflow | DriveObjectType::AgentModeWorkflow => {
-                        log::error!(
+                        report_error!(
                             "Use DriveIndexAction::OpenWorkflowModal to open the modal instead"
                         )
                     }
                     DriveObjectType::EnvVarCollection => {
-                        log::error!("Creation of EnvVarCollections is not yet supported")
+                        report_error!("Creation of EnvVarCollections is not yet supported")
                     }
                     DriveObjectType::AIFact | DriveObjectType::AIFactCollection => {
-                        log::error!(
+                        report_error!(
                             "Use DriveIndexAction::OpenAIFactCollection to open the pane view instead"
                         );
                     }
                     DriveObjectType::MCPServer | DriveObjectType::MCPServerCollection => {
-                        log::error!(
+                        report_error!(
                             "Use DriveIndexAction::OpenMCPServerCollection to open the pane view instead"
                         );
                     }
@@ -5605,9 +5736,7 @@ impl TypedActionView for DriveIndex {
                     user_workspaces.generate_stripe_billing_portal_link(*team_uid, ctx);
                 });
             }
-            DriveIndexAction::ToggleShareDialog {
-                cognix_drive_item_id,
-            } => {
+            DriveIndexAction::ToggleShareDialog { cognix_drive_item_id } => {
                 self.toggle_share_dialog(
                     cognix_drive_item_id,
                     None,
@@ -5623,6 +5752,9 @@ impl TypedActionView for DriveIndex {
             }
             DriveIndexAction::DismissPersonalObjectLimits => {
                 self.dismiss_personal_object_limit_status(ctx);
+            }
+            DriveIndexAction::DismissObjectLimitBanner { banner_kind } => {
+                self.dismiss_object_limit_banner(*banner_kind, ctx);
             }
             DriveIndexAction::SetCurrentWorkspace(workspace_uid) => {
                 TeamUpdateManager::handle(ctx).update(ctx, |manager, ctx| {

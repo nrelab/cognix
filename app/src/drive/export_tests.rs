@@ -3,22 +3,24 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use cognix_util::path::ShellFamily;
-use cognixui::{AddSingletonModel, App, SingletonEntity, WindowId};
+use cloud_object_models::{
+    CloudNotebook, CloudNotebookModel, CloudWorkflow, CloudWorkflowModel, NotebookId, Workflow,
+    WorkflowId,
+};
+use cloud_objects::cloud_object::{
+    CloudObjectMetadata, CloudObjectPermissions, ObjectIdType, ObjectType,
+};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::SyncId;
 use futures::channel::oneshot;
 use parking_lot::Mutex;
 use tempfile::TempDir;
+use cognix_util::path::ShellFamily;
+use cognixui::{AddSingletonModel, App, SingletonEntity, WindowId};
 
 use super::{ExportEvent, ExportId, ExportManager, safe_filename};
+use crate::cloud_object::Space;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::cloud_object::{
-    CloudObjectMetadata, CloudObjectPermissions, ObjectIdType, ObjectType, Space,
-};
-use crate::drive::CloudObjectTypeAndId;
-use crate::notebooks::{CloudNotebook, CloudNotebookModel, NotebookId};
-use crate::server::ids::SyncId;
-use crate::workflows::workflow::Workflow;
-use crate::workflows::{CloudWorkflow, CloudWorkflowModel, WorkflowId};
 use crate::workspace::ToastStack;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
@@ -28,7 +30,7 @@ struct ExportTest {
 }
 
 impl ExportTest {
-    fn new(app: &mut App) -> Self {
+    fn new(temp_dir_prefix: &str, app: &mut App) -> Self {
         let pending_exports = Arc::new(Mutex::new(
             HashMap::<ExportId, oneshot::Sender<ExportEvent>>::new(),
         ));
@@ -51,7 +53,10 @@ impl ExportTest {
         }
 
         Self {
-            target_dir: TempDir::new().expect("failed to create temporary export directory"),
+            target_dir: tempfile::Builder::new()
+                .prefix(temp_dir_prefix)
+                .tempdir()
+                .expect("failed to create temporary export directory"),
             pending_exports,
         }
     }
@@ -149,7 +154,7 @@ fn test_export_workflow_success() {
         let workflow = Workflow::new("Test workflow", "echo hello world");
         add_workflow(workflow_id, workflow, &mut app);
 
-        let exporter = ExportTest::new(&mut app);
+        let exporter = ExportTest::new("test_export_workflow_success", &mut app);
         let (id, export) = exporter.start_export(
             CloudObjectTypeAndId::from_id_and_type(workflow_id, ObjectType::Workflow),
             &mut app,
@@ -193,7 +198,7 @@ fn test_export_workflow_duplicate() {
         let workflow = Workflow::new("Test workflow", "echo hello world");
         add_workflow(workflow_id, workflow, &mut app);
 
-        let exporter = ExportTest::new(&mut app);
+        let exporter = ExportTest::new("test_export_workflow_duplicate", &mut app);
 
         // Create a file at the default export path.
         fs::write(
@@ -251,7 +256,7 @@ fn test_export_workflow_failure() {
         let workflow = Workflow::new("Test workflow", "echo hello world");
         add_workflow(workflow_id, workflow, &mut app);
 
-        let exporter = ExportTest::new(&mut app);
+        let exporter = ExportTest::new("test_export_workflow_failure", &mut app);
         // Ensure that the export will fail.
         fs::remove_dir_all(exporter.target_dir.path()).expect("Could not remove test directory");
 
@@ -296,7 +301,7 @@ print("hello")
             &mut app,
         );
 
-        let exporter = ExportTest::new(&mut app);
+        let exporter = ExportTest::new("test_export_notebook_with_embeds", &mut app);
         let (id, export) = exporter.start_export(
             CloudObjectTypeAndId::from_id_and_type(notebook_id, ObjectType::Notebook),
             &mut app,
@@ -351,7 +356,7 @@ fn test_export_untitled_notebook() {
         let notebook_id = SyncId::ServerId(NotebookId::from(456).into());
         add_notebook(notebook_id, "", "This is untitled", &mut app);
 
-        let exporter = ExportTest::new(&mut app);
+        let exporter = ExportTest::new("test_export_untitled_notebook", &mut app);
         let (id, export) = exporter.start_export(
             CloudObjectTypeAndId::from_id_and_type(notebook_id, ObjectType::Notebook),
             &mut app,
@@ -382,7 +387,7 @@ fn test_export_with_special_characters() {
         let workflow = Workflow::new("Prefix: Some/workflow", "echo hello world");
         add_workflow(workflow_id, workflow, &mut app);
 
-        let exporter = ExportTest::new(&mut app);
+        let exporter = ExportTest::new("test_export_with_special_characters", &mut app);
         let (id, export) = exporter.start_export(
             CloudObjectTypeAndId::from_id_and_type(workflow_id, ObjectType::Workflow),
             &mut app,
@@ -438,7 +443,7 @@ fn test_export_multiple_objects() {
             &mut app,
         );
 
-        let exporter = ExportTest::new(&mut app);
+        let exporter = ExportTest::new("test_export_multiple_objects", &mut app);
 
         // Prepare export IDs for all three objects
         let export_ids = vec![
