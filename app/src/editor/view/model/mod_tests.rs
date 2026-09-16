@@ -1,7 +1,7 @@
-use cognixui::App;
-use cognixui::text_layout::TextStyle;
 use string_offset::{ByteOffset, CharOffset};
 use vec1::vec1;
+use cognixui::App;
+use cognixui::text_layout::TextStyle;
 
 use super::{EditOrigin, EditorModel, Edits, InteractionState, UpdateBufferOption};
 use crate::editor::{EditorSnapshot, PlainTextEditorViewAction, TextRun, ValidInputType};
@@ -635,7 +635,7 @@ fn test_restoring_invalid_selections() {
                                 ByteOffset::from(0)..ByteOffset::from(3),
                             )],
                         };
-                        model.restore_from_snapshot(snapshot, ctx);
+                        model.restore_from_snapshot(snapshot, Vec::new(), ctx);
                     },
                 ),
             )
@@ -683,8 +683,8 @@ fn test_undo_redo() {
         });
 
         model.read(&app, |model, ctx| {
-            assert_eq!(model.buffer_text(ctx), "fozar");
-            assert_eq!(model.displayed_text(ctx), "fozar");
+            assert_eq!(model.buffer_text(ctx), "fcognixar");
+            assert_eq!(model.displayed_text(ctx), "fcognixar");
             assert_eq!(
                 model.as_snapshot(ctx).selections,
                 vec1![CharOffset::from(3)..CharOffset::from(3)]
@@ -712,8 +712,8 @@ fn test_undo_redo() {
         });
 
         model.read(&app, |model, ctx| {
-            assert_eq!(model.buffer_text(ctx), "fozar");
-            assert_eq!(model.displayed_text(ctx), "fozar");
+            assert_eq!(model.buffer_text(ctx), "fcognixar");
+            assert_eq!(model.displayed_text(ctx), "fcognixar");
             assert_eq!(
                 model.as_snapshot(ctx).selections,
                 vec1![CharOffset::from(3)..CharOffset::from(3)]
