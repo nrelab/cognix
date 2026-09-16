@@ -1,4 +1,8 @@
-use cognix_core::features::FeatureFlag;
+use cloud_objects::drive::sharing::SharingAccessLevel;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
+use cognix_core::ui::icons::Icon;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex, MainAxisAlignment,
     MainAxisSize, ParentElement, Rect, Shrinkable, Stack,
@@ -7,15 +11,12 @@ use cognixui::fonts::Weight;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{Element, ViewContext};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
 
-use crate::drive::sharing::{ContentEditability, SharingAccessLevel};
+use crate::drive::sharing::ContentEditability;
 use crate::env_vars::active_env_var_collection_data::TrashStatus;
 use crate::env_vars::view::env_var_collection::{EnvVarCollectionAction, EnvVarCollectionView};
 use crate::ui_components::breadcrumb::BreadcrumbState;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons::Icon;
 use crate::{AppContext, Appearance, SingletonEntity};
 
 const VARIABLE_DIVIDER_HEIGHT: f32 = 2.;
