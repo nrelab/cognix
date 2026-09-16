@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use cognixui::AppContext;
 use lazy_static::lazy_static;
+use cognixui::AppContext;
 
 use crate::experiments::{BucketRange, Experiment, Layer};
 
