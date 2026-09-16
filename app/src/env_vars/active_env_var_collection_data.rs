@@ -1,16 +1,18 @@
+use cloud_object_models::CloudEnvVarCollection;
+use cloud_objects::cloud_object::{Owner, Revision};
+use cloud_objects::drive::sharing::SharingAccessLevel;
+use cloud_objects::ids::{ClientId, ServerId, SyncId};
 use cognixui::{Entity, ModelContext, SingletonEntity};
 
 use super::CloudEnvVarCollectionModel;
 use crate::cloud_object::breadcrumbs::ContainingObject;
 use crate::cloud_object::model::persistence::CloudModelEvent;
 use crate::cloud_object::model::view::CloudViewModel;
-use crate::cloud_object::{CloudObject, Owner, Revision, Space};
-use crate::drive::sharing::{ContentEditability, SharingAccessLevel};
-use crate::env_vars::CloudEnvVarCollection;
+use crate::cloud_object::{CloudObject, Space};
+use crate::drive::sharing::ContentEditability;
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManagerEvent,
 };
-use crate::server::ids::{ClientId, ServerId, SyncId};
 use crate::{AppContext, CloudModel, UpdateManager};
 
 #[derive(Default, Clone)]
@@ -44,13 +46,13 @@ impl ActiveEnvVarCollectionData {
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {
         let update_manager = UpdateManager::handle(ctx);
 
-        ctx.subscribe_to_model(&update_manager, |me, event, ctx| {
+        ctx.subscribe_to_model(&update_manager, |me, _, event, ctx| {
             me.handle_update_manager_event(event, ctx);
         });
 
         let cloud_model = CloudModel::handle(ctx);
 
-        ctx.subscribe_to_model(&cloud_model, |me, event, ctx| {
+        ctx.subscribe_to_model(&cloud_model, |me, _, event, ctx| {
             me.handle_cloud_model_event(event, ctx);
         });
 
@@ -160,7 +162,7 @@ impl ActiveEnvVarCollectionData {
 
         let new_id = ClientId::default();
 
-        // Set the active env var collection to be an uncommited collection
+        // Set the active env var collection to be an uncommitted collection
         self.active_env_var_collection = ActiveEnvVarCollection::NewEnvVarCollection(Box::new(
             CloudEnvVarCollection::new_local(
                 CloudEnvVarCollectionModel::default(),
