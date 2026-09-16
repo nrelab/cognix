@@ -1,9 +1,9 @@
 use std::iter::Peekable;
 
+use itertools::Either;
 use cognixui::text::TextBuffer;
 use cognixui::text::word_boundaries::WordBoundariesApproach;
 use cognixui::text::words::is_subword_boundary_char;
-use itertools::Either;
 
 use super::{CharOffset, Point};
 
@@ -268,7 +268,7 @@ impl<T: TextBuffer + ?Sized> Iterator for SubwordBoundaries<'_, T> {
 /// Storage for characters from the buffer, used by the `SubwordBoundaries`
 /// iterator to find the start and end of subwords.
 struct CharWindow {
-    /// A store of characters retreived from the `chars` iterator.
+    /// A store of characters retrieved from the `chars` iterator.
     ///
     /// `char_window[0]`: character at the current offset.
     ///
