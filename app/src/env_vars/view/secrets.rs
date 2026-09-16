@@ -1,5 +1,8 @@
-use cognix_core::features::FeatureFlag;
+use cloud_object_models::EnvVarValue;
+use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_features::FeatureFlag;
 #[cfg(not(target_family = "wasm"))]
 use cognixui::SingletonEntity;
 use cognixui::elements::{
@@ -11,18 +14,15 @@ use cognixui::fonts::Weight;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{Element, ViewContext};
-use pathfinder_geometry::vector::vec2f;
 
 use super::env_var_collection::{
     CORE_MAX_WIDTH, EnvVarCollectionAction, EnvVarCollectionView, ROW_SPACING, VariableRowIndex,
 };
 use crate::drive::sharing::ContentEditability;
-use crate::env_vars::EnvVarValue;
 use crate::env_vars::active_env_var_collection_data::SavingStatus;
 use crate::external_secrets::{ExternalSecretManager, SecretManager};
 use crate::search::external_secrets::searcher::ExternalSecretSearchItemAction;
 use crate::search::external_secrets::view::ExternalSecretsMenuEvent;
-use crate::ui_components::icons::Icon;
 #[cfg(all(not(target_family = "wasm"), feature = "local_tty"))]
 use crate::{
     terminal::local_shell::LocalShellState,
