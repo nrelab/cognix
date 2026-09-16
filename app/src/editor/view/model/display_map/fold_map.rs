@@ -3,10 +3,10 @@ use std::iter::Take;
 use std::ops::Range;
 
 use anyhow::{Result, anyhow};
-use cognixui::text_layout::TextStyle;
-use cognixui::{AppContext, ModelHandle};
 use string_offset::CharOffset;
 use sum_tree::{self, Cursor, Dimension, SeekBias, SumTree};
+use cognixui::text_layout::TextStyle;
+use cognixui::{AppContext, ModelHandle};
 
 use super::super::buffer::{AnchorRangeExt, TextSummary};
 use super::buffer::StylizedChar;
