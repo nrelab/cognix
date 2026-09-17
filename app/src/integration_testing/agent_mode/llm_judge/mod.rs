@@ -1,11 +1,11 @@
 pub mod llm_generate;
 
 use anyhow::Result;
-use cognix_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
-use cognix_multi_agent_api::{Message, message};
 use llm_generate::LLMGenerateRequest;
 use reqwest::blocking::Client;
 use serde::Deserialize;
+use cognix_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
+use cognix_multi_agent_api::{Message, message};
 
 use crate::ai::agent::conversation::AIConversation;
 
@@ -69,8 +69,8 @@ impl LLMJudge {
 
 /// Filter out tool call result contents while preserving structure and success/error status
 pub fn filter_tool_call_result(result: &message::ToolCallResult) -> message::ToolCallResult {
-    use cognix_multi_agent_api::*;
     use message::tool_call_result::Result as ToolResult;
+    use cognix_multi_agent_api::*;
 
     let filtered_result = match &result.result {
         Some(ToolResult::RunShellCommand(cmd_result)) =>
@@ -86,6 +86,8 @@ pub fn filter_tool_call_result(result: &message::ToolCallResult) -> message::Too
                             command_id: "command_id".to_string(),
                             output: "[OUTPUT OMITTED]".to_string(),
                             exit_code: cmd_result.exit_code,
+                            start_ts: None,
+                            finish_ts: None,
                         },
                     ),
                 ),
@@ -109,6 +111,7 @@ pub fn filter_tool_call_result(result: &message::ToolCallResult) -> message::Too
                     Some(ReadResult::TextFilesSuccess(
                         read_files_result::TextFilesSuccess {
                             files: filtered_files,
+                            failed_reads: success.failed_reads.clone(),
                         },
                     ))
                 }
@@ -147,6 +150,7 @@ pub fn filter_tool_call_result(result: &message::ToolCallResult) -> message::Too
                     Some(ReadResult::AnyFilesSuccess(
                         read_files_result::AnyFilesSuccess {
                             files: filtered_files,
+                            failed_reads: success.failed_reads.clone(),
                         },
                     ))
                 }
