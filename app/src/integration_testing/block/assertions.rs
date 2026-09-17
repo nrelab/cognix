@@ -1,7 +1,8 @@
+use settings::Setting as _;
+use cognix_terminal::model::BlockIndex;
 use cognixui::integration::{AssertionCallback, AssertionOutcome};
 use cognixui::units::{IntoPixels, Lines};
 use cognixui::{AppContext, SingletonEntity, WindowId, async_assert, async_assert_eq};
-use settings::Setting as _;
 
 use crate::integration_testing::terminal::util::ExpectedOutput;
 use crate::integration_testing::view_getters::{
@@ -9,11 +10,10 @@ use crate::integration_testing::view_getters::{
 };
 use crate::settings::InputModeSettings;
 use crate::terminal::block_list_viewport::ViewportState;
-use crate::terminal::model::terminal_model::BlockIndex;
 use crate::terminal::view::BlockVisibilityMode;
 use crate::terminal::{TerminalModel, TerminalView, heights_approx_eq};
 
-/// Specfies a block position either directly by index, or by whether it's first or
+/// Specifies a block position either directly by index, or by whether it's first or
 /// last
 #[derive(Debug, Copy, Clone)]
 pub enum BlockPosition {
