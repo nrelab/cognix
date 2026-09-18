@@ -1,10 +1,10 @@
 use std::time::Duration;
 
+use regex::Regex;
 use cognixui::integration::{AssertionOutcome, TestStep};
 use cognixui::{async_assert, async_assert_eq};
-use regex::Regex;
 
-use super::util::{ssh_command, user_host};
+use super::util::{remote_server_ssh_command, remote_server_user_host, ssh_command, user_host};
 use crate::integration_testing::step::assert_no_pending_model_events;
 use crate::integration_testing::terminal::util::ExpectedExitStatus;
 use crate::integration_testing::terminal::{
@@ -36,6 +36,15 @@ pub fn enter_ssh_command(shell: &str) -> TestStep {
         .with_keystrokes(&["enter"])
         .set_post_step_pause(Duration::from_millis(250))
 }
+pub fn enter_remote_server_ssh_command(shell: &str) -> TestStep {
+    let ssh_command = remote_server_ssh_command(shell, true);
+    TestStep::new(&format!(
+        "Start remote-server ssh connection with remote shell '{shell}'"
+    ))
+    .with_typed_characters(&[&ssh_command])
+    .with_keystrokes(&["enter"])
+    .set_post_step_pause(Duration::from_millis(250))
+}
 
 pub fn enter_remote_subshell_command(shell: &str) -> TestStep {
     let ssh_command = ssh_command(shell, false);
@@ -48,6 +57,15 @@ pub fn enter_remote_subshell_command(shell: &str) -> TestStep {
 /// Waits for a password prompt.
 pub fn wait_for_password_prompt(tab_index: usize, shell: &str) -> TestStep {
     let user_host = user_host(shell);
+    wait_for_password_prompt_for_user_host(tab_index, user_host)
+}
+
+pub fn wait_for_remote_server_password_prompt(tab_index: usize, shell: &str) -> TestStep {
+    let user_host = remote_server_user_host(shell);
+    wait_for_password_prompt_for_user_host(tab_index, user_host)
+}
+
+fn wait_for_password_prompt_for_user_host(tab_index: usize, user_host: String) -> TestStep {
     let regex = Regex::new(&format!("{user_host}'s password:[\\s]*$"))
         .expect("regex should not fail to compile");
     TestStep::new("Wait for password prompt")
@@ -136,12 +154,4 @@ pub fn assert_subshell_is_bootstrapped(tab_index: usize, pane_index: usize) -> T
             })
         },
     )
-}
-
-pub fn accept_tmux_install() -> TestStep {
-    TestStep::new("Accept tmux install").with_keystrokes(&["enter"])
-}
-
-pub fn run_exit_command() -> TestStep {
-    TestStep::new("Run exit command").with_keystrokes(&["e", "x", "i", "t", "enter"])
 }
