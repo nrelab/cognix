@@ -1,8 +1,21 @@
 use std::sync::Arc;
 
 use chrono::{Duration, Utc};
+use cloud_object_client::InitialLoadResponse;
+use cloud_object_models::{
+    CloudNotebook, CloudNotebookModel, ServerCloudObject, ServerNotebook, UserProfileWithUID,
+    Workflow,
+};
+use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
+use cloud_objects::ids::ClientId;
+use cloud_objects::ids::SyncId::ServerId;
+use futures_util::future::BoxFuture;
+use itertools::Itertools;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::editor::EditorView;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognix_server_auth::user::{TEST_USER_EMAIL, TEST_USER_UID};
+use cognix_server_auth::user_uid::UserUid;
 use cognixui::r#async::Timer;
 use cognixui::platform::WindowStyle;
 use cognixui::presenter::ChildView;
@@ -11,44 +24,35 @@ use cognixui::{
     AddSingletonModel, App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
     ViewHandle, WindowId,
 };
-use futures_util::future::BoxFuture;
-use itertools::Itertools;
 
-use super::{EDIT_WINDOW_DURATION, NotebookEvent, NotebookView, SAVE_PERIOD};
+use super::{EDIT_WINDOW_DURATION, NotebookEvent, NotebookView};
 use crate::auth::auth_manager::AuthManager;
-use crate::auth::user::{TEST_USER_EMAIL, TEST_USER_UID};
-use crate::auth::{AuthStateProvider, UserUid};
 use crate::cloud_object::model::actions::ObjectActions;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::model::view::{CloudViewModel, Editor, EditorState};
-use crate::cloud_object::{
-    Owner, Revision, ServerCloudObject, ServerMetadata, ServerNotebook, ServerPermissions,
-};
 use crate::drive::OpenCognixDriveObjectSettings;
 use crate::editor::{DisplayPoint, EditorAction, InteractionState, SelectAction};
 use crate::network::NetworkStatus;
+use crate::notebooks::NotebookLocation;
 use crate::notebooks::active_notebook_data::Mode;
 use crate::notebooks::editor::keys::NotebookKeybindings;
 use crate::notebooks::editor::notebook_command::NotebookCommand;
 use crate::notebooks::editor::view::EditorViewAction;
 use crate::notebooks::notebook::FocusedComponent;
-use crate::notebooks::{CloudNotebook, CloudNotebookModel, NotebookLocation};
 use crate::pane_group::PaneEvent;
 use crate::search::files::model::FileSearchModel;
-use crate::server::cloud_objects::update_manager::{InitialLoadResponse, UpdateManager};
-use crate::server::ids::ClientId;
-use crate::server::ids::SyncId::ServerId;
+use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::server_api::ServerApiProvider;
 use crate::server::sync_queue::{QueueItem, SyncQueue, SyncQueueEvent};
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
 use crate::terminal::keys::TerminalKeybindings;
+use crate::test_util::assert_eventually;
 use crate::test_util::settings::initialize_settings_for_tests;
-use crate::workflows::workflow::Workflow;
 use crate::workflows::{WorkflowSource, WorkflowType};
 use crate::workspace::ActiveSession;
 use crate::workspaces::team_tester::TeamTesterStatus;
-use crate::workspaces::user_profiles::{UserProfileWithUID, UserProfiles};
+use crate::workspaces::user_profiles::UserProfiles;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider, PrivacySettings};
 
@@ -154,15 +158,15 @@ fn cloud_notebook(title: impl Into<String>, data: impl Into<String>) -> CloudNot
 /// Mock a server notebook
 fn mock_server_notebook(title: impl Into<String>, data: impl Into<String>) -> ServerNotebook {
     let metadata_ts = Utc::now().into();
-    ServerNotebook {
-        id: ServerId(123.into()),
-        model: CloudNotebookModel {
+    ServerNotebook::new(
+        ServerId(123.into()),
+        CloudNotebookModel {
             title: title.into(),
             data: data.into(),
             ai_document_id: None,
             conversation_id: None,
         },
-        metadata: ServerMetadata {
+        ServerMetadata {
             uid: 123.into(),
             revision: Revision::now(),
             metadata_last_updated_ts: metadata_ts,
@@ -173,13 +177,13 @@ fn mock_server_notebook(title: impl Into<String>, data: impl Into<String>) -> Se
             last_editor_uid: None,
             current_editor_uid: None,
         },
-        permissions: ServerPermissions {
+        ServerPermissions {
             space: Owner::mock_current_user(),
             guests: Vec::new(),
             anyone_link_sharing: None,
             permissions_last_updated_ts: metadata_ts,
         },
-    }
+    )
 }
 
 /// Send changed objects to [`UpdateManager`] so that tests requiring "up-to-date" metadata can run.
@@ -207,16 +211,12 @@ async fn initial_load(app: &mut App, updated_notebooks: impl Into<Vec<ServerNote
 
 /// Wait for all edits to be saved.
 async fn ensure_saved(app: &mut App, notebook_view: &ViewHandle<NotebookView>) {
-    loop {
-        let has_edits = notebook_view.read(app, |notebook, _| {
+    assert_eventually!(
+        4000 => !notebook_view.read(app, |notebook, _| {
             notebook.content_is_dirty || notebook.title_is_dirty
-        });
-        if has_edits {
-            Timer::after(SAVE_PERIOD).await;
-        } else {
-            break;
-        }
-    }
+        }),
+        "timed out after ~20s waiting for notebook edits to save"
+    );
 
     // Ensure that any updates from the debounced save were processed.
     app.update(|_| ());
@@ -243,6 +243,19 @@ echo hello
             ),
         )
         .await;
+
+        notebook
+            .read(&app, |notebook, ctx| {
+                notebook
+                    .input
+                    .as_ref(ctx)
+                    .model()
+                    .as_ref(ctx)
+                    .render_state()
+                    .as_ref(ctx)
+                    .layout_complete()
+            })
+            .await;
 
         // First, make sure the editor is focused.
         notebook.update(&mut app, |notebook, ctx| {
@@ -521,8 +534,8 @@ fn test_not_eager_baton_grab_different_editor() {
         // Complete the initial load so that grab-the-baton behavior applies.
         initial_load(&mut app, vec![]).await;
 
-        let uid = "ian@cognix.khulnasoft.com".to_string();
-        let email = "ian@cognix.khulnasoft.com".to_string();
+        let uid = "ian@khulnasoft.com".to_string();
+        let email = "ian@khulnasoft.com".to_string();
 
         let (_, notebook_view, _) = create_notebook(&mut app);
         let mut cloud_notebook = cloud_notebook("Test Notebook", r#"A notebook"#);
@@ -574,8 +587,8 @@ fn test_baton_grab_editor_changed_offline() {
     App::test((), |mut app| async move {
         initialize_app(&mut app);
 
-        let other_uid = "ben@cognix.khulnasoft.com";
-        let other_email = "ben@cognix.khulnasoft.com";
+        let other_uid = "ben@khulnasoft.com";
+        let other_email = "ben@khulnasoft.com";
 
         let (_, notebook_view, _) = create_notebook(&mut app);
 
@@ -630,7 +643,7 @@ fn test_baton_grab_editor_left_offline() {
     App::test((), |mut app| async move {
         initialize_app(&mut app);
 
-        let other_uid = "ben@cognix.khulnasoft.com";
+        let other_uid = "ben@khulnasoft.com";
 
         let (_, notebook_view, _) = create_notebook(&mut app);
 

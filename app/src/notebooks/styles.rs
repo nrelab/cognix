@@ -1,5 +1,8 @@
 //! Shared styles for notebooks.
 
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::{
     Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment, MouseStateHandle,
     ParentElement,
@@ -9,11 +12,8 @@ use cognixui::ui_components::components::UiComponent as _;
 use cognixui::units::{IntoPixels, Pixels};
 use cognixui::{Element, fonts};
 
-use crate::appearance::Appearance;
 use crate::settings::{FontSettings, derived_notebook_font_size};
-use crate::themes::theme::Fill;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons::Icon;
 
 /// Multiplier of the notebook font size for the title. At the default size, this
 /// is 20px.
