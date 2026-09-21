@@ -2,15 +2,22 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::Arc;
 
+use cloud_object_models::{CloudWorkflow, Workflow, WorkflowId};
+use cloud_objects::ids::{HashableId, ToServerId};
+use itertools::Itertools;
+use markdown_parser::html_parser::COGNIX_EMBED_ATTRIBUTE_NAME;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use serde_yaml::Mapping;
+use string_offset::ByteOffset;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_editor::content::markdown::MarkdownStyle;
 use cognix_editor::content::text::TextStylesWithMetadata;
 use cognix_editor::editor::EmbeddedItemModel;
 use cognix_editor::extract_block;
 use cognix_editor::render::BLOCK_FOOTER_HEIGHT;
-use cognix_editor::render::element::{
-    CursorData, CursorDisplayType, RenderContext, RenderableBlock,
-};
+use cognix_editor::render::element::{CursorData, CursorDisplayType, RenderContext, RenderableBlock};
 use cognix_editor::render::layout::TextLayout;
 use cognix_editor::render::model::viewport::ViewportItem;
 use cognix_editor::render::model::{
@@ -22,22 +29,11 @@ use cognixui::elements::{Border, ConstrainedBox, CornerRadius, Empty, Margin, Pa
 use cognixui::text_layout::TextFrame;
 use cognixui::units::{IntoPixels, Pixels};
 use cognixui::{AppContext, Element, LayoutContext, SingletonEntity, SizeConstraint};
-use itertools::Itertools;
-use markdown_parser::html_parser::COGNIX_EMBED_ATTRIBUTE_NAME;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use serde_yaml::Mapping;
-use string_offset::ByteOffset;
 
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::drive::DriveObjectType;
 use crate::drive::cloud_object_styling::cognix_drive_icon_color;
-use crate::server::ids::{HashableId, ToServerId};
-use crate::ui_components::icons::Icon;
-use crate::workflows::workflow::Workflow;
-use crate::workflows::{CloudWorkflow, WorkflowId};
-
 // Spacing for the embedded workflow card.
 const EMBED_WORKFLOW_SPACING: BlockSpacing = BlockSpacing {
     margin: Margin::uniform(0.)
@@ -613,9 +609,7 @@ impl RenderableBlock for RenderableEmbeddedWorkflow {
             );
         }
 
-        ctx.paint
-            .scene
-            .start_layer(cognixui::ClipBounds::ActiveLayer);
+        ctx.paint.scene.start_layer(cognixui::ClipBounds::ActiveLayer);
 
         // Position the block footer right below the content area, flush with its right-hand edge.
         // This gives the footer some padding relative to the visible area with a background.

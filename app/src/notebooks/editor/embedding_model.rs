@@ -3,7 +3,15 @@ use std::mem;
 use std::ops::Range;
 use std::sync::Arc;
 
+use cloud_object_models::{CloudWorkflow, WorkflowId};
+use cloud_objects::ids::{HashableId, ToServerId};
+use string_offset::{ByteOffset, CharOffset};
+use cognix_completer::ParsedTokensSnapshot;
 use cognix_completer::signatures::CommandRegistry;
+use cognix_completer::util::parse_current_commands_and_tokens;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognix_editor::content::anchor::Anchor;
 use cognix_editor::content::buffer::Buffer;
 use cognix_editor::content::selection_model::BufferSelectionModel;
@@ -16,10 +24,7 @@ use cognixui::elements::{
 use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::UiComponent;
-use cognixui::{
-    AppContext, Element, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity,
-};
-use string_offset::{ByteOffset, CharOffset};
+use cognixui::{AppContext, Element, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
 
 use super::embedded_item::EmbeddedWorkflow;
 use super::keys::{NotebookKeybindings, custom_action_to_display};
@@ -29,22 +34,13 @@ use super::notebook_command::{
 };
 use super::view::EditorViewAction;
 use super::{NotebookWorkflow, rich_text_styles};
-use crate::appearance::Appearance;
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::completer::SessionAgnosticContext;
 use crate::notebooks::styles::block_footer_action_button;
 use crate::notebooks::telemetry::{ActionEntrypoint, BlockInfo};
-use crate::server::ids::{HashableId, ToServerId};
 use crate::settings::FontSettings;
-use crate::terminal::input::decorations::{
-    ParsedTokensSnapshot, parse_current_commands_and_tokens,
-};
-use crate::themes::theme::AnsiColorIdentifier;
-use crate::ui_components::icons::Icon;
 use crate::util::bindings::CustomAction;
-use crate::workflows::{CloudWorkflow, WorkflowId};
-
 #[derive(Default)]
 struct MouseStateHandles {
     insert_button_state: MouseStateHandle,

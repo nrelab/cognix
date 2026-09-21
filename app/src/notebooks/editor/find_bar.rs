@@ -2,6 +2,10 @@ use std::fmt::Write;
 use std::time::Duration;
 
 use async_channel::Sender;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::r#async::debounce;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_editor::render::model::{AutoScrollMode, Decoration};
 use cognix_editor::search::{SearchEvent, Searcher};
 use cognixui::accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole};
@@ -19,14 +23,10 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, ViewHandle,
 };
-use pathfinder_geometry::vector::vec2f;
 
 use super::model::NotebooksEditorModel;
 use super::view::{EditorViewEvent, RichTextEditorView};
-use crate::appearance::Appearance;
-use crate::debounce::debounce;
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
-use crate::ui_components::icons::Icon;
 use crate::view_components::find::{
     CASE_SENSITIVE_LABEL, CASE_SENSITIVE_TOOLTIP, FIND_BAR_WIDTH, REGEX_TOGGLE_LABEL,
     REGEX_TOGGLE_TOOLTIP,
@@ -251,7 +251,7 @@ impl FindBar {
             .ui_builder()
             .button(ButtonVariant::Text, mouse_state_handle)
             // The fill here doesn't matter, since it's overridden by the button text color.
-            .with_icon_label(icon.to_cognixui_icon(crate::themes::theme::Fill::white()))
+            .with_icon_label(icon.to_cognixui_icon(cognix_core::ui::theme::Fill::white()))
             .with_style(base_styles)
             .with_hovered_styles(UiComponentStyles {
                 background: Some(appearance.theme().foreground_button_color().into()),
@@ -356,14 +356,10 @@ impl View for FindBar {
         let has_matches = searcher.match_count() > 0;
 
         let find_icon = Container::new(
-            ConstrainedBox::new(
-                Icon::Find
-                    .to_cognixui_icon(theme.active_ui_detail())
-                    .finish(),
-            )
-            .with_height(editor_height)
-            .with_width(editor_height)
-            .finish(),
+            ConstrainedBox::new(Icon::Find.to_cognixui_icon(theme.active_ui_detail()).finish())
+                .with_height(editor_height)
+                .with_width(editor_height)
+                .finish(),
         )
         .with_padding_left(12.)
         .with_padding_top(16.)

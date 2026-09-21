@@ -3,22 +3,11 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use chrono::Utc;
-use cognix_core::features::FeatureFlag;
-use cognix_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
-use cognix_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
-use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
-use cognix_editor::render::model::viewport::SizeInfo;
-use cognix_editor::render::model::{BlockItem, RenderEvent};
-use cognix_editor::selection::{TextDirection, TextUnit};
-use cognixui::r#async::{FutureId, Timer, block_on};
-use cognixui::elements::ListIndentLevel;
-use cognixui::platform::WindowStyle;
-use cognixui::presenter::ChildView;
-use cognixui::text::word_boundaries::WordBoundariesPolicy;
-use cognixui::{
-    AddSingletonModel, App, AppContext, Element, Entity, ModelHandle, SingletonEntity,
-    TypedActionView, View, ViewHandle,
+use cloud_object_models::{
+    CloudWorkflow, CloudWorkflowModel, ServerWorkflow, Workflow, WorkflowId,
 };
+use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
+use cloud_objects::ids::{ServerId, SyncId};
 use futures::prelude::*;
 use itertools::Itertools;
 use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
@@ -28,29 +17,42 @@ use markdown_parser::{
 use pathfinder_geometry::vector::Vector2F;
 use string_offset::CharOffset;
 use vec1::vec1;
+use cognix_core::ui::appearance::Appearance;
+use cognix_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
+use cognix_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
+use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
+use cognix_editor::render::model::viewport::SizeInfo;
+use cognix_editor::render::model::{BlockItem, RenderEvent};
+use cognix_editor::selection::{TextDirection, TextUnit};
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::r#async::{FutureId, Timer, block_on};
+use cognixui::elements::ListIndentLevel;
+use cognixui::platform::WindowStyle;
+use cognixui::presenter::ChildView;
+use cognixui::text::word_boundaries::WordBoundariesPolicy;
+use cognixui::{
+    AddSingletonModel, App, AppContext, Element, Entity, ModelHandle, SingletonEntity,
+    TypedActionView, View, ViewHandle,
+};
 
 use super::super::rich_text_styles;
 use super::NotebooksEditorModel;
-use crate::appearance::Appearance;
-use crate::auth::AuthStateProvider;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions, ServerWorkflow};
 use crate::editor::InteractionState;
 use crate::notebooks::editor::keys::NotebookKeybindings;
 use crate::notebooks::editor::model::DEBOUNCED_RESIZE_PERIOD;
 use crate::notebooks::editor::notebook_command::NotebookCommand;
 use crate::notebooks::editor::view::{RichTextEditorConfig, RichTextEditorView};
+use crate::notebooks::file::MarkdownDisplayMode;
 use crate::notebooks::link::{NotebookLinks, SessionSource};
 use crate::search::files::model::FileSearchModel;
-use crate::server::ids::{ServerId, SyncId};
 use crate::server::server_api::team::MockTeamClient;
 use crate::server::server_api::workspace::MockWorkspaceClient;
 use crate::settings::FontSettings;
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
 use crate::terminal::keys::TerminalKeybindings;
 use crate::test_util::settings::initialize_settings_for_tests;
-use crate::workflows::workflow::Workflow;
-use crate::workflows::{CloudWorkflow, CloudWorkflowModel, WorkflowId};
 use crate::workspace::ActiveSession;
 use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider, UserWorkspaces};
 
@@ -84,6 +86,19 @@ fn model_from_markdown(
     app: &mut App,
     should_initialize_cloud_model: bool,
 ) -> ModelHandle<NotebooksEditorModel> {
+    let window = setup_editor_window(app, should_initialize_cloud_model);
+    app.add_model(|ctx| {
+        let styles = rich_text_styles(Appearance::as_ref(ctx), FontSettings::as_ref(ctx));
+        let mut model = NotebooksEditorModel::new(styles, window, ctx);
+        model.reset_with_markdown(markdown, ctx);
+
+        model
+    })
+}
+
+/// Register the singletons and host window that a [`NotebooksEditorModel`] depends on, returning
+/// the window a model should bind to.
+fn setup_editor_window(app: &mut App, should_initialize_cloud_model: bool) -> cognixui::WindowId {
     let global_resources = GlobalResourceHandles::mock(app);
     app.add_singleton_model(|_| GlobalResourceHandlesProvider::new(global_resources));
     app.add_singleton_model(|_| ActiveSession::default());
@@ -118,13 +133,7 @@ fn model_from_markdown(
         });
         TestView { editor }
     });
-    app.add_model(|ctx| {
-        let styles = rich_text_styles(Appearance::as_ref(ctx), FontSettings::as_ref(ctx));
-        let mut model = NotebooksEditorModel::new(styles, window, ctx);
-        model.reset_with_markdown(markdown, ctx);
-
-        model
-    })
+    window
 }
 
 fn initialize_deps(app: &mut App) {
@@ -398,13 +407,13 @@ fn test_inline_markdown() {
         editor.update(&mut app, |editor, ctx| {
             editor.cursor_at(CharOffset::from(6), ctx);
             editor.active_text_style = TextStyles::default();
-            editor.user_insert("[abc](https://cognix.khulnasoft.com", ctx);
+            editor.user_insert("[abc](https://khulnasoft.com", ctx);
         });
 
         editor.read(&app, |editor, ctx| {
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First[abc](https://cognix.khulnasoft.com <b_s>bold<b_e>"
+                "<text>First[abc](https://khulnasoft.com <b_s>bold<b_e>"
             );
         });
 
@@ -416,7 +425,7 @@ fn test_inline_markdown() {
             assert_eq!(editor.active_text_style, TextStyles::default());
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First<a_https://cognix.khulnasoft.com>abc<a> <b_s>bold<b_e>"
+                "<text>First<a_https://khulnasoft.com>abc<a> <b_s>bold<b_e>"
             );
         });
 
@@ -430,7 +439,7 @@ fn test_inline_markdown() {
 
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First<a_https://cognix.khulnasoft.com>abc<a> <b_s>bold`abc<b_e>"
+                "<text>First<a_https://khulnasoft.com>abc<a> <b_s>bold`abc<b_e>"
             );
 
             editor.user_insert("`", ctx);
@@ -440,7 +449,7 @@ fn test_inline_markdown() {
             assert_eq!(editor.active_text_style, TextStyles::default().bold());
             assert_eq!(
                 editor.content.as_ref(ctx).debug(),
-                "<text>First<a_https://cognix.khulnasoft.com>abc<a> <b_s>bold<b_e><c_s>abc<c_e>"
+                "<text>First<a_https://khulnasoft.com>abc<a> <b_s>bold<b_e><c_s>abc<c_e>"
             );
         });
     })
@@ -495,6 +504,86 @@ fn test_inline_markdown_double_leading_underscore_not_italic() {
         });
         editor.read(&app, |editor, ctx| {
             assert_eq!(editor.content.as_ref(ctx).debug(), "<text>__w_");
+        });
+    })
+}
+
+#[test]
+fn test_find_matching_header_simple() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let editor = model_from_markdown("- [Goal](#goal)\n\n## Goal\nBody", &mut app, true);
+
+        editor.read(&app, |editor, ctx| {
+            let range = editor
+                .find_matching_header("#goal", ctx)
+                .expect("Fragment should match heading");
+            let heading = editor
+                .content
+                .as_ref(ctx)
+                .text_in_range(range.start + 1..range.end)
+                .into_string();
+
+            assert_eq!(heading, "Goal");
+        });
+    })
+}
+
+#[test]
+fn test_find_matching_header_case_insensitive() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let editor = model_from_markdown("## My Bold Goal\nBody", &mut app, true);
+
+        editor.read(&app, |editor, ctx| {
+            assert!(editor.find_matching_header("#my bold goal", ctx).is_some());
+            assert!(editor.find_matching_header("#MY BOLD GOAL", ctx).is_some());
+        });
+    })
+}
+
+#[test]
+fn test_find_matching_header_percent_decoded() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let editor = model_from_markdown("## Hello World\nBody", &mut app, true);
+
+        editor.read(&app, |editor, ctx| {
+            assert!(editor.find_matching_header("#Hello%20World", ctx).is_some());
+        });
+    })
+}
+
+#[test]
+fn test_find_matching_header_returns_first_match() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let editor = model_from_markdown("## Goal\nFirst\n\n## Goal\nSecond", &mut app, true);
+
+        editor.read(&app, |editor, ctx| {
+            let range = editor
+                .find_matching_header("#goal", ctx)
+                .expect("Should match first heading");
+            let heading_text = editor
+                .content
+                .as_ref(ctx)
+                .text_in_range(range.start + 1..range.end)
+                .into_string();
+            assert_eq!(heading_text, "Goal");
+        });
+    })
+}
+
+#[test]
+fn test_find_matching_header_missing_returns_none() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let editor = model_from_markdown("## Goal\nBody", &mut app, true);
+
+        editor.read(&app, |editor, ctx| {
+            assert!(editor.find_matching_header("#nonexistent", ctx).is_none());
+            assert!(editor.find_matching_header("#", ctx).is_none());
+            assert!(editor.find_matching_header("", ctx).is_none());
         });
     })
 }
@@ -608,11 +697,106 @@ fn test_plain_text_pasting() {
 }
 
 #[test]
+fn test_delete_inside_raw_mermaid_block_edits_text_without_removing_block() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let _flag = FeatureFlag::MarkdownMermaid.override_enabled(true);
+        let _editable_flag = FeatureFlag::EditableMarkdownMermaid.override_enabled(true);
+        let markdown = "Text
+```mermaid
+graph TD
+A --> B
+```
+More text";
+        let original_char_count = markdown.chars().count();
+
+        let model_handle = model_from_markdown(markdown, &mut app, true);
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_interaction_state(InteractionState::Editable, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+        let cursor_offset = CharOffset::from(
+            markdown
+                .find("graph TD")
+                .expect("Mermaid source should exist")
+                + 3,
+        );
+
+        model_handle.update(&mut app, |model, ctx| {
+            model.cursor_at(cursor_offset, ctx);
+            assert!(!model.has_command_selection(ctx));
+            model.backspace(ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
+        model_handle.read(&app, |model, ctx| {
+            let updated_markdown = model.markdown(ctx);
+            let updated_mermaid_command = model
+                .child_models
+                .model_handles::<NotebookCommand>()
+                .exactly_one()
+                .ok()
+                .expect("Mermaid command should still exist after backspace");
+            let updated_mermaid_command = updated_mermaid_command.as_ref(ctx);
+            let updated_mermaid_range = updated_mermaid_command
+                .start_offset(ctx)
+                .expect("Mermaid command should still have a start offset")
+                ..updated_mermaid_command
+                    .end_offset(ctx)
+                    .expect("Mermaid command should still have an end offset");
+            let cursor = model.selection.as_ref(ctx).cursors(ctx)[0];
+
+            assert!(updated_markdown.contains("```mermaid"));
+            assert!(updated_markdown.contains("More text"));
+            assert_eq!(updated_markdown.chars().count(), original_char_count - 1);
+            assert!(model.selection_is_single_cursor(ctx));
+            assert!(cursor > updated_mermaid_range.start && cursor < updated_mermaid_range.end);
+            assert!(!model.has_command_selection(ctx));
+        });
+
+        model_handle.update(&mut app, |model, ctx| model.undo(ctx));
+        layout_model(&mut app, &model_handle).await;
+
+        model_handle.update(&mut app, |model, ctx| {
+            model.cursor_at(cursor_offset, ctx);
+            assert!(!model.has_command_selection(ctx));
+            model.delete(TextDirection::Forwards, TextUnit::Character, false, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
+        model_handle.read(&app, |model, ctx| {
+            let updated_markdown = model.markdown(ctx);
+            let updated_mermaid_command = model
+                .child_models
+                .model_handles::<NotebookCommand>()
+                .exactly_one()
+                .ok()
+                .expect("Mermaid command should still exist after delete");
+            let updated_mermaid_command = updated_mermaid_command.as_ref(ctx);
+            let updated_mermaid_range = updated_mermaid_command
+                .start_offset(ctx)
+                .expect("Mermaid command should still have a start offset")
+                ..updated_mermaid_command
+                    .end_offset(ctx)
+                    .expect("Mermaid command should still have an end offset");
+            let cursor = model.selection.as_ref(ctx).cursors(ctx)[0];
+
+            assert!(updated_markdown.contains("```mermaid"));
+            assert!(updated_markdown.contains("More text"));
+            assert_eq!(updated_markdown.chars().count(), original_char_count - 1);
+            assert!(model.selection_is_single_cursor(ctx));
+            assert!(cursor > updated_mermaid_range.start && cursor < updated_mermaid_range.end);
+            assert!(!model.has_command_selection(ctx));
+        });
+    });
+}
+
+#[test]
 fn test_pasting_link_on_selected_text() {
     App::test((), |mut app| async move {
         initialize_deps(&mut app);
         let editor = model_from_markdown("First text\nSecond line", &mut app, true);
-        let clipboard_content = "https://cognix.khulnasoft.com";
+        let clipboard_content = "https://khulnasoft.com";
 
         layout_model(&mut app, &editor).await;
 
@@ -627,7 +811,7 @@ fn test_pasting_link_on_selected_text() {
 
             assert_eq!(
                 editor.debug_buffer(ctx),
-                "<text><a_https://cognix.khulnasoft.com>First text<a>\\nSecond line"
+                "<text><a_https://khulnasoft.com>First text<a>\\nSecond line"
             );
         });
     });
@@ -1284,7 +1468,7 @@ fn test_debounced_resizes() {
         let render_state = app.read(|ctx| model_handle.as_ref(ctx).render_state().clone());
         let model2 = render_state.clone();
         let _observer = app.add_model::<Observer, _>(move |ctx| {
-            ctx.subscribe_to_model(&model2, move |_, event, _| {
+            ctx.subscribe_to_model(&model2, move |_, _, event, _| {
                 block_on(events_tx.send(*event)).unwrap();
             });
             Observer {}
@@ -1680,17 +1864,17 @@ fn mock_server_workflow(id: i64, app: &mut App) {
         current_editor_uid: None,
     };
 
-    let workflow = ServerWorkflow {
-        id: SyncId::ServerId(workflow_id.into()),
-        metadata: server_metadata,
-        permissions: ServerPermissions {
+    let workflow = ServerWorkflow::new(
+        SyncId::ServerId(workflow_id.into()),
+        CloudWorkflowModel::new(Workflow::new(format!("w{id}"), format!("c{id}"))),
+        server_metadata,
+        ServerPermissions {
             space: Owner::mock_current_user(),
             guests: Vec::new(),
             permissions_last_updated_ts: ts.into(),
             anyone_link_sharing: None,
         },
-        model: CloudWorkflowModel::new(Workflow::new(format!("w{id}"), format!("c{id}"))),
-    };
+    );
 
     CloudModel::handle(app).update(app, |cloud_model, _| {
         cloud_model.add_object(sync_id, CloudWorkflow::new_from_server(workflow));
@@ -2106,11 +2290,21 @@ fn test_adjacent_delete_with_rendered_mermaid_block_is_atomic() {
         initialize_deps(&mut app);
         let _flag = FeatureFlag::MarkdownMermaid.override_enabled(true);
         let _editable_flag = FeatureFlag::EditableMarkdownMermaid.override_enabled(true);
-        let markdown = "Text\n```mermaid\ngraph TD\nA --> B\n```\nMore text";
+        let markdown = "Text
+```mermaid
+graph TD
+A --> B
+```
+More text";
 
         let model_handle = model_from_markdown(markdown, &mut app, true);
         model_handle.update(&mut app, |model, ctx| {
             model.set_interaction_state(InteractionState::Editable, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_mermaid_render_mode(CharOffset::from(5), MarkdownDisplayMode::Rendered, ctx);
         });
         layout_model(&mut app, &model_handle).await;
 
@@ -2140,6 +2334,16 @@ fn test_adjacent_delete_with_rendered_mermaid_block_is_atomic() {
 
         model_handle.update(&mut app, |model, ctx| model.undo(ctx));
         layout_model(&mut app, &model_handle).await;
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_mermaid_render_mode(CharOffset::from(5), MarkdownDisplayMode::Rendered, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
+        let mermaid_command = command_models(&model_handle, &mut app)
+            .into_iter()
+            .exactly_one()
+            .expect("Mermaid command should exist after undo");
+        let mermaid_range = command_range(&mermaid_command, &mut app);
 
         model_handle.update(&mut app, |model, ctx| {
             model.cursor_at(mermaid_range.start, ctx);
@@ -2166,11 +2370,21 @@ fn test_backspace_with_cursor_inside_rendered_mermaid_block_is_atomic() {
         initialize_deps(&mut app);
         let _flag = FeatureFlag::MarkdownMermaid.override_enabled(true);
         let _editable_flag = FeatureFlag::EditableMarkdownMermaid.override_enabled(true);
-        let markdown = "Text\n```mermaid\ngraph TD\nA --> B\n```\nMore text";
+        let markdown = "Text
+```mermaid
+graph TD
+A --> B
+```
+More text";
 
         let model_handle = model_from_markdown(markdown, &mut app, true);
         model_handle.update(&mut app, |model, ctx| {
             model.set_interaction_state(InteractionState::Editable, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_mermaid_render_mode(CharOffset::from(5), MarkdownDisplayMode::Rendered, ctx);
         });
         layout_model(&mut app, &model_handle).await;
 
@@ -2219,6 +2433,13 @@ fn test_move_up_from_below_rendered_mermaid_block_lands_on_block_start() {
         });
         layout_model(&mut app, &model_handle).await;
 
+        // Blocks default to Raw; explicitly enable Rendered mode so the navigation
+        // code treats the block as an atomic rendered unit.
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_mermaid_render_mode(CharOffset::from(7), MarkdownDisplayMode::Rendered, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
         let mermaid_command = command_models(&model_handle, &mut app)
             .into_iter()
             .exactly_one()
@@ -2252,6 +2473,13 @@ fn test_shift_select_across_rendered_mermaid_block_is_reversible_from_below() {
         let model_handle = model_from_markdown(markdown, &mut app, true);
         model_handle.update(&mut app, |model, ctx| {
             model.set_interaction_state(InteractionState::Editable, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
+        // Blocks default to Raw; explicitly enable Rendered mode so selection
+        // normalization treats the block as an atomic rendered unit.
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_mermaid_render_mode(CharOffset::from(7), MarkdownDisplayMode::Rendered, ctx);
         });
         layout_model(&mut app, &model_handle).await;
 
@@ -2301,6 +2529,13 @@ fn test_move_down_from_rendered_mermaid_block_start_returns_below_block() {
         let model_handle = model_from_markdown(markdown, &mut app, true);
         model_handle.update(&mut app, |model, ctx| {
             model.set_interaction_state(InteractionState::Editable, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+
+        // Blocks default to Raw; explicitly enable Rendered mode so navigation
+        // treats the block as an atomic rendered unit.
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_mermaid_render_mode(CharOffset::from(7), MarkdownDisplayMode::Rendered, ctx);
         });
         layout_model(&mut app, &model_handle).await;
 
@@ -2499,7 +2734,10 @@ fn test_copy_selection_with_markdown_image_omits_image_clipboard_data() {
 }
 
 #[test]
-fn test_mermaid_rendering_respects_feature_flag_when_selectable() {
+fn test_mermaid_feature_flag_disables_rendering_and_toggle() {
+    // With the flag disabled, Mermaid blocks never render as diagrams.
+    // With the flag enabled, blocks default to Raw mode — no auto-rendering.
+    // Diagram rendering only happens when the user explicitly selects Rendered.
     App::test((), |mut app| async move {
         initialize_deps(&mut app);
         let markdown = "```mermaid\ngraph TD\nA --> B\n```";
@@ -2533,7 +2771,46 @@ fn test_mermaid_rendering_respects_feature_flag_when_selectable() {
         });
         layout_model(&mut app, &model_handle).await;
 
-        let enabled_is_mermaid_diagram = model_handle.read(&app, |model, ctx| {
+        // Even with the flag enabled, blocks default to Raw mode — not auto-rendered.
+        let enabled_defaults_to_raw = model_handle.read(&app, |model, ctx| {
+            !matches!(
+                model
+                    .render_state
+                    .as_ref(ctx)
+                    .content()
+                    .block_at_height(0.)
+                    .map(|item| item.item),
+                Some(BlockItem::MermaidDiagram { .. })
+            )
+        });
+        assert!(enabled_defaults_to_raw);
+    });
+}
+
+#[test]
+fn test_default_mermaid_display_mode_renders_initial_mermaid_blocks() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let _enabled = FeatureFlag::MarkdownMermaid.override_enabled(true);
+        let markdown = "```mermaid\ngraph TD\nA --> B\n```";
+
+        let model_handle = model_from_markdown(markdown, &mut app, true);
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_default_mermaid_display_mode(MarkdownDisplayMode::Rendered, ctx);
+            model.set_interaction_state(InteractionState::Selectable, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+        layout_model(&mut app, &model_handle).await;
+
+        let command = command_models(&model_handle, &mut app)
+            .into_iter()
+            .exactly_one()
+            .expect("Mermaid command should exist");
+        command.read(&app, |command, _| {
+            assert_eq!(command.mermaid_display_mode, MarkdownDisplayMode::Rendered);
+        });
+
+        let is_mermaid_diagram = model_handle.read(&app, |model, ctx| {
             matches!(
                 model
                     .render_state
@@ -2544,7 +2821,34 @@ fn test_mermaid_rendering_respects_feature_flag_when_selectable() {
                 Some(BlockItem::MermaidDiagram { .. })
             )
         });
-        assert!(enabled_is_mermaid_diagram);
+        assert!(is_mermaid_diagram);
+    });
+}
+
+#[test]
+fn test_rendered_mermaid_offsets_ignore_shell_commands() {
+    App::test((), |mut app| async move {
+        initialize_deps(&mut app);
+        let _enabled = FeatureFlag::MarkdownMermaid.override_enabled(true);
+        let markdown = "```\necho two\n```\n\n```mermaid\ngraph TD\n  C-->D\n```";
+
+        let model_handle = model_from_markdown(markdown, &mut app, true);
+        model_handle.update(&mut app, |model, ctx| {
+            model.set_default_mermaid_display_mode(MarkdownDisplayMode::Rendered, ctx);
+        });
+        layout_model(&mut app, &model_handle).await;
+        layout_model(&mut app, &model_handle).await;
+
+        assert_eq!(command_models(&model_handle, &mut app).len(), 2);
+        let mermaid_offset_count = model_handle.read(&app, |model, ctx| {
+            model
+                .render_state
+                .as_ref(ctx)
+                .layout_options()
+                .mermaid_render_offsets
+                .len()
+        });
+        assert_eq!(mermaid_offset_count, 1);
     });
 }
 
@@ -2748,7 +3052,7 @@ fn test_multiselect_pasting() {
         });
 
         // Pasting a URL for multiple selections should paste as text.
-        let url_clipboard_content = "https://cognix.khulnasoft.com";
+        let url_clipboard_content = "https://khulnasoft.com";
 
         editor.update(&mut app, |editor, ctx| {
             editor.cursor_at(CharOffset::from(1), ctx);
@@ -2762,13 +3066,13 @@ fn test_multiselect_pasting() {
             editor.insert_formatted_from_paste(markdown, url_clipboard_content, ctx);
             assert_eq!(
                 editor.debug_buffer(ctx),
-                "<text><a_https://cognix.khulnasoft.com>https://cognix.khulnasoft.com<a>\\nSecond line\\n<a_https://cognix.khulnasoft.com>https://cognix.khulnasoft.com<a><code:Shell><c_#b4fa72>code<c><text>"
+                "<text><a_https://khulnasoft.com>https://khulnasoft.com<a>\\nSecond line\\n<a_https://khulnasoft.com>https://khulnasoft.com<a><code:Shell><c_#b4fa72>code<c><text>"
             );
         });
 
         editor.update(&mut app, |editor, ctx| {
             editor.cursor_at(CharOffset::from(1), ctx);
-            editor.add_cursor_at(75.into(), ctx);
+            editor.add_cursor_at(49.into(), ctx);
         });
 
         // Pasting into text and code block should paste plain text only.
@@ -2779,7 +3083,7 @@ fn test_multiselect_pasting() {
             editor.insert_formatted_from_paste(markdown, "echo test", ctx);
             assert_eq!(
                 editor.debug_buffer(ctx),
-                "<text>echo test<a_https://cognix.khulnasoft.com>https://cognix.khulnasoft.com<a>\\nSecond line\\n<a_https://cognix.khulnasoft.com>https://cognix.khulnasoft.com<a><code:Shell><c_#b4fa72>coecho testde<c><text>"
+                "<text>echo test<a_https://khulnasoft.com>https://khulnasoft.com<a>\\nSecond line\\n<a_https://khulnasoft.com>https://khulnasoft.com<a><code:Shell><c_#b4fa72>coecho testde<c><text>"
             );
         });
     });

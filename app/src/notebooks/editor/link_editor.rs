@@ -1,3 +1,4 @@
+use cognix_core::ui::appearance::Appearance;
 use cognix_editor::editor::NavigationKey;
 use cognix_editor::model::RichTextEditorModel;
 use cognix_editor::render::model::RenderState;
@@ -14,7 +15,6 @@ use cognixui::{
 };
 
 use super::model::NotebooksEditorModel;
-use crate::appearance::Appearance;
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
     TextOptions,
