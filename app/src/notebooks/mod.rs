@@ -12,47 +12,25 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use async_trait::async_trait;
-use cognixui::AppContext;
-use itertools::Itertools;
-use serde::{Deserialize, Serialize};
-
-use crate::ai::document::ai_document_model::AIDocumentId;
-use crate::appearance::Appearance;
-use crate::cloud_object::{
-    CloudModelType, CloudObjectEventEntrypoint, CreateCloudObjectResult, CreateObjectRequest,
-    GenericCloudObject, GenericServerObject, ObjectType, Owner, Revision, ServerCloudObject,
+use cloud_object_client::ObjectClient;
+use cloud_object_models::{CloudNotebook, CloudNotebookModel, NotebookId, SerializedNotebook};
+use cloud_objects::cloud_object::{
+    CloudObjectEventEntrypoint, CloudObjectUpsertParams, CreateCloudObjectResult,
+    CreateObjectRequest, GenericServerObject, ObjectType, Owner, Revision, SerializedModel,
     UpdateCloudObjectResult,
 };
-use crate::drive::CloudObjectTypeAndId;
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::{ServerId, SyncId};
+use serde::{Deserialize, Serialize};
+use cognix_core::ui::appearance::Appearance;
+use cognixui::AppContext;
+
+use crate::cloud_object::CloudModelType;
 use crate::drive::items::CognixDriveItem;
 use crate::drive::items::notebook::CognixDriveNotebook;
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
-use crate::server::ids::{ServerId, SyncId};
-use crate::server::server_api::object::ObjectClient;
-use crate::server::sync_queue::{QueueItem, SerializedModel};
-
-/// Serialized representation of a notebook for sync queue
-/// The AIDocumentID and ConversationID are stored here to avoid polluting the
-/// generic CreateObjectRequest type.
-#[derive(Serialize, Deserialize)]
-pub(crate) struct SerializedNotebook {
-    pub(crate) data: String,
-    pub(crate) ai_document_id: Option<String>,
-    pub(crate) conversation_id: Option<String>,
-}
-
-/// `CloudNotebook` is a notebook retrieved from the server.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct CloudNotebookModel {
-    pub title: String,
-    pub data: String,
-    pub ai_document_id: Option<AIDocumentId>,
-    /// This is the server-generated conversation token, not the client-side AIConversationId.
-    pub conversation_id: Option<String>,
-}
-
-pub type CloudNotebook = GenericCloudObject<NotebookId, CloudNotebookModel>;
+use crate::server::sync_queue::QueueItem;
 
 #[cfg_attr(not(target_family = "wasm"), async_trait)]
 #[cfg_attr(target_family = "wasm", async_trait(?Send))]
@@ -84,14 +62,14 @@ impl CloudModelType for CloudNotebookModel {
         name.clone_into(&mut self.title);
     }
 
-    fn upsert_event(&self, notebook: &CloudNotebook) -> ModelEvent {
+    fn upsert_event(params: CloudObjectUpsertParams<Self>) -> ModelEvent {
         ModelEvent::UpsertNotebook {
-            notebook: notebook.clone(),
+            notebook: CloudNotebook::from(params),
         }
     }
 
-    fn bulk_upsert_event(objects: &[CloudNotebook]) -> ModelEvent {
-        ModelEvent::UpsertNotebooks(objects.to_vec())
+    fn bulk_upsert_event(objects: Vec<CloudObjectUpsertParams<Self>>) -> ModelEvent {
+        ModelEvent::UpsertNotebooks(objects.into_iter().map(CloudNotebook::from).collect())
     }
 
     fn create_object_queue_item(
@@ -131,24 +109,12 @@ impl CloudModelType for CloudNotebookModel {
             // a snapshot to update at a moment in time.
             model: notebook.model().clone().into(),
             id: notebook.id,
-            revision: revision_ts.or_else(|| notebook.metadata.revision.clone()),
+            revision: revision_ts.or(notebook.metadata.revision),
         }
     }
 
     fn should_update_after_server_conflict(&self) -> bool {
         true
-    }
-
-    fn new_from_server_update(&self, server_cloud_object: &ServerCloudObject) -> Option<Self> {
-        if let ServerCloudObject::Notebook(server_notebook) = server_cloud_object {
-            return Some(CloudNotebookModel {
-                title: server_notebook.model.title.clone(),
-                data: server_notebook.model.data.clone(),
-                ai_document_id: server_notebook.model.ai_document_id,
-                conversation_id: None, // conversation_id is not returned from server, just used for initial plan artifact creation
-            });
-        }
-        None
     }
 
     fn serialized(&self) -> SerializedModel {
@@ -206,17 +172,6 @@ impl CloudModelType for CloudNotebookModel {
     }
 }
 
-/// This is the notebook_id in the database associated with this notebook.
-#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, Serialize, Deserialize, Hash)]
-pub struct NotebookId(ServerId);
-crate::server_id_traits! { NotebookId, "Notebook" }
-
-impl From<NotebookId> for SyncId {
-    fn from(id: NotebookId) -> Self {
-        Self::ServerId(id.into())
-    }
-}
-
 /// A notebook location. Mainly, this lets us distinguish between cloud and file-based notebooks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Hash)]
 pub enum NotebookLocation {
@@ -245,15 +200,6 @@ pub fn init(app: &mut AppContext) {
     self::notebook::init(app);
     self::file::init(app);
     self::editor::view::init(app);
-}
-
-/// Post process a notebook's content read from an external system. This cleans up extra
-/// whitespace, and, in the future, may filter out unsupported syntax extensions.
-///
-/// See CLD-944.
-pub fn post_process_notebook(data: &str) -> String {
-    // TODO(kevin): We should not strip out newlines in the code block.
-    data.lines().filter(|line| !line.is_empty()).join("\n")
 }
 
 /// Translate a notebook's Markdown content into an external Markdown format.

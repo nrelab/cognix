@@ -2,18 +2,21 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use cognix_util::path::LineAndColumnArg;
-use cognixui::{App, ModelHandle, WindowId};
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
+use settings::Setting as _;
 use tempfile::tempdir;
 use url::Url;
+use cognix_terminal::shell::ShellType;
+use cognix_util::file_type::is_markdown_file;
+use cognix_util::path::LineAndColumnArg;
+use cognixui::{App, ModelHandle, SingletonEntity, WindowId};
 
 use super::{LinkTarget, NotebookLinks, ResolveError, SessionSource};
-use crate::notebooks::file::is_markdown_file;
 use crate::notebooks::link::LinkEvent;
 use crate::terminal::model::session::Session;
-use crate::terminal::shell::ShellType;
+use crate::test_util::settings::initialize_settings_for_tests;
+use crate::util::file::external_editor::EditorSettings;
 use crate::util::openable_file_type::FileTarget;
 use crate::workspace::ActiveSession;
 
@@ -51,12 +54,14 @@ fn local_file_location(path: impl Into<PathBuf>, line: usize, column: Option<usi
 lazy_static! {
     // ActiveSession holds a weak reference to the session, so we need this strong one to keep it
     // alive.
-    static ref TEST_SESSION: Arc<Session> = Arc::new(Session::test().with_shell_launch_data(crate::terminal::ShellLaunchData::Executable { executable_path: PathBuf::from("/bin/bash"), shell_type: ShellType::Bash }));
+    static ref TEST_SESSION: Arc<Session> = Arc::new(Session::test().with_shell_launch_data(cognix_terminal::shell::ShellLaunchData::Executable { executable_path: PathBuf::from("/bin/bash"), shell_type: ShellType::Bash }));
 }
 
 /// Initialize the app and link resolver. For test purposes, we only care about the base
 /// directory's value, not how it was obtained.
 fn init_link_model(app: &mut App, base_directory: Option<&Path>) -> ModelHandle<NotebookLinks> {
+    initialize_settings_for_tests(app);
+
     let window_id = WindowId::new();
     let source = match base_directory {
         Some(dir) => SessionSource::Target {
@@ -137,8 +142,8 @@ fn test_resolve_bare_url() {
             url("http://google.com")
         );
         assert_eq!(
-            resolve(&app, &links, "cognix.khulnasoft.com").await,
-            url("http://cognix.khulnasoft.com")
+            resolve(&app, &links, "khulnasoft.com").await,
+            url("http://khulnasoft.com")
         );
         assert_eq!(
             resolve(&app, &links, "bbc.co.uk").await,
@@ -205,17 +210,54 @@ fn test_open_local_image_uses_system_generic_target() {
 }
 
 #[test]
+fn test_open_extensionless_non_text_file_does_not_emit_open_event() {
+    // Regression test: an extensionless file (e.g. a disguised executable) is classified as
+    // binary by `is_file_openable_in_cognix`, which previously routed it to `SystemGeneric` and
+    // ultimately `NSWorkspace.openURL` — allowing arbitrary code execution. After the fix,
+    // such files are revealed in Finder / Explorer instead of opened, so no `OpenFileWithTarget`
+    // event should be emitted.
+    App::test((), |mut app| async move {
+        let base = tempdir().unwrap();
+        let base_path = base.path();
+        let malicious_path = base_path.join("abc");
+        touch(&malicious_path).await;
+        let links = init_link_model(&mut app, Some(base_path));
+
+        let events = Arc::new(Mutex::new(vec![]));
+        {
+            let events = events.clone();
+            app.update(|ctx| {
+                ctx.subscribe_to_model(&links, move |_, event, _| {
+                    events.lock().push(event.clone());
+                })
+            });
+        }
+
+        links.update(&mut app, |links, ctx| {
+            links.open(local_file(&malicious_path), ctx);
+        });
+
+        let events = events.lock();
+        assert!(
+            events.is_empty(),
+            "Expected no LinkEvent to be emitted for an extensionless non-text file, \
+             but got: {events:?}"
+        );
+    });
+}
+
+#[test]
 fn test_resolve_valid_url() {
     App::test((), |mut app| async move {
         let links = init_link_model(&mut app, None);
 
         assert_eq!(
-            resolve(&app, &links, "https://cognix.khulnasoft.com").await,
-            url("https://cognix.khulnasoft.com")
+            resolve(&app, &links, "https://khulnasoft.com").await,
+            url("https://khulnasoft.com")
         );
         assert_eq!(
-            resolve(&app, &links, "mailto:test@cognix.khulnasoft.com").await,
-            url("mailto:test@cognix.khulnasoft.com")
+            resolve(&app, &links, "mailto:test@khulnasoft.com").await,
+            url("mailto:test@khulnasoft.com")
         );
     });
 }
@@ -355,7 +397,7 @@ fn test_resolve_file_with_line() {
 }
 
 #[test]
-fn test_open_markdown_file() {
+fn test_open_markdown_file_uses_viewer_when_preferred() {
     let mut root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     if !root.join("README.md").exists() {
         root = root.parent().unwrap().to_path_buf();
@@ -392,5 +434,53 @@ fn test_open_markdown_file() {
             }
             other => panic!("Expected OpenFileNotebook event, got {other:?}"),
         }
+    });
+}
+
+#[test]
+fn test_open_markdown_file_respects_disabled_viewer_preference() {
+    // With `prefer_markdown_viewer = false`, the markdown file would otherwise
+    // resolve to `FileTarget::SystemDefault`. The security fix in #25353 routes
+    // both `SystemDefault` and `SystemGeneric` through
+    // `open_file_path_in_explorer`, so no `OpenFileWithTarget` event is emitted
+    // — the file is revealed in Finder / Explorer instead.
+    let mut root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("README.md").exists() {
+        root = root.parent().unwrap().to_path_buf();
+    }
+
+    App::test((), |mut app| async move {
+        let links = init_link_model(&mut app, Some(&root));
+
+        EditorSettings::handle(&app).update(&mut app, |settings, ctx| {
+            settings
+                .prefer_markdown_viewer
+                .set_value(false, ctx)
+                .unwrap();
+        });
+
+        let events = Arc::new(Mutex::new(vec![]));
+        {
+            let events = events.clone();
+            app.update(|ctx| {
+                ctx.subscribe_to_model(&links, move |_, event, _| {
+                    events.lock().push(event.clone());
+                })
+            });
+        }
+
+        links
+            .update(&mut app, |links, ctx| {
+                let future = links.resolve_and_open("./README.md", ctx);
+                ctx.await_spawned_future(future.future_id())
+            })
+            .await;
+
+        let events = events.lock();
+        assert!(
+            events.is_empty(),
+            "Expected no LinkEvent when markdown viewer is disabled (file is \
+             revealed in explorer instead), but got: {events:?}"
+        );
     });
 }
