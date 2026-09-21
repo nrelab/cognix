@@ -10,11 +10,11 @@ use std::path::{Path, PathBuf};
 
 use ::settings::Setting;
 use cognix_core::channel::ChannelState;
+use cognix_errors::report_if_error;
 use cognixui::{AppContext, SingletonEntity};
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
 
-use crate::report_if_error;
 use crate::terminal::general_settings::GeneralSettings;
 
 /// The registry subkey Windows scans on sign-in to launch per-user startup apps.
