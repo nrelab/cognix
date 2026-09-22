@@ -1,4 +1,3 @@
-pub use cognix_web_event_bus::{CognixEvent, emit_event};
 use js_sys::ReferenceError;
 use thiserror::Error;
 use wasm_bindgen::{JsCast, JsValue};
@@ -23,7 +22,7 @@ mod ffi {
     use wasm_bindgen::prelude::*;
 
     #[wasm_bindgen]
-    unsafe extern "C" {
+    extern "C" {
         #[wasm_bindgen(js_name = "cognixUserHandoff", catch)]
         pub fn user_handoff() -> Result<Option<String>, JsValue>;
     }
