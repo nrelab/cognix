@@ -2,8 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use anyhow::Context;
-use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
+use cloud_objects::ids::SyncId;
 use url::Url;
+use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
 
 use super::{
     DetachType, PaneConfiguration, PaneContent, PaneGroup, PaneId, PaneView, ShareableLink,
@@ -12,7 +13,6 @@ use super::{
 use crate::app_state::{LeafContents, WorkflowPaneSnapshot};
 use crate::drive::OpenCognixDriveObjectSettings;
 use crate::drive::items::CognixDriveItemId;
-use crate::server::ids::SyncId;
 use crate::workflows::manager::{WorkflowManager, WorkflowOpenSource};
 use crate::workflows::workflow_view::{WorkflowView, WorkflowViewEvent};
 use crate::workflows::{WorkflowSelectionSource, WorkflowSource, WorkflowType, WorkflowViewMode};
