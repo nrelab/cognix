@@ -3,9 +3,10 @@
 //! This is tightly coupled to the pane header so that different overlays (context menus, the
 //! sharing dialog, and so on) are correctly displayed.
 
-use cognix_core::features::FeatureFlag;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{ConstrainedBox, MouseStateHandle, ParentElement};
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
@@ -17,7 +18,6 @@ use crate::drive::sharing::{ContentEditability, ShareableObject};
 use crate::pane_group::BackingView;
 use crate::server::telemetry::SharingDialogSource;
 use crate::ui_components::buttons::{icon_button, icon_button_with_color};
-use crate::ui_components::icons::Icon;
 
 const UNSHARABLE_CONVERSATION_TOOLTIP: &str = "This conversation cannot be shared because it is not \
     stored in the cloud.\nTo sync to cloud and share, enable the setting under Settings > Privacy, \
@@ -132,6 +132,41 @@ impl<P: BackingView> PaneHeader<P> {
         }
 
         ctx.notify();
+    }
+
+    pub fn open_shared_session_qr_code(
+        &mut self,
+        source: SharingDialogSource,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        if !self.is_sharing_dialog_enabled(ctx)
+            || !self
+                .sharing_dialog()
+                .as_ref(ctx)
+                .has_shared_session_link(ctx)
+        {
+            return;
+        }
+
+        let dialog_was_closed = self.open_overlay != OpenOverlay::SharingDialog;
+        if self.open_overlay == OpenOverlay::OverflowMenu {
+            ctx.emit(Event::PaneHeaderOverflowMenuToggled(false));
+        }
+        self.open_overlay = OpenOverlay::SharingDialog;
+        ctx.focus(&self.shared_content.sharing_dialog);
+        self.sharing_dialog().update(ctx, |dialog, ctx| {
+            dialog.show_qr_code(ctx);
+            if dialog_was_closed {
+                dialog.report_open(source, ctx);
+            }
+        });
+        ctx.notify();
+    }
+
+    pub fn refresh_shared_session_link(&mut self, ctx: &mut ViewContext<Self>) {
+        self.sharing_dialog().update(ctx, |dialog, ctx| {
+            dialog.refresh_shared_session_link(ctx);
+        });
     }
 
     fn handle_sharing_dialog_event(
