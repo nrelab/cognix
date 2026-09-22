@@ -1,8 +1,10 @@
 use std::sync::Arc;
 
 use anyhow::Context;
-use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::SyncId;
 use url::Url;
+use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
 
 use super::super::{DefaultSessionModeBehavior, Direction};
 use super::view::PaneView;
@@ -12,12 +14,11 @@ use super::{
 };
 use crate::app_state::{LeafContents, NotebookPaneSnapshot};
 use crate::cloud_object::Space;
+use crate::drive::OpenCognixDriveObjectSettings;
 use crate::drive::items::CognixDriveItemId;
-use crate::drive::{CloudObjectTypeAndId, OpenCognixDriveObjectSettings};
 use crate::notebooks::link::{LinkEvent, NotebookLinks};
 use crate::notebooks::manager::{NotebookManager, NotebookSource};
 use crate::notebooks::notebook::{NotebookEvent, NotebookView};
-use crate::server::ids::SyncId;
 use crate::workflows::{WorkflowSelectionSource, WorkflowSource, WorkflowType};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
@@ -175,7 +176,7 @@ pub(super) fn subscribe_to_link_model(
         LinkEvent::OpenFileNotebook { path, session } => {
             // Opening local files is delegated to the parent workspace.
             ctx.emit(crate::pane_group::Event::OpenFileInCognix {
-                path: path.clone(),
+                path: cognix_util::local_or_remote_path::LocalOrRemotePath::Local(path.clone()),
                 session: session.clone(),
             })
         }
