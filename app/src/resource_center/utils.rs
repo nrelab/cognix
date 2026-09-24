@@ -1,5 +1,5 @@
 // Hard coded constants to divide keybindings into their respective categories/sections.
-// This should always align with documentation: https://docs.cognix.khulnasoft.com/getting-started/keyboard-shortcuts
+// This should always align with documentation: https://docs.khulnasoft.com/getting-started/keyboard-shortcuts
 
 use cognixui::keymap::Keystroke;
 
@@ -117,11 +117,6 @@ pub const FUNDAMENTALS_KEYBINDINGS: &[&str] = &[
 /// anywhere else in the code.
 pub fn get_additional_keybindings() -> Vec<CommandBinding> {
     vec![
-        CommandBinding::new(
-            "workspace:new_window".into(),
-            "Open New Window".into(),
-            Some(Keystroke::parse("cmd-n").expect("Valid keystroke")),
-        ),
         CommandBinding::new(
             "workspace:hide_cognix".into(),
             "Hide Cognix".into(),
