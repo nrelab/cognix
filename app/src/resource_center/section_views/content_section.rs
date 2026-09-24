@@ -1,17 +1,18 @@
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::ContrastingColor;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
 use cognixui::elements::{
     ConstrainedBox, Container, Element, Empty, Flex, MouseStateHandle, ParentElement, Shrinkable,
 };
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use pathfinder_color::ColorU;
 
 use super::{
     CHEVRON_ICON_SIZE, DESCRIPTION_FONT_SIZE, ICON_PADDING, ITEM_PADDING_BOTTOM, SECTION_SPACING,
     SectionAction, SectionView,
 };
-use crate::appearance::Appearance;
 use crate::resource_center::{ContentItem, ContentSectionData};
-use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
 
 #[derive(Default)]
 struct ContentMouseStateHandles {

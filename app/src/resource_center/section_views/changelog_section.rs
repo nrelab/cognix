@@ -1,4 +1,10 @@
-use cognix_core::features::FeatureFlag;
+use instant::Instant;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons;
+use cognix_core::ui::theme::Fill;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Border, CacheOption, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element,
     Flex, FormattedTextElement, HighlightedHyperlink, Icon, Image, MouseStateHandle, ParentElement,
@@ -10,19 +16,13 @@ use cognixui::{
     AppContext, Entity, ModelAsRef, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
-use instant::Instant;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use super::feature_section::FeatureSection;
 use super::{SectionAction, SectionView};
-use crate::appearance::Appearance;
 use crate::changelog_model::{
     ChangelogHeader, ChangelogModel, ChangelogState, Event as ChangelogEvent,
 };
-use crate::send_telemetry_from_ctx;
 use crate::server::telemetry::TelemetryEvent;
-use crate::themes::theme::Fill;
-use crate::ui_components::icons;
 
 #[derive(Default)]
 struct ChangelogMouseStateHandles {
@@ -367,7 +367,7 @@ impl SectionView for ChangelogSectionView {
                 .ui_builder()
                 .link(
                     "Read all changelogs".into(),
-                    Some("https://docs.cognix.khulnasoft.com/changelog".into()),
+                    Some("https://docs.khulnasoft.com/changelog".into()),
                     None,
                     self.changelog_button_mouse_states
                         .view_changelogs_mouse_state
