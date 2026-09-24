@@ -1,13 +1,12 @@
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_search_core::data_source::QueryFilter;
 use cognixui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable, Icon,
     MouseStateHandle, ParentElement, Radius, Text,
 };
 use cognixui::platform::Cursor;
 use cognixui::{Element, EventContext};
-
-use crate::appearance::Appearance;
-use crate::search::QueryFilter;
 
 /// Trait to render a filter chip.
 pub trait FilterChipRenderer {
@@ -37,6 +36,7 @@ impl FilterChipRenderer for QueryFilter {
     fn icon_margin_top(&self) -> f32 {
         match self {
             QueryFilter::Sessions => 2.,
+            QueryFilter::Tabs => 2.,
             QueryFilter::NaturalLanguage => 2.,
             _ => 0.,
         }

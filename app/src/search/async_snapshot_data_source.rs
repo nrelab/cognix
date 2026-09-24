@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
+use cognix_search_core::data_source::{Query, QueryResult};
+use cognix_search_core::mixer::{AsyncDataSource, DataSourceRunErrorWrapper};
 use cognixui::{Action, AppContext};
-
-use crate::search::data_source::{Query, QueryResult};
-use crate::search::mixer::{AsyncDataSource, BoxFuture, DataSourceRunErrorWrapper};
+use cognixui_core::r#async::BoxFuture;
 
 type SnapshotFn<S> = dyn Fn(&Query, &AppContext) -> S + Send + Sync;
 

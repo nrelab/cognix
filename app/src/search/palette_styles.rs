@@ -1,7 +1,6 @@
 use cognix_core::ui::appearance::Appearance;
+use cognix_search_core::result_renderer::QueryResultRendererStyles;
 use cognixui::elements::{Border, CornerRadius, DropShadow, Radius, ScrollbarWidth};
-
-use crate::search::result_renderer::QueryResultRendererStyles;
 
 pub const SCROLLBAR_WIDTH: ScrollbarWidth = ScrollbarWidth::Auto;
 
