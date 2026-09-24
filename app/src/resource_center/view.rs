@@ -1,5 +1,8 @@
-use cognix_core::features::FeatureFlag;
+use vec1::{Vec1, vec1};
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::AnimatedButtonOptions;
+use cognix_core::ui::icons;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Icon,
     MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
@@ -14,7 +17,6 @@ use cognixui::{
     AppContext, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity, TypedActionView,
     View, ViewContext, ViewHandle, WindowId,
 };
-use vec1::{Vec1, vec1};
 
 use super::keybindings_page::KeybindingsEvent;
 use super::section_views::{
@@ -22,10 +24,8 @@ use super::section_views::{
     SECTION_SPACING,
 };
 use super::{KeybindingsView, ResourceCenterMainEvent, ResourceCenterMainView, TipsCompleted};
-use crate::appearance::Appearance;
 use crate::changelog_model::ChangelogModel;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons;
 use crate::ui_components::window_focus_dimming::WindowFocusDimming;
 use crate::util::links;
 use crate::workspace::{PANEL_HEADER_HEIGHT, WorkspaceAction};
@@ -46,7 +46,7 @@ impl ResourceCenterFooterItem {
     pub fn ui_label(&self) -> &'static str {
         match self {
             ResourceCenterFooterItem::Docs => "Docs",
-            ResourceCenterFooterItem::Slack => "Slack",
+            ResourceCenterFooterItem::Slack => "Join our Slack community",
             ResourceCenterFooterItem::Feedback => "Feedback",
         }
     }
@@ -266,7 +266,7 @@ impl ResourceCenterView {
     fn render_back_button(&self, appearance: &Appearance) -> Box<dyn Element> {
         icon_button(
             appearance,
-            crate::ui_components::icons::Icon::ChevronLeft,
+            cognix_core::ui::icons::Icon::ChevronLeft,
             false,
             self.button_mouse_states.navigate_back.clone(),
         )
@@ -310,7 +310,7 @@ impl ResourceCenterView {
         SavePosition::new(
             icon_button(
                 appearance,
-                crate::ui_components::icons::Icon::X,
+                cognix_core::ui::icons::Icon::X,
                 false,
                 self.button_mouse_states.close.clone(),
             )

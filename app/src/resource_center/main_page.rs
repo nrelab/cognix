@@ -1,46 +1,38 @@
+use cognix_core::channel::ChannelState;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
-    Align, ClippedScrollStateHandle, ClippedScrollable, Container, CornerRadius, Element, Empty,
-    Fill, Flex, Hoverable, Icon, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement,
-    Radius, Shrinkable,
+    Align, ClippedScrollStateHandle, ClippedScrollable, Container, Element, Empty, Fill, Flex,
+    Hoverable, MainAxisSize, MouseStateHandle, ParentElement, Shrinkable,
 };
 use cognixui::platform::Cursor;
 use cognixui::presenter::ChildView;
-use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WindowId,
 };
-use pathfinder_geometry::vector::vec2f;
 
 use super::section_views::feature_section::FeatureSectionEvent;
 use super::section_views::{
     BUTTON_PADDING, DETAIL_FONT_SIZE, FOOTER_ICON_SIZE, SCROLLBAR_OFFSET, SCROLLBAR_WIDTH,
-    SECTION_SPACING, SECTION_SPACING_BOTTOM, SectionViewHandle,
+    SECTION_SPACING, SectionViewHandle,
 };
 use super::sections::sections;
 use super::{
     ChangelogSectionView, ContentSectionData, ContentSectionView, FeatureSection,
     FeatureSectionData, FeatureSectionView, Section, TipsCompleted,
 };
-use crate::appearance::Appearance;
-use crate::auth::AuthStateProvider;
 use crate::changelog_model::ChangelogModel;
-use crate::channel::ChannelState;
-use crate::features::FeatureFlag;
 use crate::resource_center::skip_tips_and_write_to_user_defaults;
-use crate::send_telemetry_from_ctx;
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::Settings;
-use crate::themes::theme::{Blend, Fill as FillTheme};
 use crate::workspace::WorkspaceAction;
-
-const SEND_SVG_PATH: &str = "bundled/svg/send.svg";
 
 #[derive(Default)]
 struct MouseStateHandles {
     copy_version: MouseStateHandle,
-    invite_people: MouseStateHandle,
     skip_tips: MouseStateHandle,
 }
 
@@ -340,77 +332,6 @@ impl ResourceCenterMainView {
         .finish()
     }
 
-    fn render_invite_button(&self, appearance: &Appearance) -> Box<dyn Element> {
-        let default_styles = UiComponentStyles {
-            font_size: Some(DETAIL_FONT_SIZE),
-            font_family_id: Some(appearance.ui_font_family()),
-            font_color: Some(appearance.theme().accent().into()),
-            border_radius: Some(CornerRadius::with_all(Radius::Percentage(20.))),
-            border_width: Some(1.),
-            border_color: Some(appearance.theme().accent().into()),
-            padding: Some(Coords {
-                top: BUTTON_PADDING,
-                bottom: BUTTON_PADDING,
-                ..Default::default()
-            }),
-            ..Default::default()
-        };
-
-        let hovered_styles = UiComponentStyles {
-            background: Some(appearance.theme().accent().into()),
-            font_color: Some(
-                appearance
-                    .theme()
-                    .main_text_color(appearance.theme().accent())
-                    .into_solid(),
-            ),
-            ..default_styles
-        };
-
-        let clicked_color = appearance.theme().accent().blend(
-            &FillTheme::black().with_opacity(*appearance.theme().details().button_click_opacity()),
-        );
-        let clicked_styles = UiComponentStyles {
-            background: Some(clicked_color.into()),
-            border_color: Some(clicked_color.into()),
-            ..hovered_styles
-        };
-
-        Container::new(
-            appearance
-                .ui_builder()
-                .button_with_custom_styles(
-                    ButtonVariant::Outlined,
-                    self.button_mouse_states.invite_people.clone(),
-                    default_styles,
-                    Some(hovered_styles),
-                    Some(clicked_styles),
-                    None,
-                )
-                .with_text_and_icon_label(
-                    TextAndIcon::new(
-                        TextAndIconAlignment::IconFirst,
-                        "Invite a friend to Cognix",
-                        Icon::new(SEND_SVG_PATH, appearance.theme().accent()),
-                        MainAxisSize::Max,
-                        MainAxisAlignment::Center,
-                        vec2f(FOOTER_ICON_SIZE, FOOTER_ICON_SIZE),
-                    )
-                    .with_inner_padding(BUTTON_PADDING),
-                )
-                .build()
-                .on_click(|ctx, _, _| {
-                    ctx.dispatch_typed_action(WorkspaceAction::ShowReferralSettingsPage)
-                })
-                .finish(),
-        )
-        .with_margin_top(SECTION_SPACING)
-        .with_margin_bottom(SECTION_SPACING_BOTTOM)
-        .with_margin_left(SECTION_SPACING + SCROLLBAR_OFFSET)
-        .with_margin_right(SECTION_SPACING + SCROLLBAR_OFFSET)
-        .finish()
-    }
-
     fn render_skip_tips_button(&self, appearance: &Appearance) -> Box<dyn Element> {
         Container::new(
             Align::new(
@@ -452,12 +373,12 @@ impl ResourceCenterMainView {
 /// A model for tracking where the events from the resource center view should be dispatched
 ///
 /// Similar to command palette - we need a model to cache the information of where
-/// we should send the actions from the resouce center features. When the resource center is opened,
+/// we should send the actions from the resource center features. When the resource center is opened,
 /// we cache the current active window ID as well as the input ID of the active
 /// tab/pane. By sending all the actions to the input view, we ensure that
-/// they propgate correctly. This propogation assumes that each feature action
-/// must be in the reponder chain. If an action is not in the responder chain
-/// (such as a block navigation action) then it won't propogate correctly.
+/// they propagate correctly. This propagation assumes that each feature action
+/// must be in the responder chain. If an action is not in the responder chain
+/// (such as a block navigation action) then it won't propagate correctly.
 pub enum ActionTarget {
     None,
     View {
@@ -503,18 +424,9 @@ impl View for ResourceCenterMainView {
     fn render(&self, app: &AppContext) -> Box<dyn Element> {
         let appearance = Appearance::as_ref(app);
         let body = self.render_body(appearance);
-        let invite_button = self.render_invite_button(appearance);
         let skip_tips = self.render_skip_tips_button(appearance);
 
         let mut main_page = Flex::column();
-
-        if !AuthStateProvider::as_ref(app)
-            .get()
-            .is_anonymous_or_logged_out()
-            && !FeatureFlag::AvatarInTabBar.is_enabled()
-        {
-            main_page = main_page.with_child(invite_button);
-        }
 
         if !self.tips_completed.as_ref(app).skipped_or_completed
             && !FeatureFlag::AvatarInTabBar.is_enabled()

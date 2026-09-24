@@ -1,3 +1,6 @@
+use enum_iterator::{Sequence, all};
+use itertools::{Either, Itertools};
+use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{
     Align, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Element, Fill, Flex, MainAxisSize, MouseStateHandle,
@@ -11,8 +14,6 @@ use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
-use enum_iterator::{Sequence, all};
-use itertools::{Either, Itertools};
 
 use super::section_views::{
     DESCRIPTION_FONT_SIZE, ITEM_PADDING_BOTTOM, SCROLLBAR_OFFSET, SCROLLBAR_WIDTH,
@@ -22,7 +23,6 @@ use super::utils::{
     BLOCKS_KEYBINDINGS, FUNDAMENTALS_KEYBINDINGS, INPUT_EDITOR_KEYBINDINGS, TERMINAL_KEYBINDINGS,
     get_additional_keybindings,
 };
-use crate::appearance::Appearance;
 use crate::command_palette::PRIORITIZED_KEYBINDINGS;
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
@@ -44,7 +44,7 @@ struct MouseStateHandles {
 }
 
 pub struct KeybindingsView {
-    /// List of all keybidings.
+    /// List of all keybindings.
     bindings: Option<Vec<CommandBinding>>,
     /// List of keybindings based on search query.
     binding_results: Option<Vec<CommandBinding>>,
@@ -56,7 +56,7 @@ pub struct KeybindingsView {
 
 /// Keybindings are sorted into these sections,
 /// where "Fundamentals" is the default for any remaining non-categorized ones.
-/// This should always align with documentation: https://docs.cognix.khulnasoft.com/getting-started/keyboard-shortcuts
+/// This should always align with documentation: https://docs.khulnasoft.com/getting-started/keyboard-shortcuts
 #[derive(Clone, Eq, PartialEq, Sequence)]
 pub enum KeybindingSection {
     Essentials,
@@ -229,7 +229,7 @@ impl KeybindingsView {
     fn get_bindings_by_section(
         &self,
         section: KeybindingSection,
-    ) -> impl Iterator<Item = CommandBinding> {
+    ) -> impl Iterator<Item = CommandBinding> + use<> {
         let bindings = self
             .binding_results
             .as_ref()
