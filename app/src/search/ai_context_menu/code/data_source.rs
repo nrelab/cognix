@@ -8,11 +8,6 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use ai::index::Symbol;
-use cognixui::AppContext;
-#[cfg(not(target_family = "wasm"))]
-use cognixui::ModelSpawner;
-#[cfg(not(target_family = "wasm"))]
-use cognixui::SingletonEntity;
 use fuzzy_match::FuzzyMatchResult;
 #[cfg(not(target_family = "wasm"))]
 use instant::Instant;
@@ -20,6 +15,19 @@ use instant::Instant;
 use itertools::Itertools;
 #[cfg(not(target_family = "wasm"))]
 use repo_metadata::repositories::DetectedRepositories;
+#[cfg(not(target_family = "wasm"))]
+use cognix_search_core::data_source::{Query, QueryResult};
+#[cfg(not(target_family = "wasm"))]
+use cognix_search_core::mixer::{AsyncDataSource, DataSourceRunError, DataSourceRunErrorWrapper};
+#[cfg(not(target_family = "wasm"))]
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
+use cognixui::AppContext;
+#[cfg(not(target_family = "wasm"))]
+use cognixui::ModelSpawner;
+#[cfg(not(target_family = "wasm"))]
+use cognixui::SingletonEntity;
+#[cfg(not(target_family = "wasm"))]
+use cognixui_core::r#async::BoxFuture;
 
 #[cfg(not(target_family = "wasm"))]
 use super::search_item::CodeSearchItem;
@@ -28,13 +36,7 @@ use crate::ai::outline::{OutlineStatus, RepoOutlines, RepoOutlinesEvent};
 #[cfg(not(target_family = "wasm"))]
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
 #[cfg(not(target_family = "wasm"))]
-use crate::search::data_source::{Query, QueryResult};
-#[cfg(not(target_family = "wasm"))]
 use crate::search::files::model::FileSearchModel;
-#[cfg(not(target_family = "wasm"))]
-use crate::search::mixer::{
-    AsyncDataSource, BoxFuture, DataSourceRunError, DataSourceRunErrorWrapper,
-};
 #[cfg(not(target_family = "wasm"))]
 use crate::workspace::ActiveSession;
 
@@ -84,12 +86,15 @@ impl CodeSymbolCache {
             spawner,
         };
 
-        ctx.subscribe_to_model(&RepoOutlines::handle(ctx), |me, event, ctx| match event {
-            RepoOutlinesEvent::OutlinesUpdated(repo_path) => {
-                me.symbol_cache.get_mut().remove(repo_path);
-                ctx.emit(());
-            }
-        });
+        ctx.subscribe_to_model(
+            &RepoOutlines::handle(ctx),
+            |me, _, event, ctx| match event {
+                RepoOutlinesEvent::OutlinesUpdated(repo_path) => {
+                    me.symbol_cache.get_mut().remove(repo_path);
+                    ctx.emit(());
+                }
+            },
+        );
 
         cache
     }
@@ -118,7 +123,11 @@ impl CodeSymbolCache {
             .active_window
             .and_then(|window_id| ActiveSession::as_ref(app).path_if_local(window_id))
             .and_then(|current_dir| {
-                DetectedRepositories::as_ref(app).get_root_for_path(Path::new(current_dir))
+                DetectedRepositories::as_ref(app)
+                    .get_root_for_path(&LocalOrRemotePath::Local(
+                        Path::new(current_dir).to_path_buf(),
+                    ))
+                    .and_then(|r| PathBuf::try_from(r).ok())
             })?;
 
         let (outline_status, _) = RepoOutlines::as_ref(app).get_outline(&git_repo_path)?;
@@ -198,7 +207,11 @@ impl CodeSymbolCache {
             .active_window
             .and_then(|window_id| ActiveSession::as_ref(app).path_if_local(window_id))
             .and_then(|current_dir| {
-                DetectedRepositories::as_ref(app).get_root_for_path(Path::new(current_dir))
+                DetectedRepositories::as_ref(app)
+                    .get_root_for_path(&LocalOrRemotePath::Local(
+                        Path::new(current_dir).to_path_buf(),
+                    ))
+                    .and_then(|r| PathBuf::try_from(r).ok())
             })
         else {
             return HashSet::new();
