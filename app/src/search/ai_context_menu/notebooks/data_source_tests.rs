@@ -1,23 +1,23 @@
 use std::sync::Arc;
 
 use chrono::{Duration, Utc};
-use cognixui::{App, SingletonEntity};
+use cloud_object_client::MockObjectClient;
+use cloud_object_models::{CloudNotebookModel, ServerNotebook};
+use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
+use cloud_objects::ids::{ServerId, SyncId};
 use settings::manager::SettingsManager;
+use cognix_search_core::data_source::Query;
+use cognix_search_core::mixer::SyncDataSource;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::{App, SingletonEntity};
 
 use crate::NetworkStatus;
-use crate::auth::AuthStateProvider;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::model::view::CloudViewModel;
-use crate::cloud_object::{Owner, Revision, ServerMetadata, ServerNotebook, ServerPermissions};
-use crate::notebooks::CloudNotebookModel;
 use crate::notebooks::manager::NotebookManager;
 use crate::search::ai_context_menu::notebooks::data_source::NotebookDataSource;
-use crate::search::data_source::Query;
-use crate::search::mixer::SyncDataSource;
 use crate::server::cloud_objects::update_manager::UpdateManager;
-use crate::server::ids::{ServerId, SyncId};
 use crate::server::server_api::ServerApiProvider;
-use crate::server::server_api::object::MockObjectClient;
 use crate::server::server_api::team::MockTeamClient;
 use crate::server::server_api::workspace::MockWorkspaceClient;
 use crate::server::sync_queue::SyncQueue;
@@ -28,9 +28,15 @@ use crate::workspaces::user_profiles::UserProfiles;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 fn mock_server_notebook_with_revision(id: i64, title: &str, revision: Revision) -> ServerNotebook {
-    ServerNotebook {
-        id: SyncId::ServerId(id.into()),
-        metadata: ServerMetadata {
+    ServerNotebook::new(
+        SyncId::ServerId(id.into()),
+        CloudNotebookModel {
+            title: title.to_string(),
+            data: format!("{title} content"),
+            ai_document_id: None,
+            conversation_id: None,
+        },
+        ServerMetadata {
             uid: ServerId::default(),
             revision,
             metadata_last_updated_ts: Utc::now().into(),
@@ -41,19 +47,13 @@ fn mock_server_notebook_with_revision(id: i64, title: &str, revision: Revision) 
             last_editor_uid: None,
             current_editor_uid: None,
         },
-        permissions: ServerPermissions {
+        ServerPermissions {
             space: Owner::mock_current_user(),
             guests: Vec::new(),
             anyone_link_sharing: None,
             permissions_last_updated_ts: Utc::now().into(),
         },
-        model: CloudNotebookModel {
-            title: title.to_string(),
-            data: format!("{title} content"),
-            ai_document_id: None,
-            conversation_id: None,
-        },
-    }
+    )
 }
 
 fn initialize_app(app: &mut App) {
