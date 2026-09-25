@@ -1,14 +1,14 @@
 use chrono::{Duration, Local};
-use cognix_core::command::ExitCode;
-use cognixui::{App, SingletonEntity};
 use fuzzy_match::FuzzyMatchResult;
+use cognix_core::command::ExitCode;
+use cognix_search_core::data_source::Query;
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::mixer::SyncDataSource;
+use cognix_terminal::model::BlockId;
+use cognixui::{App, SingletonEntity};
 
 use crate::search::ai_context_menu::blocks::data_source::BlockDataSource;
 use crate::search::ai_context_menu::blocks::search_item::BlockSearchItem;
-use crate::search::data_source::Query;
-use crate::search::item::SearchItem;
-use crate::search::mixer::SyncDataSource;
-use crate::terminal::model::block::BlockId;
 use crate::test_util::terminal::{
     add_window_with_id_and_terminal, add_window_with_terminal, initialize_app_for_terminal_view,
 };

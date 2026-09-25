@@ -1,12 +1,12 @@
-use cognixui::{AppContext, Entity, SingletonEntity};
 use fuzzy_match::FuzzyMatchResult;
 use itertools::Itertools;
+use cognix_search_core::data_source::{Query, QueryResult};
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use cognixui::{AppContext, Entity, SingletonEntity};
 
 use super::search_item::BlockSearchItem;
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
-use crate::search::data_source::{Query, QueryResult};
-use crate::search::item::SearchItem;
-use crate::search::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use crate::terminal::TerminalView;
 use crate::terminal::model::block::Block;
 use crate::workspace::ActiveSession;
@@ -49,7 +49,7 @@ impl BlockDataSource {
 
                     // Process all eligible blocks
                     for block in block_list.blocks().iter() {
-                        if !block.can_be_ai_context(block_list.agent_view_state()) {
+                        if !block.can_be_ai_context(block_list.transcript_scope()) {
                             continue;
                         }
 
