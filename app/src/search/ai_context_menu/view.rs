@@ -1,11 +1,19 @@
 use std::collections::HashSet;
 use std::ops::Range;
-#[cfg(not(target_family = "wasm"))]
-use std::path::Path;
 use std::time::Duration;
 
 use async_channel::Sender;
-use cognix_core::features::FeatureFlag;
+use itertools::Itertools;
+#[cfg(not(target_family = "wasm"))]
+use repo_metadata::repositories::DetectedRepositories;
+use settings::Setting as _;
+use cognix_core::r#async::debounce;
+use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
+use cognix_search_core::data_source::{Query, QueryFilter, QueryResult};
+#[cfg(not(target_family = "wasm"))]
+use cognix_search_core::mixer::AddAsyncSourceOptions;
+use cognix_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
 use cognixui::elements::{
     AnchorPair, Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
     Dismiss, Empty, Fill, Flex, Hoverable, Icon, MouseStateHandle, OffsetPositioning, OffsetType,
@@ -19,14 +27,8 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
-use itertools::Itertools;
-#[cfg(not(target_family = "wasm"))]
-use repo_metadata::repositories::DetectedRepositories;
-use settings::Setting as _;
 
 use super::styles;
-use crate::appearance::Appearance;
-use crate::debounce::debounce;
 use crate::drive::settings::CognixDriveSettings;
 #[cfg(not(target_family = "wasm"))]
 use crate::search::ai_context_menu::blocks::data_source::BlockDataSource;
@@ -52,10 +54,6 @@ use crate::search::ai_context_menu::rules::data_source::RulesDataSource;
 use crate::search::ai_context_menu::skills::data_source::SkillsDataSource;
 #[cfg(not(target_family = "wasm"))]
 use crate::search::ai_context_menu::workflows::data_source::WorkflowDataSource;
-use crate::search::data_source::{Query, QueryFilter, QueryResult};
-#[cfg(not(target_family = "wasm"))]
-use crate::search::mixer::AddAsyncSourceOptions;
-use crate::search::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
 use crate::search::search_bar::{SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering};
 use crate::settings::InputSettings;
 #[cfg(not(target_family = "wasm"))]
@@ -387,13 +385,13 @@ impl AIContextMenu {
             #[cfg(not(target_family = "wasm"))]
             {
                 let active_window_id = app.windows().state().active_window;
-                let active_dir = active_window_id
-                    .and_then(|window_id| ActiveSession::as_ref(app).path_if_local(window_id));
-                active_dir.is_some_and(|dir| {
-                    DetectedRepositories::as_ref(app)
-                        .get_root_for_path(Path::new(dir))
-                        .is_some()
-                })
+                active_window_id
+                    .and_then(|window_id| ActiveSession::as_ref(app).working_directory(window_id))
+                    .is_some_and(|dir| {
+                        DetectedRepositories::as_ref(app)
+                            .get_root_for_canonical_path(dir)
+                            .is_some()
+                    })
             }
         };
 
@@ -1272,8 +1270,11 @@ impl AIContextMenu {
             return self.render_no_results(app);
         }
 
+        let last_display_index = filtered_categories.len().saturating_sub(1);
         for (display_index, category) in filtered_categories.iter().enumerate() {
             let is_selected = display_index == self.state.selected_category_index;
+            let is_first = display_index == 0;
+            let is_last = display_index == last_display_index;
             let text_color = if is_selected {
                 theme.main_text_color(theme.accent()).into_solid()
             } else {
@@ -1332,11 +1333,20 @@ impl AIContextMenu {
             let accent_color = theme.accent();
             let accent_overlay_color = theme.accent_overlay();
 
+            let highlight_radius = Radius::Pixels(styles::MENU_ITEM_HIGHLIGHT_CORNER_RADIUS);
+            let highlight_corner_radius = match (is_first, is_last) {
+                (true, true) => CornerRadius::with_all(highlight_radius),
+                (true, false) => CornerRadius::with_top(highlight_radius),
+                (false, true) => CornerRadius::with_bottom(highlight_radius),
+                (false, false) => CornerRadius::default(),
+            };
+
             let category_clone_for_click = *category;
             let category_row = Hoverable::new(hover_state, move |hover_state| {
                 let mut container = Container::new(row)
                     .with_horizontal_padding(styles::MENU_ITEM_HORIZONTAL_PADDING)
-                    .with_vertical_padding(styles::MENU_ITEM_VERTICAL_PADDING);
+                    .with_vertical_padding(styles::MENU_ITEM_VERTICAL_PADDING)
+                    .with_corner_radius(highlight_corner_radius);
                 if is_selected {
                     container = container.with_background(accent_color);
                 } else if hover_state.is_hovered() {
