@@ -1,18 +1,18 @@
 use ai::skills::SkillProvider;
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, Highlight, ParentElement, Shrinkable, Text,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 
-use crate::appearance::Appearance;
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
 use crate::search::ai_context_menu::styles;
-use crate::search::item::SearchItem;
-use crate::search::result_renderer::ItemHighlightState;
 
 const MAX_DESCRIPTION_LEN: usize = 60;
 
