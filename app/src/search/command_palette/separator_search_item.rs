@@ -1,11 +1,11 @@
+use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{Empty, Text};
 use cognixui::{AppContext, Element, SingletonEntity};
-use ordered_float::OrderedFloat;
 
-use crate::appearance::Appearance;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
-use crate::search::item::SearchItem;
-use crate::search::result_renderer::ItemHighlightState;
 
 /// A simple separator item that displays a title to visually separate sections in search results.
 #[derive(Debug)]

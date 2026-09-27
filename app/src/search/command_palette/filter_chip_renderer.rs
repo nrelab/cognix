@@ -1,16 +1,18 @@
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::ContrastingColor;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
+use cognix_search_core::data_source::QueryFilter;
 use cognixui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable, Icon,
     MouseStateHandle, ParentElement, Radius, Text,
 };
 use cognixui::platform::Cursor;
 use cognixui::{Element, EventContext};
-use pathfinder_color::ColorU;
 
-use crate::appearance::Appearance;
 use crate::drive::DriveObjectType;
 use crate::drive::cloud_object_styling::cognix_drive_icon_color;
-use crate::search::{FilterChipRenderer as CommonFilterChipRenderer, QueryFilter};
-use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
+use crate::search::FilterChipRenderer as CommonFilterChipRenderer;
 
 /// Trait to render filter chips for the command palette.
 pub trait FilterChipRenderer: crate::search::FilterChipRenderer {
@@ -100,6 +102,7 @@ impl FilterChipRenderer for QueryFilter {
             | QueryFilter::NaturalLanguage
             | QueryFilter::Actions
             | QueryFilter::Sessions
+            | QueryFilter::Tabs
             | QueryFilter::Drive
             | QueryFilter::LaunchConfigurations
             | QueryFilter::PromptHistory
@@ -118,13 +121,11 @@ impl FilterChipRenderer for QueryFilter {
                 .theme()
                 .main_text_color(appearance.theme().surface_2())
                 .into_solid(),
-            QueryFilter::Conversations | QueryFilter::HistoricalConversations => appearance
+            QueryFilter::Conversations => appearance
                 .theme()
                 .main_text_color(appearance.theme().surface_2())
                 .into_solid(),
-            QueryFilter::Workflows => {
-                cognix_drive_icon_color(appearance, DriveObjectType::Workflow)
-            }
+            QueryFilter::Workflows => cognix_drive_icon_color(appearance, DriveObjectType::Workflow),
             QueryFilter::Notebooks => cognix_drive_icon_color(
                 appearance,
                 DriveObjectType::Notebook {
@@ -148,9 +149,9 @@ impl FilterChipRenderer for QueryFilter {
 }
 
 mod styles {
+    use cognix_core::ui::color::blend::Blend;
+    use cognix_core::ui::theme::{Fill, CognixTheme};
     use cognixui::elements::{Border, MouseState};
-
-    use crate::themes::theme::{Blend, CognixTheme, Fill};
 
     /// Size of the border when the query filter is hovered.
     const HOVERED_BORDER_SIZE: f32 = 2.;
