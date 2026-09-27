@@ -2,22 +2,21 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use cognix_core::context_flag::ContextFlag;
-use cognix_core::features::FeatureFlag;
+use cognix_features::FeatureFlag;
+use cognix_search_core::data_source::{QueryFilter, QueryResult};
+use cognix_search_core::mixer::AddAsyncSourceOptions;
 use cognixui::keymap::BindingId;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
 
-use super::{cognix_drive, conversations};
+use super::{conversations, cognix_drive};
 use crate::drive::settings::CognixDriveSettings;
-use crate::search::QueryFilter;
 use crate::search::action::CommandBindingDataSource;
 use crate::search::binding_source::BindingSource;
 use crate::search::command_palette::mixer::{CommandPaletteItemAction, ItemSummary};
 use crate::search::command_palette::new_session::NewSessionDataSource;
 use crate::search::command_palette::repos::RepoDataSource;
-use crate::search::command_palette::{CommandPaletteMixer, files, launch_config, navigation};
-use crate::search::data_source::QueryResult;
+use crate::search::command_palette::{CommandPaletteMixer, files, launch_config, navigation, tabs};
 use crate::search::files::model::FileSearchModel;
-use crate::search::mixer::AddAsyncSourceOptions;
 use crate::session_management::SessionSource;
 use crate::settings::AISettings;
 
@@ -28,15 +27,16 @@ pub struct DataSourceStore {
     cognix_drive_data_source: ModelHandle<cognix_drive::DataSource>,
     launch_config_data_source: ModelHandle<launch_config::DataSource>,
     new_session_data_source: Option<ModelHandle<NewSessionDataSource>>,
-    historical_conversation_data_source: ModelHandle<conversations::DataSource>,
     all_conversation_data_source: ModelHandle<conversations::DataSource>,
     repo_data_source: ModelHandle<RepoDataSource>,
+    tabs_data_source: Option<ModelHandle<tabs::DataSource>>,
 }
 
 impl DataSourceStore {
     pub fn new(
         binding_source: ModelHandle<BindingSource>,
         active_session_handle: ModelHandle<SessionSource>,
+        window_id: WindowId,
         ctx: &mut ModelContext<Self>,
     ) -> Self {
         let actions_data_source =
@@ -45,16 +45,14 @@ impl DataSourceStore {
         let sessions_data_source =
             ctx.add_model(|_| navigation::DataSource::new(active_session_handle));
 
-        let cognix_drive_data_source = ctx.add_model(cognix_drive::DataSource::new);
+        let cognix_drive_data_source =
+            ctx.add_model(|ctx| cognix_drive::DataSource::new(window_id, ctx));
 
         let launch_config_data_source = ctx.add_model(launch_config::DataSource::new);
 
         let new_session_data_source = (FeatureFlag::ShellSelector.is_enabled()
             && cfg!(feature = "local_tty"))
         .then_some(ctx.add_model(|ctx| NewSessionDataSource::new(binding_source, ctx)));
-
-        let historical_conversation_data_source: ModelHandle<conversations::DataSource> =
-            ctx.add_model(|_| conversations::DataSource::historical());
 
         let all_conversation_data_source: ModelHandle<conversations::DataSource> =
             ctx.add_model(|_| conversations::DataSource::new());
@@ -67,9 +65,9 @@ impl DataSourceStore {
             cognix_drive_data_source,
             launch_config_data_source,
             new_session_data_source,
-            historical_conversation_data_source,
             all_conversation_data_source,
             repo_data_source,
+            tabs_data_source: None,
         }
     }
 
@@ -125,8 +123,7 @@ impl DataSourceStore {
 
             if FeatureFlag::CommandPaletteFileSearch.is_enabled() && !is_shared_session_viewer {
                 let file_search_model = FileSearchModel::as_ref(ctx);
-                let repo_root = file_search_model.repo_root(ctx);
-                let is_in_git_repo = repo_root.is_some();
+                let is_in_git_repo = file_search_model.repo_root_location(ctx).is_some();
 
                 let files_data_source = if is_in_git_repo {
                     ctx.add_model(|_| files::data_source::FileDataSource::new())
@@ -151,11 +148,6 @@ impl DataSourceStore {
                     self.all_conversation_data_source.clone(),
                     HashSet::from([QueryFilter::Conversations]),
                 );
-
-                mixer.add_sync_source(
-                    self.historical_conversation_data_source.clone(),
-                    HashSet::from([QueryFilter::HistoricalConversations]),
-                );
             }
 
             mixer.add_sync_source(
@@ -163,6 +155,45 @@ impl DataSourceStore {
                 HashSet::from([QueryFilter::Repos]),
             );
 
+            ctx.notify();
+        });
+    }
+
+    /// Resets the [`CommandPaletteMixer`] to the set of data sources relevant for the Ctrl+Tab
+    /// palette, which shows tabs sorted by MRU order.
+    pub fn reset_ctrl_tab_mixer(
+        &mut self,
+        mixer: ModelHandle<CommandPaletteMixer>,
+        tabs: Vec<crate::session_management::TabNavigationData>,
+        ctx: &mut ModelContext<Self>,
+    ) {
+        if self.tabs_data_source.is_none() {
+            self.tabs_data_source = Some(ctx.add_model(|_| tabs::DataSource::new()));
+        }
+
+        if let Some(tabs_data_source) = &self.tabs_data_source {
+            tabs_data_source.update(ctx, |ds, _| ds.set_tabs(tabs));
+            mixer.update(ctx, |mixer, ctx| {
+                mixer.reset(ctx);
+                mixer.add_sync_source(tabs_data_source.clone(), HashSet::from([QueryFilter::Tabs]));
+                ctx.notify();
+            });
+        }
+    }
+
+    /// Restores the [`CommandPaletteMixer`] to the sessions-only source for Ctrl+Tab,
+    /// undoing any previous `reset_ctrl_tab_mixer` call.
+    pub fn restore_ctrl_tab_session_mixer(
+        &self,
+        mixer: ModelHandle<CommandPaletteMixer>,
+        ctx: &mut ModelContext<Self>,
+    ) {
+        mixer.update(ctx, |mixer, ctx| {
+            mixer.reset(ctx);
+            mixer.add_sync_source(
+                self.sessions_data_source.clone(),
+                HashSet::from([QueryFilter::Sessions]),
+            );
             ctx.notify();
         });
     }
@@ -269,6 +300,11 @@ impl DataSourceStore {
 
             ItemSummary::NoOp => {
                 // No-op action (used for non-interactable separator items that don't do anything on click).
+                None
+            }
+
+            ItemSummary::Tab { .. } => {
+                // Tabs are only shown in the ctrl_tab palette, not in recent commands.
                 None
             }
         }
