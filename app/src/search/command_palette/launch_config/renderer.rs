@@ -1,3 +1,6 @@
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::Element;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, Flex, Highlight, ParentElement, Radius,
@@ -7,10 +10,7 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::text::Span;
 
-use crate::appearance::Appearance;
 use crate::launch_configs::launch_config::LaunchConfig;
-use crate::search::result_renderer::ItemHighlightState;
-use crate::themes::theme::Fill;
 
 impl LaunchConfig {
     /// Renders a [`LaunchConfig`] using a [`StylesProvider`]. Any character indices of the launch

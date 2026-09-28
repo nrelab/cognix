@@ -1,14 +1,14 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use fuzzy_match::match_indices_case_insensitive;
+use cognix_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
+use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::search::command_palette::launch_config::search_item::SearchItem;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
-use crate::search::data_source::{DataSourceSearchError, Query, QueryResult};
-use crate::search::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use crate::user_config::{CognixConfig, CognixConfigUpdateEvent};
 
 /// Datasource that searches against `LaunchConfig`s.
@@ -19,7 +19,7 @@ pub struct DataSource {
 impl DataSource {
     #[cfg(not(target_family = "wasm"))]
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {
-        if cognix_core::features::FeatureFlag::UseTantivySearch.is_enabled() {
+        if cognix_features::FeatureFlag::UseTantivySearch.is_enabled() {
             Self::new_full_text(ctx)
         } else {
             Self::new_fuzzy(ctx)
@@ -50,6 +50,7 @@ impl DataSource {
 
     fn handle_config_event(
         &mut self,
+        _: ModelHandle<CognixConfig>,
         event: &CognixConfigUpdateEvent,
         ctx: &mut ModelContext<Self>,
     ) {
@@ -70,9 +71,7 @@ impl SyncDataSource for DataSource {
             .searcher
             .search(&query.text.trim().to_lowercase())
             .map_err(|err| {
-                Box::new(DataSourceSearchError {
-                    message: err.to_string(),
-                }) as DataSourceRunErrorWrapper
+                Box::new(DataSourceSearchError::new(err.to_string())) as DataSourceRunErrorWrapper
             })?
             .into_iter()
             .map(QueryResult::from)
@@ -126,15 +125,17 @@ mod full_text_searcher {
     use std::collections::HashMap;
     use std::sync::Arc;
 
+    use fuzzy_match::FuzzyMatchResult;
+    use cognix_search_core::define_search_schema;
+    use cognix_search_core::searcher::{
+        AsyncSearcher, DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR,
+    };
     use cognixui::r#async::executor::Background;
     use cognixui::{AppContext, SingletonEntity};
-    use fuzzy_match::FuzzyMatchResult;
 
-    use crate::define_search_schema;
     use crate::launch_configs::launch_config::LaunchConfig;
     use crate::search::command_palette::launch_config::data_source::LaunchConfigSearcher;
     use crate::search::command_palette::launch_config::search_item::SearchItem;
-    use crate::search::searcher::{AsyncSearcher, DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR};
     use crate::user_config::CognixConfig;
 
     // The name of the launch configs are duplicated to ensure that the searcher
@@ -194,7 +195,9 @@ mod full_text_searcher {
                 .map(|config| (config.name.to_lowercase(), config.clone()))
                 .collect();
             if self.rebuild_search_index().is_err() {
-                log::error!("Failed to create search index writer for launch configs");
+                cognix_errors::report_error!(
+                    "Failed to create search index writer for launch configs"
+                );
                 self.clear_search_index();
             }
         }
@@ -211,12 +214,11 @@ mod full_text_searcher {
         }
 
         fn rebuild_search_index(&mut self) -> Result<(), anyhow::Error> {
-            self.clear_search_index();
             let documents = self.configs.keys().map(|name| LaunchConfigDocument {
                 name: name.clone(),
                 name_id: name.clone(),
             });
-            self.searcher.build_index_async(documents)
+            self.searcher.rebuild_index_async(documents)
         }
 
         fn clear_search_index(&mut self) {
