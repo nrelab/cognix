@@ -1,15 +1,15 @@
 use std::ops::Range;
 
-use cognixui::{AppContext, ModelHandle};
 use fuzzy_match::match_indices_case_insensitive;
 use itertools::Itertools;
+use cognix_search_core::data_source::QueryResult;
+use cognix_search_core::mixer::SyncDataSource;
+use cognixui::{AppContext, ModelHandle};
 
 use crate::pane_group::PaneId;
-use crate::search::SyncDataSource;
 use crate::search::command_palette::navigation::DataSource;
 use crate::search::command_palette::navigation::render::CommandRenderInfo;
 use crate::search::command_palette::navigation::search_item::SearchItem;
-use crate::search::data_source::QueryResult;
 use crate::session_management::{CommandContext, SessionNavigationData, SessionSource};
 
 /// A session that was fuzzy matched against a search term.
@@ -246,18 +246,18 @@ pub use full_text_searcher::FullTextSessionSearcher;
 mod full_text_searcher {
     use std::collections::HashMap;
 
-    use cognixui::{AppContext, ModelHandle};
     use itertools::Itertools;
+    use cognix_search_core::data_source::QueryResult;
+    use cognix_search_core::define_search_schema;
+    use cognix_search_core::searcher::{DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR};
+    use cognixui::{AppContext, ModelHandle};
 
-    use crate::define_search_schema;
     use crate::pane_group::PaneId;
     use crate::search::command_palette::navigation::search::{
         MatchedSession, SearcherAction, SessionHighlightIndices, SessionMatchResult,
         SessionSearcher, searchable_session_string_and_ranges,
     };
     use crate::search::command_palette::navigation::search_item::SearchItem;
-    use crate::search::data_source::QueryResult;
-    use crate::search::searcher::{DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR};
     use crate::session_management::{SessionNavigationData, SessionSource};
 
     define_search_schema!(
