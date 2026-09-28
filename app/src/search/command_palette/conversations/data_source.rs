@@ -1,11 +1,13 @@
 use std::collections::HashMap;
 
-use cognixui::{AppContext, Entity};
+use ai_types::AIConversationId;
 use itertools::Itertools;
+use cognix_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
+use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use cognixui::{AppContext, Entity};
 
-use crate::ai::agent::conversation::{AIConversation, AIConversationId};
+use crate::ai::agent::conversation::AIConversation;
 use crate::ai::conversation_navigation::ConversationNavigationData;
-use crate::search::SyncDataSource;
 use crate::search::command_palette::conversations::search::{
     ConversationMatchResult, ConversationSearcher, FuzzyConversationSearcher, MatchedConversation,
 };
@@ -14,8 +16,6 @@ use crate::search::command_palette::conversations::search_item::{
 };
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::command_palette::separator_search_item::SeparatorSearchItem;
-use crate::search::data_source::{DataSourceSearchError, Query, QueryResult};
-use crate::search::mixer::DataSourceRunErrorWrapper;
 use crate::workspace::Workspace;
 
 /// Sections for grouping conversations in the command palette.
@@ -77,13 +77,6 @@ impl DataSource {
         }
     }
 
-    pub fn historical() -> Self {
-        Self {
-            searcher: FuzzyConversationSearcher::historical(),
-            add_conversation_actions: false,
-        }
-    }
-
     /// Returns a [`QueryResult`] for a conversation identified by `conversation_id`. `None` if no result was
     /// found with the given ID.
     pub fn query_result(
@@ -110,7 +103,7 @@ impl DataSource {
         &self,
         limit: usize,
         app: &AppContext,
-    ) -> impl Iterator<Item = QueryResult<<Self as SyncDataSource>::Action>> {
+    ) -> impl Iterator<Item = QueryResult<<Self as SyncDataSource>::Action>> + use<> {
         self.searcher
             .searchable_conversations(app)
             .into_iter()
@@ -202,9 +195,7 @@ impl SyncDataSource for DataSource {
             self.searcher
                 .search(&query.text.trim().to_lowercase(), app)
                 .map_err(|err| {
-                    let search_error = DataSourceSearchError {
-                        message: err.to_string(),
-                    };
+                    let search_error = DataSourceSearchError::new(err.to_string());
                     Box::new(search_error) as DataSourceRunErrorWrapper
                 })
         };

@@ -1,13 +1,13 @@
-use cognixui::AppContext;
 use fuzzy_match::match_indices_case_insensitive;
+use cognix_search_core::data_source::QueryResult;
+use cognix_search_core::mixer::SyncDataSource;
+use cognixui::AppContext;
 
 use crate::ai::conversation_navigation::ConversationNavigationData;
-use crate::search::SyncDataSource;
 use crate::search::command_palette::conversations::DataSource;
 use crate::search::command_palette::conversations::search_item::{
     ConversationAction, ConversationSearchItem,
 };
-use crate::search::data_source::QueryResult;
 
 /// A conversation that was fuzzy matched against a search term.
 #[derive(Debug)]
@@ -180,36 +180,15 @@ pub trait ConversationSearcher {
     ) -> anyhow::Result<Vec<QueryResult<SearcherAction>>>;
 }
 
-#[derive(PartialEq)]
-pub enum ConversationType {
-    All,
-    Historical,
-}
-
-pub struct FuzzyConversationSearcher {
-    filter: ConversationType,
-}
+pub struct FuzzyConversationSearcher;
 
 impl FuzzyConversationSearcher {
     pub fn new() -> Self {
-        Self {
-            filter: ConversationType::All,
-        }
-    }
-
-    pub fn historical() -> Self {
-        Self {
-            filter: ConversationType::Historical,
-        }
+        Self
     }
 
     pub fn searchable_conversations(&self, app: &AppContext) -> Vec<ConversationNavigationData> {
-        match self.filter {
-            ConversationType::Historical => {
-                ConversationNavigationData::historical_conversations(app)
-            }
-            ConversationType::All => ConversationNavigationData::all_conversations(app),
-        }
+        ConversationNavigationData::all_conversations(app)
     }
 }
 
@@ -230,3 +209,7 @@ impl ConversationSearcher for FuzzyConversationSearcher {
             .collect())
     }
 }
+
+#[cfg(test)]
+#[path = "search_tests.rs"]
+mod tests;
