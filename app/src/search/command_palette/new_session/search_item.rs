@@ -1,15 +1,15 @@
 use std::sync::Arc;
 
-use cognixui::{AppContext, Element, SingletonEntity};
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_search_core::result_renderer::ItemHighlightState;
+use cognixui::{AppContext, Element, SingletonEntity};
 
 use super::new_session_option::NewSessionOption;
-use crate::appearance::Appearance;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::command_palette::render_util::render_search_item_icon;
-use crate::search::result_renderer::ItemHighlightState;
-use crate::ui_components::icons::Icon;
 
 #[derive(Debug)]
 pub struct SearchItem {
@@ -26,7 +26,7 @@ impl SearchItem {
     }
 }
 
-impl crate::search::item::SearchItem for SearchItem {
+impl cognix_search_core::item::SearchItem for SearchItem {
     type Action = CommandPaletteItemAction;
 
     fn is_multiline(&self) -> bool {
