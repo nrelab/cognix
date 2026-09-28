@@ -1,21 +1,23 @@
+use cloud_object_models::CloudEnvVarCollection;
+use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use itertools::Itertools;
+use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_search_core::item::{IconLocation, SearchItem};
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{Container, Flex, Highlight, ParentElement, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
-use itertools::Itertools;
-use ordered_float::OrderedFloat;
 
-use crate::appearance::Appearance;
 use crate::cloud_object::CloudObject;
+use crate::drive::DriveObjectType;
 use crate::drive::cloud_object_styling::cognix_drive_icon_color;
-use crate::drive::{CloudObjectTypeAndId, DriveObjectType};
-use crate::env_vars::CloudEnvVarCollection;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::command_palette::render_util::render_search_item_icon;
 use crate::search::command_palette::styles::SEARCH_ITEM_TEXT_PADDING;
 use crate::search::env_var_collections::fuzzy_match::FuzzyMatchEnvVarCollectionResult;
-use crate::search::item::{IconLocation, SearchItem};
-use crate::search::result_renderer::ItemHighlightState;
-use crate::ui_components::icons::Icon;
 
 pub const ENV_VAR_NAME_SEPARATOR: &str = ", ";
 
@@ -154,9 +156,7 @@ impl SearchItem for EnvVarCollectionSearchItem {
     fn execute_result(&self) -> Self::Action {
         CommandPaletteItemAction::ViewInCognixDrive {
             id: CloudObjectTypeAndId::GenericStringObject {
-                object_type: crate::cloud_object::GenericStringObjectFormat::Json(
-                    crate::cloud_object::JsonObjectType::EnvVarCollection,
-                ),
+                object_type: GenericStringObjectFormat::Json(JsonObjectType::EnvVarCollection),
                 id: self.cloud_env_var_collection.id,
             },
         }
