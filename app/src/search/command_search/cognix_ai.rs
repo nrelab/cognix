@@ -1,37 +1,38 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use ai_types::CognixAiExecutionContext;
 use async_trait::async_trait;
-use cognix_core::ui::builder;
-use cognixui::elements::{ConstrainedBox, Container, Text};
-use cognixui::{AppContext, Element, SingletonEntity};
 use itertools::Itertools;
 use ordered_float::OrderedFloat;
 use serde_json::json;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::builder;
+use cognix_core::ui::color::ContrastingColor;
+use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
+use cognix_core::ui::icons::Icon as UIIcon;
+use cognix_features::FeatureFlag;
+use cognix_search_core::data_source::{Query, QueryResult};
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::mixer::{
+    AsyncDataSource, DataSourceRunError, DataSourceRunErrorWrapper, SyncDataSource,
+};
+use cognix_search_core::result_renderer::ItemHighlightState;
+use cognixui::elements::{ConstrainedBox, Container, Text};
+use cognixui::{AppContext, Element, SingletonEntity};
+use cognixui_core::r#async::BoxFuture;
 
 use super::workflows::{WorkflowIdentity, WorkflowSearchItem};
 use crate::ai::AIRequestUsageModel;
-use crate::ai_assistant::execution_context::CognixAiExecutionContext;
 use crate::ai_assistant::{AI_ASSISTANT_LOGO_COLOR, GenerateCommandsFromNaturalLanguageError};
-use crate::appearance::Appearance;
-use crate::features::FeatureFlag;
 use crate::search::command_search::searcher::CommandSearchItemAction;
-use crate::search::data_source::{Query, QueryResult};
-use crate::search::item::SearchItem;
-use crate::search::mixer::{
-    AsyncDataSource, BoxFuture, DataSourceRunError, DataSourceRunErrorWrapper, SyncDataSource,
-};
-use crate::search::result_renderer::ItemHighlightState;
 use crate::search::workflows::fuzzy_match::FuzzyMatchWorkflowResult;
 use crate::server::server_api::ai::AIClient;
-use crate::themes::theme::Blend;
-use crate::ui_components::icons::Icon as UIIcon;
-use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
 use crate::workflows::{AIWorkflowOrigin, WorkflowSource, WorkflowType};
 
 const OPEN_COGNIX_AI_ITEM_BODY_TEXT: &str = "Ask Cognix AI for command suggestions";
-const TRANSLATE_WITH_COGNIX_AI_ITEM_BODY_TEXT: &str =
-    "Translate into shell command using Cognix AI";
+const TRANSLATE_WITH_COGNIX_AI_ITEM_BODY_TEXT: &str = "Translate into shell command using Cognix AI";
 
 #[derive(Clone, Debug)]
 pub enum CognixAISearchItem {
@@ -68,7 +69,7 @@ impl SearchItem for CognixAISearchItem {
         };
 
         let icon = if FeatureFlag::AgentMode.is_enabled() {
-            UIIcon::Oz
+            UIIcon::Agent
                 .to_cognixui_icon(
                     appearance
                         .theme()
@@ -254,7 +255,7 @@ impl DataSourceRunError for GenerateCommandsFromNaturalLanguageError {
 }
 
 mod styles {
-    use crate::appearance::Appearance;
+    use cognix_core::ui::appearance::Appearance;
 
     /// Returns the icon size to be used for the 'sparkle' icon in the AI command search result.
     /// The icon appeaars smaller than its size would indicate, so make a bit larger than icons

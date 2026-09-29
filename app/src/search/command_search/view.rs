@@ -3,8 +3,22 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::time::Duration;
 
+use ai_types::CognixAiExecutionContext;
 use async_channel::Sender;
-use cognix_core::features::FeatureFlag;
+use cloud_objects::ids::ServerId;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::{SessionId, send_telemetry_from_ctx};
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_search_core::data_source::QueryFilter;
+use cognix_search_core::mixer::AddAsyncSourceOptions;
+use cognix_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
+use cognix_server_auth::user_uid::UserUid;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::elements::{
     Align, AnchorPair, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
@@ -20,39 +34,24 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
 
 use super::ai_queries::AIQueriesDataSource;
-use super::cognix_ai::CognixAIDataSource;
 use super::env_var_collections::EnvVarCollectionDataSource;
 use super::history::history_data_source_for_session;
-use super::notebooks::notebooks_data_source;
+use super::cognix_ai::CognixAIDataSource;
 use super::workflows::{WorkflowsDataSource, cloud_workflows_data_source};
 use super::zero_state::{CommandSearchZeroStateEvent, CommandSearchZeroStateView};
 use crate::ai_assistant::GenerateCommandsFromNaturalLanguageError;
-use crate::ai_assistant::execution_context::CognixAiExecutionContext;
-use crate::appearance::Appearance;
 use crate::auth::auth_manager::AuthManager;
-use crate::auth::auth_state::AuthState;
 use crate::auth::auth_view_modal::AuthViewVariant;
-use crate::auth::{AuthStateProvider, UserUid};
 use crate::completer::SessionContext;
 use crate::drive::settings::CognixDriveSettings;
-use crate::search::QueryFilter;
 use crate::search::command_search::searcher::{CommandSearchItemAction, CommandSearchMixer};
-use crate::search::mixer::AddAsyncSourceOptions;
-use crate::search::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
 use crate::search::search_bar::{SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering};
-use crate::send_telemetry_from_ctx;
-use crate::server::ids::ServerId;
 use crate::server::server_api::ai::AIClient;
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::AISettings;
 use crate::terminal::input::MenuPositioning;
-use crate::terminal::model::session::SessionId;
 use crate::terminal::resizable_data::{DEFAULT_UNIVERSAL_SEARCH_WIDTH, ModalType, ResizableData};
 use crate::terminal::{History, HistoryEvent};
 use crate::workspaces::user_workspaces::UserWorkspaces;
@@ -190,7 +189,7 @@ impl CommandSearchView {
             .as_ref(ctx)
             .get_handle(ctx.window_id(), ModalType::UniversalSearchWidth)
             .unwrap_or_else(|| {
-                log::error!("Couldn't retrieve universal search resizable state handle.");
+                report_error!("Couldn't retrieve universal search resizable state handle.");
                 resizable_state_handle(DEFAULT_UNIVERSAL_SEARCH_WIDTH)
             });
 
@@ -222,6 +221,7 @@ impl CommandSearchView {
         ai_execution_context: Option<CognixAiExecutionContext>,
         ctx: &mut ViewContext<Self>,
     ) {
+        let window_id = ctx.window_id();
         self.mixer.update(ctx, |mixer, ctx| {
             mixer.reset(ctx);
 
@@ -257,19 +257,8 @@ impl CommandSearchView {
                 }
 
                 mixer.add_async_source(
-                    cloud_workflows_data_source(),
+                    cloud_workflows_data_source(window_id),
                     workflows_filters,
-                    AddAsyncSourceOptions {
-                        debounce_interval: Some(Duration::from_millis(50)),
-                        run_in_zero_state: true,
-                        run_when_unfiltered: true,
-                    },
-                    ctx,
-                );
-
-                mixer.add_async_source(
-                    notebooks_data_source(),
-                    HashSet::from([QueryFilter::Notebooks]),
                     AddAsyncSourceOptions {
                         debounce_interval: Some(Duration::from_millis(50)),
                         run_in_zero_state: true,
@@ -297,9 +286,7 @@ impl CommandSearchView {
             }
 
             if History::as_ref(ctx).is_queryable(&session_id) {
-                let source = History::handle(ctx).read(ctx, |history_model, app| {
-                    history_data_source_for_session(session_id, history_model, app)
-                });
+                let source = history_data_source_for_session(session_id);
                 mixer.add_async_source(
                     source,
                     HashSet::from([QueryFilter::History]),
@@ -311,15 +298,12 @@ impl CommandSearchView {
                     ctx,
                 );
             } else {
-                ctx.subscribe_to_model(&History::handle(ctx), move |mixer, history_event, ctx| {
-                    match history_event {
+                ctx.subscribe_to_model(
+                    &History::handle(ctx),
+                    move |mixer, _, history_event, ctx| match history_event {
                         HistoryEvent::Initialized(id) => {
                             if id == &session_id {
-                                let source = history_data_source_for_session(
-                                    session_id,
-                                    History::as_ref(ctx),
-                                    ctx,
-                                );
+                                let source = history_data_source_for_session(session_id);
                                 mixer.add_async_source(
                                     source,
                                     HashSet::from([QueryFilter::History]),
@@ -330,11 +314,14 @@ impl CommandSearchView {
                                     },
                                     ctx,
                                 );
+                                if let Some(query) = mixer.current_query().cloned() {
+                                    mixer.run_query(query, ctx);
+                                }
                                 ctx.notify();
                             }
                         }
-                    }
-                });
+                    },
+                );
             }
         })
     }
@@ -396,10 +383,7 @@ impl CommandSearchView {
 
     fn close(&self, ctx: &mut ViewContext<Self>) {
         let query = self.search_bar.as_ref(ctx).query(ctx);
-        let filter = self
-            .search_bar_state
-            .as_ref(ctx)
-            .active_visible_query_filter();
+        let filter = self.search_bar_state.as_ref(ctx).active_query_filter();
         ctx.emit(CommandSearchEvent::Close { query, filter });
     }
 
@@ -451,14 +435,7 @@ impl CommandSearchView {
                 self.state.list_state.scroll_to(*index);
                 ctx.notify();
             }
-            SearchBarEvent::QueryFilterChanged { new_filter } => {
-                send_telemetry_from_ctx!(
-                    TelemetryEvent::CommandSearchFilterChanged {
-                        new_filter: *new_filter
-                    },
-                    ctx
-                );
-            }
+            SearchBarEvent::QueryFilterChanged { .. } => {}
             SearchBarEvent::SelectionUpdateInZeroState { .. } => {}
             SearchBarEvent::EnterInZeroState { .. } => {}
         }
@@ -475,15 +452,13 @@ impl CommandSearchView {
         ctx: &mut ViewContext<Self>,
     ) {
         self.search_bar.update(ctx, |search_bar, ctx| {
-            search_bar.set_visible_query_filter(filter_and_atom_text, ctx);
+            search_bar.set_query_filter(filter_and_atom_text, ctx);
         });
     }
 
     /// Returns the active query filters
     fn active_query_filter(&self, app: &AppContext) -> Option<QueryFilter> {
-        self.search_bar_state
-            .as_ref(app)
-            .active_visible_query_filter()
+        self.search_bar_state.as_ref(app).active_query_filter()
     }
 
     /// Emits the `ItemSelected` event containing the passed `CommandSearchEventPayload` and closes
@@ -501,7 +476,6 @@ impl CommandSearchView {
 
                 AcceptHistory(_)
                 | AcceptWorkflow(_)
-                | AcceptNotebook(_)
                 | OpenCognixAI
                 | AcceptEnvVarCollection(_)
                 | TranslateUsingCognixAI
@@ -536,10 +510,7 @@ impl CommandSearchView {
                 TelemetryEvent::CommandSearchResultAccepted {
                     result_index,
                     result_type: (&result_action).into(),
-                    query_filter: self
-                        .search_bar_state
-                        .as_ref(ctx)
-                        .active_visible_query_filter(),
+                    query_filter: self.search_bar_state.as_ref(ctx).active_query_filter(),
                     buffer_length: self.search_bar.as_ref(ctx).query(ctx).len(),
                     was_immediately_executed,
                 },
@@ -602,7 +573,8 @@ impl CommandSearchView {
     ) -> Box<dyn Element> {
         if is_ratelimit_error {
             let current_user_id = self.auth_state.user_id().unwrap_or_default();
-            if let Some(team) = UserWorkspaces::as_ref(app).current_team() {
+            if let Some(team) = UserWorkspaces::as_ref(app).team_for_view_handle(&self.handle, app)
+            {
                 let current_user_email = self.auth_state.user_email().unwrap_or_default();
                 let has_admin_permissions = team.has_admin_permissions(&current_user_email);
                 if team.billing_metadata.can_upgrade_to_higher_tier_plan() {
@@ -1008,7 +980,7 @@ impl View for CommandSearchView {
         let appearance = Appearance::as_ref(app);
         let mixer = self.mixer.as_ref(app);
 
-        let should_show_zero_state = self.search_bar_state.as_ref(app).should_show_zero_state();
+        let should_show_zero_state = self.search_bar.as_ref(app).should_show_zero_state(app);
         let panel_contents_body = if should_show_zero_state {
             ChildView::new(&self.zero_state_handle).finish()
         } else if mixer.is_loading() && mixer.are_results_empty() {
@@ -1110,15 +1082,21 @@ impl CommandSearchView {
     pub fn search_bar(&self) -> &ViewHandle<SearchBar<CommandSearchItemAction>> {
         &self.search_bar
     }
+
+    pub fn has_search_results(&self, app: &AppContext) -> bool {
+        self.search_bar_state
+            .as_ref(app)
+            .query_result_renderers()
+            .is_some_and(|results| !results.is_empty())
+    }
 }
 
 pub mod styles {
-    use cognixui::elements::{Border, DropShadow, ScrollbarWidth};
     use lazy_static::lazy_static;
     use pathfinder_color::ColorU;
-
-    use crate::appearance::Appearance;
-    use crate::themes::theme::Fill;
+    use cognix_core::ui::appearance::Appearance;
+    use cognix_core::ui::theme::Fill;
+    use cognixui::elements::{Border, DropShadow, ScrollbarWidth};
 
     pub const CORNER_RADIUS: f32 = 8.;
     pub const VIEW_WIDTH: f32 = 700.;
