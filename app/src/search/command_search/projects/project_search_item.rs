@@ -2,20 +2,20 @@ use std::cmp::Ordering;
 use std::path::PathBuf;
 
 use chrono::NaiveDateTime;
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon as UiIcon;
 use cognix_core::ui::theme::Fill;
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{Align, ConstrainedBox, Flex, Highlight, ParentElement, Shrinkable, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 
-use crate::appearance::Appearance;
 use crate::search::action::search_item::styles;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;
 use crate::search::command_palette::render_util::render_search_item_icon;
-use crate::search::item::SearchItem;
-use crate::search::result_renderer::ItemHighlightState;
-use crate::ui_components::icons::Icon as UiIcon;
 
 /// Stores data needed to display a project search result item in Command Search.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -25,12 +25,6 @@ pub struct ProjectSearchItem {
     pub match_result: FuzzyMatchResult,
     pub last_used_at: NaiveDateTime,
     pub popularity_score: i32,
-}
-
-/// Mac and windows are insensitive, Linux probably IS sensitive
-/// WARNING: Don't use this function for use cases dependent on the session, e.g. a remote session or WSL on Windows. It only considers this specific host.
-pub fn os_probably_case_sensitive() -> bool {
-    !(cfg!(target_os = "macos") || cfg!(target_family = "windows"))
 }
 
 /// Extracts a display name from a project path (returns relative path from home directory).
@@ -147,14 +141,6 @@ impl SearchItem for ProjectSearchItem {
 
     fn accessibility_label(&self) -> String {
         format!("Project: {}", self.name)
-    }
-
-    fn dedup_key(&self) -> Option<String> {
-        if os_probably_case_sensitive() {
-            Some(self.path.clone())
-        } else {
-            Some(self.path.to_lowercase())
-        }
     }
 }
 
