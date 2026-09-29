@@ -1,5 +1,10 @@
 use chrono::{DateTime, Local};
+use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::MIN_FONT_SIZE;
+use cognix_core::ui::icons::Icon as UiIcon;
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, Highlight, Icon, MainAxisAlignment,
     MainAxisSize, ParentElement, Shrinkable, Text,
@@ -7,18 +12,13 @@ use cognixui::elements::{
 use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
-use ordered_float::OrderedFloat;
 
 use crate::ai::blocklist::AIQueryHistoryOutputStatus;
-use crate::appearance::Appearance;
 use crate::search::ai_queries::fuzzy_match::FuzzyMatchAIQueryResults;
 use crate::search::command_search::searcher::CommandSearchItemAction;
-use crate::search::item::SearchItem;
-use crate::search::result_renderer::ItemHighlightState;
 use crate::terminal::rich_history::{
     DETAILS_PARAGRAPH_SPACING, render_row_with_icon_and_paragraph,
 };
-use crate::ui_components::icons::Icon as UiIcon;
 use crate::util::time_format::format_approx_duration_from_now;
 
 /// Stores data needed to display an AI query search result item in Command Search.
