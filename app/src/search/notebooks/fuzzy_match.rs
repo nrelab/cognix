@@ -1,14 +1,15 @@
-use cognixui::elements::{Highlight, Text};
-use cognixui::{AppContext, SingletonEntity};
+use cloud_object_models::CloudNotebook;
+use cloud_objects::ids::SyncId;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
+use cognix_errors::report_error;
+use cognix_search_core::result_renderer::ItemHighlightState;
+use cognixui::elements::{Highlight, Text};
+use cognixui::{AppContext, SingletonEntity};
 
-use crate::appearance::Appearance;
 use crate::cloud_object::CloudObject;
-use crate::notebooks::CloudNotebook;
 use crate::notebooks::manager::NotebookManager;
-use crate::search::result_renderer::ItemHighlightState;
-use crate::server::ids::SyncId;
 
 #[derive(Clone, Debug)]
 /// Result of fuzzy matching a [`Notebook`].
@@ -132,7 +133,7 @@ impl FuzzyMatchNotebookResult {
             // This branch should never be executed because a notebooks search result should
             // always have some match with the query, otherwise it should not appear as a
             // result.
-            log::error!("Notebook has neither a name nor content match result.");
+            report_error!("Notebook has neither a name nor content match result.");
             OrderedFloat(f64::MIN)
         } else {
             OrderedFloat(weighted_sum)
