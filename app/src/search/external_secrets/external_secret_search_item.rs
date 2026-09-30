@@ -1,15 +1,16 @@
+use cloud_object_models::ExternalSecret;
+use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
+use cognix_search_core::item::{IconLocation, SearchItem};
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{ConstrainedBox, Container, Highlight, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
-use ordered_float::OrderedFloat;
 
 use super::external_secret_fuzzy_match::FuzzyMatchExternalSecretResult;
 use super::searcher::ExternalSecretSearchItemAction;
-use crate::appearance::Appearance;
-use crate::external_secrets::{ExternalSecret, ExternalSecretManager};
+use crate::external_secrets::ExternalSecretManager;
 use crate::search::external_secrets::view::styles;
-use crate::search::item::{IconLocation, SearchItem};
-use crate::search::result_renderer::ItemHighlightState;
 
 const ICON_SIZE: f32 = 16.;
 
