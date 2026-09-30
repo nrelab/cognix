@@ -1,8 +1,7 @@
 use cognix_core::ui::appearance::Appearance;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::Element;
 use cognixui::elements::Icon;
-
-use crate::search::result_renderer::ItemHighlightState;
 
 /// Assumes the path is a file, not a folder
 pub fn icon_from_file_path(
