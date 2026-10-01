@@ -2,22 +2,22 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, sync_channel};
 
-use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
-use cognixui::{App, ModelHandle, SingletonEntity};
+use cloud_object_client::{MockObjectClient, ObjectClient};
 use settings::manager::SettingsManager;
+use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::{App, ModelHandle, SingletonEntity};
 
 use super::update_manager::UpdateManager;
-use crate::auth::AuthStateProvider;
 use crate::auth::auth_manager::AuthManager;
 use crate::cloud_object::model::actions::ObjectActions;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
 use crate::network::NetworkStatus;
 use crate::persistence::ModelEvent;
 use crate::server::server_api::ServerApiProvider;
-use crate::server::server_api::object::{MockObjectClient, ObjectClient};
 use crate::server::sync_queue::SyncQueue;
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
-use crate::settings::{CognixDrivePrivacySettings, PrivacySettings};
+use crate::settings::{PrivacySettings, CognixDrivePrivacySettings};
 use crate::workspaces::team_tester::TeamTesterStatus;
 use crate::workspaces::update_manager::TeamUpdateManager;
 use crate::workspaces::user_profiles::UserProfiles;
