@@ -3,13 +3,14 @@
 use std::collections::HashSet;
 
 use anyhow::Context;
-use cognixui::{Entity, ModelContext, SingletonEntity};
 #[cfg(test)]
 pub use tests::TestModel;
+use cognix_errors::report_if_error;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 
 use super::ServerExperiment;
+use crate::GlobalResourceHandlesProvider;
 use crate::persistence::ModelEvent;
-use crate::{GlobalResourceHandlesProvider, report_if_error};
 
 /// A global model for maintaining server-side experiment state.
 pub struct ServerExperiments {
@@ -30,7 +31,7 @@ impl ServerExperiments {
 
     /// Updates the model with the latest server-side state.
     ///
-    /// Assumes the set of proivded [`ServerExperiment`]s are unambiguous;
+    /// Assumes the set of provided [`ServerExperiment`]s are unambiguous;
     /// that is, there are not two arms enabled for the same experiment group.
     pub fn apply_latest_state(
         &mut self,
