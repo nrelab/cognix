@@ -1,9 +1,18 @@
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
+use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
+use cloud_objects::ids::ServerId;
+use cynic::{MutationBuilder, QueryBuilder};
+#[cfg(test)]
+use mockall::{automock, predicate::*};
+use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::error::UserFacingErrorInterface;
-use cognix_graphql::mutations::purchase_addon_credits::{
-    PurchaseAddonCredits, PurchaseAddonCreditsInput, PurchaseAddonCreditsResult,
-    PurchaseAddonCreditsVariables,
+use cognix_graphql::mutations::purchase_usage::{
+    PurchaseUsage, PurchaseUsageInput, PurchaseUsageResult, PurchaseUsageVariables,
+};
+use cognix_graphql::mutations::remove_user_from_workspace::{
+    RemoveUserFromWorkspace, RemoveUserFromWorkspaceInput, RemoveUserFromWorkspaceResult,
+    RemoveUserFromWorkspaceVariables,
 };
 use cognix_graphql::mutations::stripe_billing_portal::{
     StripeBillingPortal, StripeBillingPortalInput, StripeBillingPortalResult,
@@ -17,22 +26,36 @@ use cognix_graphql::mutations::update_workspace_settings::{
 use cognix_graphql::queries::get_ai_overages_for_workspace::{
     GetAiOveragesForWorkspace, GetAiOveragesForWorkspaceVariables, UserResult,
 };
-use cynic::{MutationBuilder, QueryBuilder};
-#[cfg(test)]
-use mockall::{automock, predicate::*};
+use cognix_server_auth::user_uid::UserUid;
 
 use super::ServerApi;
 use super::team::TeamClient;
-use crate::server::graphql::{get_request_context, get_user_facing_error_message};
-use crate::server::ids::ServerId;
-use crate::workspaces::user_workspaces::WorkspacesMetadataResponse;
-use crate::workspaces::workspace::AiOverages;
+use crate::workspaces::user_workspaces::{
+    WorkspacesMetadataResponse, WorkspacesMetadataWithPricing,
+};
+use crate::workspaces::workspace::{AiOverages, WorkspaceUid};
+
+/// Outcome of a successful `purchaseUsage` mutation.
+pub enum PurchaseUsageOutcome {
+    /// The saved payment method was charged synchronously and usage was granted immediately.
+    /// Carries refreshed workspace metadata.
+    Completed(Box<WorkspacesMetadataResponse>),
+    /// There was no saved payment method to charge. The user must complete the purchase in the
+    /// browser at `checkout_url`; a webhook grants usage shortly after checkout completes.
+    CheckoutRequired { checkout_url: String },
+}
 
 #[cfg_attr(test, automock)]
 #[cfg_attr(not(target_family = "wasm"), async_trait)]
 #[cfg_attr(target_family = "wasm", async_trait(?Send))]
 pub trait WorkspaceClient: 'static + Send + Sync {
     async fn generate_stripe_billing_portal_link(&self, team_uid: ServerId) -> Result<String>;
+    async fn remove_user_from_workspace(
+        &self,
+        user_uid: UserUid,
+        workspace_uid: WorkspaceUid,
+        entrypoint: CloudObjectEventEntrypoint,
+    ) -> Result<WorkspacesMetadataWithPricing>;
 
     async fn update_usage_based_pricing_settings(
         &self,
@@ -43,11 +66,7 @@ pub trait WorkspaceClient: 'static + Send + Sync {
 
     async fn refresh_ai_overages(&self) -> Result<AiOverages>;
 
-    async fn purchase_addon_credits(
-        &self,
-        team_uid: ServerId,
-        credits: i32,
-    ) -> Result<WorkspacesMetadataResponse>;
+    async fn purchase_usage(&self, usage_cents: i32) -> Result<PurchaseUsageOutcome>;
 
     async fn update_addon_credits_settings(
         &self,
@@ -77,6 +96,43 @@ impl WorkspaceClient for ServerApi {
                 Err(anyhow!(get_user_facing_error_message(error)))
             }
             StripeBillingPortalResult::Unknown => Err(anyhow!("Unknown error")),
+        }
+    }
+
+    async fn remove_user_from_workspace(
+        &self,
+        user_uid: UserUid,
+        workspace_uid: WorkspaceUid,
+        entrypoint: CloudObjectEventEntrypoint,
+    ) -> Result<WorkspacesMetadataWithPricing> {
+        let variables = RemoveUserFromWorkspaceVariables {
+            input: RemoveUserFromWorkspaceInput {
+                user_uid: user_uid.as_str().into(),
+                workspace_uid: String::from(workspace_uid).into(),
+                entrypoint: entrypoint.into(),
+            },
+            request_context: get_request_context(),
+        };
+        let operation = RemoveUserFromWorkspace::build(variables);
+        let result = self
+            .send_graphql_request(operation, None)
+            .await?
+            .remove_user_from_workspace;
+
+        match result {
+            RemoveUserFromWorkspaceResult::RemoveUserFromWorkspaceOutput(output) => {
+                if output.success {
+                    self.workspaces_metadata().await
+                } else {
+                    Err(anyhow!("failed to remove user from workspace"))
+                }
+            }
+            RemoveUserFromWorkspaceResult::UserFacingError(error) => {
+                Err(anyhow!(get_user_facing_error_message(error)))
+            }
+            RemoveUserFromWorkspaceResult::Unknown => {
+                Err(anyhow!("unknown error while removing user from workspace"))
+            }
         }
     }
 
@@ -149,40 +205,43 @@ impl WorkspaceClient for ServerApi {
         }
     }
 
-    async fn purchase_addon_credits(
-        &self,
-        team_uid: ServerId,
-        credits: i32,
-    ) -> Result<WorkspacesMetadataResponse> {
-        let variables = PurchaseAddonCreditsVariables {
-            input: PurchaseAddonCreditsInput {
-                team_uid: team_uid.into(),
-                credits,
-            },
+    async fn purchase_usage(&self, usage_cents: i32) -> Result<PurchaseUsageOutcome> {
+        const UNCONFIRMED_PURCHASE: &str =
+            "Could not confirm the purchase. Check billing before retrying.";
+        let variables = PurchaseUsageVariables {
+            input: PurchaseUsageInput { usage_cents },
             request_context: get_request_context(),
         };
-        let operation = PurchaseAddonCredits::build(variables);
-        let response = self.send_graphql_request(operation, None).await;
+        let operation = PurchaseUsage::build(variables);
+        let response = self
+            .send_graphql_request(operation, None)
+            .await
+            .map_err(|_| anyhow!(UNCONFIRMED_PURCHASE))?;
 
-        match response {
-            Err(_) => Err(anyhow!("Failed to purchase add-on credits")),
-            Ok(response) => match response.purchase_addon_credits {
-                PurchaseAddonCreditsResult::PurchaseAddonCreditsOutput(_) => {
-                    TeamClient::workspaces_metadata(self)
-                        .await
-                        .map(|w| w.metadata)
+        match response.purchase_usage {
+            PurchaseUsageResult::PurchaseUsageOutput(output) if output.success => {
+                TeamClient::workspaces_metadata(self)
+                    .await
+                    .map(|w| PurchaseUsageOutcome::Completed(Box::new(w.metadata)))
+                    .map_err(|_| anyhow!("Payment complete, but your balance could not be refreshed. Check billing before retrying."))
+            }
+            PurchaseUsageResult::PurchaseUsageCheckoutOutput(output) => {
+                Ok(PurchaseUsageOutcome::CheckoutRequired {
+                    checkout_url: output.checkout_url,
+                })
+            }
+            PurchaseUsageResult::UserFacingError(error) => match error.error {
+                UserFacingErrorInterface::BudgetExceededError(budget_error) => {
+                    Err(budget_error.into())
                 }
-                PurchaseAddonCreditsResult::UserFacingError(error) => match error.error {
-                    UserFacingErrorInterface::BudgetExceededError(budget_error) => {
-                        Err(budget_error.into())
-                    }
-                    UserFacingErrorInterface::PaymentMethodDeclinedError(
-                        payment_declined_error,
-                    ) => Err(payment_declined_error.into()),
-                    _ => Err(anyhow!(get_user_facing_error_message(error))),
-                },
-                PurchaseAddonCreditsResult::Unknown => Err(anyhow!("Unknown error")),
+                UserFacingErrorInterface::PaymentMethodDeclinedError(payment_declined_error) => {
+                    Err(payment_declined_error.into())
+                }
+                _ => Err(anyhow!(get_user_facing_error_message(error))),
             },
+            PurchaseUsageResult::PurchaseUsageOutput(_) | PurchaseUsageResult::Unknown => {
+                Err(anyhow!(UNCONFIRMED_PURCHASE))
+            }
         }
     }
 

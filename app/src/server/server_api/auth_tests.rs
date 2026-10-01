@@ -1,6 +1,8 @@
 use anyhow::Result;
+use cognix_server_auth::credentials::{FirebaseToken, RefreshToken};
 
-use crate::auth::credentials::{FirebaseToken, RefreshToken};
+#[cfg(feature = "skip_login")]
+use crate::server::server_api::ServerApi;
 
 #[test]
 fn test_firebase_token_urls() -> Result<()> {
@@ -26,12 +28,27 @@ fn test_firebase_token_urls() -> Result<()> {
     );
 
     assert_eq!(
-        custom_token.proxy_url("https://staging.cognix.khulnasoft.com", "api_key"),
-        "https://staging.cognix.khulnasoft.com/proxy/customToken?key=api_key"
+        custom_token.proxy_url("https://staging.khulnasoft.com", "api_key"),
+        "https://staging.khulnasoft.com/proxy/customToken?key=api_key"
     );
     assert_eq!(
-        refresh_token.proxy_url("https://staging.cognix.khulnasoft.com", "api_key"),
-        "https://staging.cognix.khulnasoft.com/proxy/token?key=api_key"
+        refresh_token.proxy_url("https://staging.khulnasoft.com", "api_key"),
+        "https://staging.khulnasoft.com/proxy/token?key=api_key"
     );
     Ok(())
+}
+
+#[cfg(feature = "skip_login")]
+#[test]
+fn access_token_skip_login_rejects_bearer_token() {
+    let (event_sender, _) = async_channel::unbounded();
+    let server_api =
+        ServerApi::new_for_test_with_bearer_token(Some("daemon-token".to_string()), event_sender);
+
+    let error = futures::executor::block_on(server_api.get_or_refresh_access_token()).unwrap_err();
+
+    assert_eq!(
+        error.to_string(),
+        "skip_login enabled; failing all authenticated requests"
+    );
 }
