@@ -1,10 +1,10 @@
 use chrono::{DateTime, FixedOffset, Utc};
-use cognix_graphql::mutations::share_block::DisplaySetting as GqlDisplaySetting;
 use serde::{Deserialize, Serialize};
+use cognix_graphql::mutations::share_block::DisplaySetting as GqlDisplaySetting;
+use cognix_terminal::model::grid::Dimensions as _;
+use cognix_terminal::model::secrets::ObfuscateSecrets;
 
-use crate::terminal::model::ObfuscateSecrets;
 use crate::terminal::model::block::{Block as ClientBlock, BlockTime};
-use crate::terminal::model::grid::Dimensions as _;
 
 // These are pixel heights of various parts of an embedded block.
 pub const TITLE_HEIGHT: u32 = 34;
