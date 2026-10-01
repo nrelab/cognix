@@ -1,7 +1,6 @@
 use cognix_core::telemetry::{TelemetryContextModel, TelemetryContextProvider};
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
-
-use crate::auth::AuthStateProvider;
 
 pub struct AppTelemetryContextProvider {}
 

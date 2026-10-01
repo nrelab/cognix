@@ -4,18 +4,15 @@ use std::time::Duration;
 
 use anyhow::Context;
 use chrono::{LocalResult, TimeZone, Utc};
+use cognix_core::channel::ChannelState;
 use cognix_core::execution_mode::AppExecutionMode;
-use cognix_core::{report_error, report_if_error};
+use cognix_errors::{report_error, report_if_error};
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::r#async::{FutureExt as _, Timer};
 use cognixui::{App, Entity, ModelContext, SingletonEntity};
 
-use super::{
-    RUDDER_TELEMETRY_EVENTS_FILE_NAME, clear_event_queue, first_party_event_file_path,
-    rudder_event_file_path, should_delete_persisted_file,
-};
-use crate::auth::AuthStateProvider;
-use crate::channel::ChannelState;
-use crate::features::FeatureFlag;
+use super::{RUDDER_TELEMETRY_EVENTS_FILE_NAME, clear_event_queue, rudder_event_file_path};
 use crate::server::server_api::ServerApi;
 use crate::settings::{PrivacySettings, PrivacySettingsChangedEvent};
 
@@ -73,7 +70,7 @@ impl TelemetryCollector {
         // previously opted-out of telemetry. In the case where the user turns the telemetry from
         // on to off, we should not send another request with any telemetry, even if the event was
         // initially recorded prior to the user turning telemetry off.`
-        ctx.subscribe_to_model(&PrivacySettings::handle(ctx), |_me, event, _ctx| {
+        ctx.subscribe_to_model(&PrivacySettings::handle(ctx), |_me, _, event, _ctx| {
             if let PrivacySettingsChangedEvent::UpdateIsTelemetryEnabled { .. } = event {
                 clear_event_queue();
             }
@@ -91,7 +88,7 @@ impl TelemetryCollector {
                 log::info!("Successfully wrote telemetry events to disk")
             }
             Err(e) => {
-                log::error!("Failed to write telemetry events to disk {e:#}");
+                report_error!(e.context("Failed to write telemetry events to disk"));
             }
         }
     }
@@ -133,51 +130,33 @@ impl TelemetryCollector {
         }
     }
 
-    /// Flushes persisted first-party and legacy RudderStack telemetry spool files from disk
-    /// (if telemetry is enabled). Events may be written to disk at the end of a session prior to
-    /// app termination; this function runs on startup so final-session events are not lost.
+    /// Sends rudderstack requests containing events persisted to disk (if telemetry is enabled).
+    /// Events may be written to disk at the end of a session prior to app termination; this
+    /// function should be called on startup to track events that were recorded at the end of the
+    /// last session and were not flushed.
     fn flush_persisted_events_from_disk(&self, ctx: &mut ModelContext<TelemetryCollector>) {
         let privacy_settings_snapshot = PrivacySettings::as_ref(ctx).get_snapshot(ctx);
         let server_api = self.server_api.clone();
         let _ = ctx.spawn(
             async move {
-                let first_party_path = first_party_event_file_path();
-                let first_party_result = server_api
-                    .flush_persisted_first_party_events(
-                        &first_party_path,
-                        privacy_settings_snapshot,
-                    )
-                    .await
-                    .context("Failed to flush first-party telemetry events from disk");
-                let should_delete_fp = should_delete_persisted_file(&first_party_result);
-                report_if_error!(first_party_result);
-                if should_delete_fp
-                    && let Err(e) = remove_file(&first_party_path)
-                    && e.kind() != std::io::ErrorKind::NotFound
-                {
-                    cognix_core::report_error!(
-                        anyhow::anyhow!(e)
-                            .context("Failed to remove persisted first-party event file")
-                    );
-                }
-
                 let new_path = rudder_event_file_path();
                 let old_path =
                     cognix_core::paths::state_dir().join(RUDDER_TELEMETRY_EVENTS_FILE_NAME);
 
-                // Try flushing legacy RudderStack spool files from both new and old locations.
+                // Try flushing from both new and legacy locations.
                 for path in [new_path, old_path] {
-                    let result = server_api
-                        .flush_persisted_events_to_rudder(&path, privacy_settings_snapshot)
-                        .await
-                        .context("Failed to flush rudder events from disk");
-                    let should_delete = should_delete_persisted_file(&result);
-                    report_if_error!(result);
-                    if should_delete
-                        && let Err(e) = remove_file(&path)
+                    report_if_error!(
+                        server_api
+                            .flush_persisted_events_to_rudder(&path, privacy_settings_snapshot)
+                            .await
+                            .context("Failed to flush rudder events from disk")
+                    );
+                    // Remove the file regardless of outcome  of flushing the events to avoid the
+                    // case where we accidentally try to re-flush the events on the next app startup.
+                    if let Err(e) = remove_file(&path)
                         && e.kind() != std::io::ErrorKind::NotFound
                     {
-                        cognix_core::report_error!(
+                        report_error!(
                             anyhow::anyhow!(e).context("Failed to remove persisted event file")
                         );
                     }
