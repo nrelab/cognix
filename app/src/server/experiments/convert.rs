@@ -16,8 +16,6 @@ impl Display for ServerExperiment {
             Self::EnvVarsEarlyAccessExperiment => "ENV_VARS_EARLY_ACCESS_EXPERIMENT",
             Self::AgentModeAnalyticsExperiment => "AGENT_MODE_ANALYTICS_EXPERIMENT",
             Self::WindowsLaunchExperiment => "WINDOWS_LAUNCH_EXPERIMENT",
-            Self::TmuxSshCognixificationControl => "TMUX_SSH_COGNIXIFICATION_CONTROL",
-            Self::TmuxSshCognixificationExperiment => "TMUX_SSH_COGNIXIFICATION_EXPERIMENT",
             Self::CodebaseContextControl => "CODEBASE_CONTEXT_CONTROL",
             Self::CodebaseContextExperiment => "CODEBASE_CONTEXT_EXPERIMENT",
             Self::SuggestedCodeDiffsControl => "SUGGESTED_CODE_DIFFS_CONTROL",
@@ -32,10 +30,10 @@ impl Display for ServerExperiment {
             Self::PromptSuggestionsViaMaaOutOfBandExperiment => {
                 "PROMPT_SUGGESTIONS_VIA_MAA_OOB_EXPERIMENT"
             }
-            Self::FreeUserNoAiControl => "FREE_USER_NO_AI_CONTROL",
-            Self::FreeUserNoAiExperiment => "FREE_USER_NO_AI_EXPERIMENT",
-            Self::CognixMultiHarnessControl => "OZ_MULTI_HARNESS_CONTROL",
-            Self::CognixMultiHarnessExperiment => "OZ_MULTI_HARNESS_EXPERIMENT",
+            Self::CognixMultiHarnessControl => "COGNIX_MULTI_HARNESS_CONTROL",
+            Self::CognixMultiHarnessExperiment => "COGNIX_MULTI_HARNESS_EXPERIMENT",
+            Self::MacosRunnersControl => "MACOS_RUNNERS_CONTROL",
+            Self::MacosRunnersExperiment => "MACOS_RUNNERS_EXPERIMENT",
             #[cfg(test)]
             Self::TestExperiment => "TEST_EXPERIMENT",
         };
@@ -52,8 +50,6 @@ impl ServerExperiment {
             "ENV_VARS_EARLY_ACCESS_EXPERIMENT" => Ok(Self::EnvVarsEarlyAccessExperiment),
             "AGENT_MODE_ANALYTICS_EXPERIMENT" => Ok(Self::AgentModeAnalyticsExperiment),
             "WINDOWS_LAUNCH_EXPERIMENT" => Ok(Self::WindowsLaunchExperiment),
-            "TMUX_SSH_COGNIXIFICATION_CONTROL" => Ok(Self::TmuxSshCognixificationControl),
-            "TMUX_SSH_COGNIXIFICATION_EXPERIMENT" => Ok(Self::TmuxSshCognixificationExperiment),
             "CODEBASE_CONTEXT_EXPERIMENT" => Ok(Self::CodebaseContextExperiment),
             "CODEBASE_CONTEXT_CONTROL" => Ok(Self::CodebaseContextControl),
             "SUGGESTED_CODE_DIFFS_CONTROL" => Ok(Self::SuggestedCodeDiffsControl),
@@ -65,10 +61,10 @@ impl ServerExperiment {
             }
             "PROMPT_SUGGESTIONS_VIA_MAA_CONTROL" => Ok(Self::PromptSuggestionsViaMaaControl),
             "PROMPT_SUGGESTIONS_VIA_MAA_EXPERIMENT" => Ok(Self::PromptSuggestionsViaMaaExperiment),
-            "FREE_USER_NO_AI_CONTROL" => Ok(Self::FreeUserNoAiControl),
-            "FREE_USER_NO_AI_EXPERIMENT" => Ok(Self::FreeUserNoAiExperiment),
-            "OZ_MULTI_HARNESS_CONTROL" => Ok(Self::CognixMultiHarnessControl),
-            "OZ_MULTI_HARNESS_EXPERIMENT" => Ok(Self::CognixMultiHarnessExperiment),
+            "COGNIX_MULTI_HARNESS_CONTROL" => Ok(Self::CognixMultiHarnessControl),
+            "COGNIX_MULTI_HARNESS_EXPERIMENT" => Ok(Self::CognixMultiHarnessExperiment),
+            "MACOS_RUNNERS_CONTROL" => Ok(Self::MacosRunnersControl),
+            "MACOS_RUNNERS_EXPERIMENT" => Ok(Self::MacosRunnersExperiment),
             s => Err(anyhow::anyhow!(
                 "String doesn't match any server experiment variant {s}"
             )),
@@ -93,10 +89,6 @@ impl TryFrom<Experiment> for ServerExperiment {
             Experiment::DisableAgentModeExperiment => Ok(Self::DisableAgentModeExperiment),
             Experiment::EnvVarsEarlyAccessExperiment => Ok(Self::EnvVarsEarlyAccessExperiment),
             Experiment::AgentModeAnalyticsExperiment => Ok(Self::AgentModeAnalyticsExperiment),
-            Experiment::TmuxSshCognixificationControl => Ok(Self::TmuxSshCognixificationControl),
-            Experiment::TmuxSshCognixificationExperiment => {
-                Ok(Self::TmuxSshCognixificationExperiment)
-            }
             Experiment::WindowsLaunchExperiment => Ok(Self::WindowsLaunchExperiment),
             Experiment::CodebaseContextControl => Ok(Self::CodebaseContextControl),
             Experiment::CodebaseContextExperiment => Ok(Self::CodebaseContextExperiment),
@@ -106,10 +98,10 @@ impl TryFrom<Experiment> for ServerExperiment {
             Experiment::PromptSuggestionsViaMaaOob => {
                 Ok(Self::PromptSuggestionsViaMaaOutOfBandExperiment)
             }
-            Experiment::FreeUserNoAiControl => Ok(Self::FreeUserNoAiControl),
-            Experiment::FreeUserNoAiExperiment => Ok(Self::FreeUserNoAiExperiment),
-            Experiment::OzMultiHarnessControl => Ok(Self::CognixMultiHarnessControl),
-            Experiment::OzMultiHarnessExperiment => Ok(Self::CognixMultiHarnessExperiment),
+            Experiment::CognixMultiHarnessControl => Ok(Self::CognixMultiHarnessControl),
+            Experiment::CognixMultiHarnessExperiment => Ok(Self::CognixMultiHarnessExperiment),
+            Experiment::MacosRunnersControl => Ok(Self::MacosRunnersControl),
+            Experiment::MacosRunnersExperiment => Ok(Self::MacosRunnersExperiment),
             // Experiments that we no longer support on the client.
             e => Err(anyhow::anyhow!(
                 "Server-side enabled experiment '{e:?}' is no longer supported by the client."
@@ -120,7 +112,7 @@ impl TryFrom<Experiment> for ServerExperiment {
 
 #[macro_export]
 macro_rules! convert_to_server_experiment {
-    ($gql_type:expr) => {{
+    ($gql_type:expr_2021) => {{
         let mut acc = Vec::new();
         for a in $gql_type {
             // Note for server experiments we don't currently track on the client.
