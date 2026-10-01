@@ -1,85 +1,85 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::future::Future;
 use std::sync::Arc;
 use std::sync::mpsc::SyncSender;
 use std::time::Duration;
 
+use ai_types::{AIConversationId, AmbientAgentTaskId};
 use chrono::{DateTime, Utc};
-use cognix_core::features::FeatureFlag;
-use cognix_graphql::mcp_gallery_template::MCPGalleryTemplate;
-use cognix_graphql::object_permissions::AccessLevel;
-use cognix_graphql::scalars::time::ServerTimestamp;
-use cognixui::r#async::{FutureId, Timer};
-use cognixui::{
-    AppContext, Entity, ModelContext, RequestState, RetryOption, SingletonEntity,
-    duration_with_jitter,
+#[cfg(test)]
+use cloud_object_client::GetCloudObjectResponse;
+use cloud_object_client::{
+    GuestIdentifier, InitialLoadResponse, ObjectAction, ObjectActionHistory, ObjectActionType,
+    ObjectClient, ObjectDeleteResult, ObjectMetadataUpdateResult, ObjectPermissionsUpdateData,
+    ObjectUpdateMessage,
+};
+use cloud_object_models::{
+    AIExecutionProfile, AIFact, AmbientAgentEnvironment, CloudAIExecutionProfileModel,
+    CloudAIFactModel, CloudAmbientAgentEnvironmentModel, CloudEnvVarCollectionModel,
+    CloudFolderModel, CloudNotebookModel, CloudScheduledAmbientAgentModel, CloudWorkflowEnum,
+    CloudWorkflowEnumModel, CloudWorkflowModel, EnvVarCollection, NotebookId, Preference,
+    ScheduledAmbientAgent, ServerAIExecutionProfile, ServerAIFact, ServerAmbientAgentEnvironment,
+    ServerCloudAgentConfig, ServerCloudObject, ServerEnvVarCollection, ServerMCPServer,
+    ServerPreference, ServerScheduledAmbientAgent, ServerTemplatableMCPServer, ServerWorkflowEnum,
+    UserProfileWithUID, Workflow, WorkflowEnum, WorkflowId,
+};
+#[cfg(not(target_family = "wasm"))]
+use cloud_object_models::{CloudTemplatableMCPServerModel, TemplatableMCPServer};
+use cloud_objects::cloud_object::{
+    CloudLinkSharing, CloudObjectEventEntrypoint, CloudObjectSyncStatus, CreateCloudObjectResult,
+    CreateObjectRequest, GenericCloudObject, GenericServerObject, GenericStringModel,
+    GenericStringObjectFormat, JsonObjectType, NumInFlightRequests, ObjectIdType, ObjectType,
+    Owner, Revision, RevisionAndLastEditor, Serializer, ServerLinkSharing, ServerMetadata,
+    ServerPermissions, UpdateCloudObjectResult,
+};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::drive::sharing::SharingAccessLevel;
+use cloud_objects::ids::{
+    ClientId, FolderId, GenericStringObjectId, HashableId, HashedSqliteId, ObjectUid, ServerId,
+    SyncId, ToServerId, parse_sqlite_id_to_uid,
 };
 use futures::channel::oneshot::{self, Receiver};
 use futures::stream::AbortHandle;
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use regex::Regex;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_graphql::mcp_gallery_template::MCPGalleryTemplate;
+use cognix_graphql::object_permissions::AccessLevel;
+use cognix_graphql::scalars::time::ServerTimestamp;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognix_util::sync::Condition;
+use cognixui::r#async::{FutureId, Timer};
+use cognixui::{
+    AppContext, Entity, ModelContext, ModelHandle, RequestState, RetryOption, SingletonEntity,
+    duration_with_jitter,
+};
 
-use super::listener::ObjectUpdateMessage;
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::ambient_agents::scheduled::{
-    CloudScheduledAmbientAgentModel, ScheduledAmbientAgent,
-};
 use crate::ai::blocklist::BlocklistAIHistoryModel;
-use crate::ai::cloud_environments::{AmbientAgentEnvironment, CloudAmbientAgentEnvironmentModel};
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
-use crate::ai::execution_profiles::{AIExecutionProfile, CloudAIExecutionProfileModel};
-use crate::ai::facts::{AIFact, CloudAIFactModel};
-#[cfg(not(target_family = "wasm"))]
-use crate::ai::mcp::templatable::{CloudTemplatableMCPServerModel, TemplatableMCPServer};
-use crate::auth::AuthStateProvider;
 use crate::auth::auth_manager::AuthManager;
-use crate::cloud_object::model::actions::{
-    ObjectAction, ObjectActionHistory, ObjectActionType, ObjectActions,
-};
-use crate::cloud_object::model::generic_string_model::{
-    GenericStringModel, GenericStringObjectId, Serializer, StringModel,
-};
+use crate::cloud_object::model::actions::ObjectActions;
+use crate::cloud_object::model::generic_string_model::StringModel;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent, UpdateSource};
 use crate::cloud_object::model::view::{CloudViewModel, Editor, EditorState};
-use crate::cloud_object::{
-    CloudLinkSharing, CloudModelType, CloudObject, CloudObjectEventEntrypoint, CloudObjectLocation,
-    CloudObjectSyncStatus, CreateCloudObjectResult, CreateObjectRequest, GenericCloudObject,
-    GenericServerObject, GenericStringObjectFormat, JsonObjectType, NumInFlightRequests,
-    ObjectDeleteResult, ObjectIdType, ObjectMetadataUpdateResult, ObjectPermissionsUpdateData,
-    ObjectType, Owner, Revision, RevisionAndLastEditor, ServerAIExecutionProfile, ServerAIFact,
-    ServerAmbientAgentEnvironment, ServerCloudAgentConfig, ServerCloudObject,
-    ServerEnvVarCollection, ServerFolder, ServerMCPServer, ServerMetadata, ServerNotebook,
-    ServerObject, ServerPermissions, ServerPreference, ServerScheduledAmbientAgent,
-    ServerTemplatableMCPServer, ServerWorkflow, ServerWorkflowEnum, Space, UpdateCloudObjectResult,
+use crate::cloud_object::{CloudModelType, CloudObject, CloudObjectLocation, Space};
+use crate::drive::drive_helpers::{
+    is_feature_gated_anonymous_user_past_env_var_limit,
+    is_feature_gated_anonymous_user_past_notebook_limit,
+    is_feature_gated_anonymous_user_past_workflow_limit,
 };
-use crate::drive::CloudObjectTypeAndId;
-use crate::drive::folders::{CloudFolderModel, FolderId};
-use crate::drive::sharing::SharingAccessLevel;
-use crate::env_vars::{CloudEnvVarCollectionModel, EnvVarCollection};
 use crate::network::{NetworkStatus, NetworkStatusEvent, NetworkStatusKind};
-use crate::notebooks::{CloudNotebookModel, NotebookId};
 use crate::persistence::ModelEvent;
-use crate::server::ids::{
-    ClientId, HashableId, HashedSqliteId, ObjectUid, ServerId, SyncId, ToServerId,
-    parse_sqlite_id_to_uid,
-};
 use crate::server::retry_strategies::{
     OUT_OF_BAND_REQUEST_RETRY_STRATEGY, PERIODIC_POLL, PERIODIC_POLL_RETRY_STRATEGY,
-    is_not_logged_in_error,
 };
-use crate::server::server_api::object::{GuestIdentifier, ObjectClient};
 use crate::server::sync_queue::{
     CreationFailureReason, GenericStringObjectToCreate, QueueItem, SyncQueue, SyncQueueEvent,
 };
-use crate::settings::cloud_preferences::Preference;
-use crate::util::sync::Condition;
-use crate::workflows::workflow::Workflow;
-use crate::workflows::workflow_enum::{CloudWorkflowEnum, CloudWorkflowEnumModel, WorkflowEnum};
-use crate::workflows::{CloudWorkflowModel, WorkflowId};
 use crate::workspaces::team_tester::{TeamTesterStatus, TeamTesterStatusEvent};
 use crate::workspaces::update_manager::TeamUpdateManager;
-use crate::workspaces::user_profiles::{UserProfileWithUID, UserProfiles};
+use crate::workspaces::user_profiles::UserProfiles;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 lazy_static! {
@@ -128,10 +128,19 @@ pub struct ObjectOperationResult {
 
 #[derive(Debug)]
 pub enum UpdateManagerEvent {
-    ObjectOperationComplete { result: ObjectOperationResult },
-    CloudPreferencesUpdated { updated: Vec<Preference> },
-    MCPGalleryUpdated { templates: Vec<MCPGalleryTemplate> },
-    AmbientTaskUpdated { timestamp: DateTime<Utc> },
+    ObjectOperationComplete {
+        result: ObjectOperationResult,
+    },
+    CloudPreferencesUpdated {
+        updated: Vec<Preference>,
+    },
+    MCPGalleryUpdated {
+        templates: Vec<MCPGalleryTemplate>,
+    },
+    AmbientTaskUpdated {
+        task_id: AmbientAgentTaskId,
+        timestamp: DateTime<Utc>,
+    },
 }
 
 /// An enum for choosing the behavior of the fetch_single_cloud_object function.
@@ -151,27 +160,6 @@ pub enum FetchSingleObjectOption {
 pub enum InitiatedBy {
     User,
     System,
-}
-#[derive(Default)]
-pub struct InitialLoadResponse {
-    pub updated_notebooks: Vec<ServerNotebook>,
-    pub deleted_notebooks: Vec<NotebookId>,
-    pub updated_workflows: Vec<ServerWorkflow>,
-    pub deleted_workflows: Vec<WorkflowId>,
-    pub updated_folders: Vec<ServerFolder>,
-    pub deleted_folders: Vec<FolderId>,
-    pub updated_generic_string_objects:
-        HashMap<GenericStringObjectFormat, Vec<Box<dyn ServerObject>>>,
-    pub deleted_generic_string_objects: Vec<GenericStringObjectId>,
-    pub user_profiles: Vec<UserProfileWithUID>,
-    pub action_histories: Vec<ObjectActionHistory>,
-    pub mcp_gallery: Vec<MCPGalleryTemplate>,
-}
-
-pub struct GetCloudObjectResponse {
-    pub object: ServerCloudObject,
-    pub descendants: Vec<ServerCloudObject>,
-    pub action_histories: Vec<ObjectActionHistory>,
 }
 
 #[derive(Debug)]
@@ -211,7 +199,7 @@ impl UpdateManager {
         ctx: &mut ModelContext<Self>,
     ) -> Self {
         let network_status = NetworkStatus::handle(ctx);
-        ctx.subscribe_to_model(&network_status, |me, event, ctx| {
+        ctx.subscribe_to_model(&network_status, |me, _, event, ctx| {
             me.handle_network_status_changed(event, ctx);
         });
 
@@ -219,7 +207,7 @@ impl UpdateManager {
         ctx.subscribe_to_model(&team_tester_status, Self::handle_team_tester_status_changed);
 
         let sync_queue = SyncQueue::handle(ctx);
-        ctx.subscribe_to_model(&sync_queue, |me, event, ctx| {
+        ctx.subscribe_to_model(&sync_queue, |me, _, event, ctx| {
             me.handle_model_event(event, ctx);
         });
 
@@ -265,7 +253,7 @@ impl UpdateManager {
         if let Some(model_event_sender) = &model_event_sender {
             for event in events {
                 if let Err(e) = model_event_sender.send(event) {
-                    log::error!("Error saving to database: {e:?}");
+                    report_error!(anyhow::Error::new(e).context("Error saving to database"));
                 }
             }
         }
@@ -309,6 +297,7 @@ impl UpdateManager {
 
     fn handle_team_tester_status_changed(
         &mut self,
+        _: ModelHandle<TeamTesterStatus>,
         event: &TeamTesterStatusEvent,
         ctx: &mut ModelContext<Self>,
     ) {
@@ -408,14 +397,14 @@ impl UpdateManager {
                                     }
                                 });
                         } else if cloud_model.get_ai_execution_profile(&server_id).is_some() {
-                            AIExecutionProfilesModel::handle(ctx).update(ctx, |model, _| {
-                                model.replace_client_id_with_server_id(server_id, client_id);
+                            AIExecutionProfilesModel::handle(ctx).update(ctx, |model, ctx| {
+                                model.replace_client_id_with_server_id(server_id, client_id, ctx);
                             });
                         }
                     }
                 });
 
-                // Delete the actions on the client ID. Once we get a server ID for an object, we start dequeing any pending object actions and those
+                // Delete the actions on the client ID. Once we get a server ID for an object, we start dequeuing any pending object actions and those
                 // directly populate the ObjectActions model with the server ID, so we don't need to worry about any conversion or anything like that.
                 ObjectActions::handle(ctx).update(ctx, |object_actions, ctx| {
                     object_actions.delete_actions_for_object(&client_id.to_string(), ctx);
@@ -639,7 +628,7 @@ impl UpdateManager {
         let object_client = self.object_client.clone();
         let cloud_model = CloudModel::as_ref(ctx);
         let versions_for_all_objects = cloud_model.get_versions_for_all_objects(ctx);
-        let spawned_handle = ctx.spawn_with_retry_on_error_when(
+        let spawned_handle = ctx.spawn_with_retry_on_error(
             move || {
                 let object_client = object_client.clone();
                 let cloned_objects_to_update = versions_for_all_objects.clone();
@@ -653,7 +642,6 @@ impl UpdateManager {
                 }
             },
             OUT_OF_BAND_REQUEST_RETRY_STRATEGY,
-            |err| !is_not_logged_in_error(err),
             |update_manager, res, ctx| {
                 update_manager.handle_fetch_changed_objects_with_request_state(
                     res, false, /* force_refresh */
@@ -700,8 +688,7 @@ impl UpdateManager {
         // If there's a force refresh for cloud objects pending, we'll execute the refresh now
         let force_refresh = cloud_model.cloud_objects_force_refresh_pending();
         // We retry a few times here in case there are any transient network errors.
-        // Auth failures (user logged out) are permanent, so we don't retry them.
-        let spawned_handle = ctx.spawn_with_retry_on_error_when(
+        let spawned_handle = ctx.spawn_with_retry_on_error(
             move || {
                 let object_client = object_client.clone();
                 let cloned_objects_to_update = versions_for_all_objects.clone();
@@ -712,7 +699,6 @@ impl UpdateManager {
                 }
             },
             PERIODIC_POLL_RETRY_STRATEGY,
-            |err| !is_not_logged_in_error(err),
             move |update_manager, res, ctx| {
                 // Only poll if `spawn_with_retry_on_error` is not going to retry again so we don't end up with multiple
                 // polls running simultaneously.
@@ -778,16 +764,9 @@ impl UpdateManager {
                 );
             }
             RequestState::RequestFailed(err) => {
-                if is_not_logged_in_error(&err) {
-                    // The user is logged out, so polling can't succeed. Stop polling until
-                    // the user logs back in and `initiate_data_pollers` restarts it.
-                    self.should_poll_for_updated_objects = false;
-                    log::info!("fetch_changed_objects: user is logged out, pausing object polling");
-                } else {
-                    log::warn!(
-                        "fetch_changed_objects: request failed with error {err:#}. Retries exhausted."
-                    );
-                }
+                log::warn!(
+                    "fetch_changed_objects: request failed with error {err:#}. Retries exhausted."
+                );
             }
         }
     }
@@ -1121,11 +1100,20 @@ impl UpdateManager {
 
     fn handle_ambient_task_changed(
         &mut self,
-        _task_id: String,
+        task_id: String,
         timestamp: DateTime<Utc>,
         ctx: &mut ModelContext<UpdateManager>,
     ) {
-        ctx.emit(UpdateManagerEvent::AmbientTaskUpdated { timestamp });
+        let task_id = match task_id.parse::<AmbientAgentTaskId>() {
+            Ok(task_id) => task_id,
+            Err(err) => {
+                report_error!(anyhow::Error::from(err).context(format!(
+                    "AmbientTaskUpdated has unparseable task_id: {task_id}"
+                )));
+                return;
+            }
+        };
+        ctx.emit(UpdateManagerEvent::AmbientTaskUpdated { task_id, timestamp });
     }
 
     /// Fetches environment "last used" timestamps from the server and merges them
@@ -1181,7 +1169,12 @@ impl UpdateManager {
                 )
             });
 
-        GenericCloudObject::<K, M>::bulk_upsert_event(&objects_without_pending_changes)
+        M::bulk_upsert_event(
+            objects_without_pending_changes
+                .iter()
+                .map(|object| object.upsert_params(object.object_type()))
+                .collect(),
+        )
     }
 
     /// Generic handler deleting all objects of a given model type from the server (e.g. all updated/deleted notebooks or workflows).
@@ -1229,6 +1222,11 @@ impl UpdateManager {
     pub fn initial_load_complete(&self) -> impl Future<Output = ()> + use<> {
         // We're not using `async fn` here so that the returned Future doesn't borrow self.
         self.has_initial_load.wait()
+    }
+
+    /// Returns whether the current account's initial cloud-object load has completed.
+    pub(crate) fn has_completed_initial_load(&self) -> bool {
+        self.has_initial_load.is_set()
     }
 
     /// Reset the initial-load condition so that subsequent callers of
@@ -1304,7 +1302,7 @@ impl UpdateManager {
             if let Some(current_object) = cloud_model.get_by_uid(&uid) {
 
                 // The revision and metadata_ts determine which parts of this update to accept
-                let current_object_revision = current_object.metadata().revision.clone();
+                let current_object_revision = current_object.metadata().revision;
 
                 // First, check if the incoming revision is greater than the in-memory revision.
                 if let Some(in_memory_revision) = current_object_revision {
@@ -1548,7 +1546,7 @@ impl UpdateManager {
                         ctx,
                     );
                 }
-                Err(err) => log::error!("error getting cloud object: {err:?}"),
+                Err(err) => report_error!(err.context("error getting cloud object")),
             },
         );
 
@@ -2677,11 +2675,10 @@ impl UpdateManager {
                 let mut permissions = BlocklistAIHistoryModel::as_ref(ctx)
                     .get_server_conversation_metadata(&conversation_id)
                     .map(|metadata| metadata.permissions.clone())?;
-                permissions.anyone_link_sharing =
-                    access_level.map(|level| crate::cloud_object::ServerLinkSharing {
-                        access_level: level.into(),
-                        source: None,
-                    });
+                permissions.anyone_link_sharing = access_level.map(|level| ServerLinkSharing {
+                    access_level: level.into(),
+                    source: None,
+                });
                 Some(permissions)
             },
             ctx,
@@ -2878,8 +2875,8 @@ impl UpdateManager {
                 let cloud_model = CloudModel::as_ref(ctx);
                 let object: Option<&CloudWorkflowEnum> = cloud_model.get_object_of_type(enum_id);
                 let Some(object) = object else {
-                    log::error!(
-                        "Could not find referenced worfklow enum to copy over to the new space, skipping"
+                    report_error!(
+                        "Could not find referenced workflow enum to copy over to the new space, skipping"
                     );
                     continue;
                 };
@@ -2911,9 +2908,9 @@ impl UpdateManager {
                 None
             }
         } else {
-            log::error!(
+            report_error!(anyhow::anyhow!(
                 "Tried to move workflow enums to new space but could not find associated workflow",
-            );
+            ));
             None
         }
     }
@@ -3094,13 +3091,13 @@ impl UpdateManager {
                         id, ctx,
                     );
                 } else {
-                    log::error!("Tried to duplicate an unsupported type: json object");
+                    report_error!("Tried to duplicate an unsupported type: json object");
                     debug_assert!(false, "Tried to duplicate an unsupported type: json object");
                 }
             }
             CloudObjectTypeAndId::Folder(_) => {
                 // Duplicating folders not currently supported.
-                log::error!("Tried to duplicate an unsupported type: folder");
+                report_error!("Tried to duplicate an unsupported type: folder");
                 debug_assert!(false, "Tried to duplicate an unsupported type: folder");
             }
         }
@@ -3220,6 +3217,25 @@ impl UpdateManager {
     }
 
     #[cfg_attr(target_family = "wasm", allow(dead_code))]
+    pub fn create_ambient_agent_environment_online(
+        &mut self,
+        ambient_agent_environment: AmbientAgentEnvironment,
+        client_id: ClientId,
+        owner: Owner,
+        ctx: &mut ModelContext<Self>,
+    ) -> impl Future<Output = anyhow::Result<ServerId>> + use<> {
+        self.create_object_online(
+            CloudAmbientAgentEnvironmentModel::new(ambient_agent_environment),
+            owner,
+            client_id,
+            Default::default(),
+            false,
+            None,
+            ctx,
+        )
+    }
+
+    #[cfg_attr(target_family = "wasm", allow(dead_code))]
     pub fn create_scheduled_ambient_agent_online(
         &mut self,
         scheduled_ambient_agent: ScheduledAmbientAgent,
@@ -3323,10 +3339,10 @@ impl UpdateManager {
                 .count()
         });
         if AuthStateProvider::handle(ctx).read(ctx, |auth_state_provider, _ctx| {
-            auth_state_provider
-                .get()
-                .is_anonymous_user_past_object_limit(ObjectType::Notebook, count + 1)
-                .unwrap_or_default()
+            is_feature_gated_anonymous_user_past_notebook_limit(
+                auth_state_provider.get(),
+                count + 1,
+            )
         }) {
             AuthManager::handle(ctx).update(ctx, |auth_manager: &mut AuthManager, ctx| {
                 auth_manager.anonymous_user_hit_drive_object_limit(ctx);
@@ -3394,10 +3410,10 @@ impl UpdateManager {
                 .count()
         });
         if AuthStateProvider::handle(ctx).read(ctx, |auth_state_provider, _ctx| {
-            auth_state_provider
-                .get()
-                .is_anonymous_user_past_object_limit(ObjectType::Workflow, count + 1)
-                .unwrap_or_default()
+            is_feature_gated_anonymous_user_past_workflow_limit(
+                auth_state_provider.get(),
+                count + 1,
+            )
         }) {
             AuthManager::handle(ctx).update(ctx, |auth_manager: &mut AuthManager, ctx| {
                 auth_manager.anonymous_user_hit_drive_object_limit(ctx);
@@ -3459,14 +3475,8 @@ impl UpdateManager {
                 .active_non_welcome_env_var_collections_in_space(Space::Personal, ctx)
                 .count()
         });
-        let env_var_collection_type = ObjectType::GenericStringObject(
-            GenericStringObjectFormat::Json(JsonObjectType::EnvVarCollection),
-        );
         if AuthStateProvider::handle(ctx).read(ctx, |auth_state_provider, _ctx| {
-            auth_state_provider
-                .get()
-                .is_anonymous_user_past_object_limit(env_var_collection_type, count + 1)
-                .unwrap_or_default()
+            is_feature_gated_anonymous_user_past_env_var_limit(auth_state_provider.get(), count + 1)
         }) {
             AuthManager::handle(ctx).update(ctx, |auth_manager: &mut AuthManager, ctx| {
                 auth_manager.anonymous_user_hit_drive_object_limit(ctx);
@@ -3574,7 +3584,10 @@ impl UpdateManager {
 
         // Update sqlite with a single bulk request
         self.save_to_db(vec![GenericStringModel::<T, S>::bulk_upsert_event(
-            &objects,
+            objects
+                .iter()
+                .map(|object| object.upsert_params(object.object_type()))
+                .collect(),
         )]);
 
         // Populate sync queue with a single bulk request
