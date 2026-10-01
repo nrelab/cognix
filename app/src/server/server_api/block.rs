@@ -3,7 +3,11 @@ use std::convert::TryFrom;
 use anyhow::anyhow;
 use async_trait::async_trait;
 use chrono::Utc;
+use cynic::{MutationBuilder, QueryBuilder};
+#[cfg(test)]
+use mockall::automock;
 use cognix_core::channel::{Channel, ChannelState};
+use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::mutations::share_block::{
     BlockInput, ShareBlock, ShareBlockResult, ShareBlockVariables,
 };
@@ -13,15 +17,10 @@ use cognix_graphql::mutations::unshare_block::{
 use cognix_graphql::queries::get_blocks_for_user::{
     Block as GqlBlock, GetBlocksForUser, GetBlocksForUserVariables,
 };
-use cynic::{MutationBuilder, QueryBuilder};
-#[cfg(test)]
-use mockall::automock;
 
 use super::ServerApi;
-use super::auth::AuthClient;
 use crate::ai::generate_block_title::api::{GenerateBlockTitleRequest, GenerateBlockTitleResponse};
 use crate::server::block::{Block, DisplaySetting};
-use crate::server::graphql::{get_request_context, get_user_facing_error_message};
 
 #[cfg_attr(test, automock)]
 #[cfg_attr(not(target_family = "wasm"), async_trait)]
@@ -144,7 +143,7 @@ impl BlockClient for ServerApi {
         request: GenerateBlockTitleRequest,
     ) -> Result<GenerateBlockTitleResponse, anyhow::Error> {
         let auth_token = self.get_or_refresh_access_token().await?;
-        let request_builder = self.client.post(format!(
+        let request_builder = self.base_client.http_client().post(format!(
             "{}/ai/generate_block_title",
             ChannelState::server_root_url()
         ));
