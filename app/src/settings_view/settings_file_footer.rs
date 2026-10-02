@@ -7,7 +7,10 @@
 //!   `Workspace::render_settings_error_banner`) when the settings file has an
 //!   error *and* the user has dismissed the workspace banner.
 //! * Otherwise, a plain bordered "Open settings file" button.
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognixui::elements::{
     Border, Clipped, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
@@ -17,12 +20,9 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{FamilyId, Properties, Weight};
 use cognixui::platform::Cursor;
-use pathfinder_color::ColorU;
 
 use crate::WorkspaceAction;
-use crate::appearance::Appearance;
 use crate::settings::SettingsFileError;
-use crate::ui_components::icons::Icon;
 
 /// Horizontal + vertical padding applied to the footer inside the sidebar.
 const FOOTER_PADDING: f32 = 12.;
@@ -33,12 +33,12 @@ const FOOTER_FONT_SIZE: f32 = 12.;
 const OPEN_BUTTON_HEIGHT: f32 = 32.;
 /// Height of action buttons inside the error alert.
 const ALERT_ACTION_BUTTON_HEIGHT: f32 = 24.;
-/// Size of the leading icons (search-sm, code-02, alert-circle, oz).
+/// Size of the leading icons (search-sm, code-02, alert-circle, cognix).
 const FOOTER_ICON_SIZE: f32 = 16.;
-/// Size of the Oz brand mark inside the "Fix with agent" button. Matches the
+/// Size of the Cognix Agent brand mark inside the "Fix with Cognix Agent" button. Matches the
 /// Figma spec and the workspace banner's secondary-button icon sizing.
 const ALERT_COGNIX_ICON_SIZE: f32 = 14.;
-/// Horizontal padding inside the "Open file" / "Fix with agent" action buttons.
+/// Horizontal padding inside the "Open file" / "Fix with Cognix Agent" action buttons.
 /// Matches the workspace banner's secondary button pad.
 const ALERT_BUTTON_HORIZONTAL_PADDING: f32 = 8.;
 /// Spacing between the two action buttons when they fit on one row.
@@ -87,7 +87,7 @@ impl SettingsFooterKind {
 pub struct SettingsFooterMouseStates {
     pub open_settings_file_button: MouseStateHandle,
     pub alert_open_file_button: MouseStateHandle,
-    pub alert_fix_with_agent_button: MouseStateHandle,
+    pub alert_fix_with_cognix_button: MouseStateHandle,
     /// Scroll state for the error alert's text region (heading +
     /// description), so scroll position survives renders.
     pub alert_text_scroll_state: ClippedScrollStateHandle,
@@ -246,16 +246,16 @@ pub fn render_settings_error_alert(
 
     if ai_enabled {
         let error_description = error.to_string();
-        let fix_with_agent_button = render_alert_action_button(
+        let fix_with_cognix_button = render_alert_action_button(
             ui_font_family,
             text_color,
-            mouse_states.alert_fix_with_agent_button.clone(),
-            "Fix with agent",
-            Some(Icon::Oz),
+            mouse_states.alert_fix_with_cognix_button.clone(),
+            "Fix with Cognix Agent",
+            Some(Icon::Agent),
             /*bordered=*/ false,
-            WorkspaceAction::FixSettingsWithAgent { error_description },
+            WorkspaceAction::FixSettingsWithCognix { error_description },
         );
-        buttons_row.add_child(fix_with_agent_button);
+        buttons_row.add_child(fix_with_cognix_button);
     }
 
     // ── Assemble ─────────────────────────────────────────────────────────

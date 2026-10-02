@@ -1,3 +1,6 @@
+use cognix_core::channel::ChannelState;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::ColorScheme;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{
     Align, CacheOption, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Image,
@@ -11,9 +14,6 @@ use super::settings_page::{
     MatchData, PageType, SettingsPageEvent, SettingsPageMeta, SettingsPageViewHandle,
     SettingsWidget,
 };
-use crate::appearance::Appearance;
-use crate::channel::ChannelState;
-use crate::themes::theme::ColorScheme;
 use crate::workspace::WorkspaceAction;
 
 pub struct AboutPageView {

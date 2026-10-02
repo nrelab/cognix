@@ -2,7 +2,11 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use chrono::{DateTime, FixedOffset, Local};
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::color::ColorU;
 use cognixui::elements::{
@@ -18,16 +22,12 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use pathfinder_geometry::vector::vec2f;
 
 use super::SettingsSection;
 use super::settings_page::{
     HEADER_FONT_SIZE, MatchData, PAGE_PADDING, PageType, SettingsPageMeta, SettingsPageViewHandle,
     SettingsWidget, render_page_title,
 };
-use crate::appearance::Appearance;
-use crate::auth::AuthStateProvider;
-use crate::channel::{Channel, ChannelState};
 use crate::menu::{Event as MenuEvent, Event, Menu, MenuItem, MenuItemFields};
 use crate::server::block::Block;
 use crate::server::server_api::block::BlockClient;
@@ -474,7 +474,7 @@ impl ShowBlocksView {
     ) {
         match result {
             Ok(mut blocks) => {
-                blocks.sort_by_key(|b1| std::cmp::Reverse(b1.time_started));
+                blocks.sort_by_key(|block| std::cmp::Reverse(block.time_started));
 
                 self.get_blocks_for_user_status = GetBlocksForUserRequestState::Done(blocks)
             }
@@ -796,7 +796,7 @@ impl SettingsWidget for ShowBlocksWidget {
 
         let header = render_page_title("Shared blocks", HEADER_FONT_SIZE, appearance);
         let col = Flex::column()
-            .with_child(Container::new(header).with_margin_bottom(24.).finish())
+            .with_child(header)
             .with_child(Expanded::new(1., stack.finish()).finish());
 
         col.finish()

@@ -1,6 +1,15 @@
 use std::collections::HashMap;
 
+use cloud_object_models::CloudAmbientAgentEnvironment;
+use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType, Owner};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::{ClientId, ServerId, SyncId};
+use instant::Instant;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::Fill as ThemeFill;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_editor::editor::NavigationKey;
 use cognix_graphql::scalars::time::ServerTimestamp;
@@ -18,10 +27,8 @@ use cognixui::windowing::state::ApplicationStage;
 use cognixui::windowing::{self, WindowManager};
 use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
-    ViewContext, ViewHandle,
+    ViewContext, ViewHandle, WeakViewHandle,
 };
-use instant::Instant;
-use pathfinder_geometry::vector::vec2f;
 
 use super::agent_assisted_environment_modal::{
     AgentAssistedEnvironmentModal, AgentAssistedEnvironmentModalEvent,
@@ -34,17 +41,14 @@ use super::settings_page::{
     SettingsPageViewHandle, SettingsWidget,
 };
 use super::update_environment_form::{
-    EnvironmentFormInitArgs, EnvironmentFormValues, GithubAuthRedirectTarget,
-    UpdateEnvironmentForm, UpdateEnvironmentFormEvent,
+    EnvironmentFormInitArgs, EnvironmentFormValues, UpdateEnvironmentForm,
+    UpdateEnvironmentFormEvent,
 };
 use super::{SettingsSection, editor_text_colors};
-use crate::ai::cloud_environments::{self, CloudAmbientAgentEnvironment};
-use crate::appearance::Appearance;
+use crate::ai::ambient_agents::github_auth_url::GithubAuthRedirectTarget;
+use crate::ai::cloud_environments::{self};
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
-use crate::cloud_object::{
-    CloudObjectLocation, GenericStringObjectFormat, JsonObjectType, Owner, Space,
-};
-use crate::drive::CloudObjectTypeAndId;
+use crate::cloud_object::{CloudObjectLocation, CloudObjectLookup as _, Space};
 use crate::editor::{
     EditorView, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions, TextOptions,
 };
@@ -52,14 +56,10 @@ use crate::root_view::CreateEnvironmentArg;
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
 };
-use crate::server::ids::{ClientId, ServerId, SyncId};
 use crate::terminal::view::init_environment::mode_selector::{
     EnvironmentSetupMode, EnvironmentSetupModeSelector, EnvironmentSetupModeSelectorEvent,
 };
-use crate::themes::theme::Fill as ThemeFill;
-use crate::ui_components::blended_colors;
 use crate::ui_components::buttons::icon_button_with_color;
-use crate::ui_components::icons::Icon;
 use crate::util::time_format::format_approx_duration_from_now_utc;
 use crate::view_components::{
     COPY_FEEDBACK_DURATION, CopyButtonPlacement, CopyableTextFieldConfig, DismissibleToast,
@@ -134,7 +134,6 @@ impl EnvironmentDisplayData {
         let last_edited_ts = env
             .metadata
             .revision
-            .clone()
             .map(ServerTimestamp::from)
             .or(env.metadata.metadata_last_updated_ts);
 
@@ -142,7 +141,7 @@ impl EnvironmentDisplayData {
             id: env.id,
             name: model.name.clone(),
             description: model.description.clone(),
-            docker_image: model.base_image.to_string(),
+            docker_image: model.base_image_display(),
             github_repos: model
                 .github_repos
                 .iter()
@@ -205,6 +204,7 @@ impl EnvironmentDisplayData {
 }
 
 pub struct EnvironmentsPageView {
+    self_handle: WeakViewHandle<Self>,
     page: PageType<Self>,
     current_page: EnvironmentsPage,
     copy_button_mouse_states: HashMap<SyncId, MouseStateHandle>,
@@ -268,7 +268,7 @@ impl EnvironmentsPageView {
                         name: model.name.clone(),
                         description: model.description.clone().unwrap_or_default(),
                         selected_repos: model.github_repos.clone(),
-                        docker_image: model.base_image.to_string(),
+                        docker_image: model.base_image_display(),
                         setup_commands: model.setup_commands.clone(),
                     }
                 });
@@ -353,7 +353,8 @@ impl EnvironmentsPageView {
                 CloudModelEvent::ObjectUpdated { .. }
                 | CloudModelEvent::ObjectMoved { .. }
                 | CloudModelEvent::ObjectPermissionsUpdated { .. }
-                | CloudModelEvent::ObjectSynced { .. } => {}
+                | CloudModelEvent::ObjectSynced { .. }
+                | CloudModelEvent::EnvironmentLastTaskRunTimestampsUpdated => {}
                 // Events that never affect environments — skip entirely.
                 CloudModelEvent::NotebookEditorChangedFromServer { .. }
                 | CloudModelEvent::ObjectForceExpanded { .. } => return,
@@ -507,6 +508,7 @@ impl EnvironmentsPageView {
             ctx.add_model(|_| crate::pane_group::pane::PaneConfiguration::new("Environments"));
 
         let mut view = Self {
+            self_handle: ctx.handle(),
             page: PageType::new_monolith(
                 EnvironmentsPageWidget,
                 None, // Title rendered conditionally in widget
@@ -786,7 +788,7 @@ impl EnvironmentsPageView {
                 };
 
                 // Get the revision from the existing environment
-                let revision = existing_env.metadata.revision.clone();
+                let revision = existing_env.metadata.revision;
 
                 // Track the pending save to show success toast when complete
                 self.pending_save_env_id = Some(*env_id);
@@ -946,7 +948,10 @@ impl TypedActionView for EnvironmentsPageView {
                 self.open_environment_setup_mode_selector(ctx);
             }
             EnvironmentsPageAction::ShareToTeam(env_id) => {
-                let Some(team_uid) = UserWorkspaces::as_ref(ctx).current_team_uid() else {
+                let Some(team_uid) = UserWorkspaces::as_ref(ctx)
+                    .team_for_view(ctx)
+                    .map(|team| team.uid)
+                else {
                     self.show_error_toast(
                         "Unable to share environment: you are not currently on a team.".to_string(),
                         ctx,
@@ -1140,7 +1145,10 @@ impl EnvironmentsPageWidget {
                 sort_by_last_edited_desc(&mut personal_environments);
                 sort_by_last_edited_desc(&mut team_environments);
 
-                let is_user_on_team = UserWorkspaces::as_ref(app).current_team_uid().is_some();
+                let window_team =
+                    UserWorkspaces::as_ref(app).team_for_view_handle(&view.self_handle, app);
+                let is_user_on_team = window_team.is_some();
+                let team_name = window_team.map(|team| team.name.as_str());
 
                 let card_render_state = EnvironmentCardRenderState {
                     copy_button_mouse_states: &view.copy_button_mouse_states,
@@ -1162,6 +1170,7 @@ impl EnvironmentsPageWidget {
                             app,
                             EnvironmentListScope::Personal,
                             is_user_on_team,
+                            team_name,
                         ))
                         .with_child(Self::render_section_divider(appearance))
                         .with_child(Self::render_scoped_section(
@@ -1171,6 +1180,7 @@ impl EnvironmentsPageWidget {
                             app,
                             EnvironmentListScope::Team,
                             is_user_on_team,
+                            team_name,
                         ))
                         .finish();
                     page.add_child(sections);
@@ -1182,6 +1192,7 @@ impl EnvironmentsPageWidget {
                         app,
                         EnvironmentListScope::Personal,
                         is_user_on_team,
+                        team_name,
                     ));
                 } else {
                     page.add_child(Self::render_scoped_section(
@@ -1191,6 +1202,7 @@ impl EnvironmentsPageWidget {
                         app,
                         EnvironmentListScope::Team,
                         is_user_on_team,
+                        team_name,
                     ));
                 }
             }
@@ -1228,7 +1240,7 @@ impl EnvironmentsPageWidget {
 
         let search_icon = ConstrainedBox::new(
             Icon::Search
-                .to_cognixui_icon(blended_colors::text_sub(theme, theme.surface_2()).into())
+                .to_cognixui_icon(internal_colors::text_sub(theme, theme.surface_2()).into())
                 .finish(),
         )
         .with_width(icon_size)
@@ -1294,6 +1306,7 @@ impl EnvironmentsPageWidget {
         app: &AppContext,
         list_scope: EnvironmentListScope,
         is_user_on_team: bool,
+        team_name: Option<&str>,
     ) -> Box<dyn Element> {
         // Keep header-to-card spacing smaller than the overall page/section spacing.
         const HEADER_TO_LIST_SPACING: f32 = 8.;
@@ -1301,9 +1314,8 @@ impl EnvironmentsPageWidget {
         let header = match list_scope {
             EnvironmentListScope::Personal => Self::render_overline_header("Personal", appearance),
             EnvironmentListScope::Team => {
-                let shared_by_text = UserWorkspaces::as_ref(app)
-                    .current_team()
-                    .map(|team| format!("Shared by Cognix and {}", team.name))
+                let shared_by_text = team_name
+                    .map(|team_name| format!("Shared by Cognix and {team_name}"))
                     .unwrap_or_else(|| "Shared by Cognix and your team".to_string());
                 Self::render_overline_header(&shared_by_text, appearance)
             }
@@ -1330,7 +1342,7 @@ impl EnvironmentsPageWidget {
             appearance.overline_font_family(),
             appearance.overline_font_size(),
         )
-        .with_color(blended_colors::text_sub(
+        .with_color(internal_colors::text_sub(
             appearance.theme(),
             appearance.theme().surface_2(),
         ))
@@ -1745,7 +1757,7 @@ impl EnvironmentsPageWidget {
             let env_id_with_copy = render_copyable_text_field(
                 CopyableTextFieldConfig::new(format!("Env ID: {}", env_id_str.clone()))
                     .with_font_size(appearance.ui_font_size() * 0.9)
-                    .with_text_color(blended_colors::text_sub(theme, theme.surface_1()))
+                    .with_text_color(internal_colors::text_sub(theme, theme.surface_1()))
                     .with_icon_size(12.)
                     .with_mouse_state(copy_button_mouse_state.clone())
                     .with_last_copied_at(last_copied_at.as_ref())
@@ -1831,12 +1843,12 @@ impl EnvironmentsPageWidget {
                     appearance.ui_font_size() * 0.9,
                 )
                 .soft_wrap(true)
-                .with_color(blended_colors::text_sub(theme, theme.surface_1()))
+                .with_color(internal_colors::text_sub(theme, theme.surface_1()))
                 .with_selectable(true)
                 .finish(),
             );
 
-            let timestamp_color = blended_colors::text_sub(theme, theme.surface_1());
+            let timestamp_color = internal_colors::text_sub(theme, theme.surface_1());
 
             // Add "Last edited" and "Last used" text with a "View my runs" link.
             let view_runs_env_id = env_id_str.clone();

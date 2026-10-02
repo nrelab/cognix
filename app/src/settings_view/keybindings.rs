@@ -1,6 +1,10 @@
 use std::collections::HashMap;
 
+use itertools::Itertools;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_errors::report_error;
 use cognixui::elements::{
     Align, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, DispatchEventResult, Empty, EventHandler, Fill, Flex,
@@ -15,14 +19,13 @@ use cognixui::units::Pixels;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use itertools::Itertools;
 
 use super::SettingsSection;
 use super::settings_page::{
     LocalOnlyIconState, MatchData, PageType, SettingsPageMeta, SettingsPageViewHandle,
     SettingsWidget, render_sub_header,
 };
-use crate::appearance::Appearance;
+use crate::TelemetryEvent;
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
     TextOptions,
@@ -34,7 +37,6 @@ use crate::util::bindings::{
     CommandBinding, filter_bindings_including_keystroke, reset_keybinding_to_default,
     set_custom_keybinding,
 };
-use crate::{TelemetryEvent, send_telemetry_from_ctx, themes};
 
 const FONT_DELTA: f32 = 2.;
 const CANCEL_SAVE_BUTTONS_SPACING: f32 = 4.0;
@@ -178,7 +180,7 @@ struct RowMouseStates {
 }
 
 /// Wrapper around the CommandBinding structure that includes the styling/render-specific
-/// attribtues (such as MouseStateHandles)
+/// attributes (such as MouseStateHandles)
 #[derive(Clone)]
 pub struct KeybindingRow {
     pub binding: CommandBinding,
@@ -270,7 +272,7 @@ impl KeybindingRow {
                 if has_conflicting_binding {
                     keyshortcut = keyshortcut.with_style(UiComponentStyles {
                         border_width: Some(2.),
-                        border_color: Some(themes::theme::Fill::warn().into()),
+                        border_color: Some(cognix_core::ui::theme::Fill::warn().into()),
                         ..Default::default()
                     });
                 }
@@ -377,8 +379,8 @@ impl KeybindingRow {
         &self,
         appearance: &Appearance,
         state: &MouseState,
-    ) -> themes::theme::Fill {
-        let main_text_color: themes::theme::Fill = appearance
+    ) -> cognix_core::ui::theme::Fill {
+        let main_text_color: cognix_core::ui::theme::Fill = appearance
             .theme()
             .main_text_color(appearance.theme().surface_2());
 
@@ -660,7 +662,7 @@ impl KeybindingsView {
                     ctx.notify();
                 }
                 None => {
-                    log::error!("Modifying row should exist");
+                    report_error!("Modifying row should exist");
                 }
             }
         }
@@ -692,7 +694,7 @@ impl KeybindingsView {
                     ctx.notify();
                 }
                 None => {
-                    log::error!("Modifying row should exist");
+                    report_error!("Modifying row should exist");
                 }
             }
         }
@@ -710,7 +712,7 @@ impl KeybindingsView {
                     keybinding_state.unsaved_binding = Some(key.clone());
                 }
                 None => {
-                    log::error!("Modifying row does not exist when it should");
+                    report_error!("Modifying row does not exist when it should");
                 }
             }
 
@@ -896,7 +898,7 @@ fn render_columns(
 fn render_button(
     text: &'static str,
     appearance: &Appearance,
-    line_color: themes::theme::Fill,
+    line_color: cognix_core::ui::theme::Fill,
 ) -> Box<dyn Element> {
     Container::new(
         Text::new_inline(text, appearance.ui_font_family(), appearance.ui_font_size())
