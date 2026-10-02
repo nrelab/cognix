@@ -13,22 +13,25 @@ mod editor;
 mod emacs_bindings;
 pub mod font;
 mod gpu;
+mod iap;
 pub mod import;
 mod init;
 pub mod initializer;
 mod input;
 mod input_mode;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod linux;
-pub mod macros;
-pub mod manager;
+mod local_control;
 pub mod native_preference;
 mod onboarding;
 mod pane;
 mod privacy;
 mod same_line_prompt_block;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) mod schema_generation;
 mod scroll;
 mod select;
+mod shared_object_limit_banner;
 mod ssh;
 mod theme;
 mod tui_autoupdate;
@@ -36,8 +39,6 @@ mod tui_theme;
 mod tui_voice;
 mod tui_zero_state;
 mod vim_banner;
-
-pub(crate) mod schema_generation;
 
 #[cfg(test)]
 #[path = "schema_validation_tests.rs"]
@@ -50,25 +51,28 @@ pub use block_visibility::*;
 pub use changelog::*;
 pub use cloud_preferences::*;
 pub use code::*;
-use cognix_core::user_preferences::GetUserPreferences as _;
 pub use debug::*;
 pub use editor::*;
 pub use emacs_bindings::*;
 pub use font::*;
 pub use gpu::*;
+pub use iap::*;
 pub use init::*;
 pub use input::*;
 pub use input_mode::*;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 pub use linux::*;
+pub use local_control::*;
 pub use native_preference::*;
-pub use onboarding::*;
+pub(crate) use onboarding::*;
 pub use pane::*;
 pub use privacy::*;
 pub use same_line_prompt_block::*;
+#[cfg(not(target_family = "wasm"))]
 pub use schema_generation::dump_settings_schema;
 pub use scroll::*;
 pub use select::*;
+pub use shared_object_limit_banner::*;
 pub use ssh::*;
 pub use theme::*;
 pub use tui_autoupdate::*;
@@ -76,6 +80,7 @@ pub use tui_theme::*;
 pub use tui_voice::*;
 pub use tui_zero_state::*;
 pub use vim_banner::*;
+use cognix_core::user_preferences::GetUserPreferences as _;
 
 /// Describes errors encountered when loading settings from `settings.toml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -130,20 +135,21 @@ use std::collections::HashMap;
 use std::ops::Mul;
 use std::path::PathBuf;
 
-use cognix_core::features::FeatureFlag;
-use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
-use cognixui::keymap::Keystroke;
-use cognixui::{AppContext, DisplayIdx, SingletonEntity};
 use lazy_static::lazy_static;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use settings::Setting as _;
+use cognix_core::ui::theme::CognixTheme;
+use cognix_features::FeatureFlag;
+use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
+use cognixui::keymap::Keystroke;
+use cognixui::{AppContext, DisplayIdx, SingletonEntity};
 
 use crate::root_view::QuakeModePinPosition;
 use crate::terminal::{BlockListSettings, BlockPadding};
-use crate::themes::theme::{CognixTheme, ThemeKind};
+use crate::themes::theme::ThemeKind;
 use crate::user_config::CognixConfig;
 
 // The following are user preferences keys.
@@ -227,6 +233,7 @@ pub enum CtrlTabBehavior {
     #[default]
     ActivatePrevNextTab,
     CycleMostRecentSession,
+    CycleMostRecentTab,
 }
 
 impl CtrlTabBehavior {
@@ -234,6 +241,7 @@ impl CtrlTabBehavior {
         match self {
             Self::ActivatePrevNextTab => "Activate previous/next tab",
             Self::CycleMostRecentSession => "Cycle most recent session",
+            Self::CycleMostRecentTab => "Cycle most recent tab",
         }
     }
 }
@@ -267,7 +275,7 @@ pub struct Settings;
 /// later allow users to have both quake mode and activation mode enabled simultaneously. If/when
 /// that happens we'll remove this enum. These options are not modeled as a ternary option in the
 /// serialized user-defaults, but as independent options.
-#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GlobalHotkeyMode {
     #[default]
     Disabled,
@@ -501,7 +509,7 @@ impl Settings {
             match res {
                 Ok(versions) => versions[&changelog_version].as_bool().unwrap_or(false),
                 Err(e) => {
-                    log::warn!("Error deserializing changlog user default {e}");
+                    log::warn!("Error deserializing changelog user default {e}");
                     false
                 }
             }

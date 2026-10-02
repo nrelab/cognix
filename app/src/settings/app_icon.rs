@@ -1,8 +1,8 @@
-use cognix_core::channel::{Channel, ChannelState};
-use cognix_core::settings::macros::define_settings_group;
-use cognix_core::settings::{SupportedPlatforms, SyncToCloud};
+use ::settings::macros::define_settings_group;
+use ::settings::{SupportedPlatforms, SyncToCloud};
 use enum_iterator::Sequence;
 use serde::{Deserialize, Serialize};
+use cognix_core::channel::{Channel, ChannelState};
 
 /// The app icon to use (mac-only).
 ///
@@ -132,5 +132,16 @@ define_settings_group!(AppIconSettings, settings: [
         storage_key: "AppIcon",
         toml_path: "appearance.icon.app_icon",
         description: "The app icon displayed in the dock.",
+    },
+    show_dock_icon: ShowDockIconState {
+        type: bool,
+        default: true,
+        supported_platforms: SupportedPlatforms::MAC,
+        sync_to_cloud: SyncToCloud::Never,
+        surface: settings::SettingSurfaces::GUI,
+        private: false,
+        storage_key: "ShowDockIcon",
+        toml_path: "appearance.icon.show_dock_icon",
+        description: "Whether Cognix is shown in the macOS Dock and Cmd-Tab switcher.",
     },
 ]);

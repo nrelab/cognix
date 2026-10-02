@@ -1,13 +1,13 @@
-use cognixui::platform::GraphicsBackend;
 use settings::macros::define_settings_group;
 use settings::{SupportedPlatforms, SyncToCloud};
+use cognixui::platform::GraphicsBackend;
 
 define_settings_group!(GPUSettings, settings: [
    prefer_low_power_gpu: PreferLowPowerGPU {
        type: bool,
        // Opt for the low power (integrated) GPU on Windows / Linux since discrete GPUs tend to be
         // more unstable.
-       default: cfg!(any(target_os = "linux", windows)),
+       default: cfg!(any(target_os = "linux", target_os = "freebsd", windows)),
        supported_platforms: SupportedPlatforms::ALL,
        sync_to_cloud: SyncToCloud::Never,
        surface: settings::SettingSurfaces::GUI,
