@@ -1,14 +1,16 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use cognix_core::features::FeatureFlag;
+use settings::{Setting, ToggleableSetting};
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_errors::report_if_error;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{Flex, MouseStateHandle, ParentElement};
 use cognixui::ui_components::components::UiComponent;
 use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
-use settings::{Setting, ToggleableSetting};
 
-use crate::appearance::Appearance;
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings_view::settings_page::{
     AdditionalInfo, LocalOnlyIconState, ToggleState, render_body_item, render_dropdown_item,
@@ -19,12 +21,11 @@ use crate::util::file::external_editor::settings::{
 };
 use crate::util::file::external_editor::{EditorSettings, SUPPORTED_EDITORS};
 use crate::view_components::{Dropdown, DropdownItem};
-use crate::{report_if_error, send_telemetry_from_ctx};
 
 const TABBED_FILE_VIEWER_TOGGLE_HEADER: &str = "Group files into single editor pane";
 const TABBED_FILE_VIEWER_TOGGLE_DESCRIPTION: &str = "When this setting is on, any files opened in the same tab will be automatically grouped into a single editor pane.";
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum ExternalEditorAction {
     SetEditor(EditorChoice),
     SetCodePanelsEditor(EditorChoice),
@@ -150,10 +151,7 @@ impl ExternalEditorView {
 
         let mut items = vec![default_app];
 
-        items.push(DropdownItem::new(
-            "Cognix",
-            make_action(EditorChoice::Cognix),
-        ));
+        items.push(DropdownItem::new("Cognix", make_action(EditorChoice::Cognix)));
         if FeatureFlag::AllowOpeningFileLinksUsingEditorEnv.is_enabled() {
             items.push(DropdownItem::new(
                 "$EDITOR",
@@ -363,8 +361,7 @@ impl View for ExternalEditorView {
             Some(AdditionalInfo {
                 mouse_state: self.markdown_viewer_mouse_state.clone(),
                 on_click_action: Some(ExternalEditorAction::OpenUrl(
-                    "https://docs.cognix.khulnasoft.com/terminal/more-features/markdown-viewer"
-                        .to_string(),
+                    "https://docs.khulnasoft.com/terminal/more-features/markdown-viewer".to_string(),
                 )),
                 secondary_text: None,
                 tooltip_override_text: None,
