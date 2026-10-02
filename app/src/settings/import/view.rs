@@ -1,5 +1,9 @@
-use cognix_core::settings::Setting;
+use ::settings::Setting;
+use itertools::Itertools;
+use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_errors::{report_error, report_if_error};
 use cognixui::elements::{
     Border, Container, CornerRadius, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
@@ -12,7 +16,6 @@ use cognixui::ui_components::radio_buttons::{self, RadioButtonItem, RadioButtonS
 use cognixui::{
     Element, Entity, ModelContext, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
-use itertools::Itertools;
 
 use super::config::{QuakeModeWindow, ThemeType};
 use crate::settings::import::config::{Config, ParsedTerminalSetting, SettingType};
@@ -25,12 +28,9 @@ use crate::terminal::alt_screen_reporting::AltScreenReporting;
 use crate::terminal::keys_settings::KeysSettings;
 use crate::terminal::session_settings::SessionSettings;
 use crate::themes::theme::{CustomTheme, SelectedSystemThemes, ThemeKind};
-use crate::ui_components::blended_colors;
 use crate::user_config::{self, CognixConfig};
 use crate::window_settings::WindowSettings;
-use crate::{
-    GlobalResourceHandlesProvider, TelemetryEvent, report_if_error, send_telemetry_from_ctx,
-};
+use crate::{GlobalResourceHandlesProvider, TelemetryEvent};
 
 // UI does not scale, so we set a fixed size for all text.
 const FONT_SIZE: f32 = 14.;
@@ -305,7 +305,7 @@ impl SettingsImportView {
     ) -> Box<dyn cognixui::Element> {
         let theme = appearance.theme();
         let font_family = appearance.monospace_font_family();
-        let font_color = blended_colors::text_sub(theme, theme.background());
+        let font_color = internal_colors::text_sub(theme, theme.background());
         let description = Container::new(
             Text::new_inline(setting.setting_type.get_name(), font_family, FONT_SIZE)
                 .with_color(font_color)
@@ -890,7 +890,10 @@ impl SettingsImportView {
         let model = ImportedConfigModel::handle(ctx);
         let imported_settings = model.read(ctx, |model, _ctx| {
             let Some(config) = model.config(terminal_type_and_profile) else {
-                log::error!("Could not find config for terminal {terminal_type_and_profile:?}");
+                report_error!(
+                    "Could not find config for terminal",
+                    extra: { "terminal" => ?terminal_type_and_profile }
+                );
                 return Default::default();
             };
 
@@ -1089,17 +1092,18 @@ impl TypedActionView for SettingsImportView {
                 self.set_preferences(ctx, terminal_type_and_profile);
 
                 // write_theme can fail because we write themes in a separate directory.
-                if let Some(theme_type) =
-                    ImportedConfigModel::as_ref(ctx).write_theme(terminal_type_and_profile)
-                {
-                    SettingsImportView::set_theme(
-                        ctx,
-                        theme_type,
-                        &self.configs[selected_idx].config_name,
-                    );
-                    ctx.emit(SettingsImportEvent::Completed(true));
-                } else {
-                    ctx.emit(SettingsImportEvent::Completed(false));
+                match ImportedConfigModel::as_ref(ctx).write_theme(terminal_type_and_profile) {
+                    Some(theme_type) => {
+                        SettingsImportView::set_theme(
+                            ctx,
+                            theme_type,
+                            &self.configs[selected_idx].config_name,
+                        );
+                        ctx.emit(SettingsImportEvent::Completed(true));
+                    }
+                    _ => {
+                        ctx.emit(SettingsImportEvent::Completed(false));
+                    }
                 }
                 self.state = State::Completed {
                     imported_idx: self.radio_button_state.get_selected_idx(),

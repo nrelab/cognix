@@ -1,17 +1,20 @@
 use std::collections::HashMap;
 
-use cognix_core::features::FeatureFlag;
-use cognixui::{Entity, ModelContext, SingletonEntity};
 use serde::Serialize;
 use strum::IntoEnumIterator;
 use strum_macros::{EnumDiscriminants, EnumIter};
+use cognix_core::interval_timer::IntervalTimer;
+#[cfg(target_os = "macos")]
+use cognix_core::send_telemetry_from_ctx;
+use cognix_features::FeatureFlag;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 
 #[cfg(target_os = "macos")]
 use super::config::HotkeyError;
 use super::config::{SettingType, ThemeType};
-use crate::interval_timer::IntervalTimer;
+#[cfg(target_os = "macos")]
+use crate::TelemetryEvent;
 use crate::settings::import::config::{Config, ConfigError};
-use crate::{TelemetryEvent, send_telemetry_from_ctx};
 
 #[derive(Clone, Copy, Debug, EnumDiscriminants, Eq, Hash, PartialEq)]
 #[strum_discriminants(derive(EnumIter, Hash, Serialize))]
@@ -101,21 +104,9 @@ impl ImportedConfigModel {
     pub fn write_parse_results(
         &mut self,
         terminal_type: TerminalType,
-        (configs, timer): (Result<Vec<Config>, ConfigError>, IntervalTimer),
+        (configs, _timer): (Result<Vec<Config>, ConfigError>, IntervalTimer),
         ctx: &mut ModelContext<Self>,
     ) {
-        send_telemetry_from_ctx!(
-            TelemetryEvent::SettingsImportConfigParsed {
-                timing_data: timer.compute_stats(),
-                terminal_type,
-                settings_shown_to_user: configs
-                    .as_ref()
-                    .ok()
-                    .and_then(|configs| configs.first())
-                    .map(|config| config.valid_setting_types())
-            },
-            ctx
-        );
         #[cfg(target_os = "macos")]
         self.maybe_send_multiple_hotkeys_telemetry_event(&terminal_type, &configs, ctx);
         self.parsed_terminals.insert(terminal_type, configs);
