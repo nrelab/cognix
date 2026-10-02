@@ -2,33 +2,27 @@ use std::fmt::Display;
 use std::sync::Arc;
 
 use anyhow::Result;
-use cognix_core::features::FeatureFlag;
-use cognix_core::report_if_error;
-use cognix_core::user_preferences::GetUserPreferences as _;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel};
 use regex::Regex;
+use secret_redaction::RegexDisplayInfo;
 use serde::{Deserialize, Serialize};
 use settings::macros::{define_settings_group, maybe_define_setting, register_settings_events};
 use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
+use cognix_errors::{report_error, report_if_error};
+use cognix_features::FeatureFlag;
+use cognix_graphql::mutations::update_user_settings::UpdateUserSettingsInput;
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
+#[cfg(any(test, feature = "test-util"))]
+use cognix_server_client::auth::MockAuthClient;
+use cognix_server_client::auth::{AuthClient, SyncedUserSettings};
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel};
 
 use super::cloud_preferences_syncer::CloudPreferencesSyncer;
 use crate::ai::blocklist::telemetry_banner::should_collect_ai_ugc_telemetry;
-use crate::auth::AuthStateProvider;
-use crate::auth::auth_state::AuthState;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::report_error;
 use crate::server::cloud_objects::update_manager::UpdateManager;
 use crate::server::server_api::ServerApiProvider;
-#[cfg(test)]
-use crate::server::server_api::auth::MockAuthClient;
-use crate::server::server_api::auth::{AuthClient, SyncedUserSettings};
 use crate::terminal::safe_mode_settings::SafeModeSettings;
 use crate::workspaces::workspace::EnterpriseSecretRegex;
-
-pub trait RegexDisplayInfo {
-    fn pattern(&self) -> &str;
-    fn name(&self) -> Option<&str>;
-}
 
 pub const TELEMETRY_ENABLED_DEFAULTS_KEY: &str = "TelemetryEnabled";
 pub const CRASH_REPORTING_ENABLED_DEFAULTS_KEY: &str = "CrashReportingEnabled";
@@ -248,49 +242,19 @@ impl PrivacySettings {
         let auth_state = AuthStateProvider::as_ref(ctx).get().clone();
         let auth_client = ServerApiProvider::as_ref(ctx).get_auth_client();
 
-        let is_telemetry_enabled: bool = ctx
-            .private_user_preferences()
-            .read_value(TELEMETRY_ENABLED_DEFAULTS_KEY)
-            .unwrap_or_default()
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or(true);
-
-        let is_crash_reporting_enabled: bool = ctx
-            .private_user_preferences()
-            .read_value(CRASH_REPORTING_ENABLED_DEFAULTS_KEY)
-            .unwrap_or_default()
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or(true);
-
-        let is_cloud_conversation_storage_enabled: bool = ctx
-            .private_user_preferences()
-            .read_value(CLOUD_CONVERSATION_STORAGE_ENABLED_DEFAULTS_KEY)
-            .unwrap_or_default()
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or(true);
-
-        // Make sure the user-preferences stores match what's in memory.
-        // Needed for cognix drive preferences to work and no harm in doing in general.
-        let _ = ctx.private_user_preferences().write_value(
-            TELEMETRY_ENABLED_DEFAULTS_KEY,
-            serde_json::to_string(&is_telemetry_enabled)
-                .expect("is_telemetry_enabled is a boolean."),
-        );
-        let _ = ctx.private_user_preferences().write_value(
-            CRASH_REPORTING_ENABLED_DEFAULTS_KEY,
-            serde_json::to_string(&is_crash_reporting_enabled)
-                .expect("is_crash_reporting_enabled is a boolean."),
-        );
-        let _ = ctx.private_user_preferences().write_value(
-            CLOUD_CONVERSATION_STORAGE_ENABLED_DEFAULTS_KEY,
-            serde_json::to_string(&is_cloud_conversation_storage_enabled)
-                .expect("is_cloud_conversation_storage_enabled is a boolean."),
-        );
+        // Initialize from `CognixDrivePrivacySettings`, which is the source of truth for these
+        // booleans.
+        let cognix_drive_privacy = CognixDrivePrivacySettings::as_ref(ctx);
+        let is_telemetry_enabled = *cognix_drive_privacy.is_telemetry_enabled.value();
+        let is_crash_reporting_enabled = *cognix_drive_privacy.is_crash_reporting_enabled.value();
+        let is_cloud_conversation_storage_enabled = *cognix_drive_privacy
+            .is_cloud_conversation_storage_enabled
+            .value();
 
         // Listen for changes to the cloud model and update ourselves when they happen.
         ctx.subscribe_to_model(
             &CognixDrivePrivacySettings::handle(ctx),
-            |me, event, ctx| {
+            |me, _, event, ctx| {
                 let privacy_settings = CognixDrivePrivacySettings::as_ref(ctx);
                 match event {
                     CognixDrivePrivacySettingsChangedEvent::IsTelemetryEnabled { .. } => {
@@ -369,16 +333,19 @@ impl PrivacySettings {
             // Convert EnterpriseSecretRegex to CustomSecretRegex for internal use
             let mut enterprise_secrets = Vec::new();
             for enterprise_regex in enterprise_regexes {
-                if let Ok(regex) = Regex::new(&enterprise_regex.pattern) {
-                    enterprise_secrets.push(CustomSecretRegex {
-                        pattern: regex,
-                        name: enterprise_regex.name,
-                    });
-                } else {
-                    log::error!(
-                        "Invalid enterprise secret regex pattern: {}",
-                        enterprise_regex.pattern
-                    );
+                match Regex::new(&enterprise_regex.pattern) {
+                    Ok(regex) => {
+                        enterprise_secrets.push(CustomSecretRegex {
+                            pattern: regex,
+                            name: enterprise_regex.name,
+                        });
+                    }
+                    _ => {
+                        report_error!(
+                            "Invalid enterprise secret regex pattern",
+                            extra: { "pattern" => %enterprise_regex.pattern }
+                        );
+                    }
                 }
             }
             self.enterprise_secret_regex_list = enterprise_secrets;
@@ -484,7 +451,7 @@ impl PrivacySettings {
     }
 
     /// Constructor for tests only.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-util"))]
     pub fn mock(_ctx: &mut ModelContext<Self>) -> Self {
         Self {
             auth_state: Arc::new(AuthState::new_for_test()),
@@ -636,7 +603,7 @@ impl PrivacySettings {
             .set_value(new_user_secret_regex_list, ctx)
             .is_err()
         {
-            log::error!("Custom Secret Regex List failed to serialize")
+            report_error!("Custom Secret Regex List failed to serialize")
         }
     }
 
@@ -648,17 +615,23 @@ impl PrivacySettings {
         let num_existing_regexes = new_user_secret_regex_list.len();
 
         // Add all the default regexes if they don't already exist
-        for default_regex in crate::terminal::model::secrets::regexes::DEFAULT_REGEXES_WITH_NAMES {
-            if let Ok(regex) = Regex::new(default_regex.pattern) {
-                let custom_regex = CustomSecretRegex {
-                    pattern: regex,
-                    name: Some(default_regex.name.to_string()),
-                };
-                if !new_user_secret_regex_list.contains(&custom_regex) {
-                    new_user_secret_regex_list.push(custom_regex);
+        for default_regex in secret_redaction::regexes::DEFAULT_REGEXES_WITH_NAMES {
+            match Regex::new(default_regex.pattern) {
+                Ok(regex) => {
+                    let custom_regex = CustomSecretRegex {
+                        pattern: regex,
+                        name: Some(default_regex.name.to_string()),
+                    };
+                    if !new_user_secret_regex_list.contains(&custom_regex) {
+                        new_user_secret_regex_list.push(custom_regex);
+                    }
                 }
-            } else {
-                log::error!("Failed to compile default regex: {}", default_regex.pattern);
+                _ => {
+                    report_error!(
+                        "Failed to compile default regex",
+                        extra: { "pattern" => %default_regex.pattern }
+                    );
+                }
             }
         }
 
@@ -671,7 +644,7 @@ impl PrivacySettings {
             .set_value(new_user_secret_regex_list, ctx)
             .is_err()
         {
-            log::error!("Failed to serialize default regexes to custom secret regex list")
+            report_error!("Failed to serialize default regexes to custom secret regex list")
         }
 
         ctx.notify();
@@ -684,7 +657,7 @@ impl PrivacySettings {
             .set_value(true, ctx)
             .is_err()
         {
-            log::error!("Failed to disable default regex trigger");
+            report_error!("Failed to disable default regex trigger");
         }
     }
 
@@ -701,7 +674,7 @@ impl PrivacySettings {
                 .set_value(true, ctx)
                 .is_err()
             {
-                log::error!("Failed to set has_initialized_default_secret_regexes flag");
+                report_error!("Failed to set has_initialized_default_secret_regexes flag");
             }
         }
     }
@@ -713,7 +686,14 @@ impl PrivacySettings {
             let snapshot = self.get_snapshot(ctx);
             let _ = ctx.spawn(
                 async move {
-                    let result = auth_client.update_user_settings(snapshot).await;
+                    let result = auth_client
+                        .update_user_settings(UpdateUserSettingsInput {
+                            telemetry_enabled: Some(snapshot.is_telemetry_enabled()),
+                            crash_reporting_enabled: Some(snapshot.is_crash_reporting_enabled()),
+                            cloud_conversation_storage_enabled: snapshot
+                                .cloud_conversation_storage_enabled(),
+                        })
+                        .await;
                     if let Err(err) = result {
                         report_error!(
                             err.context("Failed to update server with local privacy settings.")
@@ -872,3 +852,7 @@ impl Entity for PrivacySettings {
 }
 
 impl SingletonEntity for PrivacySettings {}
+
+#[cfg(test)]
+#[path = "privacy_tests.rs"]
+mod tests;

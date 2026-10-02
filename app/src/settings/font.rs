@@ -1,10 +1,10 @@
+use settings::macros::define_settings_group;
+use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 use cognix_core::ui::builder::MIN_FONT_SIZE;
 use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
 use cognixui::fonts::Weight;
 use cognixui::rendering::ThinStrokes;
 use cognixui::{AppContext, SingletonEntity};
-use settings::macros::define_settings_group;
-use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 
 use super::EnforceMinimumContrast as EnforceMinimumContrastEnum;
 
