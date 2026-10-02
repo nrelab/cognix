@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexManager, CodebaseIndexManagerEvent,
 };
+use settings::Setting;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons;
 use cognix_util::path::user_friendly_path;
 use cognixui::elements::{
     Border, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
@@ -13,15 +16,13 @@ use cognixui::platform::Cursor;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use settings::Setting;
 
 use crate::ai::persisted_workspace::{PersistedWorkspace, PersistedWorkspaceEvent};
-use crate::appearance::Appearance;
-use crate::ui_components::icons;
 use crate::view_components::action_button::{ActionButton, SecondaryTheme};
 use crate::view_components::{DropdownItem, FilterableDropdown};
 use crate::workspace::tab_settings::{
     DirectoryTabColor, DirectoryTabColors, TabSettings, TabSettingsChangedEvent,
+    canonical_directory_key,
 };
 
 const ADD_DIRECTORY_LABEL: &str = "+ Add directory…";
@@ -84,8 +85,8 @@ impl DirectoryColorAddPicker {
             // cache in `refresh_items`, so the noisier events (`Modified`/`Queried`) are
             // cheap when nothing relevant has changed.
             match event {
-                CodebaseIndexManagerEvent::NewIndexCreated
-                | CodebaseIndexManagerEvent::SyncStateUpdated
+                CodebaseIndexManagerEvent::NewIndexCreated { .. }
+                | CodebaseIndexManagerEvent::SyncStateUpdated { .. }
                 | CodebaseIndexManagerEvent::RemoveExpiredIndexMetadata { .. }
                 | CodebaseIndexManagerEvent::IndexMetadataUpdated { .. } => {
                     me.refresh_items(ctx);
@@ -283,15 +284,6 @@ impl TypedActionView for DirectoryColorAddPicker {
     }
 }
 
-/// Canonicalizes `path` using the same fallback logic that [`DirectoryTabColors::with_color`]
-/// uses, so candidate keys line up with the keys stored in the setting.
-fn canonical_key(path: &Path) -> String {
-    path.canonicalize()
-        .unwrap_or_else(|_| path.to_path_buf())
-        .to_string_lossy()
-        .to_string()
-}
-
 /// Computes the set of directory paths that should be offered in the add-directory dropdown.
 ///
 /// Candidates are the union of indexed codebase paths and persisted workspace
@@ -319,7 +311,7 @@ fn compute_candidate_paths(
             continue;
         }
 
-        let key = canonical_key(&path);
+        let key = canonical_directory_key(&path);
 
         if let Some(existing_color) = existing.0.get(&key)
             && !matches!(existing_color, DirectoryTabColor::Suppressed)

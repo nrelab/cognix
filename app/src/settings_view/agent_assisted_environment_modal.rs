@@ -12,9 +12,15 @@ use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
     not(any(test, feature = "integration_tests"))
 ))]
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManagerEvent;
-use cognix_core::features::FeatureFlag;
+#[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
+use git2::Repository as GitRepository;
+use pathfinder_color::ColorU;
 use cognix_core::paths::home_relative_path;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_features::FeatureFlag;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     Align, Border, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
@@ -25,18 +31,11 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::platform::FilePickerConfiguration;
 use cognixui::platform::file_picker::FilePickerError;
 use cognixui::ui_components::components::UiComponent;
-use cognixui::{
-    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
-};
-#[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
-use git2::Repository as GitRepository;
-use pathfinder_color::ColorU;
+use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
-use crate::appearance::Appearance;
-use crate::themes::theme::Blend;
+use crate::modal::MODAL_BACKDROP_OPACITY;
 use crate::ui_components::buttons::icon_button;
 use crate::ui_components::dialog::{Dialog, dialog_styles};
-use crate::ui_components::icons::Icon;
 use crate::view_components::DismissibleToast;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, PrimaryTheme, SecondaryTheme,
@@ -143,8 +142,8 @@ impl AgentAssistedEnvironmentModal {
                 }
 
                 match event {
-                    CodebaseIndexManagerEvent::SyncStateUpdated
-                    | CodebaseIndexManagerEvent::NewIndexCreated
+                    CodebaseIndexManagerEvent::SyncStateUpdated { .. }
+                    | CodebaseIndexManagerEvent::NewIndexCreated { .. }
                     | CodebaseIndexManagerEvent::RemoveExpiredIndexMetadata { .. }
                     | CodebaseIndexManagerEvent::IndexMetadataUpdated { .. } => {
                         me.refresh_available_repos(ctx);
@@ -657,7 +656,7 @@ impl AgentAssistedEnvironmentModal {
             .finish();
 
         Container::new(Align::new(dialog).finish())
-            .with_background_color(ColorU::new(0, 0, 0, 179))
+            .with_background_color(ColorU::new(0, 0, 0, MODAL_BACKDROP_OPACITY))
             .with_corner_radius(app.windows().window_corner_radius())
             .finish()
     }

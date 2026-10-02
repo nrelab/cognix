@@ -5,7 +5,18 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use ::settings::{Setting, SettingSection, ToggleableSetting};
+use enum_iterator::all;
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::{Appearance, AppearanceEvent};
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::CognixTheme;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_errors::{report_error, report_if_error};
+use cognix_features::FeatureFlag;
+use cognix_terminal::SizeInfo;
+use cognix_terminal::model::blockgrid::BlockGrid;
+use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognix_util::path::user_friendly_path;
 use cognixui::elements::{
     Align, Border, ChildView, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
@@ -15,7 +26,9 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{FamilyId, FontInfo, Weight};
 use cognixui::keymap::{ContextPredicate, FixedBinding};
-use cognixui::platform::{Cursor, FilePickerConfiguration, GraphicsBackend, SystemTheme};
+use cognixui::platform::{
+    Cursor, FilePickerConfiguration, GraphicsBackend, SystemTheme, WindowBackdrop,
+};
 use cognixui::rendering::ThinStrokes;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
@@ -27,9 +40,8 @@ use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::units::IntoPixels;
 use cognixui::{
     Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, UpdateModel, View,
-    ViewContext, ViewHandle, WindowId, id,
+    ViewContext, ViewHandle, WindowId,
 };
-use enum_iterator::all;
 
 use super::directory_color_add_picker::{DirectoryColorAddPicker, DirectoryColorAddPickerEvent};
 use super::settings_page::{
@@ -38,67 +50,54 @@ use super::settings_page::{
     ToggleState, build_reset_button, render_body_item, render_body_item_label,
     render_dropdown_item,
 };
-use super::{
-    SettingActionPairContexts, SettingActionPairDescriptions, SettingsAction, SettingsSection,
-    ToggleSettingActionPair, flags,
-};
-use crate::appearance::{Appearance, AppearanceEvent};
-use crate::channel::{Channel, ChannelState};
+use super::{SettingsAction, SettingsSection, ToggleSettingActionPair, flags};
 use crate::context_chips::ChipAvailability;
 use crate::context_chips::prompt::{Prompt, PromptEvent};
 use crate::context_chips::renderer::{ChipDragState, Renderer as ContextChipRenderer};
+use crate::drive::settings::CognixDriveSettings;
 use crate::editor::{
     EditOrigin, EditorView, Event as EditorEvent, InteractionState, SingleLineEditorOptions,
     TextOptions,
 };
-use crate::features::FeatureFlag;
 use crate::gpu_state::{GPUState, GPUStateEvent};
 use crate::prompt::editor_modal::OpenSource as PromptEditorOpenSource;
 use crate::server::telemetry::{InputUXChangeOrigin, TelemetryEvent};
-use crate::settings::app_icon::{AppIcon, AppIconSettings};
+use crate::settings::app_icon::{AppIcon, AppIconSettings, ShowDockIconState};
 use crate::settings::{
-    AIFontName, AppEditorSettings, CursorBlink, CursorBlinkEnabled, CursorDisplayType,
-    DEFAULT_MONOSPACE_FONT_NAME, EnforceMinimumContrast, FocusPaneOnHover, FontSettings,
-    FontSettingsChangedEvent, GPUSettings, InputBoxType, InputModeSettings, InputModeState,
-    InputSettings, InputSettingsChangedEvent, MonospaceFontName, PaneSettings,
+    AIFontName, AISettings, AppEditorSettings, CodeSettings, CursorBlink, CursorBlinkEnabled,
+    CursorDisplayType, DEFAULT_MONOSPACE_FONT_NAME, EnforceMinimumContrast, FocusPaneOnHover,
+    FontSettings, FontSettingsChangedEvent, GPUSettings, InputBoxType, InputModeSettings,
+    InputModeState, InputSettings, InputSettingsChangedEvent, MonospaceFontName, PaneSettings,
     ShouldDimInactivePanes, ThemeSettings, UseSystemTheme, UseThinStrokes, active_theme_kind,
     respect_system_theme,
 };
 use crate::terminal::block_list_viewport::InputMode;
 use crate::terminal::blockgrid_element::BlockGridElement;
 use crate::terminal::ligature_settings::{LigatureRenderingEnabled, LigatureSettings};
-use crate::terminal::model::ObfuscateSecrets;
-use crate::terminal::model::blockgrid::BlockGrid;
 use crate::terminal::session_settings::SessionSettings;
 use crate::terminal::settings::{
     AltScreenPadding, AltScreenPaddingMode, Spacing, SpacingMode, TerminalSettings,
 };
-use crate::terminal::{
-    BlockListSettings, ShowBlockDividers, ShowJumpToBottomOfBlockButton, SizeInfo,
-};
-use crate::themes::theme::{
-    self, CognixTheme, RespectSystemTheme, SelectedSystemThemes, ThemeKind,
-};
+use crate::terminal::{BlockListSettings, ShowBlockDividers, ShowJumpToBottomOfBlockButton};
+use crate::themes::theme::{RespectSystemTheme, SelectedSystemThemes, ThemeKind, render_preview};
 use crate::themes::theme_chooser::ThemeChooserMode;
 use crate::ui_components::color_dot::{TAB_COLOR_OPTIONS, render_color_dot};
-use crate::ui_components::icons::Icon;
 use crate::user_config::CognixConfig;
 use crate::util::bindings;
 use crate::view_components::action_button::{ActionButton, ButtonSize, NakedTheme};
 use crate::view_components::{Dropdown, DropdownItem, FilterableDropdown};
 use crate::window_settings::{
-    BackgroundBlurRadius, BackgroundBlurTexture, BackgroundOpacity, LeftPanelVisibilityAcrossTabs,
+    BackgroundBackdrop, BackgroundBlurRadius, BackgroundOpacity, LeftPanelVisibilityAcrossTabs,
     OpenWindowsAtCustomSize, WindowSettings, WindowSettingsChangedEvent, ZoomLevel,
 };
 use crate::workspace::WorkspaceAction;
 use crate::workspace::header_toolbar_editor::HeaderToolbarInlineEditor;
 use crate::workspace::tab_settings::{
-    DirectoryTabColor, PreserveActiveTabColor, ShowCodeReviewButton, ShowIndicatorsButton,
-    TabCloseButtonPosition, TabSettings, TabSettingsChangedEvent,
-    UseLatestUserPromptAsConversationTitleInTabNames, UseVerticalTabs,
-    WorkspaceDecorationVisibility,
+    DirectoryTabColor, HideTitleBarSearchBarInVerticalTabs, PreserveActiveTabColor,
+    ShowIndicatorsButton, ShowVerticalTabPanelInRestoredWindows, TabCloseButtonPosition,
+    TabSettings, TabSettingsChangedEvent, UseLatestUserPromptAsConversationTitleInTabNames,
+    UseVerticalTabs, WorkspaceDecorationVisibility, canonical_directory_key,
 };
-use crate::{report_error, report_if_error, send_telemetry_from_ctx, themes};
 
 const FONT_SIZE_INPUT_BOX_WIDTH: f32 = 80.;
 const NOTEBOOK_FONT_SIZE_INPUT_BOX_WIDTH: f32 = 50.;
@@ -257,6 +256,41 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
         )
         .with_group(bindings::BindingGroup::Settings.as_str()),
     ]);
+    toggle_binding_pairs.push(ToggleSettingActionPair::new(
+        "open new windows with custom size",
+        builder(SettingsAction::AppearancePageToggle(
+            AppearancePageAction::ToggleOpenWindowsAtCustomSize,
+        )),
+        context,
+        flags::OPEN_WINDOWS_AT_CUSTOM_SIZE_FLAG,
+    ));
+
+    toggle_binding_pairs.push(ToggleSettingActionPair::new(
+        "tools panel visibility across tabs",
+        builder(SettingsAction::AppearancePageToggle(
+            AppearancePageAction::ToggleLeftPanelVisibility,
+        )),
+        context,
+        flags::LEFT_PANEL_VISIBILITY_ACROSS_TABS_FLAG,
+    ));
+
+    toggle_binding_pairs.push(ToggleSettingActionPair::new(
+        "agent font matching terminal font",
+        builder(SettingsAction::AppearancePageToggle(
+            AppearancePageAction::ToggleMatchAIToTerminalFontFamily,
+        )),
+        context,
+        flags::MATCH_AI_FONT_TO_TERMINAL_FONT_FLAG,
+    ));
+
+    toggle_binding_pairs.push(ToggleSettingActionPair::new(
+        "notebook font size matching terminal font size",
+        builder(SettingsAction::AppearancePageToggle(
+            AppearancePageAction::ToggleMatchNotebookToMonospaceFontSize,
+        )),
+        context,
+        flags::MATCH_NOTEBOOK_FONT_SIZE_TO_TERMINAL_FONT_SIZE_FLAG,
+    ));
 
     toggle_binding_pairs.push(
         ToggleSettingActionPair::new(
@@ -273,30 +307,6 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 .is_supported_on_current_platform(),
         ),
     );
-
-    if !FeatureFlag::OpenCognixNewSettingsModes.is_enabled() {
-        toggle_binding_pairs.push(
-            ToggleSettingActionPair::custom(
-                SettingActionPairDescriptions::new(
-                    "Show code review button in tab bar",
-                    "Hide code review button in tab bar",
-                ),
-                builder(SettingsAction::AppearancePageToggle(
-                    AppearancePageAction::ToggleShowCodeReviewButton,
-                )),
-                SettingActionPairContexts::new(
-                    context.to_owned() & !id!(flags::SHOW_CODE_REVIEW_BUTTON_FLAG),
-                    context.to_owned() & id!(flags::SHOW_CODE_REVIEW_BUTTON_FLAG),
-                ),
-                None,
-            )
-            .is_supported_on_current_platform(
-                TabSettings::as_ref(app)
-                    .show_code_review_button
-                    .is_supported_on_current_platform(),
-            ),
-        );
-    }
 
     toggle_binding_pairs.push(
         ToggleSettingActionPair::new(
@@ -376,6 +386,22 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
             context,
             flags::USE_VERTICAL_TABS_FLAG,
         ));
+        toggle_binding_pairs.push(ToggleSettingActionPair::new(
+            "show vertical tabs panel in restored windows",
+            builder(SettingsAction::AppearancePageToggle(
+                AppearancePageAction::ToggleShowVerticalTabPanelInRestoredWindows,
+            )),
+            context,
+            flags::SHOW_VERTICAL_TAB_PANEL_IN_RESTORED_WINDOWS_FLAG,
+        ));
+        toggle_binding_pairs.push(ToggleSettingActionPair::new(
+            "latest user prompt as conversation title in tab names",
+            builder(SettingsAction::AppearancePageToggle(
+                AppearancePageAction::ToggleUseLatestUserPromptAsConversationTitleInTabNames,
+            )),
+            context,
+            flags::USE_LATEST_USER_PROMPT_AS_CONVERSATION_TITLE_IN_TAB_NAMES_FLAG,
+        ));
     }
 
     if FeatureFlag::Ligatures.is_enabled() {
@@ -388,6 +414,24 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
             flags::LIGATURE_RENDERING_CONTEXT_FLAG,
         ));
     }
+
+    toggle_binding_pairs.push(ToggleSettingActionPair::new(
+        "preserve active tab color for new tabs",
+        builder(SettingsAction::AppearancePageToggle(
+            AppearancePageAction::TogglePreserveActiveTabColor,
+        )),
+        context,
+        flags::PRESERVE_ACTIVE_TAB_COLOR_FLAG,
+    ));
+
+    toggle_binding_pairs.push(ToggleSettingActionPair::new(
+        "custom padding in alt-screen",
+        builder(SettingsAction::AppearancePageToggle(
+            AppearancePageAction::ToggleAltScreenPadding,
+        )),
+        context,
+        flags::ALT_SCREEN_PADDING_FLAG,
+    ));
 
     ToggleSettingActionPair::add_toggle_setting_action_pairs_as_bindings(toggle_binding_pairs, app);
 }
@@ -430,6 +474,7 @@ pub enum AppearancePageAction {
     },
     SetInputType(InputBoxType),
     SetAppIcon(AppIcon),
+    ToggleShowDockIcon,
     SetCursorType(CursorDisplayType),
     SetWorkspaceDecorationVisibility(WorkspaceDecorationVisibility),
     ToggleWorkspaceDecorationVisibility,
@@ -447,14 +492,21 @@ pub enum AppearancePageAction {
     ToggleShowCodeReviewButton,
     TogglePreserveActiveTabColor,
     ToggleVerticalTabs,
+    ToggleShowVerticalTabPanelInRestoredWindows,
+    ToggleHideTitleBarSearchBarInVerticalTabs,
     ToggleUseLatestUserPromptAsConversationTitleInTabNames,
     ToggleLigatureRendering,
-    ToggleBlurTexture,
+    SetWindowBackdrop(WindowBackdrop),
     ToggleLeftPanelVisibility,
+    ToggleToolsPanelProjectExplorer,
+    ToggleToolsPanelGlobalSearch,
+    ToggleToolsPanelCognixDrive,
+    ToggleToolsPanelConversationHistory,
     SetEnforceMinimumContrast(EnforceMinimumContrast),
     OpenUrl(String),
     ToggleFocusPaneOnHover,
     ToggleInputMode,
+    ToggleAltScreenPadding,
     UpdateAltScreenPaddingMode(AltScreenPaddingMode),
     SetTabCloseButtonPosition(TabCloseButtonPosition),
     SetZoomLevel(u16),
@@ -488,6 +540,7 @@ pub struct AppearanceSettingsPageView {
     thin_strokes_dropdown: ViewHandle<Dropdown<AppearancePageAction>>,
     enforce_min_contrast_dropdown: ViewHandle<Dropdown<AppearancePageAction>>,
     input_mode_dropdown: ViewHandle<Dropdown<AppearancePageAction>>,
+    window_backdrop_dropdown: ViewHandle<Dropdown<AppearancePageAction>>,
     input_type_radio_state: RadioButtonStateHandle,
     app_icon_dropdown: ViewHandle<Dropdown<AppearancePageAction>>,
     workspace_decorations_dropdown: ViewHandle<Dropdown<AppearancePageAction>>,
@@ -573,14 +626,45 @@ impl TypedActionView for AppearanceSettingsPageView {
             ToggleRespectSystemTheme => self.toggle_respect_system_theme(ctx),
             ToggleAllAvailableFonts => self.toggle_all_available_fonts(ctx),
             ToggleDimInactivePanes => self.toggle_dim_inactive_panes(ctx),
-            ToggleBlurTexture => self.toggle_blur_texture(ctx),
+            SetWindowBackdrop(backdrop) => self.set_window_backdrop(*backdrop, ctx),
             ToggleLeftPanelVisibility => self.toggle_left_panel_visibility(ctx),
+            ToggleToolsPanelProjectExplorer => {
+                CodeSettings::handle(ctx).update(ctx, |settings, ctx| {
+                    report_if_error!(settings.show_project_explorer.toggle_and_save_value(ctx));
+                });
+                // The Appearance page does not subscribe to these settings
+                // groups, so notify explicitly to refresh the switch state.
+                ctx.notify();
+            }
+            ToggleToolsPanelGlobalSearch => {
+                CodeSettings::handle(ctx).update(ctx, |settings, ctx| {
+                    report_if_error!(settings.show_global_search.toggle_and_save_value(ctx));
+                });
+                ctx.notify();
+            }
+            ToggleToolsPanelCognixDrive => {
+                CognixDriveSettings::handle(ctx).update(ctx, |settings, ctx| {
+                    report_if_error!(settings.enable_cognix_drive.toggle_and_save_value(ctx));
+                });
+                ctx.notify();
+            }
+            ToggleToolsPanelConversationHistory => {
+                AISettings::handle(ctx).update(ctx, |settings, ctx| {
+                    report_if_error!(
+                        settings
+                            .show_conversation_history
+                            .toggle_and_save_value(ctx)
+                    );
+                });
+                ctx.notify();
+            }
             SetInputMode {
                 new_mode,
                 from_binding,
             } => self.set_input_mode(*new_mode, *from_binding, ctx),
             SetInputType(input_type) => self.set_input_type(*input_type, ctx),
             SetAppIcon(new_icon) => self.set_app_icon(*new_icon, ctx),
+            ToggleShowDockIcon => self.toggle_show_dock_icon(ctx),
             SetCursorType(cursor_display_type) => self.set_cursor_type(*cursor_display_type, ctx),
             OpacitySliderDragged(val) => self.set_opacity(*val, false, ctx),
             BlurSliderDragged(val) => self.set_blur(*val, false, ctx),
@@ -591,6 +675,12 @@ impl TypedActionView for AppearanceSettingsPageView {
             ToggleShowCodeReviewButton => self.toggle_show_code_review_button(ctx),
             TogglePreserveActiveTabColor => self.toggle_preserve_active_tab_color(ctx),
             ToggleVerticalTabs => self.toggle_vertical_tabs(ctx),
+            ToggleShowVerticalTabPanelInRestoredWindows => {
+                self.toggle_show_vertical_tab_panel_in_restored_windows(ctx)
+            }
+            ToggleHideTitleBarSearchBarInVerticalTabs => {
+                self.toggle_hide_title_bar_search_bar_in_vertical_tabs(ctx)
+            }
             ToggleUseLatestUserPromptAsConversationTitleInTabNames => {
                 self.toggle_use_latest_user_prompt_as_conversation_title_in_tab_names(ctx)
             }
@@ -616,6 +706,21 @@ impl TypedActionView for AppearanceSettingsPageView {
             }
             ToggleInputMode => {
                 self.toggle_input_mode(ctx);
+            }
+            ToggleAltScreenPadding => {
+                let new_mode = TerminalSettings::as_ref(ctx).alt_screen_padding.toggled();
+                TerminalSettings::handle(ctx).update(ctx, |terminal_settings, ctx| {
+                    report_if_error!(
+                        terminal_settings
+                            .alt_screen_padding
+                            .set_value(new_mode, ctx)
+                    );
+                });
+                self.set_alt_screen_padding_editor_text(ctx);
+                send_telemetry_from_ctx!(
+                    TelemetryEvent::UpdateAltScreenPaddingMode { new_mode },
+                    ctx
+                );
             }
             UpdateAltScreenPaddingMode(new_mode) => {
                 TerminalSettings::handle(ctx).update(ctx, |terminal_settings, ctx| {
@@ -902,6 +1007,15 @@ impl AppearanceSettingsPageView {
                     // Reset the slider state so that it uses the current opacity value on the next render.
                     me.blur_state.reset_offset();
                 }
+                WindowSettingsChangedEvent::BackgroundBackdrop { .. } => {
+                    let backdrop = *WindowSettings::as_ref(ctx).background_backdrop;
+                    me.window_backdrop_dropdown.update(ctx, |dropdown, ctx| {
+                        dropdown.set_selected_by_action(
+                            AppearancePageAction::SetWindowBackdrop(backdrop),
+                            ctx,
+                        );
+                    });
+                }
                 WindowSettingsChangedEvent::ZoomLevel { .. } => {
                     let zoom_level = *WindowSettings::as_ref(ctx).zoom_level;
 
@@ -1040,7 +1154,9 @@ impl AppearanceSettingsPageView {
                 .iter()
                 .position(|val| *val == current_value)
                 .unwrap_or_else(|| {
-                    log::error!("Could not find current ThinStrokes value in dropdown option list");
+                    report_error!(
+                        "Could not find current ThinStrokes value in dropdown option list"
+                    );
                     0
                 });
 
@@ -1076,7 +1192,7 @@ impl AppearanceSettingsPageView {
                 .iter()
                 .position(|val| *val == current_value)
                 .unwrap_or_else(|| {
-                    log::error!("Could not find current InputMode value in dropdown option list");
+                    report_error!("Could not find current InputMode value in dropdown option list");
                     0
                 });
 
@@ -1111,7 +1227,7 @@ impl AppearanceSettingsPageView {
                 .iter()
                 .position(|val| *val == current_value)
                 .unwrap_or_else(|| {
-                    log::error!("Could not find current AppIcon value in dropdown option list");
+                    report_error!("Could not find current AppIcon value in dropdown option list");
                     0
                 });
 
@@ -1143,7 +1259,7 @@ impl AppearanceSettingsPageView {
             let current_value = *FontSettings::as_ref(ctx)
                 .enforce_minimum_contrast;
             let selected_index = values.iter().position(|val| *val == current_value).unwrap_or_else(|| {
-                log::error!("Could not find current EnforceMinimumContrast value in dropdown option list");
+                report_error!("Could not find current EnforceMinimumContrast value in dropdown option list");
                 0
             });
 
@@ -1209,6 +1325,7 @@ impl AppearanceSettingsPageView {
             font_weight_dropdown,
             thin_strokes_dropdown,
             input_mode_dropdown,
+            window_backdrop_dropdown: Self::build_window_backdrop_dropdown(ctx),
             input_type_radio_state,
             app_icon_dropdown,
             enforce_min_contrast_dropdown,
@@ -1272,10 +1389,10 @@ impl AppearanceSettingsPageView {
             window_settings_widgets.push(Box::new(WindowBlurWidget::default()));
         }
         if window_settings
-            .background_blur_texture
+            .background_backdrop
             .is_supported_on_current_platform()
         {
-            window_settings_widgets.push(Box::new(WindowBlurTextureWidget::default()));
+            window_settings_widgets.push(Box::new(WindowBackdropWidget));
         }
 
         if FeatureFlag::UIZoom.is_enabled() {
@@ -1291,6 +1408,30 @@ impl AppearanceSettingsPageView {
 
         if !window_settings_widgets.is_empty() {
             categories.push(Category::new("Window", window_settings_widgets));
+        }
+
+        // Tools panel tab visibility toggles. These control which of the four
+        // tabs appear in the tools panel and mirror the onboarding "Customize
+        // your UI" tools-panel selection (see `crates/onboarding`); each toggle
+        // points at the same backing setting as onboarding so the two surfaces
+        // stay in sync, and the tools panel already recomputes its available
+        // views live when these settings change (see `Workspace::new`).
+        // Each toggle is gated only on compile-time / feature-flag availability
+        // of the corresponding tab (not on transient login/AI state), so the
+        // section stays stable regardless of when the page is built.
+        let mut tools_panel_widgets: Vec<Box<dyn SettingsWidget<View = Self>>> = vec![];
+        if cfg!(feature = "local_fs") {
+            tools_panel_widgets.push(Box::new(ToolsPanelProjectExplorerWidget::default()));
+        }
+        if FeatureFlag::AgentViewConversationListView.is_enabled() {
+            tools_panel_widgets.push(Box::new(ToolsPanelConversationHistoryWidget::default()));
+        }
+        if cfg!(feature = "local_fs") && FeatureFlag::GlobalSearch.is_enabled() {
+            tools_panel_widgets.push(Box::new(ToolsPanelGlobalSearchWidget::default()));
+        }
+        tools_panel_widgets.push(Box::new(ToolsPanelCognixDriveWidget::default()));
+        if !tools_panel_widgets.is_empty() {
+            categories.push(Category::new("Tools panel", tools_panel_widgets));
         }
 
         // Create the Input category with all widgets
@@ -1361,9 +1502,6 @@ impl AppearanceSettingsPageView {
         let tab_settings = TabSettings::as_ref(ctx);
         let mut tab_settings_widgets: Vec<Box<dyn SettingsWidget<View = Self>>> =
             vec![Box::new(TabIndicatorWidget::default())];
-        if !FeatureFlag::OpenCognixNewSettingsModes.is_enabled() {
-            tab_settings_widgets.push(Box::new(CodeReviewButtonWidget::default()));
-        }
         if FeatureFlag::FullScreenZenMode.is_enabled()
             && tab_settings
                 .workspace_decoration_visibility
@@ -1378,6 +1516,12 @@ impl AppearanceSettingsPageView {
 
         if FeatureFlag::VerticalTabs.is_enabled() {
             tab_settings_widgets.push(Box::new(VerticalTabsWidget::default()));
+            tab_settings_widgets.push(Box::new(
+                ShowVerticalTabPanelInRestoredWindowsWidget::default(),
+            ));
+            tab_settings_widgets.push(Box::new(
+                HideTitleBarSearchBarInVerticalTabsWidget::default(),
+            ));
             tab_settings_widgets.push(Box::new(
                 UseLatestUserPromptAsConversationTitleInTabNamesWidget::default(),
             ));
@@ -1444,6 +1588,11 @@ impl AppearanceSettingsPageView {
                     editor.set_buffer_text(&format!("{line_height_ratio}"), ctx);
                 });
             }
+            AppearanceEvent::ThemeChanged => {
+                // Context-chip colors are theme-derived, so rebuild the Input
+                // preview chips when the theme changes to keep them in sync.
+                self.context_chips = Self::get_context_chip_renderers(ctx);
+            }
             _ => {}
         }
 
@@ -1495,7 +1644,7 @@ impl AppearanceSettingsPageView {
         // If we're on a non-Linux platform, render the dropdown item in the
         // actual font.  We currently don't do this on Linux because
         // pre-loading all of the fonts is too expensive.
-        if cfg!(not(target_os = "linux"))
+        if cfg!(not(any(target_os = "linux", target_os = "freebsd")))
             && let Some(family_id) = ctx.font_cache().family_id_for_name(&font_name)
         {
             initial_dropdown_item = initial_dropdown_item.with_font_override(family_id);
@@ -1920,7 +2069,7 @@ impl AppearanceSettingsPageView {
                         // If we're on a non-Linux platform, render the dropdown item in the
                         // actual font.  We currently don't do this on Linux because
                         // pre-loading all of the fonts is too expensive.
-                        if cfg!(not(target_os = "linux"))
+                        if cfg!(not(any(target_os = "linux", target_os = "freebsd")))
                             && let Some(family_id) = family
                         {
                             dropdown = dropdown.with_font_override(*family_id)
@@ -1981,7 +2130,7 @@ impl AppearanceSettingsPageView {
                     // If we're on a non-Linux platform, render the dropdown item in the
                     // actual font.  We currently don't do this on Linux because
                     // pre-loading all of the fonts is too expensive.
-                    if cfg!(not(target_os = "linux"))
+                    if cfg!(not(any(target_os = "linux", target_os = "freebsd")))
                         && let Some(family_id) = family
                     {
                         dropdown = dropdown.with_font_override(*family_id)
@@ -2174,18 +2323,9 @@ impl AppearanceSettingsPageView {
         });
     }
 
-    pub fn toggle_blur_texture(&mut self, ctx: &mut ViewContext<Self>) {
-        let blur_enabled = WindowSettings::handle(ctx).read(ctx, |window_settings, _ctx| {
-            *window_settings.background_blur_texture.value()
-        });
-        ctx.windows()
-            .set_all_windows_background_blur_texture(!blur_enabled);
+    fn set_window_backdrop(&mut self, backdrop: WindowBackdrop, ctx: &mut ViewContext<Self>) {
         WindowSettings::handle(ctx).update(ctx, |window_settings, ctx| {
-            report_if_error!(
-                window_settings
-                    .background_blur_texture
-                    .toggle_and_save_value(ctx)
-            );
+            report_if_error!(window_settings.background_backdrop.set_value(backdrop, ctx));
         });
         ctx.notify();
     }
@@ -2271,6 +2411,12 @@ impl AppearanceSettingsPageView {
         });
     }
 
+    fn toggle_show_dock_icon(&mut self, ctx: &mut ViewContext<Self>) {
+        AppIconSettings::handle(ctx).update(ctx, |app_icon_settings, ctx| {
+            report_if_error!(app_icon_settings.show_dock_icon.toggle_and_save_value(ctx));
+        });
+    }
+
     fn set_cursor_type(&mut self, new_cursor_type: CursorDisplayType, ctx: &mut ViewContext<Self>) {
         AppEditorSettings::handle(ctx).update(ctx, |app_editor_settings, ctx| {
             report_if_error!(
@@ -2346,6 +2492,26 @@ impl AppearanceSettingsPageView {
         });
     }
 
+    fn toggle_show_vertical_tab_panel_in_restored_windows(&mut self, ctx: &mut ViewContext<Self>) {
+        TabSettings::handle(ctx).update(ctx, |settings, ctx| {
+            report_if_error!(
+                settings
+                    .show_vertical_tab_panel_in_restored_windows
+                    .toggle_and_save_value(ctx)
+            );
+        });
+    }
+
+    fn toggle_hide_title_bar_search_bar_in_vertical_tabs(&mut self, ctx: &mut ViewContext<Self>) {
+        TabSettings::handle(ctx).update(ctx, |settings, ctx| {
+            report_if_error!(
+                settings
+                    .hide_title_bar_search_bar_in_vertical_tabs
+                    .toggle_and_save_value(ctx)
+            );
+        });
+    }
+
     fn toggle_use_latest_user_prompt_as_conversation_title_in_tab_names(
         &mut self,
         ctx: &mut ViewContext<Self>,
@@ -2405,6 +2571,41 @@ impl AppearanceSettingsPageView {
         );
     }
 
+    fn build_window_backdrop_dropdown(
+        ctx: &mut ViewContext<Self>,
+    ) -> ViewHandle<Dropdown<AppearancePageAction>> {
+        ctx.add_typed_action_view(|ctx| {
+            let mut dropdown = Dropdown::new(ctx);
+            dropdown.set_items(
+                WindowBackdrop::ALL
+                    .into_iter()
+                    .map(|backdrop| {
+                        DropdownItem::new(
+                            Self::window_backdrop_dropdown_item_label(backdrop),
+                            AppearancePageAction::SetWindowBackdrop(backdrop),
+                        )
+                    })
+                    .collect(),
+                ctx,
+            );
+            dropdown.set_selected_by_action(
+                AppearancePageAction::SetWindowBackdrop(
+                    *WindowSettings::as_ref(ctx).background_backdrop,
+                ),
+                ctx,
+            );
+            dropdown
+        })
+    }
+
+    fn window_backdrop_dropdown_item_label(backdrop: WindowBackdrop) -> &'static str {
+        match backdrop {
+            WindowBackdrop::None => "No material",
+            WindowBackdrop::Mica => "Mica",
+            WindowBackdrop::Acrylic => "Acrylic",
+            WindowBackdrop::MicaAlt => "Mica Alt",
+        }
+    }
     fn build_workspace_decoration_visibility_dropdown(
         ctx: &mut ViewContext<Self>,
     ) -> ViewHandle<Dropdown<AppearancePageAction>> {
@@ -2419,7 +2620,7 @@ impl AppearanceSettingsPageView {
 
             let current_value = TabSettings::as_ref(ctx).workspace_decoration_visibility;
             let selected_index = values.iter().position(|val| *val == current_value).unwrap_or_else(|| {
-                log::error!("Could not find current WorkspaceDecorationVisibility value in dropdown option list");
+                report_error!("Could not find current WorkspaceDecorationVisibility value in dropdown option list");
                 0
             });
 
@@ -2445,7 +2646,7 @@ impl AppearanceSettingsPageView {
 
             let current_value = TabSettings::as_ref(ctx).close_button_position;
             let selected_index = values.iter().position(|val| *val == current_value).unwrap_or_else(|| {
-                log::error!("Could not find current TabCloseButtonPosition value in dropdown option list");
+                report_error!("Could not find current TabCloseButtonPosition value in dropdown option list");
                 0
             });
 
@@ -2630,10 +2831,7 @@ impl SettingsWidget for CreateCustomThemeWidget {
                 .ui_builder()
                 .link(
                     "Create your own custom theme".to_string(),
-                    Some(
-                        "https://docs.cognix.khulnasoft.com/terminal/appearance/custom-themes"
-                            .to_string(),
-                    ),
+                    Some("https://docs.khulnasoft.com/terminal/appearance/custom-themes".to_string()),
                     None,
                     self.mouse_state.clone(),
                 )
@@ -2698,7 +2896,7 @@ impl ThemeSelectWidget {
                                 .build()
                                 .finish(),
                         )
-                        .with_child(theme::render_preview(
+                        .with_child(render_preview(
                             &theme,
                             appearance.monospace_font_family(),
                             Some(0.6),
@@ -2835,34 +3033,31 @@ impl SettingsWidget for ThemeSelectWidget {
 }
 
 #[derive(Default)]
-struct CustomAppIconWidget {}
+struct CustomAppIconWidget {
+    show_dock_icon_switch_state: SwitchStateHandle,
+}
 
 impl SettingsWidget for CustomAppIconWidget {
     type View = AppearanceSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "customize custom app icon icons"
+        "customize custom app icon icons dock cmd tab app switcher"
     }
 
     fn render(
         &self,
         view: &Self::View,
         appearance: &Appearance,
-        _app: &AppContext,
+        app: &AppContext,
     ) -> Box<dyn Element> {
         #[allow(unused_mut)]
         let show_bundle_warning = {
             #[cfg(target_os = "macos")]
-            #[allow(deprecated)]
             {
-                use cocoa::base::id;
-                use objc::{class, msg_send, sel, sel_impl};
-                unsafe {
-                    let running_app: id =
-                        msg_send![class!(NSRunningApplication), currentApplication];
-                    let bundle_id: id = msg_send![running_app, bundleIdentifier];
-                    bundle_id.is_null()
-                }
+                use objc2_app_kit::NSRunningApplication;
+                NSRunningApplication::currentApplication()
+                    .bundleIdentifier()
+                    .is_none()
             }
             #[cfg(not(target_os = "macos"))]
             {
@@ -2880,41 +3075,76 @@ impl SettingsWidget for CustomAppIconWidget {
             &view.app_icon_dropdown,
         );
 
+        let show_dock_icon_toggle = render_body_item::<AppearancePageAction>(
+            "Show Cognix in Dock".into(),
+            None,
+            LocalOnlyIconState::for_setting(
+                ShowDockIconState::storage_key(),
+                ShowDockIconState::sync_to_cloud(),
+                &mut view.local_only_icon_tooltip_states.borrow_mut(),
+                app,
+            ),
+            ToggleState::Enabled,
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.show_dock_icon_switch_state.clone())
+                .check(*AppIconSettings::as_ref(app).show_dock_icon)
+                .build()
+                .on_click(move |ctx, _, _| {
+                    ctx.dispatch_typed_action(AppearancePageAction::ToggleShowDockIcon);
+                })
+                .finish(),
+            None,
+        );
+        let show_dock_icon_is_supported = AppIconSettings::as_ref(app)
+            .show_dock_icon
+            .is_supported_on_current_platform();
+
         #[cfg(target_os = "macos")]
         {
             use crate::appearance::AppearanceManager;
 
-            let app_icon_at_startup = AppearanceManager::as_ref(_app).app_icon_at_startup();
-            let current_icon = *AppIconSettings::as_ref(_app).app_icon;
+            let app_icon_at_startup = AppearanceManager::as_ref(app).app_icon_at_startup();
+            let current_icon = *AppIconSettings::as_ref(app).app_icon;
             if current_icon == AppIcon::Default
                 && ChannelState::channel() != Channel::Local
                 && app_icon_at_startup != AppIcon::Default
             {
                 let theme = appearance.theme();
-                return Flex::column()
-                    .with_child(dropdown)
-                    .with_child(
-                        appearance
-                            .ui_builder()
-                            .wrappable_text(
-                                "You may need to restart Cognix for MacOS to apply the preferred icon style.",
-                                true,
-                            )
-                            .with_style(UiComponentStyles {
-                                font_color: Some(
-                                    theme.sub_text_color(theme.background()).into_solid(),
-                                ),
-                                margin: Some(Coords::default().bottom(8.)),
-                                ..Default::default()
-                            })
-                            .build()
-                            .finish(),
-                    )
-                    .finish();
+                let column = Flex::column().with_child(dropdown).with_child(
+                    appearance
+                        .ui_builder()
+                        .wrappable_text(
+                            "You may need to restart Cognix for MacOS to apply the preferred icon style.",
+                            true,
+                        )
+                        .with_style(UiComponentStyles {
+                            font_color: Some(
+                                theme.sub_text_color(theme.background()).into_solid(),
+                            ),
+                            margin: Some(Coords::default().bottom(8.)),
+                            ..Default::default()
+                        })
+                        .build()
+                        .finish(),
+                );
+                let column = if show_dock_icon_is_supported {
+                    column.with_child(show_dock_icon_toggle)
+                } else {
+                    column
+                };
+                return column.finish();
             }
         }
 
-        dropdown
+        let column = Flex::column().with_child(dropdown);
+        let column = if show_dock_icon_is_supported {
+            column.with_child(show_dock_icon_toggle)
+        } else {
+            column
+        };
+        column.finish()
     }
 }
 
@@ -2938,9 +3168,9 @@ impl SettingsWidget for CustomWindowSizeWidget {
     ) -> Box<dyn Element> {
         let window_settings = WindowSettings::as_ref(app);
         let column_border_color: Option<Fill> =
-            (!view.valid_new_window_columns).then(|| themes::theme::Fill::error().into());
+            (!view.valid_new_window_columns).then(|| cognix_core::ui::theme::Fill::error().into());
         let row_border_color: Option<Fill> =
-            (!view.valid_new_window_rows).then(|| themes::theme::Fill::error().into());
+            (!view.valid_new_window_rows).then(|| cognix_core::ui::theme::Fill::error().into());
         let mut column = Flex::column().with_child(render_body_item::<AppearancePageAction>(
             "Open new windows with custom size".into(),
             None,
@@ -3191,8 +3421,7 @@ impl SettingsWidget for WindowBlurWidget {
         let label_info = AdditionalInfo {
             mouse_state: self.info_button.clone(),
             on_click_action: Some(AppearancePageAction::OpenUrl(
-                "https://docs.cognix.khulnasoft.com/terminal/appearance/size-opacity-blurring"
-                    .into(),
+                "https://docs.khulnasoft.com/terminal/appearance/size-opacity-blurring".into(),
             )),
             secondary_text: None,
             tooltip_override_text: None,
@@ -3236,16 +3465,13 @@ impl SettingsWidget for WindowBlurWidget {
     }
 }
 
-#[derive(Default)]
-struct WindowBlurTextureWidget {
-    switch_state: SwitchStateHandle,
-}
+struct WindowBackdropWidget;
 
-impl SettingsWidget for WindowBlurTextureWidget {
+impl SettingsWidget for WindowBackdropWidget {
     type View = AppearanceSettingsPageView;
 
     fn search_terms(&self) -> &str {
-        "window blur texture acrylic"
+        "window backdrop material blur acrylic mica"
     }
 
     fn render(
@@ -3254,29 +3480,20 @@ impl SettingsWidget for WindowBlurTextureWidget {
         appearance: &Appearance,
         app: &AppContext,
     ) -> Box<dyn Element> {
-        let window_settings = WindowSettings::as_ref(app);
-        let use_blur_texture = *window_settings.background_blur_texture;
-        let mut col = Flex::column().with_child(render_body_item::<AppearancePageAction>(
-            "Use Window Blur (Acrylic texture)".to_string(),
+        let mut col = Flex::column().with_child(render_dropdown_item(
+            appearance,
+            "Window backdrop",
+            (*WindowSettings::as_ref(app).background_opacity == BackgroundOpacity::MAX)
+                .then_some("Backdrop is not visible at opacity 100%"),
             None,
             LocalOnlyIconState::for_setting(
-                BackgroundBlurTexture::storage_key(),
-                BackgroundBlurTexture::sync_to_cloud(),
+                BackgroundBackdrop::storage_key(),
+                BackgroundBackdrop::sync_to_cloud(),
                 &mut view.local_only_icon_tooltip_states.borrow_mut(),
                 app,
             ),
-            ToggleState::Enabled,
-            appearance,
-            appearance
-                .ui_builder()
-                .switch(self.switch_state.clone())
-                .check(use_blur_texture)
-                .build()
-                .on_click(|evt_ctx, _app, _v2f| {
-                    evt_ctx.dispatch_typed_action(AppearancePageAction::ToggleBlurTexture);
-                })
-                .finish(),
             None,
+            &view.window_backdrop_dropdown,
         ));
         if let Some(window) = app.windows().platform_window(view.window_id)
             && !window.supports_transparency()
@@ -3342,6 +3559,167 @@ impl SettingsWidget for ToolsPanelStateScopeWidget {
                 })
                 .finish(),
             None,
+        )
+    }
+}
+
+/// Tools panel tab-visibility toggles. Each mirrors an onboarding tools-panel
+/// chip and points at the same backing setting so Settings and onboarding stay
+/// in sync; toggling live-updates the tools panel via `Workspace`'s settings
+/// subscriptions.
+#[derive(Default)]
+struct ToolsPanelProjectExplorerWidget {
+    switch_state: SwitchStateHandle,
+}
+
+impl SettingsWidget for ToolsPanelProjectExplorerWidget {
+    type View = AppearanceSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "tools panel tabs file explorer project explorer file tree left panel visibility"
+    }
+
+    fn render(
+        &self,
+        _view: &Self::View,
+        appearance: &Appearance,
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        render_body_item::<AppearancePageAction>(
+            "Project explorer".to_string(),
+            None,
+            LocalOnlyIconState::Hidden,
+            ToggleState::Enabled,
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.switch_state.clone())
+                .check(*CodeSettings::as_ref(app).show_project_explorer)
+                .build()
+                .on_click(|evt_ctx, _app, _v2f| {
+                    evt_ctx.dispatch_typed_action(
+                        AppearancePageAction::ToggleToolsPanelProjectExplorer,
+                    );
+                })
+                .finish(),
+            Some("Show the project explorer / file tree tab in the tools panel.".to_string()),
+        )
+    }
+}
+
+#[derive(Default)]
+struct ToolsPanelConversationHistoryWidget {
+    switch_state: SwitchStateHandle,
+}
+
+impl SettingsWidget for ToolsPanelConversationHistoryWidget {
+    type View = AppearanceSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "tools panel tabs conversation history agent conversations left panel visibility"
+    }
+
+    fn render(
+        &self,
+        _view: &Self::View,
+        appearance: &Appearance,
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        render_body_item::<AppearancePageAction>(
+            "Agent conversations".to_string(),
+            None,
+            LocalOnlyIconState::Hidden,
+            ToggleState::Enabled,
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.switch_state.clone())
+                .check(*AISettings::as_ref(app).show_conversation_history)
+                .build()
+                .on_click(|evt_ctx, _app, _v2f| {
+                    evt_ctx.dispatch_typed_action(
+                        AppearancePageAction::ToggleToolsPanelConversationHistory,
+                    );
+                })
+                .finish(),
+            Some("Show the agent conversation history tab in the tools panel.".to_string()),
+        )
+    }
+}
+
+#[derive(Default)]
+struct ToolsPanelGlobalSearchWidget {
+    switch_state: SwitchStateHandle,
+}
+
+impl SettingsWidget for ToolsPanelGlobalSearchWidget {
+    type View = AppearanceSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "tools panel tabs global file search left panel visibility"
+    }
+
+    fn render(
+        &self,
+        _view: &Self::View,
+        appearance: &Appearance,
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        render_body_item::<AppearancePageAction>(
+            "Global search".to_string(),
+            None,
+            LocalOnlyIconState::Hidden,
+            ToggleState::Enabled,
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.switch_state.clone())
+                .check(*CodeSettings::as_ref(app).show_global_search)
+                .build()
+                .on_click(|evt_ctx, _app, _v2f| {
+                    evt_ctx
+                        .dispatch_typed_action(AppearancePageAction::ToggleToolsPanelGlobalSearch);
+                })
+                .finish(),
+            Some("Show the global file search tab in the tools panel.".to_string()),
+        )
+    }
+}
+
+#[derive(Default)]
+struct ToolsPanelCognixDriveWidget {
+    switch_state: SwitchStateHandle,
+}
+
+impl SettingsWidget for ToolsPanelCognixDriveWidget {
+    type View = AppearanceSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "tools panel tabs cognix drive left panel visibility"
+    }
+
+    fn render(
+        &self,
+        _view: &Self::View,
+        appearance: &Appearance,
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        render_body_item::<AppearancePageAction>(
+            "Cognix Drive".to_string(),
+            None,
+            LocalOnlyIconState::Hidden,
+            ToggleState::Enabled,
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.switch_state.clone())
+                .check(*CognixDriveSettings::as_ref(app).enable_cognix_drive)
+                .build()
+                .on_click(|evt_ctx, _app, _v2f| {
+                    evt_ctx.dispatch_typed_action(AppearancePageAction::ToggleToolsPanelCognixDrive);
+                })
+                .finish(),
+            Some("Show the Cognix Drive tab in the tools panel.".to_string()),
         )
     }
 }
@@ -4505,51 +4883,6 @@ impl SettingsWidget for TabIndicatorWidget {
 }
 
 #[derive(Default)]
-struct CodeReviewButtonWidget {
-    switch_state: SwitchStateHandle,
-}
-
-impl SettingsWidget for CodeReviewButtonWidget {
-    type View = AppearanceSettingsPageView;
-
-    fn search_terms(&self) -> &str {
-        "code review button tab bar"
-    }
-
-    fn render(
-        &self,
-        view: &Self::View,
-        appearance: &Appearance,
-        app: &AppContext,
-    ) -> Box<dyn Element> {
-        let tab_settings = TabSettings::as_ref(app);
-
-        render_body_item::<AppearancePageAction>(
-            "Show code review button".into(),
-            None,
-            LocalOnlyIconState::for_setting(
-                ShowCodeReviewButton::storage_key(),
-                ShowCodeReviewButton::sync_to_cloud(),
-                &mut view.local_only_icon_tooltip_states.borrow_mut(),
-                app,
-            ),
-            ToggleState::Enabled,
-            appearance,
-            appearance
-                .ui_builder()
-                .switch(self.switch_state.clone())
-                .check(*tab_settings.show_code_review_button)
-                .build()
-                .on_click(move |ctx, _, _| {
-                    ctx.dispatch_typed_action(AppearancePageAction::ToggleShowCodeReviewButton);
-                })
-                .finish(),
-            None,
-        )
-    }
-}
-
-#[derive(Default)]
 struct PreserveActiveTabColorWidget {
     switch_state: SwitchStateHandle,
 }
@@ -4640,6 +4973,106 @@ impl SettingsWidget for VerticalTabsWidget {
 }
 
 #[derive(Default)]
+struct ShowVerticalTabPanelInRestoredWindowsWidget {
+    switch_state: SwitchStateHandle,
+}
+
+impl SettingsWidget for ShowVerticalTabPanelInRestoredWindowsWidget {
+    type View = AppearanceSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "vertical tabs panel restore window session snapshot"
+    }
+
+    fn render(
+        &self,
+        view: &Self::View,
+        appearance: &Appearance,
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        let tab_settings = TabSettings::as_ref(app);
+
+        render_body_item::<AppearancePageAction>(
+            "Show vertical tabs panel in restored windows".into(),
+            None,
+            LocalOnlyIconState::for_setting(
+                ShowVerticalTabPanelInRestoredWindows::storage_key(),
+                ShowVerticalTabPanelInRestoredWindows::sync_to_cloud(),
+                &mut view.local_only_icon_tooltip_states.borrow_mut(),
+                app,
+            ),
+            ToggleState::Enabled,
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.switch_state.clone())
+                .check(*tab_settings.show_vertical_tab_panel_in_restored_windows)
+                .build()
+                .on_click(move |ctx, _, _| {
+                    ctx.dispatch_typed_action(
+                        AppearancePageAction::ToggleShowVerticalTabPanelInRestoredWindows,
+                    );
+                })
+                .finish(),
+            Some(
+                "When enabled, reopening or restoring a window opens the vertical tabs panel even if it was closed when the window was last saved."
+                    .to_string(),
+            ),
+        )
+    }
+}
+
+#[derive(Default)]
+struct HideTitleBarSearchBarInVerticalTabsWidget {
+    switch_state: SwitchStateHandle,
+}
+
+impl SettingsWidget for HideTitleBarSearchBarInVerticalTabsWidget {
+    type View = AppearanceSettingsPageView;
+
+    fn search_terms(&self) -> &str {
+        "hide title bar search bar vertical tabs chrome minimal"
+    }
+
+    fn render(
+        &self,
+        view: &Self::View,
+        appearance: &Appearance,
+        app: &AppContext,
+    ) -> Box<dyn Element> {
+        let tab_settings = TabSettings::as_ref(app);
+
+        render_body_item::<AppearancePageAction>(
+            "Hide search bar in vertical tab layout".into(),
+            None,
+            LocalOnlyIconState::for_setting(
+                HideTitleBarSearchBarInVerticalTabs::storage_key(),
+                HideTitleBarSearchBarInVerticalTabs::sync_to_cloud(),
+                &mut view.local_only_icon_tooltip_states.borrow_mut(),
+                app,
+            ),
+            ToggleState::Enabled,
+            appearance,
+            appearance
+                .ui_builder()
+                .switch(self.switch_state.clone())
+                .check(*tab_settings.hide_title_bar_search_bar_in_vertical_tabs)
+                .build()
+                .on_click(move |ctx, _, _| {
+                    ctx.dispatch_typed_action(
+                        AppearancePageAction::ToggleHideTitleBarSearchBarInVerticalTabs,
+                    );
+                })
+                .finish(),
+            Some(
+                "When using the vertical tab layout, hide the search bar in the title bar. Search stays available via the command palette and keyboard shortcuts."
+                    .to_string(),
+            ),
+        )
+    }
+}
+
+#[derive(Default)]
 struct UseLatestUserPromptAsConversationTitleInTabNamesWidget {
     switch_state: SwitchStateHandle,
 }
@@ -4685,7 +5118,7 @@ impl SettingsWidget for UseLatestUserPromptAsConversationTitleInTabNamesWidget {
                 })
                 .finish(),
             Some(
-                "Show the latest user prompt instead of the generated conversation title for built-in and third-party agent sessions in vertical tabs."
+                "Show the latest user prompt instead of the generated conversation title for Cognix and third-party agent sessions in vertical tabs."
                     .to_string(),
             ),
         )
@@ -4754,8 +5187,7 @@ fn build_directory_delete_buttons(
 fn add_directory_tab_color_path(path: PathBuf, ctx: &mut ViewContext<AppearanceSettingsPageView>) {
     TabSettings::handle(ctx).update(ctx, |settings, ctx| {
         let current = settings.directory_tab_colors.value();
-        let canonical = path.canonicalize().unwrap_or_else(|_| path.clone());
-        let key = canonical.to_string_lossy().to_string();
+        let key = canonical_directory_key(&path);
         let dominated_by_existing = current
             .0
             .get(&key)
@@ -4848,7 +5280,10 @@ impl SettingsWidget for DirectoryTabColorsWidget {
             dirs::home_dir().and_then(|home_dir| home_dir.to_str().map(|s| s.to_owned()));
         for (idx, (dir_path, current_color)) in directory_tab_colors(app).into_iter().enumerate() {
             let Some(dot_mouse_states) = view.color_picker_dot_states.get(idx).cloned() else {
-                log::error!("Missing color picker dot states for directory index {idx}");
+                report_error!(
+                    "Missing color picker dot states for directory",
+                    extra: { "index" => %idx }
+                );
                 continue;
             };
 
@@ -5004,8 +5439,7 @@ impl SettingsWidget for AltScreenPaddingWidget {
             Some(AdditionalInfo {
                 mouse_state: self.additional_info_mouse_state.clone(),
                 on_click_action: Some(AppearancePageAction::OpenUrl(
-                    "https://docs.cognix.khulnasoft.com/terminal/more-features/full-screen-apps#padding"
-                        .into(),
+                    "https://docs.khulnasoft.com/terminal/more-features/full-screen-apps#padding".into(),
                 )),
                 secondary_text: None,
                 tooltip_override_text: None,
@@ -5043,7 +5477,7 @@ impl SettingsWidget for AltScreenPaddingWidget {
             let buffer_text = view.alt_screen_padding_editor.as_ref(app).buffer_text(app);
             let border_color = match buffer_text.parse::<f32>() {
                 Ok(p) if p >= 0. => None,
-                _ => Some(themes::theme::Fill::error().into()),
+                _ => Some(cognix_core::ui::theme::Fill::error().into()),
             };
 
             let editor_style = UiComponentStyles {

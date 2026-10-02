@@ -1,24 +1,29 @@
-use cognix_core::features::FeatureFlag;
-use cognix_core::report_if_error;
-use cognix_core::settings::ToggleableSetting as _;
+use ::settings::ToggleableSetting as _;
+use cognix_core::ui::appearance::Appearance;
+use cognix_errors::report_if_error;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::elements::{
     Container, Element, Flex, MouseStateHandle, ParentElement, Shrinkable, Text,
 };
 use cognixui::fonts::Weight;
+use cognixui::keymap::ContextPredicate;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
-    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+    Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, id,
 };
 
 use super::settings_page::{
     AdditionalInfo, MatchData, PageType, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget,
     render_body_item,
 };
-use super::{LocalOnlyIconState, SettingsSection, ToggleState};
-use crate::appearance::Appearance;
-use crate::auth::AuthStateProvider;
+use super::{
+    LocalOnlyIconState, SettingActionPairContexts, SettingActionPairDescriptions, SettingsAction,
+    SettingsSection, ToggleSettingActionPair, ToggleState, flags,
+};
+use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::drive::settings::CognixDriveSettings;
 
 #[derive(Debug, Clone)]
@@ -26,6 +31,27 @@ pub enum CognixDriveSettingsPageAction {
     ToggleShowCognixDrive,
     SignUp,
     OpenUrl(String),
+}
+
+pub fn init_actions_from_parent_view<T: Action + Clone>(
+    app: &mut AppContext,
+    context: &ContextPredicate,
+    builder: fn(SettingsAction) -> T,
+) {
+    ToggleSettingActionPair::add_toggle_setting_action_pairs_as_bindings(
+        vec![ToggleSettingActionPair::custom(
+            SettingActionPairDescriptions::new("Enable Cognix Drive", "Disable Cognix Drive"),
+            builder(SettingsAction::CognixDrive(
+                CognixDriveSettingsPageAction::ToggleShowCognixDrive,
+            )),
+            SettingActionPairContexts::new(
+                context.clone() & !id!(flags::ENABLE_COGNIX_DRIVE) & !id!("IsAnonymousUser"),
+                context.clone() & id!(flags::ENABLE_COGNIX_DRIVE) & !id!("IsAnonymousUser"),
+            ),
+            None,
+        )],
+        app,
+    );
 }
 
 pub enum CognixDriveSettingsPageEvent {
@@ -37,7 +63,12 @@ pub struct CognixDriveSettingsPageView {
 }
 
 impl CognixDriveSettingsPageView {
-    pub fn new(_ctx: &mut ViewContext<Self>) -> Self {
+    pub fn new(ctx: &mut ViewContext<Self>) -> Self {
+        ctx.subscribe_to_model(&AuthManager::handle(ctx), |_, _, event, ctx| {
+            if matches!(event, AuthManagerEvent::AuthComplete) {
+                ctx.notify();
+            }
+        });
         Self {
             page: PageType::new_uncategorized(
                 vec![
@@ -91,7 +122,7 @@ impl SettingsPageMeta for CognixDriveSettingsPageView {
     }
 
     fn should_render(&self, _ctx: &AppContext) -> bool {
-        FeatureFlag::OpenCognixNewSettingsModes.is_enabled()
+        true
     }
 
     fn update_filter(&mut self, query: &str, ctx: &mut ViewContext<Self>) -> MatchData {
@@ -208,6 +239,10 @@ impl SettingsWidget for CognixDriveToggleWidget {
         "cognix drive tools panel command palette search workflows prompts notebooks environment variables"
     }
 
+    fn should_render(&self, app: &AppContext) -> bool {
+        CognixDriveSettings::is_cognix_drive_available(app)
+    }
+
     fn render(
         &self,
         _view: &Self::View,
@@ -215,40 +250,27 @@ impl SettingsWidget for CognixDriveToggleWidget {
         app: &AppContext,
     ) -> Box<dyn Element> {
         let settings = CognixDriveSettings::as_ref(app);
-        let is_anonymous_or_logged_out = FeatureFlag::SkipFirebaseAnonymousUser.is_enabled()
-            && AuthStateProvider::as_ref(app)
-                .get()
-                .is_anonymous_or_logged_out();
 
         render_body_item::<CognixDriveSettingsPageAction>(
             "Cognix Drive".into(),
             Some(AdditionalInfo {
                 mouse_state: self.info_icon_mouse_state.clone(),
                 on_click_action: Some(CognixDriveSettingsPageAction::OpenUrl(
-                    "https://docs.cognix.khulnasoft.com/knowledge-and-collaboration/cognix-drive".to_string(),
+                    "https://docs.khulnasoft.com/knowledge-and-collaboration/cognix-drive".to_string(),
                 )),
                 secondary_text: None,
                 tooltip_override_text: None,
             }),
             LocalOnlyIconState::Hidden,
-            if is_anonymous_or_logged_out {
-                ToggleState::Disabled
-            } else {
-                ToggleState::Enabled
-            },
+            ToggleState::Enabled,
             appearance,
             appearance
                 .ui_builder()
                 .switch(self.switch_state.clone())
-                .check(*settings.enable_cognix_drive && !is_anonymous_or_logged_out)
-                .with_disabled(is_anonymous_or_logged_out)
+                .check(*settings.enable_cognix_drive)
                 .build()
-                .on_click(move |ctx, _, _| {
-                    if !is_anonymous_or_logged_out {
-                        ctx.dispatch_typed_action(
-                            CognixDriveSettingsPageAction::ToggleShowCognixDrive,
-                        );
-                    }
+                .on_click(|ctx, _, _| {
+                    ctx.dispatch_typed_action(CognixDriveSettingsPageAction::ToggleShowCognixDrive);
                 })
                 .finish(),
             Some("Cognix Drive is a workspace in your terminal where you can save Workflows, Notebooks, Prompts, and Environment Variables for personal use or to share with a team.".into()),

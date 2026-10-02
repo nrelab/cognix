@@ -1,19 +1,20 @@
 use std::collections::HashMap;
 
+use cloud_object_models::TemplatableMCPServer;
+use uuid::Uuid;
+use cognix_core::ui::appearance::Appearance;
+use cognix_errors::report_error;
 use cognixui::elements::{ChildView, Container};
 use cognixui::ui_components::components::{Coords, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use uuid::Uuid;
 
 use crate::ai::mcp::gallery::MCPGalleryManager;
 use crate::ai::mcp::templatable_installation::VariableValue;
 use crate::ai::mcp::{
-    FileBasedMCPManager, TemplatableMCPServer, TemplatableMCPServerInstallation,
-    TemplatableMCPServerManager,
+    FileBasedMCPManager, TemplatableMCPServerInstallation, TemplatableMCPServerManager,
 };
-use crate::appearance::Appearance;
 use crate::cloud_object::Space;
 use crate::modal::{Modal, ModalViewState};
 use crate::server::cloud_objects::update_manager::InitiatedBy;
@@ -86,8 +87,7 @@ impl MCPServersSettingsPageView {
             me.handle_edit_view_event(event, ctx);
         });
 
-        let installation_modal_body =
-            ctx.add_typed_action_view(|_ctx| InstallationModalBody::new());
+        let installation_modal_body = ctx.add_typed_action_view(InstallationModalBody::new);
         ctx.subscribe_to_view(&installation_modal_body, |me, _, event, ctx| {
             me.handle_installation_modal_body_event(event, ctx);
         });
@@ -154,7 +154,7 @@ impl MCPServersSettingsPageView {
         };
         match item_id {
             ServerCardItemId::TemplatableMCP(_) => {
-                log::error!("Logging out is not supported for template MCP servers.");
+                report_error!("Logging out is not supported for template MCP servers.");
             }
             ServerCardItemId::TemplatableMCPInstallation(uuid) => {
                 TemplatableMCPServerManager::handle(ctx).update(ctx, |manager, ctx| {
@@ -164,7 +164,7 @@ impl MCPServersSettingsPageView {
                 self.add_toast(&message, ctx);
             }
             ServerCardItemId::GalleryMCP(_) => {
-                log::error!("Logging out is not supported for gallery MCP servers.");
+                report_error!("Logging out is not supported for gallery MCP servers.");
             }
             ServerCardItemId::FileBasedMCP(uuid) => {
                 if let Some(installation) =
@@ -539,7 +539,7 @@ impl TypedActionView for MCPServersSettingsPageView {
 
 impl SettingsPageMeta for MCPServersSettingsPageView {
     fn section() -> SettingsSection {
-        SettingsSection::MCPServers
+        SettingsSection::AgentMCPServers
     }
 
     fn should_render(&self, _ctx: &AppContext) -> bool {
