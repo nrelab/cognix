@@ -2,21 +2,21 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use pathfinder_color::ColorU;
+use serde::Serialize;
+use strum_macros::EnumIter;
+use thiserror::Error;
+use cognix_core::interval_timer::IntervalTimer;
 use cognix_core::ui::color::hex_color::HexColorError as UiHexColorError;
 use cognix_core::ui::theme::{AnsiColors, CognixTheme};
 use cognixui::DisplayIdx;
 use cognixui::fonts::FontInfo;
 use cognixui::keymap::Keystroke;
-use pathfinder_color::ColorU;
-use serde::Serialize;
-use strum_macros::EnumIter;
-use thiserror::Error;
 
 use super::alacritty_parser::AlacrittyConfig;
 #[cfg(target_os = "macos")]
 use super::iterm_parser::ITermProfile;
 use super::model::TerminalType;
-use crate::interval_timer::IntervalTimer;
 use crate::root_view::QuakeModePinPosition;
 use crate::settings::ExtraMetaKeys;
 use crate::terminal::session_settings::{StartupShell, WorkingDirectoryConfig};
@@ -26,10 +26,7 @@ use crate::{themes::theme_creator_body::ThemeCreatorBody, user_config};
 
 #[derive(Debug)]
 pub enum ThemeType {
-    LightAndDark {
-        light: CognixTheme,
-        dark: CognixTheme,
-    },
+    LightAndDark { light: CognixTheme, dark: CognixTheme },
     Single(CognixTheme),
 }
 
@@ -211,10 +208,9 @@ impl Config {
                         |_| dark.clone(),
                     );
 
-                    if let (Some(light), Some(dark)) = (light_written, dark_written) {
-                        Some(ThemeType::LightAndDark { light, dark })
-                    } else {
-                        None
+                    match (light_written, dark_written) {
+                        (Some(light), Some(dark)) => Some(ThemeType::LightAndDark { light, dark }),
+                        _ => None,
                     }
                 }
                 ThemeType::Single(normal) => {
