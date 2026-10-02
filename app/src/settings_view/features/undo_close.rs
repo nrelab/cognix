@@ -2,6 +2,9 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::time::Duration;
 
+use settings::{Setting, ToggleableSetting};
+use cognix_core::ui::appearance::Appearance;
+use cognix_errors::report_if_error;
 use cognixui::elements::{
     Container, CrossAxisAlignment, Flex, MainAxisAlignment, MouseStateHandle, ParentElement, Text,
 };
@@ -10,11 +13,8 @@ use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use settings::{Setting, ToggleableSetting};
 
-use crate::appearance::Appearance;
 use crate::editor::{self, EditorView, SingleLineEditorOptions, TextOptions};
-use crate::report_if_error;
 use crate::settings_view::features_page::render_group;
 use crate::settings_view::settings_page::{LocalOnlyIconState, ToggleState, render_body_item};
 use crate::undo_close::UndoCloseSettings;
@@ -117,7 +117,7 @@ impl UndoCloseView {
         let border_color = if self.is_grace_period_valid {
             None
         } else {
-            Some(crate::themes::theme::Fill::error().into())
+            Some(cognix_core::ui::theme::Fill::error().into())
         };
 
         let editor_style = UiComponentStyles {
