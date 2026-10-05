@@ -1,5 +1,10 @@
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::{CognixTheme, Fill};
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::{Fill, CognixTheme};
 use cognixui::elements::{
     Align, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, FormattedTextElement,
     HighlightedHyperlink, Icon, MouseStateHandle, ParentElement, Radius, Rect, Shrinkable, Stack,
@@ -8,15 +13,10 @@ use cognixui::elements::{
 use cognixui::fonts::{FamilyId, Properties, Weight};
 use cognixui::ui_components::components::{UiComponent as _, UiComponentStyles};
 use cognixui::{AppContext, Element, EventContext, PaintContext, SingletonEntity as _};
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::Vector2F;
 
 use super::SubshellSource;
 use super::settings::CognixifySettings;
 use crate::ai::blocklist::inline_action::inline_action_icons;
-use crate::ui_components::blended_colors;
 
 /// The flag font size varies with the monospace font width, but if it gets too big it will start
 /// to overlap with the prompt grid. This should eventually be fixed by growing the block height to
@@ -31,9 +31,8 @@ const COGNIX_DRIVE_ENV_VAR_COLLECTION_ICON_COLOR: u32 = 0xC464FFFF;
 const ICON_MARGIN: f32 = 4.;
 const TERMINAL_ICON: &str = "bundled/svg/terminal.svg";
 pub const HORIZONTAL_TEXT_MARGIN: f32 = 20.;
-pub const SSH_DOCS_URL: &str = "https://docs.cognix.khulnasoft.com/terminal/cognixify/ssh";
-pub const SUBSHELL_DOCS_URL: &str =
-    "https://docs.cognix.khulnasoft.com/terminal/cognixify/subshells";
+pub const SSH_DOCS_URL: &str = "https://docs.khulnasoft.com/terminal/cognixify/ssh";
+pub const SUBSHELL_DOCS_URL: &str = "https://docs.khulnasoft.com/terminal/cognixify/subshells";
 
 /// Errored blocks have a red stripe, and subshells have a gray one.
 pub const LEFT_STRIPE_WIDTH: f32 = 5.;
@@ -105,7 +104,7 @@ pub fn build_command_row(
         appearance.monospace_font_family(),
         appearance.monospace_font_size(),
     )
-    .with_color(blended_colors::text_main(theme, theme.background()))
+    .with_color(internal_colors::text_main(theme, theme.background()))
     .finish();
 
     let icon_size = appearance.monospace_font_size() + 2.;
@@ -138,7 +137,7 @@ pub fn build_description_row(
     let font_size = appearance.monospace_font_size();
     let font_family = appearance.monospace_font_family();
     let code_font_family = appearance.monospace_font_family();
-    let font_color = blended_colors::text_sub(theme, theme.background());
+    let font_color = internal_colors::text_sub(theme, theme.background());
 
     FormattedTextElement::new(
         text,
@@ -150,11 +149,7 @@ pub fn build_description_row(
     )
 }
 
-pub fn description_row(
-    text: &str,
-    theme: &CognixTheme,
-    appearance: &Appearance,
-) -> Box<dyn Element> {
+pub fn description_row(text: &str, theme: &CognixTheme, appearance: &Appearance) -> Box<dyn Element> {
     let text = FormattedText::new(vec![FormattedTextLine::Line(vec![
         FormattedTextFragment::plain_text(text),
     ])]);

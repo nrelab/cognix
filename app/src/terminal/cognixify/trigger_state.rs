@@ -1,28 +1,24 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use cognix_core::ui::appearance::Appearance;
-use cognixui::r#async::SpawnedFutureHandle;
-use cognixui::{AppContext, EntityId, SingletonEntity as _, ViewContext, ViewHandle};
 use parking_lot::FairMutex;
+use cognix_core::SessionId;
+use cognix_core::ui::appearance::Appearance;
+use cognix_terminal::model::BlockId;
+use cognix_terminal::shell::ShellType;
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::{EntityId, SingletonEntity as _, ViewContext, ViewHandle};
 
 use super::success_block::CognixifySuccessBlock;
-use crate::terminal::model::ansi::SystemDetails;
-use crate::terminal::model::block::BlockId;
-use crate::terminal::model::session::SessionId;
-use crate::terminal::model::terminal_model::{SubshellInitializationInfo, TmuxInstallationState};
+use crate::terminal::model::terminal_model::SubshellInitializationInfo;
 use crate::terminal::settings::TerminalSettings;
-use crate::terminal::shell::ShellType;
-use crate::terminal::ssh::cognixify::SshCognixifyBlock;
-use crate::terminal::ssh::error::SshErrorBlock;
-use crate::terminal::ssh::install_tmux::SshInstallTmuxBlock;
 use crate::terminal::{TerminalModel, TerminalView};
 
 /// A unique identifier for a subshell separator.
 pub type SeparatorId = usize;
 
 /// These are elements in the BlockList which are similar to inline banners but are smaller, and
-/// only meant to render in compact mode when their in-padding flag couterparts don't have enough
+/// only meant to render in compact mode when their in-padding flag counterparts don't have enough
 /// space in the padding to render.
 #[derive(Default)]
 struct SubshellSeparatorState {
@@ -44,69 +40,19 @@ impl SubshellSeparatorState {
 
 #[derive(Debug)]
 pub enum SshBlockState {
-    Cognixifying {
-        handle: ViewHandle<SshCognixifyBlock>,
-    },
     CognixifySuccess {
         handle: ViewHandle<CognixifySuccessBlock>,
-    },
-    InstallTmux {
-        handle: ViewHandle<SshInstallTmuxBlock>,
-    },
-    Error {
-        handle: ViewHandle<SshErrorBlock>,
     },
 }
 
 impl SshBlockState {
     pub fn should_prevent_input(&self) -> bool {
-        !matches!(self, SshBlockState::InstallTmux { .. })
+        true
     }
 
     pub fn get_block_view_id(&self) -> EntityId {
         match self {
-            SshBlockState::Cognixifying { handle, .. } => handle.id(),
             SshBlockState::CognixifySuccess { handle, .. } => handle.id(),
-            SshBlockState::InstallTmux { handle, .. } => handle.id(),
-            SshBlockState::Error { handle } => handle.id(),
-        }
-    }
-
-    /// Returns `true` if the script was previously visible and is now collapsed.
-    pub fn collapse_script(&mut self, ctx: &mut ViewContext<TerminalView>) -> bool {
-        match self {
-            SshBlockState::InstallTmux { handle, .. } => {
-                handle.update(ctx, |block, ctx| block.collapse_script(ctx))
-            }
-            SshBlockState::Cognixifying { .. } => false,
-            SshBlockState::CognixifySuccess { .. } => false,
-            SshBlockState::Error { .. } => false,
-        }
-    }
-
-    pub fn focus(&mut self, ctx: &mut ViewContext<TerminalView>) {
-        match self {
-            SshBlockState::Cognixifying { handle } => {
-                handle.update(ctx, |block, ctx| block.focus(ctx));
-            }
-            SshBlockState::CognixifySuccess { .. } => {}
-            SshBlockState::InstallTmux { handle } => {
-                handle.update(ctx, |block, ctx| block.focus(ctx));
-            }
-            SshBlockState::Error { handle } => {
-                handle.update(ctx, |block, ctx| block.focus(ctx));
-            }
-        }
-    }
-
-    pub fn get_system_details(&self, app: &AppContext) -> Option<SystemDetails> {
-        match self {
-            SshBlockState::InstallTmux { handle, .. } => {
-                Some(handle.read(app, |view, _| view.system_details()))
-            }
-            SshBlockState::Cognixifying { .. } => None,
-            SshBlockState::CognixifySuccess { .. } => None,
-            SshBlockState::Error { .. } => None,
         }
     }
 
@@ -115,16 +61,11 @@ impl SshBlockState {
         ctx: &mut ViewContext<TerminalView>,
     ) -> Option<EntityId> {
         match self {
-            SshBlockState::InstallTmux { .. } | SshBlockState::Cognixifying { .. } => {
-                let block_id = self.get_block_view_id();
-                return Some(block_id);
-            }
             SshBlockState::CognixifySuccess { handle } => {
                 handle.update(ctx, |block, ctx| {
                     block.on_cognixified_session_complete(ctx);
                 });
             }
-            SshBlockState::Error { .. } => {}
         }
         None
     }
@@ -157,8 +98,6 @@ struct CognixifyTriggerState {
     shell_type: Option<ShellType>,
 
     is_shell_detection_in_progress: bool,
-
-    tmux_installation: TmuxInstallationState,
 }
 
 #[derive(Default)]
@@ -272,23 +211,6 @@ impl CognixifyState {
         };
     }
 
-    pub fn collapse_ssh_block(&mut self, ctx: &mut ViewContext<TerminalView>) -> bool {
-        if let Some(ref mut pending_state) = self.pending_state.as_mut()
-            && let Some(ssh_block_state) = &mut pending_state.ssh_block_state
-        {
-            return ssh_block_state.collapse_script(ctx);
-        }
-        false
-    }
-
-    pub fn focus(&mut self, ctx: &mut ViewContext<TerminalView>) {
-        if let Some(ref mut pending_state) = self.pending_state.as_mut()
-            && let Some(ssh_block_state) = &mut pending_state.ssh_block_state
-        {
-            ssh_block_state.focus(ctx);
-        }
-    }
-
     pub fn clear_ssh_block_state(&mut self) {
         if let Some(ref mut pending_state) = self.pending_state.as_mut() {
             pending_state.ssh_block_state = None;
@@ -334,18 +256,6 @@ impl CognixifyState {
         let pending_state = self.pending_state.get_or_insert_with(Default::default);
         pending_state.pending_command = Some(command);
         pending_state.pending_cognixify_ssh_host = ssh_host;
-    }
-
-    pub fn set_tmux_installation_state(&mut self, tmux_installation: TmuxInstallationState) {
-        if let Some(ref mut pending_state) = self.pending_state.as_mut() {
-            pending_state.tmux_installation = tmux_installation;
-        }
-    }
-
-    pub fn tmux_installation(&self) -> Option<TmuxInstallationState> {
-        self.pending_state
-            .as_ref()
-            .map(|state| state.tmux_installation)
     }
 
     pub fn set_block_id(&mut self, block_id: BlockId) {
