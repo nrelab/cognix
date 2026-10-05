@@ -1,8 +1,8 @@
+use secret_redaction::set_user_and_enterprise_secret_regexes;
 use cognixui::{Entity, ModelContext, SingletonEntity};
 
 use crate::server::telemetry::secret_redaction::update_telemetry_secrets_regex;
 use crate::settings::{CustomSecretRegex, PrivacySettings, PrivacySettingsChangedEvent};
-use crate::terminal::model::set_user_and_enterprise_secret_regexes;
 
 /// Dummy singleton model that is used to update the current set of custom regexes within the
 /// terminal model. We do this via a singleton model since we only want to do this once any time
@@ -16,7 +16,7 @@ impl CustomSecretRegexUpdater {
         updater.update_custom_secret_regex_list(ctx);
 
         let privacy_settings = PrivacySettings::handle(ctx);
-        ctx.subscribe_to_model(&privacy_settings, |me, evt, ctx| {
+        ctx.subscribe_to_model(&privacy_settings, |me, _, evt, ctx| {
             if let PrivacySettingsChangedEvent::CustomSecretRegexList { .. } = evt {
                 me.update_custom_secret_regex_list(ctx);
             }

@@ -1,24 +1,23 @@
 use std::collections::HashMap;
 use std::ops::{Neg, RangeInclusive};
 
+use pathfinder_color::ColorU;
+use cognix_core::ui::theme::CognixTheme;
+use cognix_terminal::model::ansi::{CursorShape, CursorStyle};
+use cognix_terminal::model::blockgrid::{BlockGrid, CursorDisplayPoint};
+use cognix_terminal::model::grid::RespectDisplayedOutput;
+use cognix_terminal::model::grid::grid_handler::Link;
+use cognix_terminal::model::image_map::StoredImageMetadata;
+use cognix_terminal::model::index::Point;
+use cognix_terminal::model::secrets::{ObfuscateSecrets, SecretHandle};
 use cognixui::fonts::{FamilyId, Properties, Weight};
 use cognixui::geometry::rect::RectF;
 use cognixui::geometry::vector::{Vector2F, vec2f};
 use cognixui::{AppContext, Element, EntityId, PaintContext};
-use pathfinder_color::ColorU;
 
-use super::model::SecretHandle;
-use super::model::ansi::{CursorShape, CursorStyle};
-use super::model::grid::RespectDisplayedOutput;
-use super::model::image_map::StoredImageMetadata;
 use crate::settings::EnforceMinimumContrast;
 use crate::terminal::grid_renderer::{CellGlyphCache, render_cursor, render_grid};
-use crate::terminal::model::ObfuscateSecrets;
-use crate::terminal::model::blockgrid::{BlockGrid, CursorDisplayPoint};
-use crate::terminal::model::grid::grid_handler::Link;
-use crate::terminal::model::index::Point;
 use crate::terminal::{SizeInfo, color};
-use crate::themes::theme::CognixTheme;
 
 pub struct GridRenderParams {
     pub cognix_theme: CognixTheme,
@@ -44,10 +43,52 @@ pub struct BlockGridParams {
     pub override_colors: color::OverrideList,
     pub bounds: RectF,
 }
-
-impl BlockGrid {
+pub trait BlockGridRenderer {
     #[allow(clippy::too_many_arguments)]
-    pub fn draw<'a>(
+    fn draw<'a>(
+        &self,
+        grid_origin: Vector2F,
+        origin: Vector2F,
+        glyphs: &mut CellGlyphCache,
+        alpha: u8,
+        highlighted_url: Option<&Link>,
+        link_tool_tip: Option<&Link>,
+        hovered_secret: Option<SecretHandle>,
+        ordered_matches: Option<impl Iterator<Item = &'a RangeInclusive<Point>>>,
+        focused_match_range: Option<&RangeInclusive<Point>>,
+        properties: Properties,
+        block_grid_params: &BlockGridParams,
+        visible_cursor_shape: Option<CursorShape>,
+        image_metadata: &HashMap<u32, StoredImageMetadata>,
+        ctx: &mut PaintContext,
+        app: &AppContext,
+    );
+
+    fn draw_with_default_params(
+        &self,
+        grid_origin: Vector2F,
+        origin: Vector2F,
+        block_grid_params: &BlockGridParams,
+        ctx: &mut PaintContext,
+        app: &AppContext,
+    );
+
+    #[allow(clippy::too_many_arguments)]
+    fn draw_cursor(
+        &self,
+        grid_origin: Vector2F,
+        grid_render_params: &GridRenderParams,
+        ctx: &mut PaintContext,
+        terminal_view_id: EntityId,
+        cursor_hint_text: Option<&mut Box<dyn Element>>,
+        color: ColorU,
+        app: &AppContext,
+    );
+}
+
+impl BlockGridRenderer for BlockGrid {
+    #[allow(clippy::too_many_arguments)]
+    fn draw<'a>(
         &self,
         grid_origin: Vector2F,
         origin: Vector2F,
@@ -124,7 +165,7 @@ impl BlockGrid {
         );
     }
 
-    pub fn draw_with_default_params(
+    fn draw_with_default_params(
         &self,
         grid_origin: Vector2F,
         origin: Vector2F,
@@ -153,7 +194,7 @@ impl BlockGrid {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub fn draw_cursor(
+    fn draw_cursor(
         &self,
         grid_origin: Vector2F,
         grid_render_params: &GridRenderParams,

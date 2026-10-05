@@ -2,11 +2,11 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use cognix_core::features::FeatureFlag;
+use virtual_fs::{Stub, VirtualFS};
+use cognix_features::FeatureFlag;
+use cognix_terminal::shell::ShellType;
 
 use super::*;
-use crate::terminal::shell::ShellType;
-use crate::test_util::{Stub, VirtualFS};
 
 fn make_available_shells(shells: Vec<AvailableShell>) -> AvailableShells {
     AvailableShells {
@@ -17,7 +17,7 @@ fn make_available_shells(shells: Vec<AvailableShell>) -> AvailableShells {
 
 #[test]
 fn test_load_known_shells_with_empty_path_var() {
-    let _shell_selector_override = FeatureFlag::ShellSelector.override_enabled(true);
+    FeatureFlag::ShellSelector.set_enabled(true);
 
     // First assert that if there is no fallback, and the env var is empty, we do not load ANY shells
     let paths_to_search = vec![];
@@ -85,7 +85,7 @@ fn test_load_known_shells_with_empty_path_var() {
 
 #[test]
 fn test_dedupe_symlinks_when_discovering_paths() {
-    let _shell_selector_override = FeatureFlag::ShellSelector.override_enabled(true);
+    FeatureFlag::ShellSelector.set_enabled(true);
     VirtualFS::test(
         "test_dedupe_symlinks_when_discovering_paths",
         |dirs, mut sandbox| {

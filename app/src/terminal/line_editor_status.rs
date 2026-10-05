@@ -1,9 +1,9 @@
 use std::time::Duration;
 
+use cognix_terminal::shell::ShellType;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{Entity, ModelContext, ModelHandle};
 
-use super::shell::ShellType;
 use super::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::model::session::Sessions;
 use crate::terminal::model_events::AnsiHandlerEvent;
@@ -45,7 +45,7 @@ impl LineEditorStatus {
         sessions: ModelHandle<Sessions>,
         ctx: &mut ModelContext<Self>,
     ) -> Self {
-        ctx.subscribe_to_model(&model_event_dispatcher, |me, event, ctx| {
+        ctx.subscribe_to_model(&model_event_dispatcher, |me, _, event, ctx| {
             me.handle_model_event(event, ctx);
         });
         LineEditorStatus {

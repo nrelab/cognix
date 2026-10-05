@@ -1,10 +1,9 @@
 use std::fmt;
 use std::ops::{Index, IndexMut};
 
+use cognix_core::ui::theme::{AnsiColors, CognixTheme};
+use cognix_terminal::model::ansi::color_index;
 use cognixui::color::ColorU;
-
-use crate::terminal::model::ansi::color_index;
-use crate::themes::theme::{AnsiColors, CognixTheme};
 
 pub const COUNT: usize = 269;
 

@@ -2,9 +2,21 @@ use std::ops::RangeInclusive;
 use std::sync::Arc;
 
 use anyhow::Result;
-use cognix_core::features::FeatureFlag;
-use cognix_core::ui::theme::Fill;
+use parking_lot::FairMutex;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use serde::Serialize;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_terminal::model::BlockIndex;
+use cognix_terminal::model::grid::RespectDisplayedOutput;
+use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::browser::escape_html_attribute;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Dismiss, Element,
@@ -26,19 +38,12 @@ use cognixui::{
     LayoutContext, PaintContext, SingletonEntity, SizeConstraint, TypedActionView, View,
     ViewContext, ViewHandle,
 };
-use parking_lot::FairMutex;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use serde::Serialize;
 
 use super::grid_renderer::CellGlyphCache;
-use super::model::grid::RespectDisplayedOutput;
 use crate::ai::generate_block_title::api::GenerateBlockTitleRequest;
-use crate::appearance::Appearance;
 use crate::editor::{
     EditOrigin, EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions,
 };
-use crate::send_telemetry_from_ctx;
 use crate::server::block::{Block as ServerBlock, DisplaySetting};
 use crate::server::server_api::block::BlockClient;
 use crate::server::telemetry::TelemetryEvent;
@@ -49,11 +54,7 @@ use crate::settings_view::SettingsSection;
 use crate::terminal::TerminalModel;
 use crate::terminal::grid_renderer::{self};
 use crate::terminal::ligature_settings::{LigatureSettings, should_use_ligature_rendering};
-use crate::terminal::model::ObfuscateSecrets;
-use crate::terminal::model::terminal_model::BlockIndex;
 use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
-use crate::themes::theme::CognixTheme;
-use crate::ui_components::icons::Icon;
 use crate::util::bindings::CustomAction;
 use crate::view_components::ToastFlavor;
 use crate::workspace::WorkspaceAction;
@@ -315,7 +316,7 @@ impl ShareBlockModal {
             let model = match &self.model {
                 Some(model) => model.lock(),
                 None => {
-                    log::error!("Opened share modal without a model");
+                    report_error!("Opened share modal without a model");
                     self.request_state = ShareRequestState::Failed;
                     ctx.notify();
                     return;
@@ -440,7 +441,7 @@ impl ShareBlockModal {
                 .and_then(|block_index| model.block_list().block_at(block_index))
             {
                 None => {
-                    log::error!("Opened block share modal without block");
+                    report_error!("Opened block share modal without block");
                     return;
                 }
                 Some(block) => block,
@@ -523,6 +524,8 @@ impl ShareBlockModal {
         if title.is_empty() {
             title = DEFAULT_EMBED_TITLE.to_string();
         }
+        let embed_link = escape_html_attribute(&embed_link);
+        let title = escape_html_attribute(&title);
 
         Some(format!(
             "<iframe src=\"{embed_link}\" title=\"{title}\" style=\"width: {width}px; height: {height}px; border:0; overflow:hidden;\" allow=\"clipboard-read; clipboard-write\"></iframe>"
@@ -1153,9 +1156,10 @@ impl View for ShareBlockModal {
 }
 
 fn should_send_title_gen_request(ctx: &ViewContext<ShareBlockModal>) -> bool {
+    let workspaces = UserWorkspaces::as_ref(ctx);
     FeatureFlag::SharedBlockTitleGeneration.is_enabled()
         && AISettings::as_ref(ctx).is_shared_block_title_generation_enabled(ctx)
-        && UserWorkspaces::as_ref(ctx).ai_allowed_for_current_team()
+        && UserWorkspaces::ai_allowed_for_team(workspaces.team_for_view(ctx))
 }
 
 struct SingleBlock {
@@ -1372,7 +1376,7 @@ impl SingleBlock {
                 255,
                 None, /* highlighted url */
                 None,
-                None::<std::iter::Empty<&RangeInclusive<super::model::index::Point>>>,
+                None::<std::iter::Empty<&RangeInclusive<cognix_terminal::model::index::Point>>>,
                 None, /* focused match */
                 self.enforce_minimum_contrast,
                 self.obfuscate_secrets,
@@ -1429,7 +1433,7 @@ impl SingleBlock {
                 255,
                 None, /* highlighted url */
                 None,
-                None::<std::iter::Empty<&RangeInclusive<super::model::index::Point>>>,
+                None::<std::iter::Empty<&RangeInclusive<cognix_terminal::model::index::Point>>>,
                 None, /* focused match */
                 self.enforce_minimum_contrast,
                 self.obfuscate_secrets,
@@ -1555,3 +1559,7 @@ impl ScrollableElement for SingleBlock {
         self.scroll_by_pixels(delta, ctx);
     }
 }
+
+#[cfg(test)]
+#[path = "share_block_modal_tests.rs"]
+mod tests;
