@@ -1,9 +1,9 @@
-use cognixui::{AppContext, SingletonEntity};
 use settings::Setting as _;
+use cognix_terminal::model::grid::grid_handler::TermMode;
+use cognixui::{AppContext, SingletonEntity};
 
 use super::TerminalModel;
 use super::alt_screen_reporting::AltScreenReporting;
-use super::model::grid::grid_handler::TermMode;
 
 pub mod alt_screen_element;
 

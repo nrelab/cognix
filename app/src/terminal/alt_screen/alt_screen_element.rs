@@ -1,10 +1,24 @@
 use std::ops::{Deref as _, Range};
 use std::sync::Arc;
 
-use cognix_core::features::FeatureFlag;
+use num_traits::Float as _;
+use parking_lot::FairMutex;
+use pathfinder_geometry::vector::vec2f;
+use vec1::Vec1;
+use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
+use cognix_terminal::model::escape_sequences::{
+    KeystrokeWithDetails, ToEscapeSequence, maybe_kitty_keyboard_escape_sequence,
+};
+use cognix_terminal::model::grid::grid_handler::{Link, TermMode};
+use cognix_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
+use cognix_terminal::model::index::Point;
+use cognix_terminal::model::mouse::{MouseAction, MouseButton, MouseState};
+use cognix_terminal::model::secrets::SecretHandle;
+use cognix_terminal::model::selection::{SelectAction, SelectionPoint};
 use cognix_util::user_input::UserInput;
 use cognixui::elements::new_scrollable::{NewScrollableElement, ScrollableAxis};
-use cognixui::elements::{Axis, Fill, Point as UiPoint, ScrollData, ScrollableElement};
+use cognixui::elements::{Axis, Point as UiPoint, ScrollData, ScrollableElement};
 use cognixui::event::{DispatchedEvent, InBoundsExt, KeyState, ModifiersState};
 use cognixui::fonts::Properties;
 use cognixui::geometry::rect::RectF;
@@ -17,28 +31,14 @@ use cognixui::{
     LayoutContext, ModelHandle, PaintContext, SizeConstraint, end_trace, record_trace_event,
     start_trace,
 };
-use num_traits::Float as _;
-use parking_lot::FairMutex;
-use pathfinder_geometry::vector::vec2f;
-use vec1::Vec1;
 
-use super::{should_intercept_mouse, should_intercept_scroll};
-use crate::appearance::Appearance;
+use super::should_intercept_mouse;
 use crate::pane_group::SplitPaneState;
 use crate::settings::EnforceMinimumContrast;
 use crate::terminal::blockgrid_renderer::GridRenderParams;
 use crate::terminal::find::TerminalFindModel;
 use crate::terminal::grid_renderer::CellGlyphCache;
 use crate::terminal::meta_shortcuts::handle_keystroke_despite_composing;
-use crate::terminal::model::SecretHandle;
-use crate::terminal::model::escape_sequences::{
-    KeystrokeWithDetails, ToEscapeSequence, maybe_kitty_keyboard_escape_sequence,
-};
-use crate::terminal::model::grid::grid_handler::{Link, TermMode};
-use crate::terminal::model::grid::{Dimensions, RespectDisplayedOutput};
-use crate::terminal::model::index::Point;
-use crate::terminal::model::mouse::{MouseAction, MouseButton, MouseState};
-use crate::terminal::model::selection::{SelectAction, SelectionPoint};
 use crate::terminal::model::terminal_model::WithinModel;
 use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::terminal::shared_session::presence_manager::{
@@ -47,7 +47,9 @@ use crate::terminal::shared_session::presence_manager::{
 use crate::terminal::view::{
     ActiveSessionState, TerminalAction, TerminalEditor, TerminalViewRenderContext,
 };
-use crate::terminal::{SizeInfo, TerminalModel, grid_renderer, heights_approx_eq};
+use crate::terminal::{
+    SizeInfo, TerminalModel, grid_renderer, heights_approx_eq, should_right_click_paste,
+};
 
 const CLI_SUBAGENT_HORIZONTAL_MARGIN: f32 = 8.;
 const CLI_SUBAGENT_VERTICAL_MARGIN: f32 = 8.;
@@ -299,11 +301,16 @@ impl AltScreenElement {
         }
 
         let point = self.coord_to_point(local_position);
+        let shift = mouse_state.modifiers().shift;
 
-        if should_intercept_mouse(&self.model.lock(), mouse_state.modifiers().shift, app) {
-            ctx.dispatch_typed_action(TerminalAction::AltScreenContextMenu {
-                position: local_position,
-            });
+        if should_intercept_mouse(&self.model.lock(), shift, app) {
+            if should_right_click_paste(shift, app) {
+                ctx.dispatch_typed_action(TerminalAction::Paste);
+            } else {
+                ctx.dispatch_typed_action(TerminalAction::AltScreenContextMenu {
+                    position: local_position,
+                });
+            }
         } else {
             ctx.dispatch_typed_action(TerminalAction::AltMouseAction(mouse_state.set_point(point)));
         }
@@ -445,7 +452,6 @@ impl AltScreenElement {
         delta: Vector2F,
         precise: bool,
         ctx: &mut EventContext,
-        app: &AppContext,
     ) -> bool {
         let cell_height = self.grid_render_params.size_info.cell_height_px;
         let delta = if precise {
@@ -472,20 +478,8 @@ impl AltScreenElement {
             .alt_screen_mut()
             .accumulate_lines_to_scroll(delta);
 
-        if should_intercept_scroll(&self.model.lock(), app) {
-            ctx.dispatch_typed_action(TerminalAction::AltScroll { delta });
-        } else {
-            let point = self.coord_to_point(local_position);
-
-            ctx.dispatch_typed_action(TerminalAction::AltMouseAction(
-                MouseState::new(
-                    MouseButton::Wheel,
-                    MouseAction::Scrolled { delta },
-                    Default::default(),
-                )
-                .set_point(point),
-            ));
-        }
+        let point = self.coord_to_point(local_position);
+        ctx.dispatch_typed_action(TerminalAction::AltScroll { delta, point });
         true
     }
 
@@ -556,7 +550,7 @@ impl AltScreenElement {
         if let Some(presence_manager) = &self.presence_manager {
             let is_self_reconnecting = presence_manager.as_ref(app).is_reconnecting();
             for participant in presence_manager.as_ref(app).all_present_participants() {
-                let cognix_session::common::Selection::AltScreenText {
+                let session_sharing_protocol::common::Selection::AltScreenText {
                     start,
                     end,
                     is_reversed,
@@ -615,13 +609,13 @@ impl AltScreenElement {
         state: &KeyState,
         ctx: &mut EventContext,
     ) -> bool {
-        if let Some(voice_input_toggle_key_code) = self.voice_input_toggle_key_code {
-            if *key_code == voice_input_toggle_key_code {
-                ctx.dispatch_typed_action(TerminalAction::ToggleCLIAgentVoiceInput(
-                    voice_input::VoiceInputToggledFrom::Key { state: *state },
-                ));
-                return true;
-            }
+        if let Some(voice_input_toggle_key_code) = self.voice_input_toggle_key_code
+            && *key_code == voice_input_toggle_key_code
+        {
+            ctx.dispatch_typed_action(TerminalAction::ToggleCLIAgentVoiceInput(
+                voice_input::VoiceInputToggledFrom::Key { state: *state },
+            ));
+            return true;
         }
         false
     }
@@ -720,14 +714,6 @@ impl Element for AltScreenElement {
             get_secret_obfuscation_mode(app).and(&grid.get_secret_obfuscation());
 
         let mut sampler = model.alt_screen().bg_color_sampler.lock();
-        if let Some(bg_color) = sampler.most_common()
-            && !bg_color.is_fully_transparent()
-            && let Some(bounds) = self.bounds
-        {
-            ctx.scene
-                .draw_rect_without_hit_recording(bounds)
-                .with_background(Fill::Solid(bg_color));
-        }
         sampler.reset();
 
         // Render grid cells. Since the alt screen has no scrollback we can always start at index 0.
@@ -891,7 +877,7 @@ impl Element for AltScreenElement {
                 delta,
                 precise,
                 modifiers: ModifiersState { ctrl: false, .. },
-            } if in_bounds => self.on_scroll(to_local(*position), *delta, *precise, ctx, app),
+            } if in_bounds => self.on_scroll(to_local(*position), *delta, *precise, ctx),
             Event::LeftMouseDown {
                 position,
                 click_count,
