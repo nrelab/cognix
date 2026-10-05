@@ -1,6 +1,4 @@
 use anyhow::Result;
-use cognix_util::path::ShellFamily;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use lazy_static::lazy_static;
 use regex::Regex;
 use settings::macros::{maybe_define_setting, register_settings_events};
@@ -8,6 +6,9 @@ use settings::{
     ChangeEventReason, RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud,
 };
 use strum_macros::EnumIter;
+use cognix_errors::report_error;
+use cognix_util::path::ShellFamily;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::terminal::ssh::util::{SshCognixifyCommand, parse_interactive_ssh_command};
 
@@ -56,15 +57,69 @@ maybe_define_setting!(EnableSshCognixification, group: CognixifySettings, {
     description: "Whether to enable Cognix features in SSH sessions.",
 });
 
+// NOTE: This setting has been unified into `enable_ssh_cognixification` and is no
+// longer surfaced in the UI or used to gate any behavior. It is retained only
+// so the one-time migration (see `register`) can read a user's previous value
+// and forward it to `enable_ssh_cognixification`. It can be deleted in a future
+// release once the migration has shipped to all users.
+// The storage key and TOML path are intentionally kept identical to the old
+// `SshSettings::enable_ssh_wrapper` field for backward compatibility.
+//
+// It is deliberately NOT cloud-synced (`SyncToCloud::Never`) — this is the fix for
+// https://github.com/nrelab/Cognix/issues/13228. The migration below reads this
+// value and forwards an opt-out to `enable_ssh_cognixification`. When it was synced,
+// a stale cloud value (from a user's pre-extension flow) was restored on every
+// launch, re-arming the "one-time" migration and repeatedly disabling
+// `enable_ssh_cognixification` even after the user turned it back on. Keeping it
+// local means the migration's reset to the default (`true`) persists and serves as
+// the one-time, per-device marker so the migration cannot re-fire.
+maybe_define_setting!(EnableSshWrapper, group: CognixifySettings, {
+    type: bool,
+    default: true,
+    supported_platforms: SupportedPlatforms::ALL,
+    sync_to_cloud: SyncToCloud::Never,
+    surface: settings::SettingSurfaces::GUI,
+    private: false,
+    storage_key: "EnableSSHWrapper",
+    toml_path: "cognixify.ssh.enable_legacy_ssh_wrapper",
+    description: "Deprecated: unified into enable_ssh_cognixification. Retained only for one-time migration.",
+});
+
+// NOTE: The tmux-based SSH wrapper is deprecated in favor of the remote-server SSH
+// extension. This setting is no longer surfaced in the UI or used to gate any behavior;
+// it is retained only so the one-time deprecation migration (see `register`) can read a
+// user's previous opt-in and reset it. It can be deleted in a future release once the
+// migration has shipped to all users.
+//
+// Like `enable_ssh_wrapper`, it is deliberately NOT cloud-synced (`SyncToCloud::Never`):
+// it is a one-time migration trigger, so syncing it would let a stale cloud value be
+// restored on every launch and re-arm the migration (the same class of bug as #13228,
+// here re-showing the tmux deprecation notice). Keeping it local means the migration's
+// reset persists as the one-time, per-device marker.
 maybe_define_setting!(UseSshTmuxWrapper, group: CognixifySettings, {
+    type: bool,
+    default: false,
+    supported_platforms: SupportedPlatforms::OR(SupportedPlatforms::MAC.into(), SupportedPlatforms::LINUX.into()),
+    sync_to_cloud: SyncToCloud::Never,
+    surface: settings::SettingSurfaces::GUI,
+    private: false,
+    toml_path: "cognixify.ssh.use_ssh_tmux_wrapper",
+    description: "Deprecated: whether to use a tmux-based wrapper for SSH cognixification.",
+});
+
+// When set, the user previously opted into the now-deprecated tmux SSH wrapper and should
+// be shown a one-time inline banner pointing them to the remote-server SSH extension on
+// their next interactive SSH session. Set by the migration in `register`; cleared once the
+// banner has been shown.
+maybe_define_setting!(SshTmuxDeprecationNoticePending, group: CognixifySettings, {
     type: bool,
     default: false,
     supported_platforms: SupportedPlatforms::OR(SupportedPlatforms::MAC.into(), SupportedPlatforms::LINUX.into()),
     sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
     surface: settings::SettingSurfaces::GUI,
     private: false,
-    toml_path: "cognixify.ssh.use_ssh_tmux_wrapper",
-    description: "Whether to use a tmux-based wrapper for SSH cognixification.",
+    toml_path: "cognixify.ssh.ssh_tmux_deprecation_notice_pending",
+    description: "Internal: whether to show the one-time tmux SSH deprecation notice.",
 });
 
 /// Controls how Cognix handles the SSH extension (remote server binary) when connecting
@@ -92,20 +147,20 @@ pub enum SshExtensionInstallMode {
     AlwaysAsk,
     /// Automatically install and connect without prompting.
     AlwaysInstall,
-    /// Never install; fall back to legacy cognixification.
+    /// Never install; fall back to wrapper-only SSH cognixification.
     NeverInstall,
 }
 
-settings::macros::implement_setting_for_enum!(
-    SshExtensionInstallMode,
-    CognixifySettings,
-    SupportedPlatforms::ALL,
-    SyncToCloud::Globally(RespectUserSyncSetting::Yes),
+maybe_define_setting!(SshExtensionInstallModeSetting, group: CognixifySettings, {
+    type: SshExtensionInstallMode,
+    default: SshExtensionInstallMode::default(),
+    supported_platforms: SupportedPlatforms::ALL,
+    sync_to_cloud: SyncToCloud::Globally(RespectUserSyncSetting::Yes),
     surface: settings::SettingSurfaces::GUI,
     private: false,
     toml_path: "cognixify.ssh.ssh_extension_install_mode",
     description: "Controls SSH extension installation behavior.",
-);
+});
 
 impl SshExtensionInstallMode {
     pub fn display_name(&self) -> &'static str {
@@ -157,13 +212,22 @@ pub struct CognixifySettings {
     /// This setting controls whether we should ever cognixify ssh sessions.
     pub enable_ssh_cognixification: EnableSshCognixification,
 
-    /// This setting controls whether we should prompt the user to cognixify an ssh session using the
-    /// tmux wrapper instead of the default legacy wrapper.
+    /// Deprecated: unified into `enable_ssh_cognixification`. Retained only so the one-time
+    /// migration in `register` can read and forward a user's previous opt-out. Not used to
+    /// gate any behavior.
+    pub enable_ssh_wrapper: EnableSshWrapper,
+
+    /// Deprecated opt-in for the tmux-based SSH wrapper. Retained only so the deprecation
+    /// migration can read and reset a user's previous value; not used to gate any behavior.
     pub use_ssh_tmux_wrapper: UseSshTmuxWrapper,
+
+    /// When `true`, the user should be shown a one-time inline banner explaining that the
+    /// tmux SSH wrapper is deprecated in favor of the remote-server SSH extension.
+    pub ssh_tmux_deprecation_notice_pending: SshTmuxDeprecationNoticePending,
 
     /// Controls the installation behavior for the SSH extension (remote server) when the binary
     /// is not installed on the remote host.
-    pub ssh_extension_install_mode: SshExtensionInstallMode,
+    pub ssh_extension_install_mode: SshExtensionInstallModeSetting,
 }
 
 #[cfg(windows)]
@@ -184,13 +248,13 @@ lazy_static! {
         // Matches "bash", "/bin/bash", any "./any/path/to/bash", plus the zsh/fish equivalents
         Regex::new(r"^/?([\w\.-]+/)*(bash|zsh|fish)$").expect("Direct shell regex invalid"),
 
-        // Matches "docker run [whatever args] bash", plus zsh/fish equivalents.
+        // Matches "docker/podman run [whatever args] bash", plus zsh/fish equivalents.
         // Optionally allows single or double quotes around the shell name.
-        Regex::new(r#"^docker\s+run\s+.*?['"]?(bash|zsh|fish)['"]?$"#).expect("docker run regex invalid"),
+        Regex::new(r#"^(docker|podman)\s+run\s+.*?['"]?(bash|zsh|fish)['"]?$"#).expect("docker/podman run regex invalid"),
 
-        // Matches "docker exec [whatever args] bash", plus zsh/fish equivalents.
+        // Matches "docker/podman exec [whatever args] bash", plus zsh/fish equivalents.
         // Optionally allows single or double quotes around the shell name.
-        Regex::new(r#"^docker\s+exec\s+.*?['"]?(bash|zsh|fish)['"]?$"#).expect("docker exec regex invalid"),
+        Regex::new(r#"^(docker|podman)\s+exec\s+.*?['"]?(bash|zsh|fish)['"]?$"#).expect("docker/podman exec regex invalid"),
 
         // Matches commands that spawn a poetry subshell.
         POETRY_SUBSHELL_COMMAND_REGEX.clone(),
@@ -198,7 +262,7 @@ lazy_static! {
         // Matches commands that spawn a pipenv subshell.
         PIPENV_SUBSHELL_COMMAND_REGEX.clone(),
 
-        // https://github.com/nrelab/cognix/issues/2736
+        // https://github.com/nrelab/Cognix/issues/2736
         Regex::new(r"^aws-vault\s+exec\b").expect("aws-vault regex invalid"),
 
         // https://flox.dev/docs/reference/command-reference/flox-activate/
@@ -228,8 +292,12 @@ impl CognixifySettings {
             parsed_ssh_hosts_denylist: Self::parse_ssh_hosts_denylist(&ssh_hosts_denylist),
             ssh_hosts_denylist,
             enable_ssh_cognixification: EnableSshCognixification::new_from_storage(ctx),
+            enable_ssh_wrapper: EnableSshWrapper::new_from_storage(ctx),
             use_ssh_tmux_wrapper: UseSshTmuxWrapper::new_from_storage(ctx),
-            ssh_extension_install_mode: SshExtensionInstallMode::new_from_storage(ctx),
+            ssh_tmux_deprecation_notice_pending: SshTmuxDeprecationNoticePending::new_from_storage(
+                ctx,
+            ),
+            ssh_extension_install_mode: SshExtensionInstallModeSetting::new_from_storage(ctx),
         }
     }
 
@@ -251,18 +319,20 @@ impl CognixifySettings {
             parsed_ssh_hosts_denylist: Self::parse_ssh_hosts_denylist(&ssh_hosts_denylist),
             ssh_hosts_denylist,
             enable_ssh_cognixification: EnableSshCognixification::new(None),
+            enable_ssh_wrapper: EnableSshWrapper::new(None),
             use_ssh_tmux_wrapper: UseSshTmuxWrapper::new(None),
-            ssh_extension_install_mode: SshExtensionInstallMode::new(None),
+            ssh_tmux_deprecation_notice_pending: SshTmuxDeprecationNoticePending::new(None),
+            ssh_extension_install_mode: SshExtensionInstallModeSetting::new(None),
         }
     }
 
-    /// This is different from the typical register method, as it also ensures that
-    /// our parsed regexes stay in sync with the underlying data by having the
-    /// model subscribe to itself after it's registered.
+    /// This is different from the typical register method, as it also ensures
+    /// that our parsed regexes stay in sync with the underlying data by
+    /// subscribing to the model's change events at the app level.
     pub fn register(ctx: &mut AppContext) {
         let handle = ctx.add_singleton_model(Self::new_from_storage);
-        handle.clone().update(ctx, |_, ctx| {
-            ctx.subscribe_to_model(&handle, |me, event, _| match event {
+        ctx.subscribe_to_model(&handle, |settings, event, ctx| {
+            settings.update(ctx, |me, _| match event {
                 CognixifySettingsChangedEvent::AddedSubshellCommands { .. } => {
                     me.parsed_added_subshell_commands =
                         Self::parse_added_subshell_commands(&me.added_subshell_commands)
@@ -276,9 +346,52 @@ impl CognixifySettings {
                         Self::parse_ssh_hosts_denylist(&me.ssh_hosts_denylist)
                 }
                 CognixifySettingsChangedEvent::EnableSshCognixification { .. } => {}
+                CognixifySettingsChangedEvent::EnableSshWrapper { .. } => {}
                 CognixifySettingsChangedEvent::UseSshTmuxWrapper { .. } => {}
-                CognixifySettingsChangedEvent::SshExtensionInstallMode { .. } => {}
-            })
+                CognixifySettingsChangedEvent::SshTmuxDeprecationNoticePending { .. } => {}
+                CognixifySettingsChangedEvent::SshExtensionInstallModeSetting { .. } => {}
+            });
+        });
+
+        // One-time migration: if the user had explicitly set the legacy `enable_ssh_wrapper`
+        // setting to `false` (via `cognixify.ssh.enable_legacy_ssh_wrapper = false` in their
+        // TOML config or the old `EnableSSHWrapper` storage key), honour that intent by
+        // disabling `enable_ssh_cognixification` — the canonical setting that now controls the
+        // same behaviour. Resetting `enable_ssh_wrapper` back to its default (`true`) ensures
+        // the migration does not run again on subsequent launches.
+        //
+        // `enable_ssh_wrapper` is not cloud-synced (see its definition), so this reset
+        // persists locally and cannot be re-armed by a stale synced value — the fix for
+        // https://github.com/nrelab/Cognix/issues/13228, where syncing the trigger caused
+        // the migration to re-fire every launch and repeatedly disable cognixification.
+        handle.update(ctx, |me, ctx| {
+            if me.enable_ssh_wrapper.is_value_explicitly_set() && !*me.enable_ssh_wrapper.value() {
+                if let Err(e) = me.enable_ssh_cognixification.set_value(false, ctx) {
+                    report_error!(e.context(
+                        "Failed to migrate enable_ssh_wrapper → enable_ssh_cognixification"
+                    ));
+                }
+                if let Err(e) = me.enable_ssh_wrapper.set_value(true, ctx) {
+                    report_error!(e.context("Failed to reset enable_ssh_wrapper after migration"));
+                }
+            }
+        });
+
+        // One-time migration: the tmux-based SSH wrapper is deprecated in favor of the
+        // remote-server SSH extension. If a user had explicitly opted into the tmux wrapper,
+        // flag that we should show them a one-time deprecation notice on their next SSH, then
+        // reset the opt-in. Because we only act when the value is still `true`, resetting it to
+        // `false` ensures this migration does not run again.
+        handle.update(ctx, |me, ctx| {
+            if me.use_ssh_tmux_wrapper.is_value_explicitly_set() && *me.use_ssh_tmux_wrapper.value()
+            {
+                if let Err(e) = me.ssh_tmux_deprecation_notice_pending.set_value(true, ctx) {
+                    report_error!(e.context("Failed to set ssh_tmux_deprecation_notice_pending"));
+                }
+                if let Err(e) = me.use_ssh_tmux_wrapper.set_value(false, ctx) {
+                    report_error!(e.context("Failed to reset use_ssh_tmux_wrapper"));
+                }
+            }
         });
 
         register_settings_events!(
@@ -307,6 +420,14 @@ impl CognixifySettings {
 
         register_settings_events!(
             CognixifySettings,
+            enable_ssh_wrapper,
+            EnableSshWrapper,
+            handle.clone(),
+            ctx
+        );
+
+        register_settings_events!(
+            CognixifySettings,
             use_ssh_tmux_wrapper,
             UseSshTmuxWrapper,
             handle.clone(),
@@ -315,8 +436,16 @@ impl CognixifySettings {
 
         register_settings_events!(
             CognixifySettings,
+            ssh_tmux_deprecation_notice_pending,
+            SshTmuxDeprecationNoticePending,
+            handle.clone(),
+            ctx
+        );
+
+        register_settings_events!(
+            CognixifySettings,
             ssh_extension_install_mode,
-            SshExtensionInstallMode,
+            SshExtensionInstallModeSetting,
             handle.clone(),
             ctx
         );
@@ -347,10 +476,16 @@ pub enum CognixifySettingsChangedEvent {
     EnableSshCognixification {
         change_event_reason: ChangeEventReason,
     },
+    EnableSshWrapper {
+        change_event_reason: ChangeEventReason,
+    },
     UseSshTmuxWrapper {
         change_event_reason: ChangeEventReason,
     },
-    SshExtensionInstallMode {
+    SshTmuxDeprecationNoticePending {
+        change_event_reason: ChangeEventReason,
+    },
+    SshExtensionInstallModeSetting {
         change_event_reason: ChangeEventReason,
     },
 }
@@ -388,9 +523,7 @@ impl CognixifySettings {
             return true;
         }
 
-        if !self.use_ssh_tmux_wrapper.value()
-            && SshCognixifyCommand::matches(command)
-                .is_some_and(|command| command.is_ssh_like_command())
+        if SshCognixifyCommand::matches(command).is_some_and(|command| command.is_ssh_like_command())
         {
             return true;
         }
@@ -414,6 +547,22 @@ impl CognixifySettings {
             .iter()
             .flatten()
             .any(|regex| regex.is_match(ssh_host.trim()))
+    }
+
+    /// Returns whether the one-time tmux SSH deprecation notice should be shown to the user.
+    pub fn should_show_tmux_deprecation_notice(&self) -> bool {
+        *self.ssh_tmux_deprecation_notice_pending.value()
+    }
+
+    /// Marks the one-time tmux SSH deprecation notice as shown so it is not shown again.
+    pub fn mark_tmux_deprecation_notice_shown(&mut self, ctx: &mut ModelContext<Self>) {
+        if let Err(e) = self
+            .ssh_tmux_deprecation_notice_pending
+            .set_value(false, ctx)
+        {
+            report_error!(e.context("Failed to clear ssh_tmux_deprecation_notice_pending"));
+        }
+        ctx.notify();
     }
 
     fn parse_added_subshell_commands(

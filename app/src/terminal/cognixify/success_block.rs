@@ -2,26 +2,26 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use channel_versions::overrides::TargetOS;
+use parking_lot::RwLock;
 use cognix_core::semantic_selection::SemanticSelection;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon as UiIcon;
 use cognix_core::ui::theme::CognixTheme;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_terminal::shell::{Shell, ShellType};
 use cognixui::elements::{
     Border, Container, CrossAxisAlignment, Flex, Icon, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, SelectableArea, SelectionHandle, Text,
 };
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use parking_lot::RwLock;
 
 use super::render::{HORIZONTAL_TEXT_MARGIN, SSH_DOCS_URL, SUBSHELL_DOCS_URL};
 use super::settings::CognixifySettings;
 use super::{CognixificationSource, render, subshell_bootstrap_success_block_bytes};
 use crate::ai::agent::ProgrammingLanguage;
 use crate::ai::blocklist::code_block::{CodeSnippetButtonHandles, render_runnable_code_snippet};
-use crate::appearance::Appearance;
 use crate::terminal::model::terminal_model::SubshellInitializationInfo;
-use crate::terminal::shell::{Shell, ShellType};
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon as UiIcon;
 use crate::workspace::WorkspaceAction;
 
 const VERTICAL_TEXT_MARGIN: f32 = 16.;
@@ -66,7 +66,6 @@ impl CognixifySuccessBlock {
         spawning_command: String,
         subshell_info: Option<SubshellInitializationInfo>,
         shell: Shell,
-        disable_tmux: bool,
         ctx: &mut ViewContext<Self>,
     ) -> Self {
         ctx.subscribe_to_model(&CognixifySettings::handle(ctx), move |_, _, _, ctx| {
@@ -93,7 +92,6 @@ impl CognixifySuccessBlock {
                         &subshell_info,
                         shell.shell_type(),
                         remote_os,
-                        disable_tmux,
                     );
                     if command.is_empty() {
                         return ("".into(), false);
@@ -151,11 +149,7 @@ impl CognixifySuccessBlock {
             .finish()
     }
 
-    pub fn render_title_ui(
-        &self,
-        theme: &CognixTheme,
-        appearance: &Appearance,
-    ) -> Box<dyn Element> {
+    pub fn render_title_ui(&self, theme: &CognixTheme, appearance: &Appearance) -> Box<dyn Element> {
         let header_contents = render::build_header_row(
             "Session Cognixified",
             Icon::new(UiIcon::Cognix.into(), theme.active_ui_detail()),
@@ -253,9 +247,7 @@ impl CognixifySuccessBlock {
                         code_snippet.to_string(),
                     ));
 
-                    ctx.dispatch_typed_action(
-                        CognixifySuccessBlockAction::ClearAutoCognixifySnippet,
-                    );
+                    ctx.dispatch_typed_action(CognixifySuccessBlockAction::ClearAutoCognixifySnippet);
                 }
             })),
             Some(Box::new({
@@ -293,7 +285,7 @@ impl CognixifySuccessBlock {
                         appearance.monospace_font_family(),
                         appearance.monospace_font_size(),
                     )
-                    .with_color(blended_colors::text_main(theme, theme.background()))
+                    .with_color(internal_colors::text_main(theme, theme.background()))
                     .finish(),
                 )
                 .with_horizontal_margin(HORIZONTAL_TEXT_MARGIN)
