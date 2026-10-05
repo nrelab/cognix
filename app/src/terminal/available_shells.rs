@@ -7,16 +7,15 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 #[cfg(feature = "local_tty")]
+use settings::Setting as _;
+use cognix_terminal::shell::{ShellLaunchData, ShellType};
+#[cfg(feature = "local_tty")]
+use cognix_util::path::file_exists_and_is_executable;
+#[cfg(feature = "local_tty")]
 use cognixui::{AppContext, ModelContext};
 use cognixui::{Entity, SingletonEntity};
-#[cfg(feature = "local_tty")]
-use settings::Setting as _;
 
-use super::ShellLaunchData;
 use super::session_settings::{NewSessionShell, StartupShell};
-use super::shell::ShellType;
-#[cfg(feature = "local_tty")]
-use crate::util::path::file_exists_and_is_executable;
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct LocalConfig {
@@ -25,12 +24,19 @@ struct LocalConfig {
     shell_type: ShellType,
 }
 
+#[cfg(feature = "local_tty")]
+impl cognix_terminal::local_tty::shell::AvailableShell for AvailableShell {
+    fn get_valid_shell_path_and_type(&self) -> Option<ShellLaunchData> {
+        AvailableShell::get_valid_shell_path_and_type(self)
+    }
+}
+
 impl TryFrom<StartupShell> for LocalConfig {
     type Error = ();
 
     #[cfg(feature = "local_tty")]
     fn try_from(value: StartupShell) -> Result<Self, Self::Error> {
-        use crate::terminal::local_tty::shell::supported_shell_path_and_type;
+        use cognix_terminal::local_tty::shell::supported_shell_path_and_type;
 
         let command = value.shell_command().ok_or(())?;
         let (path, shell_type) = supported_shell_path_and_type(command).ok_or(())?;
@@ -89,7 +95,7 @@ enum Config {
 /// - Known Local: A shell that is known to be installed on the local filesystem, and can be run
 ///   by invoking an executable.
 /// - Known WSL: A WSL distro that can be launched by invoking WSL with a specific distro flag
-/// - Custom: A user-specified custom executable that cna be run locally.
+/// - Custom: A user-specified custom executable that can be run locally.
 /// - System Default: Uses the default shell for a given system.
 ///
 /// All state is stored in an Arc so that it can be safely and easily copied. In general, unless you
@@ -396,7 +402,7 @@ impl TryFrom<&str> for AvailableShell {
     type Error = ();
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
-        use crate::terminal::local_tty::shell::supported_shell_path_and_type;
+        use cognix_terminal::local_tty::shell::supported_shell_path_and_type;
         let (path, shell_type) = supported_shell_path_and_type(value).ok_or(())?;
         let command = path
             .file_name()
@@ -464,7 +470,7 @@ impl AvailableShells {
         // to search.
         #[cfg(windows)]
         {
-            use crate::util::windows;
+            use cognix_util::path::windows;
 
             paths_to_search.extend(windows::powershell_7_install_paths());
             paths_to_search.push(windows::powershell_5_install_path());
@@ -602,7 +608,7 @@ impl AvailableShells {
         value: AvailableShell,
         ctx: &mut ModelContext<Self>,
     ) -> anyhow::Result<()> {
-        use cognix_core::features::FeatureFlag;
+        use cognix_features::FeatureFlag;
 
         use super::session_settings::SessionSettings;
         SessionSettings::handle(ctx).update(ctx, |settings, ctx| {
@@ -622,7 +628,7 @@ impl AvailableShells {
         paths_to_search: &[PathBuf],
         fallback_path: Option<&Path>,
     ) -> Vec<AvailableShell> {
-        use cognix_core::features::FeatureFlag;
+        use cognix_features::FeatureFlag;
 
         if !FeatureFlag::ShellSelector.is_enabled() {
             return vec![
@@ -720,7 +726,7 @@ impl AvailableShells {
     fn locate_msys2_executables() -> Vec<PathBuf> {
         use std::env;
 
-        use cognix_core::features::FeatureFlag;
+        use cognix_features::FeatureFlag;
 
         let mut paths = Vec::new();
 

@@ -4,14 +4,20 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use cognix_core::features::FeatureFlag;
+use cloud_objects::ids::ServerId;
+use input_classifier::InputType;
+use pathfinder_color::ColorU;
+#[cfg(not(target_family = "wasm"))]
+use settings::Setting as _;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::{
     MinimumAllowedContrast, foreground_color_with_minimum_contrast,
 };
 use cognix_core::ui::color::{Opacity, Rgb, coloru_with_opacity};
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     ChildView, Clipped, Container, CornerRadius, CrossAxisAlignment, Fill, Flex, MainAxisAlignment,
     MainAxisSize, ParentElement, Radius, Rect, Shrinkable, SizeConstraintCondition,
@@ -19,24 +25,19 @@ use cognixui::elements::{
 };
 use cognixui::ui_components::components::UiComponentStyles;
 use cognixui::ui_components::segmented_control::{
-    LabelConfig, RenderableOptionConfig, SegmentedControl, SegmentedControlEvent, TooltipConfig,
+    RenderableOptionConfig, SegmentedControl, SegmentedControlEvent, TooltipConfig,
 };
 use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity as _, TypedActionView,
-    View, ViewAsRef, ViewContext, ViewHandle,
+    View, ViewAsRef, ViewContext, ViewHandle, WeakViewHandle,
 };
-use pathfinder_color::ColorU;
-#[cfg(not(target_family = "wasm"))]
-use settings::Setting as _;
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::AIRequestUsageModel;
 use crate::ai::blocklist::block::cli_controller::CLISubagentController;
 use crate::ai::blocklist::prompt::PromptIconButtonTheme;
 use crate::ai::blocklist::prompt::prompt_alert::{PromptAlertEvent, PromptAlertView};
-use crate::ai::blocklist::{
-    BlocklistAIHistoryEvent, BlocklistAIInputModel, InputConfig, InputType,
-};
+use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIInputModel, InputConfig};
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
 use crate::ai::llms::LLMPreferences;
 use crate::cloud_object::model::generic_string_model::StringModel;
@@ -60,11 +61,10 @@ use crate::terminal::profile_model_selector::{
 use crate::terminal::session_settings::{SessionSettings, SessionSettingsChangedEvent};
 use crate::terminal::shared_session::permissions_manager::SessionPermissionsManager;
 use crate::terminal::view::ambient_agent::AmbientAgentViewModel;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
     ActionButton, ActionButtonTheme, ButtonSize, NakedTheme, TooltipAlignment,
 };
-use crate::workspaces::user_workspaces::UserWorkspaces;
+use crate::workspaces::user_workspaces::{TeamScope, UserWorkspaces};
 
 pub enum AtContextMenuDisabledReason {
     #[cfg(target_family = "wasm")]
@@ -72,7 +72,7 @@ pub enum AtContextMenuDisabledReason {
     #[cfg(not(target_family = "wasm"))]
     NoObjectsAvailable,
     #[cfg(not(target_family = "wasm"))]
-    SshSession,
+    SshWithoutRemoteServer,
     #[cfg(not(target_family = "wasm"))]
     Subshell,
     #[cfg(not(target_family = "wasm"))]
@@ -87,7 +87,9 @@ impl AtContextMenuDisabledReason {
                 "No available objects in the current context.".to_string()
             }
             #[cfg(not(target_family = "wasm"))]
-            AtContextMenuDisabledReason::SshSession => "Not supported in SSH sessions".to_string(),
+            AtContextMenuDisabledReason::SshWithoutRemoteServer => {
+                "Not supported in SSH sessions without remote server".to_string()
+            }
             #[cfg(not(target_family = "wasm"))]
             AtContextMenuDisabledReason::Subshell => "Not supported in subshells".to_string(),
             #[cfg(target_family = "wasm")]
@@ -117,17 +119,32 @@ impl AtContextMenuDisabledReason {
         ctx: &AppContext,
     ) -> Option<AtContextMenuDisabledReason> {
         // Derive session information from block metadata and sessions
-        let (is_ssh_session, is_subshell) = active_block_metadata
+        let (is_ssh_without_remote_server, is_subshell) = active_block_metadata
             .and_then(|metadata| metadata.session_id())
             .and_then(|session_id| sessions.get(session_id))
             .map(|session| {
-                let is_ssh_session = session.is_legacy_ssh_session()
-                    || matches!(
-                        session.session_type(),
-                        SessionType::CognixifiedRemote { .. }
-                    );
+                let session_type = session.session_type();
+                let has_connected_remote_server = matches!(
+                    session_type,
+                    SessionType::CognixifiedRemote { host_id: Some(_) }
+                );
+                // The @ menu requires repo metadata which is only available for:
+                // - Local sessions
+                // - CognixifiedRemote sessions with a connected remote server (host_id is Some)
+                //
+                // Block when:
+                // - SSH wrapper session without a remote server upgrade
+                // - CognixifiedRemote still connecting (host_id is None)
+                //
+                // Note: is_ssh_wrapper_session() is set at bootstrap time and stays true
+                // even after the session transitions to CognixifiedRemote with a host_id.
+                // So we must check has_connected_remote_server first to avoid
+                // incorrectly blocking upgraded sessions.
+                let is_ssh_without_remote_server = !has_connected_remote_server
+                    && (session.is_ssh_wrapper_session()
+                        || matches!(session_type, SessionType::CognixifiedRemote { host_id: None }));
                 let is_subshell = session.subshell_info().is_some();
-                (is_ssh_session, is_subshell)
+                (is_ssh_without_remote_server, is_subshell)
             })
             .unwrap_or((false, false));
 
@@ -140,8 +157,8 @@ impl AtContextMenuDisabledReason {
             return Some(AtContextMenuDisabledReason::DisabledInTerminalMode);
         }
 
-        if is_ssh_session {
-            return Some(AtContextMenuDisabledReason::SshSession);
+        if is_ssh_without_remote_server {
+            return Some(AtContextMenuDisabledReason::SshWithoutRemoteServer);
         }
         if is_subshell {
             return Some(AtContextMenuDisabledReason::Subshell);
@@ -177,6 +194,7 @@ const BLURRED_OPACITY: Opacity = 50;
 // This is used for determining whether the selector should be rendered as full or compact
 fn calculate_profile_model_selector_threshold(
     terminal_view_id: EntityId,
+    team_uid: Option<ServerId>,
     appearance: &Appearance,
     ctx: &AppContext,
 ) -> f32 {
@@ -195,7 +213,8 @@ fn calculate_profile_model_selector_threshold(
         .em_width(appearance.monospace_font_family(), scaled_font_size);
 
     let llm_preferences = LLMPreferences::as_ref(ctx);
-    let active_llm = llm_preferences.get_active_base_model(ctx, Some(terminal_view_id));
+    let active_llm =
+        llm_preferences.get_active_base_model_for_team_uid(team_uid, ctx, Some(terminal_view_id));
     let model_name_char_count = active_llm.menu_display_name().chars().count() as f32;
     let model_text_width = model_name_char_count * em_width;
 
@@ -273,6 +292,7 @@ impl CachedUIState {
 
 pub struct UniversalDeveloperInputButtonBar {
     terminal_view_id: EntityId,
+    view_handle: WeakViewHandle<Self>,
     mic_button: ViewHandle<ActionButton>,
     at_button: ViewHandle<ActionButton>,
     file_button: ViewHandle<ActionButton>,
@@ -315,7 +335,7 @@ impl UniversalDeveloperInputButtonBar {
         terminal_view_id: EntityId,
         input_model: ModelHandle<BlocklistAIInputModel>,
         cli_subagent_controller: ModelHandle<CLISubagentController>,
-        ambient_agent_view_model: ModelHandle<AmbientAgentViewModel>,
+        ambient_agent_view_model: Option<ModelHandle<AmbientAgentViewModel>>,
         terminal_model: std::sync::Arc<parking_lot::FairMutex<crate::terminal::TerminalModel>>,
         ctx: &mut ViewContext<Self>,
     ) -> Self {
@@ -539,7 +559,7 @@ impl UniversalDeveloperInputButtonBar {
             &BlocklistAIHistoryModel::handle(ctx),
             |me, _, event, ctx| {
                 if event
-                    .terminal_view_id()
+                    .terminal_surface_id()
                     .is_some_and(|id| id != me.terminal_view_id)
                 {
                     return;
@@ -579,6 +599,7 @@ impl UniversalDeveloperInputButtonBar {
 
         let mut me = Self {
             terminal_view_id,
+            view_handle: ctx.handle(),
             mic_button: mic_button_view,
             at_button: at_button_view,
             file_button: file_button_view,
@@ -760,6 +781,14 @@ impl UniversalDeveloperInputButtonBar {
         self.profile_model_selector_full.as_ref(ctx).is_open()
             || self.profile_model_selector_compact.as_ref(ctx).is_open()
     }
+
+    fn team_uid(&self, app: &AppContext) -> Option<ServerId> {
+        self.view_handle.window_id(app).and_then(|window_id| {
+            UserWorkspaces::as_ref(app)
+                .team_context_for_window(window_id)
+                .team_uid()
+        })
+    }
 }
 
 // Implement Entity trait for UniversalDeveloperInputButtonBar
@@ -847,8 +876,12 @@ impl View for UniversalDeveloperInputButtonBar {
             buttons.finish()
         };
 
-        let compact_threshold =
-            calculate_profile_model_selector_threshold(self.terminal_view_id, appearance, app);
+        let compact_threshold = calculate_profile_model_selector_threshold(
+            self.terminal_view_id,
+            self.team_uid(app),
+            appearance,
+            app,
+        );
         let content = SizeConstraintSwitch::new(
             // We only need to add left padding to the full profile model selector because the
             // compact selector icons follow the UDI button styling with ~4px margin horizontally.
@@ -909,11 +942,7 @@ fn segmented_control_styles(app: &AppContext) -> UiComponentStyles {
     let base_font_size = 10.0; // Start with smaller font
     let scaled_ui_font_size = base_font_size * appearance.monospace_ui_scalar();
 
-    let background = if FeatureFlag::NldImprovements.is_enabled() {
-        Some(internal_colors::fg_overlay_1(theme).into())
-    } else {
-        None
-    };
+    let background = Some(internal_colors::fg_overlay_1(theme).into());
 
     UiComponentStyles {
         width: Some(button_size), // Match InputPrompt button height for square buttons
@@ -929,140 +958,6 @@ fn segmented_control_styles(app: &AppContext) -> UiComponentStyles {
 }
 
 fn build_renderable_option_config(
-    option: InputToggleMode,
-    is_selected: bool,
-    input_model: &ModelHandle<BlocklistAIInputModel>,
-    ui_state: &CachedUIState,
-    app: &AppContext,
-) -> Option<RenderableOptionConfig> {
-    if FeatureFlag::NldImprovements.is_enabled() {
-        return build_new_renderable_option_config(option, is_selected, input_model, ui_state, app);
-    }
-
-    let appearance = Appearance::as_ref(app);
-    let theme = appearance.theme();
-    let background = if is_selected {
-        theme.surface_overlay_2()
-    } else {
-        theme::Fill::Solid(ColorU::from_u32(0x00000000))
-    };
-    let terminal_keybindings = TerminalKeybindings::as_ref(app);
-    let mut config = match option {
-        InputToggleMode::Terminal => RenderableOptionConfig {
-            icon_path: Icon::Terminal.into(),
-            icon_color: if is_selected {
-                theme.terminal_colors().normal.blue.into()
-            } else {
-                theme.sub_text_color(theme.surface_1()).into_solid()
-            },
-            label: None,
-            tooltip: Some(tooltip_config(
-                "Terminal",
-                Some(terminal_mode_tooltip_subtext(terminal_keybindings)),
-                app,
-            )),
-            background: background.into(),
-        },
-        InputToggleMode::AgentMode => RenderableOptionConfig {
-            icon_path: Icon::AgentMode.into(),
-            icon_color: if is_selected {
-                theme.terminal_colors().normal.yellow.into()
-            } else {
-                theme.sub_text_color(theme.surface_1()).into_solid()
-            },
-            label: None,
-            tooltip: Some(tooltip_config(
-                "Agent Mode",
-                Some(agent_mode_tooltip_subtext(terminal_keybindings)),
-                app,
-            )),
-            background: background.into(),
-        },
-        InputToggleMode::AutoDetection => RenderableOptionConfig {
-            icon_path: if input_model.as_ref(app).is_input_type_locked() {
-                Icon::LightbulbFilled.into()
-            } else {
-                Icon::Lightbulb.into()
-            },
-            label: Some(LabelConfig {
-                label: if !input_model.as_ref(app).is_input_type_locked() && ui_state.is_input_empty
-                {
-                    "Auto".into()
-                } else if input_model.as_ref(app).is_ai_input_enabled() {
-                    "Agent".into()
-                } else {
-                    "Shell".into()
-                },
-                width_override: Some(30.),
-                color: if ui_state.is_input_empty {
-                    theme.main_text_color(theme.background()).into_solid()
-                } else if input_model.as_ref(app).is_ai_input_enabled() {
-                    theme.terminal_colors().normal.yellow.into()
-                } else {
-                    theme.terminal_colors().normal.blue.into()
-                },
-            }),
-            icon_color: if is_selected {
-                if !input_model.as_ref(app).is_input_type_locked() && ui_state.is_input_empty {
-                    theme.main_text_color(theme.surface_1()).into_solid()
-                } else if input_model.as_ref(app).is_ai_input_enabled() {
-                    theme.terminal_colors().normal.yellow.into()
-                } else {
-                    theme.terminal_colors().normal.blue.into()
-                }
-            } else {
-                theme.sub_text_color(theme.surface_1()).into_solid()
-            },
-            tooltip: Some(tooltip_config("Auto Detection", Some("ESC"), app)),
-            background: background.into(),
-        },
-    };
-
-    if ui_state.is_button_bar_blurred() {
-        config.background = Fill::Solid(coloru_with_opacity(
-            config.background.start_color(),
-            BLURRED_OPACITY,
-        ));
-        config.icon_color = coloru_with_opacity(config.icon_color, BLURRED_OPACITY);
-
-        if let Some(tooltip_config) = config.tooltip.as_mut() {
-            tooltip_config.background_color =
-                coloru_with_opacity(tooltip_config.background_color, BLURRED_OPACITY);
-            tooltip_config.text_color = foreground_color_with_minimum_contrast(
-                tooltip_config.text_color,
-                Rgb::from(tooltip_config.background_color),
-                MinimumAllowedContrast::Text,
-            );
-            tooltip_config.border_color =
-                coloru_with_opacity(tooltip_config.background_color, BLURRED_OPACITY);
-        }
-    }
-
-    Some(config)
-}
-
-const AGENT_MODE_TOOLTIP_PREFIX: &str = "* + space";
-const TERMINAL_MODE_TOOLTIP_PREFIX: &str = "! + space";
-
-fn agent_mode_tooltip_subtext(terminal_keybindings: &TerminalKeybindings) -> String {
-    let keybinding = terminal_keybindings.set_input_mode_agent_keybinding();
-    let Some(keybinding) = keybinding else {
-        return AGENT_MODE_TOOLTIP_PREFIX.into();
-    };
-
-    format!("{keybinding} or {AGENT_MODE_TOOLTIP_PREFIX}")
-}
-
-fn terminal_mode_tooltip_subtext(terminal_keybindings: &TerminalKeybindings) -> String {
-    let keybinding = terminal_keybindings.set_input_mode_terminal_keybinding();
-    let Some(keybinding) = keybinding else {
-        return TERMINAL_MODE_TOOLTIP_PREFIX.into();
-    };
-
-    format!("{keybinding} or {TERMINAL_MODE_TOOLTIP_PREFIX}")
-}
-
-fn build_new_renderable_option_config(
     option: InputToggleMode,
     is_selected: bool,
     input_model: &ModelHandle<BlocklistAIInputModel>,
@@ -1157,6 +1052,27 @@ fn build_new_renderable_option_config(
     }
 
     Some(config)
+}
+
+const AGENT_MODE_TOOLTIP_PREFIX: &str = "* + space";
+const TERMINAL_MODE_TOOLTIP_PREFIX: &str = "! + space";
+
+fn agent_mode_tooltip_subtext(terminal_keybindings: &TerminalKeybindings) -> String {
+    let keybinding = terminal_keybindings.set_input_mode_agent_keybinding();
+    let Some(keybinding) = keybinding else {
+        return AGENT_MODE_TOOLTIP_PREFIX.into();
+    };
+
+    format!("{keybinding} or {AGENT_MODE_TOOLTIP_PREFIX}")
+}
+
+fn terminal_mode_tooltip_subtext(terminal_keybindings: &TerminalKeybindings) -> String {
+    let keybinding = terminal_keybindings.set_input_mode_terminal_keybinding();
+    let Some(keybinding) = keybinding else {
+        return TERMINAL_MODE_TOOLTIP_PREFIX.into();
+    };
+
+    format!("{keybinding} or {TERMINAL_MODE_TOOLTIP_PREFIX}")
 }
 
 fn tooltip_config(

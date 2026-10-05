@@ -6,10 +6,31 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use enum_iterator::Sequence;
+use itertools::Itertools;
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use session_sharing_protocol::common::{ParticipantId, Selection};
+use vec1::Vec1;
+use cognix_core::SessionId;
 use cognix_core::semantic_selection::SemanticSelection;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
-use cognix_core::ui::theme::AnsiColorIdentifier;
-use cognix_session::common::{ParticipantId, Selection};
+use cognix_core::ui::color::Opacity;
+use cognix_core::ui::icons as UIIcon;
+use cognix_core::ui::theme::{AnsiColorIdentifier, Fill, CognixTheme};
+use cognix_features::FeatureFlag;
+use cognix_terminal::model::ansi::CursorShape;
+use cognix_terminal::model::escape_sequences::{
+    KeystrokeWithDetails, ToEscapeSequence, maybe_kitty_keyboard_escape_sequence,
+};
+use cognix_terminal::model::grid::grid_handler::Link;
+use cognix_terminal::model::image_map::StoredImageMetadata;
+use cognix_terminal::model::index::Point as IndexPoint;
+use cognix_terminal::model::mouse::{MouseAction, MouseButton, MouseState};
+use cognix_terminal::model::secrets::SecretHandle;
+use cognix_terminal::model::selection::{SelectAction, SelectionPoint};
+use cognix_terminal::model::{BlockId, BlockIndex};
 use cognix_util::user_input::UserInput;
 use cognixui::elements::new_scrollable::{NewScrollableElement, ScrollableAxis};
 use cognixui::elements::{
@@ -31,25 +52,13 @@ use cognixui::{
     AfterLayoutContext, AppContext, ClipBounds, Element, EntityId, Event, EventContext,
     LayoutContext, ModelHandle, PaintContext, SingletonEntity as _, SizeConstraint,
 };
-use enum_iterator::Sequence;
-use itertools::Itertools;
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
-use vec1::Vec1;
 
 use super::block_list_viewport::{ClampingMode, InputMode, ScrollPosition, ViewportState};
-use super::blockgrid_renderer::GridRenderParams;
-use super::cognixify::render::{draw_flag_pole, render_subshell_flag};
-use super::find::{BlockListFindRun, BlockListMatch, TerminalFindModel};
+use super::blockgrid_renderer::{BlockGridRenderer, GridRenderParams};
+use super::find::{BlockFindRenderData, TerminalFindModel};
 use super::grid_renderer::CellGlyphCache;
 use super::meta_shortcuts::handle_keystroke_despite_composing;
-use super::model::SecretHandle;
-use super::model::block::BlockId;
 use super::model::blocks::{RichContentItem, SelectionRange};
-use super::model::grid::grid_handler::{Link, TermMode};
-use super::model::image_map::StoredImageMetadata;
-use super::model::mouse::{MouseAction, MouseButton, MouseState};
-use super::model::session::SessionId;
 use super::model::terminal_model::{SelectedBlocks, WithinBlock, WithinModel};
 use super::shared_session::presence_manager::{
     MUTED_PARTICIPANT_COLOR, PresenceManager, text_selection_color,
@@ -59,13 +68,11 @@ use super::view::{
     BLOCK_BANNER_HEIGHT, BlocklistAIRenderContext, InlineBannerId, RichContentMetadata,
     SeparatorId, SharedSessionBanners, TerminalEditor, TerminalViewRenderContext,
 };
+use super::cognixify::render::{draw_flag_pole, render_subshell_flag};
 use super::{HEIGHT_FUDGE_FACTOR_LINES, TerminalModel, heights_approx_eq};
-use crate::ai::blocklist::agent_view::{AgentViewState, agent_view_bg_fill};
 use crate::ai::blocklist::{ATTACH_AS_AGENT_MODE_CONTEXT_TEXT, ai_brand_color};
 use crate::ai_assistant::{AI_ASSISTANT_SVG_PATH, ASK_AI_ASSISTANT_TEXT};
-use crate::appearance::Appearance;
 use crate::drive::settings::CognixDriveSettings;
-use crate::features::FeatureFlag;
 use crate::pane_group::SplitPaneState;
 use crate::settings::{
     AISettings, DebugSettings, EnforceMinimumContrast, PrivacySettings, TerminalSpacing,
@@ -73,24 +80,15 @@ use crate::settings::{
 use crate::terminal::alt_screen::{should_intercept_mouse, should_intercept_scroll};
 use crate::terminal::block_list_viewport::AutoscrollBehavior;
 use crate::terminal::blockgrid_renderer::BlockGridParams;
-use crate::terminal::cognixify::SubshellSource;
 use crate::terminal::input::inline_menu::InlineMenuPositioner;
-use crate::terminal::model::block::{Block, BlockSection};
+use crate::terminal::model::block::{Block, BlockSection, TranscriptScope};
 use crate::terminal::model::blocks::{
     BlockHeight, BlockHeightItem, BlockHeightSummary, BlockList, BlockListPoint, TotalIndex,
 };
-use crate::terminal::model::escape_sequences::{
-    KeystrokeWithDetails, ToEscapeSequence, maybe_kitty_keyboard_escape_sequence,
-};
-use crate::terminal::model::index::Point as IndexPoint;
-use crate::terminal::model::selection::{SelectAction, SelectionPoint};
-use crate::terminal::model::terminal_model::BlockIndex;
 use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::terminal::view::TerminalAction;
-use crate::terminal::{SizeInfo, grid_renderer};
-use crate::themes::theme::{CognixTheme, Fill};
-use crate::ui_components::{self, icons as UIIcon};
-use crate::util::color::Opacity;
+use crate::terminal::cognixify::SubshellSource;
+use crate::terminal::{SizeInfo, grid_renderer, should_right_click_paste};
 
 /// The number of pixels at the bottom of padding where selection scrolling is performed.
 const BOTTOM_VERTICAL_MARGIN: f32 = 10.0;
@@ -186,6 +184,8 @@ const SPACE_BETWEEN_SELECTED_BLOCK_AVATARS: f32 = 2.;
 
 const CLI_SUBAGENT_HORIZONTAL_MARGIN: f32 = 8.;
 const CLI_SUBAGENT_VERTICAL_MARGIN: f32 = 8.;
+const CLI_SUBAGENT_MAX_WIDTH_RATIO: f32 = 0.75;
+const CLI_SUBAGENT_MAX_HEIGHT_RATIO: f32 = 0.75;
 
 pub type LabelBuilderFn = dyn Fn(
     Vec<BlockIndex>,
@@ -212,7 +212,7 @@ pub type FilterBuilderFn = dyn Fn(
     &AppContext,
 ) -> Vec<Option<Box<dyn Element>>>;
 
-#[derive(Debug, PartialEq, Copy, Clone, Eq, PartialOrd, Sequence)]
+#[derive(Debug, PartialEq, Copy, Clone, Eq, PartialOrd, Sequence, Hash)]
 pub enum GridType {
     Prompt,
     Rprompt,          // Right side prompt
@@ -1199,12 +1199,10 @@ impl BlockListElement {
             self.ask_ai_assistant_button = Some(element);
         }
 
-        if FeatureFlag::BlockToolbeltSaveAsWorkflow.is_enabled()
-            && CognixDriveSettings::is_cognix_drive_enabled(app)
-        {
+        if CognixDriveSettings::is_cognix_drive_enabled(app) {
             let icon = Container::new(
                 ConstrainedBox::new(
-                    ui_components::icons::Icon::Save
+                    UIIcon::Icon::Save
                         .to_cognixui_icon(icon_color.into())
                         .finish(),
                 )
@@ -1412,63 +1410,104 @@ impl BlockListElement {
         )
     }
 
-    fn right_mouse_down(&self, position: Vector2F, ctx: &mut EventContext) -> bool {
-        if self.is_mouse_position_within_bounds(position) {
-            let position_in_terminal_view = self.position_in_terminal_view(position);
+    fn right_mouse_down(
+        &self,
+        position: Vector2F,
+        modifiers: &ModifiersState,
+        ctx: &mut EventContext,
+        app: &AppContext,
+    ) -> bool {
+        if !self.is_mouse_position_within_bounds(position) {
+            return false;
+        }
 
-            if self.is_mouse_position_within_selection(position) {
-                ctx.dispatch_typed_action(TerminalAction::BlockListContextMenu(
-                    BlockListMenuSource::RegularTextRightClick {
-                        position_in_terminal_view,
-                    },
+        let shift = modifiers.shift;
+        let position_in_terminal_view = self.position_in_terminal_view(position);
+
+        let blocklist_point = self.coord_to_point(
+            SnackbarPoint::within_snackbar(position),
+            ClampingMode::ClampToGridIfWithinBlock,
+        );
+
+        let (block_index, mouse_owned_by_running_app) = {
+            let model = self.model.lock();
+            let viewport = self.viewport_state_after_layout(model.block_list());
+            let block_index =
+                blocklist_point.and_then(|point| viewport.block_index_from_point(point));
+            let on_long_running_block = block_index
+                .and_then(|index| model.block_list().block_at(index))
+                .is_some_and(|block| block.is_active_and_long_running());
+            let mouse_owned_by_running_app =
+                on_long_running_block && !should_intercept_mouse(&model, shift, app);
+            (block_index, mouse_owned_by_running_app)
+        };
+
+        // When a long-running app underneath owns the mouse (mouse reporting enabled), forward
+        // the raw right-click to it instead of pasting or showing our own context menu, the same
+        // way left mouse down/up/drag/scroll do for this block under the same condition.
+        if mouse_owned_by_running_app {
+            let model = self.model.lock();
+            let viewport = self.viewport_state_after_layout(model.block_list());
+            let within_block = blocklist_point.and_then(|point| {
+                viewport
+                    .block_list_point_to_grid_point(point)
+                    .map(|within_block| point_from_first_visible_row(&viewport, within_block))
+            });
+            drop(model);
+
+            if let Some(grid_point) = within_block {
+                let mouse_state =
+                    MouseState::new(MouseButton::Right, MouseAction::Pressed, *modifiers);
+                ctx.dispatch_typed_action(TerminalAction::AltMouseAction(
+                    mouse_state.set_point(grid_point),
                 ));
                 return true;
             }
+        }
 
-            let blocklist_point = self.coord_to_point(
-                SnackbarPoint::within_snackbar(position),
-                ClampingMode::ClampToGridIfWithinBlock,
-            );
+        // A bare right-click pastes when the setting is enabled.
+        if should_right_click_paste(shift, app) {
+            ctx.dispatch_typed_action(TerminalAction::Paste);
+            return true;
+        }
 
-            let block_index = blocklist_point.and_then(|point| {
-                let model = self.model.lock();
-                let viewport = self.viewport_state_after_layout(model.block_list());
-                viewport.block_index_from_point(point)
-            });
-
-            let source = match block_index {
-                Some(index) => BlockListMenuSource::RegularBlockRightClick {
-                    block_index: index,
+        if self.is_mouse_position_within_selection(position) {
+            ctx.dispatch_typed_action(TerminalAction::BlockListContextMenu(
+                BlockListMenuSource::RegularTextRightClick {
                     position_in_terminal_view,
                 },
-                None => {
-                    let rich_content_view_id = blocklist_point.and_then(|point| {
-                        let model = self.model.lock();
-                        let viewport = self.viewport_state_after_layout(model.block_list());
-                        match viewport.block_height_item_from_point(point) {
-                            Some(BlockHeightItem::RichContent(item)) => Some(item.view_id),
-                            _ => None,
-                        }
-                    });
-                    match rich_content_view_id {
-                        Some(rich_content_view_id) => {
-                            BlockListMenuSource::RichContentBlockRightClick {
-                                rich_content_view_id,
-                                position_in_terminal_view,
-                            }
-                        }
-                        None => BlockListMenuSource::OutsideBlockRightClick {
-                            position_in_terminal_view,
-                        },
-                    }
-                }
-            };
-
-            ctx.dispatch_typed_action(TerminalAction::BlockListContextMenu(source));
-            true
-        } else {
-            false
+            ));
+            return true;
         }
+
+        let source = match block_index {
+            Some(index) => BlockListMenuSource::RegularBlockRightClick {
+                block_index: index,
+                position_in_terminal_view,
+            },
+            None => {
+                let rich_content_view_id = blocklist_point.and_then(|point| {
+                    let model = self.model.lock();
+                    let viewport = self.viewport_state_after_layout(model.block_list());
+                    match viewport.block_height_item_from_point(point) {
+                        Some(BlockHeightItem::RichContent(item)) => Some(item.view_id),
+                        _ => None,
+                    }
+                });
+                match rich_content_view_id {
+                    Some(rich_content_view_id) => BlockListMenuSource::RichContentBlockRightClick {
+                        rich_content_view_id,
+                        position_in_terminal_view,
+                    },
+                    None => BlockListMenuSource::OutsideBlockRightClick {
+                        position_in_terminal_view,
+                    },
+                }
+            }
+        };
+
+        ctx.dispatch_typed_action(TerminalAction::BlockListContextMenu(source));
+        true
     }
 
     fn middle_mouse_down(&self, position: Vector2F, ctx: &mut EventContext) -> bool {
@@ -1652,9 +1691,13 @@ impl BlockListElement {
                                 return true;
                             }
 
-                            if let Some(RichContentMetadata::AIBlock { .. }) =
-                                self.rich_content_metadata.get(view_id)
-                            {
+                            if matches!(
+                                self.rich_content_metadata.get(view_id),
+                                Some(
+                                    RichContentMetadata::AIBlock(_)
+                                        | RichContentMetadata::PendingUserQuery { .. }
+                                )
+                            ) {
                                 should_redetermine_focus = false;
                             }
 
@@ -1932,7 +1975,9 @@ impl BlockListElement {
         ctx: &mut EventContext,
         app: &AppContext,
     ) -> bool {
-        if let Some(bounds) = self.bounds.filter(|_| self.is_terminal_selecting) {
+        if self.is_terminal_selecting
+            && let Some(bounds) = self.bounds
+        {
             let snackbar_height = self
                 .snackbar_header_state()
                 .header_rect()
@@ -2076,7 +2121,7 @@ impl BlockListElement {
         match selection_cursor_render_location {
             SelectionCursorRenderLocation::Start => {
                 let mut cursor_color = color;
-                cursor_color.a = crate::util::color::OPAQUE;
+                cursor_color.a = cognix_core::ui::color::OPAQUE;
                 grid_renderer::render_selection_cursor(
                     &start,
                     &self.size_info,
@@ -2089,7 +2134,7 @@ impl BlockListElement {
             }
             SelectionCursorRenderLocation::End => {
                 let mut cursor_color = color;
-                cursor_color.a = crate::util::color::OPAQUE;
+                cursor_color.a = cognix_core::ui::color::OPAQUE;
                 grid_renderer::render_selection_cursor(
                     &end,
                     &self.size_info,
@@ -2153,7 +2198,7 @@ impl BlockListElement {
                 {
                     if block_list
                         .block_at(block_index)
-                        .map(|block| block.should_hide_block(block_list.agent_view_state()))
+                        .map(|block| block.should_hide_block(block_list.transcript_scope()))
                         .unwrap_or(true)
                     {
                         any_hidden = true;
@@ -2359,13 +2404,12 @@ impl BlockListElement {
         block_borders_enabled: bool,
         snackbar_header: &Option<SnackbarHeader>,
         ai_render_context: &BlocklistAIRenderContext,
-        agent_view_state: &AgentViewState,
+        transcript_scope: &TranscriptScope,
         ctx: &mut PaintContext,
-        app: &AppContext,
     ) {
-        let block_height = block.height(agent_view_state).as_f64() as f32 * cell_size.y();
+        let block_height = block.height(transcript_scope).as_f64() as f32 * cell_size.y();
         if block.is_restored()
-            && (!FeatureFlag::AgentView.is_enabled() || !agent_view_state.is_fullscreen())
+            && (!FeatureFlag::AgentView.is_enabled() || !transcript_scope.is_conversation())
         {
             ctx.scene
                 .draw_rect_with_hit_recording(RectF::new(
@@ -2373,16 +2417,6 @@ impl BlockListElement {
                     Vector2F::new(bounds.width(), block_height),
                 ))
                 .with_background(cognix_theme.restored_blocks_overlay());
-        }
-
-        // Update the background for the current active long running command when the inline agent view is active.
-        if agent_view_state.is_inline() && block.is_active_and_long_running() {
-            ctx.scene
-                .draw_rect_with_hit_recording(RectF::new(
-                    grid_origin,
-                    Vector2F::new(bounds.width(), block_height),
-                ))
-                .with_background(agent_view_bg_fill(app));
         }
 
         let mut did_render_ai_stripe = false;
@@ -2458,7 +2492,7 @@ impl BlockListElement {
         block: &Block,
         grid_origin: &mut Vector2F,
         element_origin: Vector2F,
-        block_list_find_run: Option<&BlockListFindRun>,
+        find_render_data: Option<BlockFindRenderData>,
         highlighted_url: Option<&WithinBlock<Link>>,
         link_tool_tip: Option<&WithinBlock<Link>>,
         hovered_secret: Option<SecretHandle>,
@@ -2475,7 +2509,7 @@ impl BlockListElement {
         ai_render_context: &BlocklistAIRenderContext,
         cursor_hint_text: Option<&mut Box<dyn Element>>,
         image_metadata: &HashMap<u32, StoredImageMetadata>,
-        agent_view_state: &AgentViewState,
+        transcript_scope: &TranscriptScope,
         ctx: &mut PaintContext,
         app: &AppContext,
     ) {
@@ -2489,9 +2523,8 @@ impl BlockListElement {
             block_borders_enabled,
             snackbar_header,
             ai_render_context,
-            agent_view_state,
+            transcript_scope,
             ctx,
-            app,
         );
 
         let cell_size_height = block_grid_params.grid_render_params.cell_size.y();
@@ -2505,129 +2538,128 @@ impl BlockListElement {
             Self::draw_border_between_blocks(border_origin, block_grid_params, ctx);
         }
 
-        let prompt_height_offset = cell_size_height * block.padding_top().as_f64() as f32;
+        let command_origin = if !block.should_hide_command_grid() {
+            let prompt_height_offset = cell_size_height * block.padding_top().as_f64() as f32;
 
-        *grid_origin += vec2f(0., prompt_height_offset);
+            *grid_origin += vec2f(0., prompt_height_offset);
 
-        let prompt_origin = snackbar_header
-            .and_then(|header| header.header_rect())
-            .map_or(*grid_origin, |r| {
-                let y = r.origin().y() + prompt_height_offset + block_banner_height;
-                vec2f(grid_origin.x(), y)
-            });
+            let prompt_origin = snackbar_header
+                .and_then(|header| header.header_rect())
+                .map_or(*grid_origin, |r| {
+                    let y = r.origin().y() + prompt_height_offset + block_banner_height;
+                    vec2f(grid_origin.x(), y)
+                });
 
-        let cursor_visible = block.is_mode_set(TermMode::SHOW_CURSOR);
-        // Draw prompt
-        if let Some(label_element) = label_element {
-            label_element.paint(prompt_origin, ctx, app);
-        } else {
-            let size_info = &block_grid_params.grid_render_params.size_info;
-            if block.should_display_rprompt(size_info) {
-                let rprompt_origin = prompt_origin + block.rprompt_render_offset(size_info);
-                block.rprompt_grid().draw(
-                    rprompt_origin,
-                    element_origin,
-                    glyphs,
-                    COMMAND_ALPHA,
-                    None,
-                    None,
-                    hovered_secret,
-                    None::<std::iter::Empty<&RangeInclusive<IndexPoint>>>,
-                    None,
-                    Properties::default(),
-                    block_grid_params,
-                    None,
-                    image_metadata,
+            // Draw prompt
+            if let Some(label_element) = label_element {
+                label_element.paint(prompt_origin, ctx, app);
+            } else {
+                let size_info = &block_grid_params.grid_render_params.size_info;
+                if block.should_display_rprompt(size_info) {
+                    let rprompt_origin = prompt_origin + block.rprompt_render_offset(size_info);
+                    block.rprompt_grid().draw(
+                        rprompt_origin,
+                        element_origin,
+                        glyphs,
+                        COMMAND_ALPHA,
+                        None,
+                        None,
+                        hovered_secret,
+                        None::<std::iter::Empty<&RangeInclusive<IndexPoint>>>,
+                        None,
+                        Properties::default(),
+                        block_grid_params,
+                        None,
+                        image_metadata,
+                        ctx,
+                        app,
+                    );
+                }
+            }
+
+            // If Cognix prompt (non-PS1) is being used, the command is drawn below the prompt,
+            // hence we account for the prompt's vertical offset.
+            let prompt_vertical_offset_px = if !block.honor_ps1() {
+                cell_size_height
+                    * (block.command_padding_top() + block.prompt_height()).as_f64() as f32
+            } else {
+                // Otherwise, the prompt/command are drawn together, in a single grid. Hence, we haven't
+                // drawn the prompt above and we do not account for the offset.
+                0.0
+            };
+
+            *grid_origin += vec2f(0.0, prompt_vertical_offset_px);
+
+            // Determine command_origin based on snackbar_header.
+            let command_origin = if snackbar_header.is_some() {
+                prompt_origin + vec2f(0.0, prompt_vertical_offset_px)
+            } else {
+                *grid_origin
+            };
+
+            // Update grid_origin and draw command.
+            let command_grid_properties = Properties::default();
+            let command_focused_range =
+                find_render_data
+                    .as_ref()
+                    .and_then(|data: &BlockFindRenderData<'_>| {
+                        data.focused_range_for_grid(GridType::PromptAndCommand)
+                    });
+            block.prompt_and_command_grid().draw(
+                command_origin,
+                element_origin,
+                glyphs,
+                COMMAND_ALPHA,
+                highlighted_url
+                    .filter(|url| url.is_in_command_content() && url.block_index == block_index)
+                    .map(|url| &url.inner),
+                link_tool_tip
+                    .filter(|url| url.is_in_command_content() && url.block_index == block_index)
+                    .map(|url| &url.inner),
+                hovered_secret,
+                find_render_data
+                    .as_ref()
+                    .and_then(|data: &BlockFindRenderData<'_>| data.command_grid_matches()),
+                command_focused_range.as_ref(),
+                command_grid_properties,
+                block_grid_params,
+                command_grid_visible_cursor_shape(block),
+                image_metadata,
+                ctx,
+                app,
+            );
+
+            // Only render the cursor in the command grid if the command grid is active and if it's
+            // long running. This is to avoid jitter where a cursor just flickers while the pty is
+            // initializing.
+            if block.is_command_cursor_visible() {
+                block.prompt_and_command_grid().draw_cursor(
+                    command_origin,
+                    &block_grid_params.grid_render_params,
                     ctx,
+                    terminal_view_id,
+                    None,
+                    block_grid_params
+                        .grid_render_params
+                        .cognix_theme
+                        .cursor()
+                        .into(),
                     app,
                 );
             }
-        }
 
-        // If Cognix prompt (non-PS1) is being used, the command is drawn below the prompt,
-        // hence we account for the prompt's vertical offset.
-        let prompt_vertical_offset_px = if !block.honor_ps1() {
-            cell_size_height * (block.command_padding_top() + block.prompt_height()).as_f64() as f32
-        } else {
-            // Otherwise, the prompt/command are drawn together, in a single grid. Hence, we haven't
-            // drawn the prompt above and we do not account for the offset.
-            0.0
-        };
+            // Update grid_origin & draw output
+            *grid_origin += vec2f(
+                0.,
+                cell_size_height
+                    * (block.padding_middle() + block.prompt_and_command_grid().len().into_lines())
+                        .as_f64() as f32,
+            );
 
-        *grid_origin += vec2f(0.0, prompt_vertical_offset_px);
-
-        // Determine command_origin based on snackbar_header.
-        let command_origin = if snackbar_header.is_some() {
-            prompt_origin + vec2f(0.0, prompt_vertical_offset_px)
+            command_origin
         } else {
             *grid_origin
         };
-
-        // Update grid_origin and draw command.
-        let command_grid_properties = Properties::default();
-        block.prompt_and_command_grid().draw(
-            command_origin,
-            element_origin,
-            glyphs,
-            COMMAND_ALPHA,
-            highlighted_url
-                .filter(|url| url.is_in_command_content() && url.block_index == block_index)
-                .map(|url| &url.inner),
-            link_tool_tip
-                .filter(|url| url.is_in_command_content() && url.block_index == block_index)
-                .map(|url| &url.inner),
-            hovered_secret,
-            block_list_find_run
-                .map(|run| run.matches_for_block_grid(block_index, GridType::PromptAndCommand)),
-            block_list_find_run
-                .and_then(|run| run.focused_match())
-                .and_then(|focused_match| match focused_match {
-                    BlockListMatch::CommandBlock(m)
-                        if m.block_index == block_index
-                            && m.grid_type == GridType::PromptAndCommand =>
-                    {
-                        Some(&m.range)
-                    }
-                    _ => None,
-                }),
-            command_grid_properties,
-            block_grid_params,
-            cursor_visible.then(|| block.prompt_and_command_grid().cursor_style().shape),
-            image_metadata,
-            ctx,
-            app,
-        );
-
-        // Only render the cursor in the command grid if the command grid is active and if it's
-        // long running. This is to avoid jitter where a cursor just flickers while the pty is
-        // initializing.
-        if block.is_active_and_long_running()
-            && block.is_command_grid_active()
-            // Check if the "hide cursor" escape sequence is present.
-            && block.is_mode_set(TermMode::SHOW_CURSOR)
-        {
-            block.prompt_and_command_grid().draw_cursor(
-                command_origin,
-                &block_grid_params.grid_render_params,
-                ctx,
-                terminal_view_id,
-                None,
-                block_grid_params
-                    .grid_render_params
-                    .cognix_theme
-                    .cursor()
-                    .into(),
-                app,
-            );
-        }
-
-        // Update grid_origin & draw output
-        *grid_origin += vec2f(
-            0.,
-            cell_size_height
-                * (block.padding_middle() + block.prompt_and_command_grid().len().into_lines())
-                    .as_f64() as f32,
-        );
 
         let block_middle_lines =
             block.padding_middle() + block.prompt_and_command_number_of_rows().into_lines();
@@ -2665,6 +2697,12 @@ impl BlockListElement {
 
             let output_grid_properties =
                 Properties::default().weight(block_grid_params.grid_render_params.font_weight);
+            let output_focused_range =
+                find_render_data
+                    .as_ref()
+                    .and_then(|data: &BlockFindRenderData<'_>| {
+                        data.focused_range_for_grid(GridType::Output)
+                    });
             block.output_grid().draw(
                 *grid_origin,
                 viewport_origin,
@@ -2677,30 +2715,20 @@ impl BlockListElement {
                     .filter(|url| !url.is_in_command_content() && url.block_index == block_index)
                     .map(|url| &url.inner),
                 hovered_secret,
-                // Render find matches in output grid
-                block_list_find_run
-                    .map(|run| run.matches_for_block_grid(block_index, GridType::Output)),
-                block_list_find_run
-                    .and_then(|run| run.focused_match())
-                    .and_then(|focused_match| match focused_match {
-                        BlockListMatch::CommandBlock(m)
-                            if m.block_index == block_index && m.grid_type == GridType::Output =>
-                        {
-                            Some(&m.range)
-                        }
-                        _ => None,
-                    }),
+                // Render find matches in output grid.
+                find_render_data
+                    .as_ref()
+                    .and_then(|data: &BlockFindRenderData<'_>| data.output_grid_matches()),
+                output_focused_range.as_ref(),
                 output_grid_properties,
                 block_grid_params,
-                cursor_visible.then(|| block.output_grid().cursor_style().shape),
+                output_grid_visible_cursor_shape(block),
                 image_metadata,
                 ctx,
                 app,
             );
 
-            if block.is_active_and_long_running()
-            // Check if the "hide cursor" escape sequence is present.
-            && block.is_mode_set(TermMode::SHOW_CURSOR)
+            if block.is_output_cursor_visible()
             // Don't draw the Cognix cursor when rich input is hiding
             // the CLI agent's cursor cell — agents like OpenCode and Codex
             // rely on Cognix's cursor, so we suppress it here too.
@@ -3062,13 +3090,13 @@ impl BlockListElement {
     ) -> bool {
         use crate::terminal::view::TerminalAction;
 
-        if let Some(voice_input_toggle_key_code) = self.voice_input_toggle_key_code {
-            if *key_code == voice_input_toggle_key_code {
-                ctx.dispatch_typed_action(TerminalAction::ToggleCLIAgentVoiceInput(
-                    voice_input::VoiceInputToggledFrom::Key { state: *state },
-                ));
-                return true;
-            }
+        if let Some(voice_input_toggle_key_code) = self.voice_input_toggle_key_code
+            && *key_code == voice_input_toggle_key_code
+        {
+            ctx.dispatch_typed_action(TerminalAction::ToggleCLIAgentVoiceInput(
+                voice_input::VoiceInputToggledFrom::Key { state: *state },
+            ));
+            return true;
         }
         false
     }
@@ -3082,6 +3110,18 @@ impl BlockListElement {
     ) -> bool {
         false
     }
+}
+
+fn command_grid_visible_cursor_shape(block: &Block) -> Option<CursorShape> {
+    block
+        .is_command_cursor_visible()
+        .then(|| block.prompt_and_command_grid().cursor_style().shape)
+}
+
+fn output_grid_visible_cursor_shape(block: &Block) -> Option<CursorShape> {
+    block
+        .is_output_cursor_visible()
+        .then(|| block.output_grid().cursor_style().shape)
 }
 
 /// With a `WithinBlock<IndexPoint>`, the point will count rows with 0 starting with the beginning
@@ -3189,7 +3229,7 @@ impl Element for BlockListElement {
 
         // Use a macro for creating a viewport, to ensure that callers use consistent parameters
         macro_rules! create_viewport {
-            ($block_list:expr) => {
+            ($block_list:expr_2021) => {
                 ViewportState::new(
                     $block_list,
                     self.snackbar_header_state.clone(),
@@ -3353,14 +3393,16 @@ impl Element for BlockListElement {
                                 self.cli_subagent_views.get_mut(block.id())
                             {
                                 let block_height = (height.as_f64() as f32) * cell_size.y();
+                                let max_width = (constraint.max.x() * CLI_SUBAGENT_MAX_WIDTH_RATIO
+                                    - CLI_SUBAGENT_HORIZONTAL_MARGIN)
+                                    .max(0.);
+                                let max_height = (block_height - CLI_SUBAGENT_VERTICAL_MARGIN * 2.)
+                                    .min(constraint.max.y() * CLI_SUBAGENT_MAX_HEIGHT_RATIO)
+                                    .max(0.);
                                 cli_subagent_view.layout(
                                     SizeConstraint {
                                         min: vec2f(0., 0.),
-                                        max: vec2f(
-                                            constraint.max.x() * 0.4
-                                                - CLI_SUBAGENT_HORIZONTAL_MARGIN,
-                                            block_height - CLI_SUBAGENT_VERTICAL_MARGIN * 2.,
-                                        ),
+                                        max: vec2f(max_width, max_height),
                                     },
                                     ctx,
                                     app,
@@ -3397,7 +3439,7 @@ impl Element for BlockListElement {
                     });
                     visible_height_px += height_px;
 
-                    // we want to show different text in the seperator if this is an indvidual conversation
+                    // we want to show different text in the separator if this is an individual conversation
                     // restored from the command palette
                     let banner_intro_text = if is_historical_conversation_restoration {
                         "Conversation restored".to_string()
@@ -3776,7 +3818,7 @@ impl Element for BlockListElement {
         }
 
         let mut cli_subagent_views_to_paint = vec![];
-        let agent_view_state = model.block_list().agent_view_state();
+        let transcript_scope = model.block_list().transcript_scope();
 
         let items = self
             .visible_items
@@ -3830,7 +3872,7 @@ impl Element for BlockListElement {
 
                     // TODO(vorporeal): should probably use `Pixels` here
                     let block_pixel_height =
-                        block.height(agent_view_state).as_f64() as f32 * cell_size.y();
+                        block.height(transcript_scope).as_f64() as f32 * cell_size.y();
 
                     let block_bottom_y = grid_origin.y() + block_pixel_height;
                     let selection_bottom_y = snackbar_header
@@ -3853,7 +3895,7 @@ impl Element for BlockListElement {
                         );
 
                         let can_be_ai_context = self.ai_render_context.borrow().is_ai_input_enabled
-                            && block.can_be_ai_context(agent_view_state);
+                            && block.can_be_ai_context(transcript_scope);
 
                         ctx.scene
                             .draw_rect_with_hit_recording(RectF::new(
@@ -4032,7 +4074,13 @@ impl Element for BlockListElement {
                         self.find_model
                             .as_ref(app)
                             .is_find_bar_open()
-                            .then(|| self.find_model.as_ref(app).block_list_find_run())
+                            .then(|| {
+                                self.find_model.as_ref(app).find_render_data_for_block(
+                                    *block_index,
+                                    Some(block.prompt_and_command_grid().grid_handler()),
+                                    Some(block.output_grid().grid_handler()),
+                                )
+                            })
                             .flatten(),
                         self.highlighted_url.as_ref(),
                         self.link_tool_tip.as_ref(),
@@ -4050,7 +4098,7 @@ impl Element for BlockListElement {
                         self.ai_render_context.borrow().deref(),
                         self.cursor_hint_text_element.as_mut(),
                         &model.image_id_to_metadata,
-                        agent_view_state,
+                        transcript_scope,
                         ctx,
                         app,
                     );
@@ -4176,9 +4224,7 @@ impl Element for BlockListElement {
                             ask_ai_assistant_button.paint(ask_ai_assistant_button_origin, ctx, app);
                         }
 
-                        if FeatureFlag::BlockToolbeltSaveAsWorkflow.is_enabled()
-                            && let Some(save_as_workflow_button) =
-                                self.save_as_workflow_button.as_mut()
+                        if let Some(save_as_workflow_button) = self.save_as_workflow_button.as_mut()
                         {
                             save_as_workflow_button.paint(bookmark_button_origin, ctx, app);
                         }
@@ -4187,15 +4233,6 @@ impl Element for BlockListElement {
                     // When a block has an active filter on it, we want the filter icon to show even when the block is not hovered over.
                     if let Some(filter_element) = self.filter_elements.get_mut(block_index) {
                         filter_element.paint(filter_button_origin, ctx, app);
-                    }
-
-                    if !FeatureFlag::BlockToolbeltSaveAsWorkflow.is_enabled() {
-                        // When a block is bookmarked, we want the bookmark icon to show even when the block is not hovered over.
-                        if let Some(bookmark_element) = self.bookmark_elements.get_mut(block_index)
-                        {
-                            // Paint the bookmark icon to the left of the overflow button.
-                            bookmark_element.paint(bookmark_button_origin, ctx, app);
-                        }
                     }
 
                     // Paint the CLI subagent view on top of everything else for this block
@@ -4339,7 +4376,11 @@ impl Element for BlockListElement {
                         }
                     }
 
-                    draw_border_above_block = true;
+                    // Don't draw a border below session headers (i.e. above the next block).
+                    draw_border_above_block = !matches!(
+                        self.rich_content_metadata.get(view_id),
+                        Some(RichContentMetadata::HarnessSessionHeader)
+                    );
 
                     grid_origin += vec2f(0., *height_px);
                 }
@@ -4423,9 +4464,47 @@ impl Element for BlockListElement {
         app: &AppContext,
     ) -> bool {
         let z_index = self.child_max_z_index.expect("Z-index should exist.");
-        let Some(event_at_z_index) = event.at_z_index(z_index, ctx) else {
-            // Only proceed if there's a relevant event at this z-index.
-            return false;
+
+        // During an active text selection, bypass the z-index coverage check for
+        // drag events. The input/footer area below the block list is painted at a
+        // higher z-index, so `at_z_index` would filter out drags that cross into
+        // that region — breaking selection auto-scroll when dragging downward.
+        // This matches the pattern used by SelectableArea, Draggable, Resizable,
+        // and both Scrollable variants, which all use `raw_event()` for drags.
+        let event_at_z_index = if self.is_terminal_selecting
+            && matches!(
+                event.raw_event(),
+                Event::LeftMouseDragged { .. } | Event::LeftMouseUp { .. }
+            ) {
+            event.raw_event()
+        } else {
+            let Some(e) = event.at_z_index(z_index, ctx) else {
+                // The event is behind an overlay. Still dispatch interactive
+                // events to rich content views so overlay children (e.g.
+                // ask-user-question speedbump dropdowns) can handle them.
+                if matches!(
+                    event.raw_event(),
+                    Event::ScrollWheel { .. }
+                        | Event::LeftMouseDown { .. }
+                        | Event::LeftMouseUp { .. }
+                        | Event::LeftMouseDragged { .. }
+                        | Event::MiddleMouseDown { .. }
+                        | Event::RightMouseDown { .. }
+                        | Event::BackMouseDown { .. }
+                        | Event::ForwardMouseDown { .. }
+                ) && self.pane_state.is_focused()
+                {
+                    let mut handled = false;
+                    for view_id in self.visible_rich_content_views() {
+                        if let Some(rich_content) = self.rich_content_elements.get_mut(&view_id) {
+                            handled |= rich_content.dispatch_event(event, ctx, app);
+                        }
+                    }
+                    return handled;
+                }
+                return false;
+            };
+            e
         };
 
         let mut handled = false;
@@ -4574,7 +4653,7 @@ impl Element for BlockListElement {
                 is_first_mouse,
                 modifiers,
                 ..
-            } => self.mouse_down(
+            } if !handled => self.mouse_down(
                 *position,
                 *click_count,
                 *is_first_mouse,
@@ -4582,9 +4661,23 @@ impl Element for BlockListElement {
                 ctx,
                 app,
             ),
-            Event::RightMouseDown { position, .. } if !handled => {
-                self.right_mouse_down(*position, ctx)
-            }
+            Event::RightMouseDown {
+                position,
+                cmd,
+                shift,
+                ..
+            } if !handled => self.right_mouse_down(
+                *position,
+                &ModifiersState {
+                    alt: false,
+                    cmd: *cmd,
+                    shift: *shift,
+                    ctrl: false,
+                    func: false,
+                },
+                ctx,
+                app,
+            ),
             Event::LeftMouseUp {
                 position,
                 modifiers,

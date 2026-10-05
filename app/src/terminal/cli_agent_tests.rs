@@ -1,12 +1,16 @@
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use ai::skills::SkillProvider;
 use chrono::Local;
+use cloud_objects::ids::ServerId;
+use pathfinder_color::ColorU;
+use smol_str::SmolStr;
+use cognix_core::ui::icons::Icon;
 use cognix_editor::render::model::LineCount;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::path::EscapeChar;
 use cognixui::App;
-use smol_str::SmolStr;
 
 use super::{
     CLIAgent, UBER_TEAM_UID, build_diff_hunk_prompt, build_review_prompt,
@@ -17,7 +21,6 @@ use crate::code::editor::line::EditorLineLocation;
 use crate::code_review::comments::{
     AttachedReviewComment, AttachedReviewCommentTarget, CommentOrigin, LineDiffContent,
 };
-use crate::server::ids::ServerId;
 use crate::server::server_api::team::MockTeamClient;
 use crate::server::server_api::workspace::MockWorkspaceClient;
 use crate::workspaces::team::Team;
@@ -60,6 +63,10 @@ fn batch(comments: Vec<AttachedReviewComment>) -> AgentReviewCommentBatch {
     }
 }
 
+fn local_path(path: &str) -> LocalOrRemotePath {
+    LocalOrRemotePath::Local(path.into())
+}
+
 // ---------------------------------------------------------------------------
 // build_review_prompt tests
 // ---------------------------------------------------------------------------
@@ -70,7 +77,7 @@ fn test_build_review_prompt_current_line_is_1_indexed() {
     let comment = make_comment(
         "fix this",
         AttachedReviewCommentTarget::Line {
-            absolute_file_path: PathBuf::from("/repo/src/main.rs"),
+            absolute_file_path: local_path("/repo/src/main.rs"),
             line: EditorLineLocation::Current {
                 line_number: LineCount::from(0),
                 line_range: LineCount::from(0)..LineCount::from(1),
@@ -92,7 +99,7 @@ fn test_build_review_prompt_removed_line_is_1_indexed() {
     let comment = make_comment(
         "why was this deleted?",
         AttachedReviewCommentTarget::Line {
-            absolute_file_path: PathBuf::from("/repo/old.rs"),
+            absolute_file_path: local_path("/repo/old.rs"),
             line: EditorLineLocation::Removed {
                 line_number: LineCount::from(9),
                 line_range: LineCount::from(9)..LineCount::from(10),
@@ -114,7 +121,7 @@ fn test_build_review_prompt_collapsed_range_is_1_indexed_start() {
     let comment = make_comment(
         "check this hunk",
         AttachedReviewCommentTarget::Line {
-            absolute_file_path: PathBuf::from("/repo/lib.rs"),
+            absolute_file_path: local_path("/repo/lib.rs"),
             line: EditorLineLocation::Collapsed {
                 line_range: LineCount::from(4)..LineCount::from(10),
             },
@@ -132,7 +139,7 @@ fn test_build_review_prompt_file_level_comment() {
     let comment = make_comment(
         "needs refactoring",
         AttachedReviewCommentTarget::File {
-            absolute_file_path: PathBuf::from("/repo/src/utils.rs"),
+            absolute_file_path: local_path("/repo/src/utils.rs"),
         },
         false,
     );
@@ -147,7 +154,7 @@ fn test_build_review_prompt_deleted_file_comment() {
     let comment = make_comment(
         "why remove this?",
         AttachedReviewCommentTarget::File {
-            absolute_file_path: PathBuf::from("/repo/src/old.rs"),
+            absolute_file_path: local_path("/repo/src/old.rs"),
         },
         false,
     );
@@ -193,7 +200,7 @@ fn test_build_review_prompt_multiple_comments() {
     let c1 = make_comment(
         "first",
         AttachedReviewCommentTarget::Line {
-            absolute_file_path: PathBuf::from("/repo/a.rs"),
+            absolute_file_path: local_path("/repo/a.rs"),
             line: EditorLineLocation::Current {
                 line_number: LineCount::from(4),
                 line_range: LineCount::from(4)..LineCount::from(5),
@@ -222,7 +229,7 @@ fn test_build_review_prompt_exports_internal_markdown_without_punctuation_escape
 
 #[test]
 fn test_build_diff_hunk_prompt_format() {
-    let prompt = build_diff_hunk_prompt(Path::new("/repo/src/main.rs"), 10, 20, 3, 2);
+    let prompt = build_diff_hunk_prompt("/repo/src/main.rs", 10, 20, 3, 2);
     assert_eq!(
         prompt,
         "/repo/src/main.rs L10-L20 (+3 -2) -- run `git diff` to see the full context.",
@@ -258,6 +265,15 @@ fn test_detect_known_agents() {
                 ("opencode", CLIAgent::OpenCode),
                 ("copilot", CLIAgent::Copilot),
                 ("agent", CLIAgent::CursorCli),
+                ("goose", CLIAgent::Goose),
+                ("vibe", CLIAgent::Vibe),
+                ("agy", CLIAgent::Antigravity),
+                ("omp", CLIAgent::OhMyPi),
+                ("grok", CLIAgent::Grok),
+                ("muse", CLIAgent::Muse),
+                ("cognix", CLIAgent::CognixTui),
+                ("cognix-dev", CLIAgent::CognixTui),
+                ("./script/run-tui", CLIAgent::CognixTui),
             ] {
                 assert_eq!(
                     CLIAgent::detect(command, None, None, ctx),
@@ -281,6 +297,167 @@ fn test_detect_with_arguments() {
                 CLIAgent::detect("gemini chat", None, None, ctx),
                 Some(CLIAgent::Gemini),
             );
+            assert_eq!(
+                CLIAgent::detect(r#"muse exec "ping""#, None, None, ctx),
+                Some(CLIAgent::Muse),
+            );
+            assert_eq!(CLIAgent::detect("npx muse", None, None, ctx), None);
+        });
+    });
+}
+
+#[test]
+fn test_detect_does_not_match_auth_commands() {
+    App::test((), |mut app| async move {
+        app.update(|ctx| {
+            for command in [
+                "codex login",
+                "codex login status",
+                "codex login --device-auth",
+                "codex logout",
+                "claude auth",
+                "claude auth status --json",
+                "claude auth login",
+                "claude auth logout",
+                "/usr/local/bin/codex login status",
+                r"C:\tools\claude auth status --json",
+            ] {
+                for escape_char in [
+                    None,
+                    Some(EscapeChar::Backslash),
+                    Some(EscapeChar::Backtick),
+                ] {
+                    assert_eq!(
+                        CLIAgent::detect(command, escape_char, None, ctx),
+                        None,
+                        "unexpected session for {command:?} with {escape_char:?}",
+                    );
+                }
+            }
+        });
+    });
+}
+
+#[test]
+fn test_detect_does_not_match_auth_commands_with_shell_syntax() {
+    App::test((), |mut app| async move {
+        app.update(|ctx| {
+            for command in [
+                "FOO=bar codex login status",
+                "FOO=bar claude auth status --json",
+                "'/opt/CLI Tools/codex' 'login' status",
+                "'/opt/CLI Tools/claude' 'auth' status --json",
+                "codex login status && claude",
+            ] {
+                assert_eq!(
+                    CLIAgent::detect(command, Some(EscapeChar::Backslash), None, ctx),
+                    None,
+                    "unexpected session for {command:?}",
+                );
+            }
+            assert_eq!(
+                CLIAgent::detect(
+                    r#""C:\Program Files\Claude\claude" auth status --json"#,
+                    Some(EscapeChar::Backtick),
+                    None,
+                    ctx,
+                ),
+                None,
+            );
+        });
+    });
+}
+
+#[test]
+fn test_detect_does_not_match_auth_commands_through_aliases() {
+    App::test((), |mut app| async move {
+        app.update(|ctx| {
+            let map = aliases(&[
+                ("cx", "codex"),
+                ("cc", "claude"),
+                ("cx-status", "FOO=bar codex login status"),
+                ("cc-status", "FOO=bar claude auth status --json"),
+            ]);
+            for command in [
+                "cx login status",
+                "cc auth status --json",
+                "cx-status",
+                "cc-status",
+            ] {
+                assert_eq!(
+                    CLIAgent::detect(command, Some(EscapeChar::Backslash), Some(&map), ctx),
+                    None,
+                    "unexpected session for {command:?}",
+                );
+            }
+        });
+    });
+}
+
+#[test]
+fn test_detect_matches_auth_words_as_prompt_arguments() {
+    App::test((), |mut app| async move {
+        app.update(|ctx| {
+            for (command, expected) in [
+                ("codex --model gpt-5 'fix login'", CLIAgent::Codex),
+                ("claude --model opus 'fix auth'", CLIAgent::Claude),
+                ("codex 'fix login status'", CLIAgent::Codex),
+                ("claude 'fix auth status'", CLIAgent::Claude),
+                ("codex resume", CLIAgent::Codex),
+                ("claude --continue", CLIAgent::Claude),
+            ] {
+                assert_eq!(
+                    CLIAgent::detect(command, Some(EscapeChar::Backslash), None, ctx),
+                    Some(expected),
+                    "failed to detect {command:?}",
+                );
+            }
+        });
+    });
+}
+
+#[test]
+fn test_grok_public_configuration() {
+    assert_eq!(CLIAgent::Grok.command_prefix(), "grok");
+    assert_eq!(CLIAgent::Grok.display_name(), "Grok Build");
+    assert!(CLIAgent::Grok.supports_bash_mode());
+    assert_eq!(CLIAgent::Grok.skill_command_prefix(), "/");
+    assert_eq!(CLIAgent::Grok.icon(), Some(Icon::GrokLogo));
+}
+
+#[test]
+fn test_muse_public_configuration() {
+    assert_eq!(CLIAgent::Muse.command_prefix(), "muse");
+    assert_eq!(CLIAgent::Muse.display_name(), "Muse Code");
+    assert!(CLIAgent::Muse.supports_bash_mode());
+    assert_eq!(CLIAgent::Muse.skill_command_prefix(), "/");
+    assert_eq!(CLIAgent::Muse.icon(), Some(Icon::MuseLogo));
+    assert_eq!(
+        CLIAgent::Muse.supported_skill_providers(),
+        &[
+            SkillProvider::Agents,
+            SkillProvider::Claude,
+            SkillProvider::Codex,
+        ]
+    );
+}
+
+#[test]
+fn test_detect_vibe_acp_binary() {
+    // The mistral-vibe package ships a `vibe-acp` ACP-mode binary alongside
+    // the user-facing `vibe` TUI. Both must be detected as the same agent.
+    App::test((), |mut app| async move {
+        app.update(|ctx| {
+            assert_eq!(
+                CLIAgent::detect("vibe-acp", None, None, ctx),
+                Some(CLIAgent::Vibe),
+            );
+            assert_eq!(
+                CLIAgent::detect("vibe-acp --some-flag", None, None, ctx),
+                Some(CLIAgent::Vibe),
+            );
+            // Distinct binary names should not bleed into Vibe.
+            assert_eq!(CLIAgent::detect("vibe-other", None, None, ctx), None);
         });
     });
 }
@@ -325,6 +502,12 @@ fn test_detect_with_alias() {
                 CLIAgent::detect("c --help", None, Some(&map), ctx),
                 Some(CLIAgent::Claude),
             );
+
+            let map = aliases(&[("o", "omp")]);
+            assert_eq!(
+                CLIAgent::detect("o", None, Some(&map), ctx),
+                Some(CLIAgent::OhMyPi),
+            );
         });
     });
 }
@@ -365,6 +548,10 @@ fn test_detect_with_env_var_prefix() {
                     ctx,
                 ),
                 Some(CLIAgent::OpenCode),
+            );
+            assert_eq!(
+                CLIAgent::detect("FOO=1 omp", Some(EscapeChar::Backslash), None, ctx,),
+                Some(CLIAgent::OhMyPi),
             );
         });
     });
@@ -411,7 +598,9 @@ fn workspace_with_team_uid(uid: &str) -> Workspace {
             None,
             None,
             None,
+            None,
         )]),
+        None,
     )
 }
 
@@ -530,4 +719,121 @@ fn test_detect_aifx_agent_run_claude_wrong_team() {
             );
         });
     });
+}
+
+#[test]
+fn test_oh_my_pi_supports_bash_mode() {
+    assert!(CLIAgent::OhMyPi.supports_bash_mode());
+}
+
+#[test]
+fn test_cognix_tui_matches_binaries_and_launchers() {
+    // Direct binary names.
+    assert!(CLIAgent::CognixTui.matches_command("cognix", None));
+    assert!(CLIAgent::CognixTui.matches_command("cognix-preview", None));
+    assert!(CLIAgent::CognixTui.matches_command("cognix-dev", None));
+    assert!(CLIAgent::CognixTui.matches_command("cognix-tui", None));
+    assert!(CLIAgent::CognixTui.matches_command("cognix-tui-oss", None));
+    // The dev launcher script.
+    assert!(CLIAgent::CognixTui.matches_command("./script/run-tui", None));
+    assert!(CLIAgent::CognixTui.matches_command("script/run-tui", None));
+    // Absolute / relative paths to the binary.
+    assert!(CLIAgent::CognixTui.matches_command("/workspace/cognix/target/debug/cognix-tui", None,));
+    assert!(CLIAgent::CognixTui.matches_command("./target/debug/cognix-tui", None));
+    assert!(CLIAgent::CognixTui.matches_command(
+        "/Applications/CognixPreview.app/Contents/MacOS/cognix-preview --resume abc",
+        None,
+    ));
+    // With arguments and leading whitespace.
+    assert!(CLIAgent::CognixTui.matches_command("  cognix --resume abc", None));
+}
+
+#[test]
+fn test_cognix_tui_matches_with_env_var_prefix() {
+    // Env-var assignments before the command are skipped when an escape char is
+    // provided (mirrors `CLIAgent::detect`).
+    assert!(
+        CLIAgent::CognixTui.matches_command("COGNIX_API_KEY=secret cognix", Some(EscapeChar::Backslash),)
+    );
+}
+
+#[test]
+fn test_cognix_tui_does_not_match_other_commands() {
+    assert!(!CLIAgent::CognixTui.matches_command("vim", None));
+    assert!(!CLIAgent::CognixTui.matches_command("htop", None));
+    assert!(!CLIAgent::CognixTui.matches_command("claude", None));
+    // Lookalikes / substrings should not match.
+    assert!(!CLIAgent::CognixTui.matches_command("cognix-preview-wrapper", None));
+    assert!(!CLIAgent::CognixTui.matches_command("mycognix-dev", None));
+    assert!(!CLIAgent::CognixTui.matches_command("cognix-tui-wrapper", None));
+    assert!(!CLIAgent::CognixTui.matches_command("mycognix-tui", None));
+    assert!(!CLIAgent::CognixTui.matches_command("", None));
+    // `cargo run` is a known non-match (the first token is `cargo`).
+    assert!(!CLIAgent::CognixTui.matches_command("cargo run -p cognix_tui", None));
+}
+
+#[test]
+fn test_cognix_tui_does_not_match_acp_bridge() {
+    assert!(
+        !CLIAgent::CognixTui.matches_command("cognix acp-bridge --launch-file /tmp/launch.json", None)
+    );
+    assert!(!CLIAgent::CognixTui.matches_command(
+        "/Applications/CognixLocal.app/Contents/MacOS/cognix acp-bridge --launch-file /tmp/launch.json",
+        Some(EscapeChar::Backslash),
+    ));
+    assert!(
+        !CLIAgent::CognixTui
+            .matches_command("cognix-dev acp-bridge --launch-file /tmp/launch.json", None,)
+    );
+}
+
+#[test]
+fn test_cognix_tui_does_not_match_acp_bridge_with_shell_syntax() {
+    assert!(!CLIAgent::CognixTui.matches_command(
+        "FOO=bar '/Applications/Cognix Local.app/Contents/MacOS/cognix' 'acp-bridge' --launch-file /tmp/launch.json",
+        Some(EscapeChar::Backslash),
+    ));
+    assert!(!CLIAgent::CognixTui.matches_command(
+        r#""C:\Program Files\Cognix\cognix" acp-bridge --launch-file launch.json"#,
+        Some(EscapeChar::Backtick),
+    ));
+}
+
+#[test]
+fn test_cognix_tui_matches_acp_bridge_as_an_argument() {
+    assert!(CLIAgent::CognixTui.matches_command("cognix --prompt acp-bridge", None));
+    assert!(CLIAgent::CognixTui.matches_command(
+        "FOO=bar cognix --prompt 'acp-bridge'",
+        Some(EscapeChar::Backslash),
+    ));
+}
+
+#[test]
+fn test_cognix_tui_variant_properties() {
+    assert!(CLIAgent::Claude.supports_cli_agent_footer());
+    assert_eq!(CLIAgent::CognixTui.command_prefix(), "cognix");
+    assert_eq!(
+        CLIAgent::CognixTui.command_prefixes(),
+        &[
+            "cognix",
+            "cognix-preview",
+            "cognix-dev",
+            "cognix-tui",
+            "cognix-tui-oss",
+            "run-tui",
+        ]
+    );
+    assert_eq!(CLIAgent::CognixTui.display_name(), "Cognix TUI");
+    assert_eq!(CLIAgent::CognixTui.brand_color(), Some(ColorU::black()));
+    assert_eq!(CLIAgent::CognixTui.icon(), Some(Icon::Cognix));
+    assert_eq!(CLIAgent::CognixTui.brand_icon_color(), ColorU::white());
+    assert!(CLIAgent::CognixTui.supported_skill_providers().is_empty());
+    assert!(!CLIAgent::CognixTui.supports_bash_mode());
+    assert!(!CLIAgent::CognixTui.supports_cli_agent_footer());
+    // Serialized name round-trips (also covered by
+    // `test_serialized_name_round_trips_known_agents`, asserted explicitly here).
+    assert_eq!(
+        CLIAgent::from_serialized_name(&CLIAgent::CognixTui.to_serialized_name()),
+        CLIAgent::CognixTui
+    );
 }

@@ -1,9 +1,9 @@
-use cognixui::keymap::Keystroke;
-use cognixui::{AppContext, DisplayIdx, ModelContext};
 use settings::macros::define_settings_group;
 use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
+use cognix_errors::{report_error, report_if_error};
+use cognixui::keymap::Keystroke;
+use cognixui::{AppContext, DisplayIdx, ModelContext};
 
-use crate::report_if_error;
 use crate::root_view::{QuakeModePinPosition, update_quake_window_bounds};
 use crate::settings::{
     CtrlTabBehavior, DEFAULT_QUAKE_MODE_SIZE_PERCENTAGES, ExtraMetaKeys as ExtraMetaKeysEnum,
@@ -202,7 +202,7 @@ impl KeysSettings {
         }
 
         if *self.quake_mode_enabled && *self.activation_hotkey_enabled {
-            log::error!(
+            report_error!(
                 "Both quake mode AND activation hotkey enabled. Either one or the other should be active."
             );
             // Quake mode takes precedence

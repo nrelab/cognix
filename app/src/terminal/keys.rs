@@ -1,6 +1,6 @@
 //! Utilities for terminal keybindings.
 
-use cognixui::{Entity, ModelContext, SingletonEntity};
+use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
 use crate::terminal::input::{
@@ -72,6 +72,7 @@ impl TerminalKeybindings {
 
     fn handle_keybinding_change(
         &mut self,
+        _: ModelHandle<KeybindingChangedNotifier>,
         event: &KeybindingChangedEvent,
         ctx: &mut ModelContext<Self>,
     ) {
