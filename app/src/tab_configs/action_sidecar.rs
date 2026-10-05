@@ -1,3 +1,4 @@
+use cognix_core::ui::appearance::Appearance;
 use cognix_util::path::user_friendly_path;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
@@ -8,7 +9,6 @@ use cognixui::ui_components::button::{ButtonTooltipPosition, ButtonVariant};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
 
-use crate::appearance::Appearance;
 use crate::settings::ai::DefaultSessionMode;
 use crate::tab_configs::TabConfig;
 use crate::terminal::available_shells::AvailableShell;
@@ -20,7 +20,7 @@ const SIDECAR_PADDING: f32 = 12.;
 /// Describes what the sidecar is showing, which determines which buttons appear.
 #[derive(Clone, Debug)]
 pub(crate) enum SidecarItemKind {
-    /// A built-in item (Terminal, a specific shell, Agent, Cloud Agent).
+    /// A built-in item (Terminal, a specific shell, Agent, Cloud agent).
     BuiltIn {
         name: String,
         default_mode: DefaultSessionMode,
