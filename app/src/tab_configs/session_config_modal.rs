@@ -1,5 +1,8 @@
 use std::path::PathBuf;
 
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     ChildAnchor, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex,
     FormattedTextElement, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
@@ -13,12 +16,9 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use pathfinder_geometry::vector::vec2f;
 
 use super::session_config::{SessionConfigSelection, SessionType, is_git_repo};
 use super::session_config_rendering;
-use crate::appearance::Appearance;
-use crate::ui_components::blended_colors;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, KeystrokeSource, NakedTheme, PrimaryTheme,
 };
@@ -57,7 +57,7 @@ pub struct SessionConfigModal {
     enable_worktree: bool,
     autogenerate_worktree_branch_name: bool,
     /// When `false`, the session type pill row is hidden and the session type
-    /// defaults to Terminal behind the scenes (used when the agent session type is disabled).
+    /// defaults to Terminal behind the scenes (used when Cognix is disabled).
     show_session_type_row: bool,
     session_pill_mouse_states: Vec<MouseStateHandle>,
     directory_button_mouse_state: MouseStateHandle,
@@ -76,7 +76,7 @@ impl SessionConfigModal {
 
         let close_button = ctx.add_view(|ctx| {
             ActionButton::new("", NakedTheme)
-                .with_icon(crate::ui_components::icons::Icon::X)
+                .with_icon(cognix_core::ui::icons::Icon::X)
                 .with_size(ButtonSize::Small)
                 .with_keybinding(
                     KeystrokeSource::Fixed(Keystroke::parse("escape").unwrap_or_default()),
@@ -120,9 +120,9 @@ impl SessionConfigModal {
         }
     }
 
-    /// Reconfigures the visible session types based on whether the agent session type is available.
+    /// Reconfigures the visible session types based on whether Cognix is available.
     /// Resets the selection to index 0 (the first available type).
-    /// When the agent session type is disabled, hides the session type row entirely and defaults
+    /// When Cognix is disabled, hides the session type row entirely and defaults
     /// to Terminal behind the scenes.
     pub fn configure(&mut self, show_cognix: bool) {
         self.show_session_type_row = show_cognix;
@@ -168,7 +168,7 @@ impl SessionConfigModal {
             appearance.ui_font_family(),
             24.,
         )
-        .with_color(blended_colors::text_main(theme, theme.background()))
+        .with_color(internal_colors::text_main(theme, theme.background()))
         .with_weight(Weight::Semibold)
         .finish();
 
@@ -183,7 +183,7 @@ impl SessionConfigModal {
         };
         let subtitle =
             FormattedTextElement::from_str(subtitle_text, appearance.ui_font_family(), 14.)
-                .with_color(blended_colors::text_sub(theme, theme.background()))
+                .with_color(internal_colors::text_sub(theme, theme.background()))
                 .finish();
 
         Flex::column()

@@ -1,7 +1,7 @@
-use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use serde::Serialize;
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 
 use crate::tab_configs::session_config::SessionType;
 
@@ -30,7 +30,6 @@ pub enum WorktreeBranchNamingMode {
 #[serde(rename_all = "snake_case")]
 pub enum GuidedModalSessionType {
     Terminal,
-    #[serde(rename = "oz")]
     Cognix,
     CliAgent,
 }

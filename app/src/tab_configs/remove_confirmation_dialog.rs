@@ -1,6 +1,9 @@
 use std::path::PathBuf;
 
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
+use cognix_errors::report_error;
 use cognixui::elements::{
     Align, ChildAnchor, ChildView, Container, OffsetPositioning, ParentAnchor, ParentOffsetBounds,
     Stack,
@@ -10,9 +13,7 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use pathfinder_geometry::vector::vec2f;
 
-use crate::appearance::Appearance;
 use crate::ui_components::dialog::{Dialog, dialog_styles};
 use crate::view_components::action_button::{
     ActionButton, DangerPrimaryTheme, KeystrokeSource, NakedTheme,
@@ -153,7 +154,7 @@ impl TypedActionView for RemoveTabConfigConfirmationDialog {
         match action {
             RemoveTabConfigConfirmationAction::Confirm => {
                 let Some(path) = self.config_path.clone() else {
-                    log::error!("Remove confirm button pressed with no config path");
+                    report_error!("Remove confirm button pressed with no config path");
                     return;
                 };
                 ctx.emit(RemoveTabConfigConfirmationEvent::Confirm { path });

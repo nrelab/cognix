@@ -1,7 +1,11 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use cognix_core::ui::theme::{CognixTheme, Fill};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::{Fill, CognixTheme};
 use cognixui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded,
     Flex, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
@@ -12,12 +16,8 @@ use cognixui::geometry::vector::Vector2F;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{Element, EventContext};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 
-use crate::appearance::Appearance;
 use crate::tab_configs::session_config::SessionType;
-use crate::ui_components::blended_colors;
 use crate::view_components::callout_bubble::{
     callout_checkbox, callout_label_color, phenomenon_accent_color, phenomenon_background_color,
     phenomenon_body_text_color, phenomenon_disabled_label_text_color, phenomenon_foreground_color,
@@ -39,9 +39,9 @@ fn session_type_item_color(
             phenomenon_body_text_color()
         }
     } else if is_selected {
-        blended_colors::text_main(theme, bg_fill)
+        internal_colors::text_main(theme, bg_fill)
     } else {
-        blended_colors::text_sub(theme, bg_fill)
+        internal_colors::text_sub(theme, bg_fill)
     }
 }
 
@@ -91,7 +91,7 @@ where
         .with_color(if on_accent_bg {
             callout_label_color(appearance)
         } else {
-            blended_colors::text_disabled(theme, bg_fill)
+            internal_colors::text_disabled(theme, bg_fill)
         })
         .finish();
 
@@ -138,14 +138,14 @@ where
         } else if on_accent_bg {
             phenomenon_subtle_border_color()
         } else {
-            blended_colors::neutral_4(theme)
+            internal_colors::neutral_4(theme)
         };
 
         let background = if is_selected {
             if on_accent_bg {
                 Some(Fill::Solid(phenomenon_foreground_color()))
             } else {
-                Some(blended_colors::accent_overlay_1(theme))
+                Some(internal_colors::accent_overlay_1(theme))
             }
         } else {
             None
@@ -231,23 +231,21 @@ where
     .with_color(if on_accent_bg {
         callout_label_color(appearance)
     } else {
-        blended_colors::text_disabled(theme, bg_fill)
+        internal_colors::text_disabled(theme, bg_fill)
     })
     .finish();
 
     let home_dir = dirs::home_dir();
     let raw_path = selected_directory.to_string_lossy();
-    let dir_display = cognix_util::path::user_friendly_path(
-        &raw_path,
-        home_dir.as_ref().and_then(|h| h.to_str()),
-    )
-    .into_owned();
+    let dir_display =
+        cognix_util::path::user_friendly_path(&raw_path, home_dir.as_ref().and_then(|h| h.to_str()))
+            .into_owned();
 
     let dir_text = Text::new_inline(dir_display, appearance.ui_font_family(), 14.)
         .with_color(if on_accent_bg {
             phenomenon_body_text_color()
         } else {
-            blended_colors::text_main(theme, bg_fill)
+            internal_colors::text_main(theme, bg_fill)
         })
         .with_style(Properties::default().weight(Weight::Semibold))
         .finish();
@@ -255,7 +253,7 @@ where
     let border_color = if on_accent_bg {
         phenomenon_subtle_border_color()
     } else {
-        blended_colors::neutral_4(theme)
+        internal_colors::neutral_4(theme)
     };
 
     let button = Hoverable::new(mouse_state, move |_| {
@@ -397,9 +395,9 @@ where
             callout_label_color(appearance)
         }
     } else if disabled {
-        blended_colors::text_disabled(theme, theme.background())
+        internal_colors::text_disabled(theme, theme.background())
     } else {
-        blended_colors::text_sub(theme, theme.background())
+        internal_colors::text_sub(theme, theme.background())
     };
     let label = Text::new(
         "Automatically create a worktree when opening a new tab",
@@ -530,9 +528,9 @@ where
             callout_label_color(appearance)
         }
     } else if disabled {
-        blended_colors::text_disabled(theme, theme.background())
+        internal_colors::text_disabled(theme, theme.background())
     } else {
-        blended_colors::text_sub(theme, theme.background())
+        internal_colors::text_sub(theme, theme.background())
     };
 
     let label = Text::new(
@@ -553,7 +551,7 @@ where
 /// All possible session types, in display order.
 const ALL_SESSION_TYPES: &[SessionType] = &[SessionType::Cognix, SessionType::Terminal];
 
-/// Returns the session types to display, filtering out the agent session type when AI is disabled.
+/// Returns the session types to display, filtering out Cognix when AI is disabled.
 pub fn visible_session_types(show_cognix: bool) -> Vec<SessionType> {
     ALL_SESSION_TYPES
         .iter()
