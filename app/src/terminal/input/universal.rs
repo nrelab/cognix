@@ -1,9 +1,13 @@
+use input_classifier::InputType;
+use settings::Setting;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Border, ChildView, Container, CornerRadius, DropTarget, Element, Flex, Hoverable,
     ParentElement, Radius, SavePosition, Stack,
 };
 use cognixui::{AppContext, SingletonEntity};
-use settings::Setting;
 
 use super::Input;
 use super::common::{
@@ -11,16 +15,12 @@ use super::common::{
     add_voltron_overlay, add_workflow_info_overlay, maybe_add_buy_credits_banner,
     wrap_input_with_terminal_padding_and_focus_handler,
 };
-use crate::ai::blocklist::InputType;
-use crate::appearance::Appearance;
 use crate::context_chips::spacing;
-use crate::features::FeatureFlag;
 use crate::settings::{AppEditorSettings, InputModeSettings};
 use crate::terminal::block_list_viewport::InputMode;
 use crate::terminal::input::{InputAction, InputDropTargetData};
 use crate::terminal::settings::TerminalSettings;
 use crate::terminal::view::TerminalAction;
-use crate::themes::theme::color::internal_colors;
 
 impl Input {
     /// Renders the universal input. This is used when `FeatureFlag::AgentView` is disabled and the
@@ -151,6 +151,8 @@ impl Input {
             self.is_pane_focused(app),
             self.terminal_view_id,
             self.is_input_at_top(&model, app),
+            &self.team_scope(app),
+            &model,
             app,
         );
 

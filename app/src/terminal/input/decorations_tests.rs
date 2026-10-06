@@ -1,14 +1,14 @@
 use cognix_completer::completer::SuggestionTypeName;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognixui::App;
 use cognixui::text_layout::TextStyle;
 
-use crate::appearance::Appearance;
 use crate::terminal::input::decorations::InputBackgroundJobOptions;
 use crate::terminal::input::tests::{
     add_window_with_bootstrapped_terminal, initialize_app, simulate_directory_for_completion,
 };
 use crate::terminal::model::session::SessionInfo;
-use crate::themes::theme::AnsiColorIdentifier;
 
 #[test]
 fn test_decorations_with_multibyte_chars() {
@@ -63,7 +63,7 @@ fn test_decorations_with_multibyte_chars() {
                 let future_handle = input
                     .decorations_future_handle
                     .take()
-                    .expect("should have spanwed decoration task");
+                    .expect("should have spawned decoration task");
                 ctx.await_spawned_future(future_handle.future_id())
             })
             .await;
