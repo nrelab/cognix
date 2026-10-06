@@ -1,21 +1,20 @@
+use input_classifier::InputType;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting;
+use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Border, ChildAnchor, ChildView, Clipped, Container, DropTarget, Element, Empty, Flex,
     Hoverable, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, SavePosition,
     Stack,
 };
 use cognixui::{AppContext, SingletonEntity};
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting;
 
 use super::{Input, SubshellRenderState, should_render_prompt_using_editor_decorator_elements};
-use crate::ai::blocklist::InputType;
-use crate::appearance::Appearance;
 use crate::context_chips::spacing;
-use crate::features::FeatureFlag;
 use crate::settings::{AppEditorSettings, InputModeSettings};
 use crate::terminal::block_list_settings::BlockListSettings;
 use crate::terminal::block_list_viewport::InputMode;
-use crate::terminal::cognixify::render::{render_subshell_flag, render_subshell_flag_pole};
 use crate::terminal::input::common::{
     add_command_xray_overlay, add_input_suggestions_overlays, add_vim_status_to_stack,
     add_voltron_overlay, add_workflow_info_overlay, should_show_terminal_input_message_bar,
@@ -24,6 +23,7 @@ use crate::terminal::input::common::{
 use crate::terminal::input::{InputDropTargetData, get_input_box_top_border_width};
 use crate::terminal::settings::{SpacingMode, TerminalSettings};
 use crate::terminal::view::TerminalAction;
+use crate::terminal::cognixify::render::{render_subshell_flag, render_subshell_flag_pole};
 
 impl Input {
     /// Renders the classic input. This is used when the user has 'Honor PS1' enabled in settings,

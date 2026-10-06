@@ -4,20 +4,19 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-pub use cognix_completer::completer::SuggestionTypeName;
-pub use cognix_completer::util::parse_current_commands_and_tokens;
-pub use cognix_completer::{ParsedTokenData, ParsedTokensSnapshot};
-use cognix_core::features::FeatureFlag;
-use cognixui::{AppContext, SingletonEntity, ViewContext};
 use settings::Setting as _;
 use string_offset::{ByteOffset, CharOffset};
+use cognix_completer::completer::SuggestionTypeName;
+use cognix_completer::util::parse_current_commands_and_tokens;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
+use cognix_features::FeatureFlag;
+use cognixui::{AppContext, SingletonEntity, ViewContext};
 
 use super::Input;
-use crate::appearance::Appearance;
 use crate::completer::{EmptyCompletionContext, SessionContext};
 use crate::editor::TextStyleOperation;
 use crate::settings::InputSettings;
-use crate::themes::theme::{AnsiColorIdentifier, AnsiColors};
 
 /// Options to enable/disable command decoration and/or AI input background tasks spawned on input
 /// edits.

@@ -1,6 +1,8 @@
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::ContrastingColor;
 use cognix_core::ui::color::contrast::MinimumAllowedContrast;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Border, Clipped, ConstrainedBox, Container, DispatchEventResult, DropTarget, Element,
     EventHandler, Flex, Hoverable, ParentElement, SavePosition, Stack,
@@ -16,11 +18,10 @@ use super::{
     CLI_AGENT_RICH_INPUT_EDITOR_TOP_PADDING, Input, InputAction, InputDropTargetData,
     TERMINAL_VIEW_PADDING_LEFT,
 };
-use crate::appearance::Appearance;
 use crate::context_chips::spacing;
-use crate::editor::TextColors;
-use crate::features::FeatureFlag;
+use crate::editor::{EnterAction, EnterSettings, TextColors};
 use crate::terminal::cli_agent_sessions::CLIAgentSessionsModel;
+use crate::terminal::should_right_click_paste;
 use crate::terminal::view::TerminalAction;
 
 impl Input {
@@ -44,7 +45,11 @@ impl Input {
         let input_editor_save_position_id = self.editor_save_position_id();
         let editor_element = SavePosition::new(
             EventHandler::new(input_box)
-                .on_right_mouse_down(move |ctx, _, position| {
+                .on_right_mouse_down(move |ctx, app, position, modifiers| {
+                    if should_right_click_paste(modifiers.shift, app) {
+                        ctx.dispatch_typed_action(TerminalAction::Paste);
+                        return DispatchEventResult::StopPropagation;
+                    }
                     let input_rect = ctx
                         .element_position_by_id(input_editor_save_position_id.clone())
                         .expect("input editor position id should be saved");
@@ -190,6 +195,43 @@ impl Input {
 
         self.editor.update(ctx, |editor, ctx| {
             editor.set_text_colors(text_colors, ctx);
+        });
+    }
+
+    /// Configures the editor's enter-key behaviour for the CLI agent rich input.
+    ///
+    /// When rich input is **open**, `enter` is always `Emit` so `input_enter`
+    /// runs first and handles inline-menu acceptance before any newline or
+    /// submit logic.  `ctrl_enter` is `Emit` only when the toggle is ON
+    /// (submit on Ctrl+Enter); when the toggle is OFF it is
+    /// `InsertNewLineIfMultiLine` to restore baseline newline insertion.
+    ///
+    /// When rich input is **closed**, `EnterSettings::default()` is restored.
+    pub(super) fn update_cli_agent_enter_settings(&mut self, ctx: &mut ViewContext<Self>) {
+        let rich_input_open =
+            CLIAgentSessionsModel::as_ref(ctx).is_input_open(self.terminal_view_id);
+
+        let settings = if rich_input_open {
+            let submit_on_ctrl_enter =
+                *crate::settings::AISettings::as_ref(ctx).submit_on_ctrl_enter;
+            EnterSettings {
+                // Always Emit so input_enter handles menus before submit/newline.
+                enter: EnterAction::Emit,
+                // Toggle ON  → Emit (submit path in input_ctrl_enter).
+                // Toggle OFF → InsertNewLineIfMultiLine (baseline newline).
+                ctrl_enter: if submit_on_ctrl_enter {
+                    EnterAction::Emit
+                } else {
+                    EnterAction::InsertNewLineIfMultiLine
+                },
+                ..Default::default()
+            }
+        } else {
+            EnterSettings::default()
+        };
+
+        self.editor.update(ctx, |editor, _ctx| {
+            editor.set_enter_settings(settings);
         });
     }
 }

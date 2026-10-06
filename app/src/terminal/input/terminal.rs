@@ -1,4 +1,6 @@
-use cognix_core::settings::Setting;
+use ::settings::Setting;
+use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Border, Clipped, Container, DropTarget, Element, Flex, Hoverable, ParentElement, SavePosition,
     Stack,
@@ -12,9 +14,7 @@ use super::common::{
     wrap_input_with_terminal_padding_and_focus_handler,
 };
 use super::{Input, InputAction, InputDropTargetData};
-use crate::appearance::Appearance;
 use crate::context_chips::spacing;
-use crate::features::FeatureFlag;
 use crate::settings::{AppEditorSettings, InputModeSettings};
 use crate::terminal::block_list_settings::BlockListSettings;
 use crate::terminal::block_list_viewport::InputMode;
@@ -291,8 +291,8 @@ impl Input {
 }
 
 pub mod styles {
-    use cognix_core::ui::theme::CognixTheme;
     use pathfinder_color::ColorU;
+    use cognix_core::ui::theme::CognixTheme;
 
     pub fn default_border_color(theme: &CognixTheme) -> ColorU {
         theme.outline().into()

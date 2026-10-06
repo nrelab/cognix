@@ -6,6 +6,8 @@
 //! - StaticWorkflowEnumSuggestions
 //! - DynamicWorkflowEnumSuggestions
 
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::CognixTheme;
 use cognixui::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DragBarSide,
     DropShadow, Element, Empty, Flex, ParentElement, Radius, Resizable, Shrinkable,
@@ -22,12 +24,10 @@ use super::{
     Input, InputAction, MenuPositioning, RUN_DYNAMIC_ENUM_COMMAND_KEYSTROKE,
     TERMINAL_VIEW_PADDING_LEFT,
 };
-use crate::appearance::Appearance;
 use crate::input_suggestions::{
     DETAILS_PANEL_MARGIN, DETAILS_PANEL_PADDING, HISTORY_DETAILS_PANEL_WIDTH,
     LABEL_PADDING as InputSuggestionsLabelPadding,
 };
-use crate::themes::theme::CognixTheme;
 
 enum SuggestionsResizeConfig {
     WidthAndHeight,
@@ -213,7 +213,7 @@ impl Input {
                 )
                 .with_dragbar_side(DragBarSide::Right)
                 .with_dragbar_offset(7.0)
-                .with_bounds_callback(Box::new(|window_size| (200.0, window_size.x())))
+                .with_bounds_callback(Box::new(|window_size| (200.0, window_size.x().max(200.0))))
                 .on_resize(move |ctx, _| {
                     ctx.notify();
                 })
@@ -246,7 +246,7 @@ impl Input {
                     horizontal_resizable,
                 )
                 .with_dragbar_side(dragbar_side)
-                .with_bounds_callback(Box::new(|window_size| (100.0, window_size.y())))
+                .with_bounds_callback(Box::new(|window_size| (100.0, window_size.y().max(100.0))))
                 .on_resize(move |ctx, _| {
                     ctx.notify();
                 })
