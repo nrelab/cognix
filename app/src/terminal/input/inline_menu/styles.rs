@@ -4,13 +4,10 @@
 //! implementations (models, slash commands, conversations) to ensure consistent
 //! visual design matching the Figma specifications.
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::color::blend::Blend;
-use cognix_core::ui::theme::{CognixTheme, Fill};
+use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::color::ColorU;
 use cognixui::{AppContext, SingletonEntity};
-
-use crate::ai::blocklist::agent_view::agent_view_bg_fill;
-use crate::search::result_renderer::ItemHighlightState;
 
 /// Font size used for inline menu items.
 pub fn font_size(appearance: &Appearance) -> f32 {
@@ -31,7 +28,7 @@ pub const HEADER_BORDER: f32 = 1.;
 pub fn menu_background_color(app: &AppContext) -> ColorU {
     let appearance = Appearance::as_ref(app);
     let theme = appearance.theme();
-    theme.background().blend(&agent_view_bg_fill(app)).into()
+    theme.background().into_solid()
 }
 
 pub fn item_background(

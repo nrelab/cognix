@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
-use cognix_core::features::FeatureFlag;
+use settings::Setting as _;
+use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
 use cognixui::units::{IntoPixels, Pixels};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
-use settings::Setting as _;
 
 use super::styles::{HEADER_BORDER, HEADER_ROW_HEIGHT};
 use crate::ai::blocklist::agent_view::AgentViewController;
-use crate::appearance::Appearance;
 use crate::settings::{InputModeSettings, InputSettings};
 use crate::terminal::block_list_viewport::InputMode;
 use crate::terminal::input::inline_menu::InlineMenuType;
@@ -65,7 +65,7 @@ impl InlineMenuPositioner {
             .inline_menu_custom_content_heights
             .value()
             .clone();
-        ctx.subscribe_to_model(suggestions_mode_model, |me, _, ctx| {
+        ctx.subscribe_to_model(suggestions_mode_model, |me, _, _, ctx| {
             let suggestions_mode_model = me.suggestions_mode_model.as_ref(ctx);
             if suggestions_mode_model.is_inline_menu_open() {
                 if me.agent_view_controller.as_ref(ctx).is_active() {
