@@ -1,25 +1,29 @@
+use cloud_object_models::CloudWorkflow;
+use cloud_objects::ids::SyncId;
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
+use cognix_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{ConstrainedBox, Container, Highlight, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::text_layout::ClipConfig;
-use cognixui::{AppContext, Element, Entity, ModelContext, ModelHandle, SingletonEntity as _};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
+use cognixui::{
+    AppContext, Element, Entity, ModelContext, ModelHandle, SingletonEntity as _, WindowId,
+};
 
-use crate::appearance::Appearance;
+use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::search::command_palette::cognix_drive;
-use crate::search::data_source::{DataSourceSearchError, Query, QueryResult};
-use crate::search::mixer::DataSourceRunErrorWrapper;
-use crate::search::result_renderer::ItemHighlightState;
-use crate::search::{SearchItem, SyncDataSource};
-use crate::server::ids::SyncId;
 use crate::terminal::input::inline_menu::{
     InlineMenuAction, InlineMenuMessageArgs, InlineMenuType, default_navigation_message_items,
     styles as inline_styles,
 };
 use crate::terminal::input::message_bar::Message;
-use crate::workflows::CloudWorkflow;
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 #[derive(Clone, Debug)]
 pub struct AcceptPrompt {
@@ -36,18 +40,36 @@ impl InlineMenuAction for AcceptPrompt {
 
 pub struct PromptsMenuDataSource {
     cognix_drive_data_source: ModelHandle<cognix_drive::DataSource>,
+    window_id: WindowId,
 }
 
 impl PromptsMenuDataSource {
-    pub fn new(ctx: &mut ModelContext<Self>) -> Self {
+    pub fn new(window_id: WindowId, ctx: &mut ModelContext<Self>) -> Self {
         // Ideally this would be a full-text searching but full text searching is slow, and
         // currently its implementation is not well-setup for async use.
         //
         // TODO(zachbai): Revert to full-text search and make this an `AsyncDataSource`.
-        let cognix_drive_data_source = ctx.add_model(cognix_drive::DataSource::new_fuzzy);
+        let cognix_drive_data_source =
+            ctx.add_model(|ctx| cognix_drive::DataSource::new_fuzzy(window_id, ctx));
         Self {
             cognix_drive_data_source,
+            window_id,
         }
+    }
+
+    /// The short-query paths read the cloud model directly instead of going through
+    /// `cognix_drive_data_source`, so they restrict it to the window's spaces themselves.
+    fn prompts_in_window<'a>(
+        &self,
+        app: &'a AppContext,
+    ) -> impl Iterator<Item = &'a CloudWorkflow> {
+        let spaces = UserWorkspaces::as_ref(app).spaces_for_window(self.window_id, app);
+        CloudModel::as_ref(app)
+            .get_all_active_workflows()
+            .filter(move |workflow| {
+                !workflow.model().data.is_command_workflow()
+                    && spaces.contains(&workflow.space(app))
+            })
     }
 }
 
@@ -62,10 +84,8 @@ impl SyncDataSource for PromptsMenuDataSource {
         let query_text = query.text.trim();
 
         if query_text.is_empty() {
-            let cloud_workflows = CloudModel::as_ref(app).get_all_active_workflows();
-
-            return Ok(cloud_workflows
-                .filter(|workflow| !workflow.model().data.is_command_workflow())
+            return Ok(self
+                .prompts_in_window(app)
                 .map(|workflow| QueryResult::from(PromptSearchItem::from_workflow(workflow)))
                 .collect());
         }
@@ -74,15 +94,14 @@ impl SyncDataSource for PromptsMenuDataSource {
         // search to avoid missing valid results while still filtering the list.
         if query_text.chars().count() == 1 {
             let query_char = query_text.chars().next().unwrap();
-            let cloud_workflows = CloudModel::as_ref(app).get_all_active_workflows();
 
-            return Ok(cloud_workflows
+            return Ok(self
+                .prompts_in_window(app)
                 .filter(|workflow| {
-                    !workflow.model().data.is_command_workflow()
-                        && workflow
-                            .model()
-                            .data
-                            .name_starts_with_char_ignore_case(query_char)
+                    workflow
+                        .model()
+                        .data
+                        .name_starts_with_char_ignore_case(query_char)
                 })
                 .map(|workflow| QueryResult::from(PromptSearchItem::from_workflow(workflow)))
                 .collect());
@@ -113,9 +132,7 @@ impl SyncDataSource for PromptsMenuDataSource {
                     .collect()
             })
             .map_err(|e| {
-                Box::new(DataSourceSearchError {
-                    message: e.to_string(),
-                }) as DataSourceRunErrorWrapper
+                Box::new(DataSourceSearchError::new(e.to_string())) as DataSourceRunErrorWrapper
             })
     }
 }
@@ -229,3 +246,7 @@ impl SearchItem for PromptSearchItem {
         format!("Prompt: {}", self.name)
     }
 }
+
+#[cfg(test)]
+#[path = "data_source_tests.rs"]
+mod tests;
