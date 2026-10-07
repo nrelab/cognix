@@ -1,6 +1,6 @@
 //! Shared message producers for displaying attached blocks/text context.
 
-use cognix_core::features::FeatureFlag;
+use cognix_features::FeatureFlag;
 use cognixui::keymap::Keystroke;
 
 use crate::ai::blocklist::agent_view::{AgentMessageBarMouseStates, AgentViewController};
