@@ -1,19 +1,20 @@
 //! SearchItem implementation for plan menu items.
 
-use ai::document::AIDocumentId;
+use ai::document::{AIDocumentId, AIDocumentVersion};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{ConstrainedBox, Container, Highlight, ParentElement, Shrinkable, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::{Align, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize};
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, SingletonEntity};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 
-use crate::ai::document::ai_document_model::{AIDocument, AIDocumentVersion};
-use crate::appearance::Appearance;
-use crate::search::{ItemHighlightState, SearchItem};
+use crate::ai::document::ai_document_model::AIDocument;
 use crate::terminal::input::inline_menu::styles as inline_styles;
 use crate::terminal::input::plans::AcceptPlan;
 use crate::util::time_format::format_approx_duration_from_now_utc;
