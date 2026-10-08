@@ -1,21 +1,22 @@
 use std::sync::Arc;
 
-use cognix_core::ui::appearance::Appearance;
-use cognixui::fonts::FamilyId;
-use cognixui::{AppContext, SingletonEntity};
+use cloud_object_models::CloudWorkflowModel;
+use cloud_objects::ids::SyncId;
 use futures_lite::future::yield_now;
 use ordered_float::OrderedFloat;
+use cognix_core::ui::appearance::Appearance;
+use cognix_search_core::data_source::{Query, QueryResult};
+use cognix_search_core::mixer::DataSourceRunErrorWrapper;
+use cognixui::fonts::FamilyId;
+use cognixui::{AppContext, SingletonEntity};
+use cognixui_core::r#async::BoxFuture;
 
-use super::{AcceptSlashCommandOrSavedPrompt, InlineItem};
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::search::FuzzyMatchWorkflowResult;
 use crate::search::async_snapshot_data_source::AsyncSnapshotDataSource;
-use crate::search::data_source::{Query, QueryResult};
-use crate::search::mixer::{BoxFuture, DataSourceRunErrorWrapper};
-use crate::server::ids::SyncId;
 use crate::settings::AISettings;
-use crate::workflows::CloudWorkflowModel;
+use crate::terminal::input::slash_commands::{AcceptSlashCommandOrSavedPrompt, InlineItem};
 
 pub(super) struct SavedPromptCandidate {
     pub(super) id: SyncId,
@@ -106,13 +107,14 @@ pub(crate) fn fuzzy_match_saved_prompts(
                             action: AcceptSlashCommandOrSavedPrompt::SavedPrompt {
                                 id: candidate.id,
                             },
-                            icon_path: "bundled/svg/prompt.svg",
+                            icon_path: Some("bundled/svg/prompt.svg"),
                             name: candidate.model.data.name().to_owned(),
                             description: None,
                             font_family: snapshot.font_family,
                             name_match_result,
                             description_match_result: None,
                             score: OrderedFloat(100.0),
+                            compact_layout: false,
                         };
                         results.push(QueryResult::from(item));
                     }
@@ -135,13 +137,14 @@ pub(crate) fn fuzzy_match_saved_prompts(
                             action: AcceptSlashCommandOrSavedPrompt::SavedPrompt {
                                 id: candidate.id,
                             },
-                            icon_path: "bundled/svg/prompt.svg",
+                            icon_path: Some("bundled/svg/prompt.svg"),
                             name: candidate.model.data.name().to_owned(),
                             description: None,
                             font_family: snapshot.font_family,
                             name_match_result: match_result.name_match_result,
                             description_match_result: match_result.content_match_result,
                             score,
+                            compact_layout: false,
                         };
                         results.push(QueryResult::from(item));
                     }
