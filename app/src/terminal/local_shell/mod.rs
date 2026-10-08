@@ -3,18 +3,17 @@ use std::path::PathBuf;
 use std::process::Stdio;
 
 use anyhow::{Result, anyhow};
-use cognixui::{Entity, ModelContext, SingletonEntity};
 #[cfg(feature = "local_tty")]
 use command::r#async::Command;
 #[cfg(feature = "local_tty")]
 use futures::future::{BoxFuture, FutureExt};
+use cognix_terminal::local_tty::shell::{ShellStarter, ShellStarterSourceOrWslName};
+use cognix_terminal::shell::ShellType;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 
-use super::local_tty::shell::ShellStarter;
 #[cfg(feature = "local_tty")]
 use super::model::session::LocalCommandExecutor;
-use super::shell::ShellType;
 use crate::terminal::available_shells::AvailableShells;
-use crate::terminal::local_tty::shell::ShellStarterSourceOrWslName;
 
 #[derive(Debug)]
 pub enum LocalShellState {
@@ -143,6 +142,23 @@ impl LocalShellState {
         }
     }
 
+    /// Reads the interactive login shell's PATH again, separately from the cached value the other
+    /// callers share, for a caller that must see changes made to shell startup files after the
+    /// first read. The read starts when the returned future is first polled.
+    pub fn read_interactive_path_env_var_now(&self) -> BoxFuture<'static, Option<String>> {
+        let LocalShellState::Loaded(local_shell) = self else {
+            return futures::future::ready(None).boxed();
+        };
+        let shell_type = local_shell.shell_type;
+        let shell_path = local_shell.shell_path.clone();
+        async move {
+            capture_interactive_shell_env(shell_type, shell_path)
+                .await
+                .ok()
+        }
+        .boxed()
+    }
+
     /// Returns a future that will yield the PATH from an interactive login shell.
     /// This lazily triggers the capture on first call and caches the result.
     /// Use this for LSP operations that need the full interactive environment.
@@ -241,6 +257,22 @@ pub async fn execute_command(
     }
 }
 
+// PATH is emitted between these sentinels so startup stdout from rc files
+// (fastfetch, MOTD banners, etc.) can't be mistaken for PATH content.
+#[cfg(feature = "local_tty")]
+const PATH_CAPTURE_START: &str = "__COGNIX_PATH_CAPTURE_START__";
+#[cfg(feature = "local_tty")]
+const PATH_CAPTURE_END: &str = "__COGNIX_PATH_CAPTURE_END__";
+
+/// Returns the text between the capture sentinels, or `None` if absent.
+#[cfg(feature = "local_tty")]
+fn extract_captured_path(output: &str) -> Option<&str> {
+    let start = output.find(PATH_CAPTURE_START)? + PATH_CAPTURE_START.len();
+    let after_start = &output[start..];
+    let end = after_start.find(PATH_CAPTURE_END)?;
+    Some(&after_start[..end])
+}
+
 /// Captures the PATH environment variable from an interactive login shell.
 /// This uses setsid() to start a new session (fully detaching from the terminal)
 /// and stdin(null) to prevent interactive prompts from blocking.
@@ -250,9 +282,15 @@ async fn capture_interactive_shell_env(
     shell_path: PathBuf,
 ) -> Result<String> {
     let command_str = match shell_type {
-        ShellType::Bash | ShellType::Zsh => "echo $PATH",
-        ShellType::Fish => "string join : $PATH",
-        ShellType::PowerShell => "echo $Env:PATH",
+        ShellType::Bash | ShellType::Zsh => {
+            format!("printf '{PATH_CAPTURE_START}%s{PATH_CAPTURE_END}' \"$PATH\"")
+        }
+        ShellType::Fish => {
+            format!("printf '{PATH_CAPTURE_START}%s{PATH_CAPTURE_END}' (string join : $PATH)")
+        }
+        ShellType::PowerShell => {
+            format!("Write-Output \"{PATH_CAPTURE_START}$($env:PATH){PATH_CAPTURE_END}\"")
+        }
     };
 
     // With the `-i` flag, shells may try to set themselves as the foreground process for their
@@ -275,10 +313,10 @@ async fn capture_interactive_shell_env(
         ShellType::Bash | ShellType::Zsh => {
             // -i: interactive (sources .zshrc/.bashrc)
             // -l: login shell (sources .zprofile/.bash_profile)
-            command.args(["-i", "-l", "-c", command_str]);
+            command.args(["-i", "-l", "-c", command_str.as_str()]);
         }
         ShellType::Fish => {
-            command.args(["-i", "-l", "-c", command_str]);
+            command.args(["-i", "-l", "-c", command_str.as_str()]);
         }
         ShellType::PowerShell => {
             // Note: we intentionally omit `-Login` here. PowerShell 5.1
@@ -286,7 +324,7 @@ async fn capture_interactive_shell_env(
             // PATH is managed via system/user environment variables rather
             // than login profile scripts, so `-Login` has no practical
             // effect even on PowerShell 7.
-            command.args(["-Command", command_str]);
+            command.args(["-Command", command_str.as_str()]);
         }
     }
 
@@ -315,12 +353,16 @@ async fn capture_interactive_shell_env(
     }
 
     let stdout = String::from_utf8_lossy(&output.stdout);
-    let path = stdout.trim().to_string();
+
+    let Some(path) = extract_captured_path(&stdout) else {
+        log::warn!("[LSP PATH] capture output missing PATH sentinels; ignoring");
+        return Err(anyhow!("missing PATH capture markers"));
+    };
 
     if path.is_empty() {
         Err(anyhow!("Interactive shell returned empty PATH"))
     } else {
-        Ok(path)
+        Ok(path.to_string())
     }
 }
 
@@ -329,3 +371,7 @@ impl Entity for LocalShellState {
 }
 
 impl SingletonEntity for LocalShellState {}
+
+#[cfg(all(test, feature = "local_tty"))]
+#[path = "mod_tests.rs"]
+mod tests;
