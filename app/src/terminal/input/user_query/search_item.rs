@@ -1,19 +1,20 @@
 //! SearchItem implementation for user query menu items.
 
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
+use cognix_search_core::item::SearchItem;
+use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{ConstrainedBox, Container, Highlight, Shrinkable, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::scene::{CornerRadius, Radius};
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, SingletonEntity};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 
 use crate::ai::agent::AIAgentExchangeId;
-use crate::appearance::Appearance;
-use crate::search::{ItemHighlightState, SearchItem};
 use crate::terminal::input::inline_menu::styles::{
     ICON_MARGIN, ITEM_CORNER_RADIUS, ITEM_HORIZONTAL_PADDING, font_size, icon_color,
     item_background, menu_background_color, primary_text_color,
