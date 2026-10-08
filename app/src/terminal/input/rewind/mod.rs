@@ -5,9 +5,9 @@ mod data_source;
 mod search_item;
 mod view;
 
-use cognixui::keymap::Keystroke;
 pub use data_source::SelectRewindPoint;
 pub use view::{RewindMenuEvent, RewindMenuView};
+use cognixui::keymap::Keystroke;
 
 use crate::terminal::input::inline_menu::{
     InlineMenuAction, InlineMenuMessageArgs, InlineMenuType, default_navigation_message_items,
