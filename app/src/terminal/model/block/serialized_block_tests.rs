@@ -3,7 +3,7 @@ use super::*;
 /// Serialized block JSON with byte fields encoded as base64 strings, as produced by `to_json`.
 const BASE64_JSON: &str = r#"{
     "id": "test-block-1",
-    "stylized_command": "ZWNobyBoZWxsbw==",
+    "stylized_command": "ZWNobyBCognixWxsbw==",
     "stylized_output": "aGVsbG8gd29ybGQ=",
     "pwd": null,
     "git_head": null,
