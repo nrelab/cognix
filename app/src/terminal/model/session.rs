@@ -2,69 +2,107 @@ pub mod active_session;
 pub mod command_executor;
 
 use std::collections::{HashMap, HashSet};
+#[cfg(windows)]
+use std::ffi::{OsStr, OsString};
 use std::fmt;
 use std::fmt::{Debug, Display, Formatter};
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+#[cfg(feature = "local_tty")]
+use ::remote_server::manager::{RemoteServerManager, RemoteServerManagerEvent};
 use anyhow::Result;
 use async_channel::Sender;
+#[cfg(feature = "local_tty")]
+use command_executor::remote_server_executor::RemoteServerCommandExecutor;
+pub use command_executor::*;
+use futures::FutureExt;
+use futures::future::{BoxFuture, Shared};
+use instant::Instant;
+use once_cell::sync::OnceCell;
+use parking_lot::{Mutex, RwLock};
+use remote_server::setup::RemoteServerSetupState;
+use smol_str::SmolStr;
+use typed_path::{TypedPath, TypedPathBuf, WindowsPath};
+use version_compare::Version;
 use cognix_completer::completer::{
     CommandExitStatus, CommandOutput, PathSeparators, TopLevelCommandCaseSensitivity,
 };
+use cognix_core::SessionId;
+use cognix_errors::{ErrorExt, register_error, report_error};
+#[cfg(feature = "local_tty")]
+use cognix_features::FeatureFlag;
+use cognix_terminal::event::ExecutedExecutorCommandEvent;
+use cognix_terminal::model::ansi::{BootstrappedValue, InitShellValue, SSHValue};
+#[cfg(not(feature = "remote_tty"))]
+use cognix_terminal::model::session::get_local_hostname;
+use cognix_terminal::shell::{Shell, ShellLaunchData, ShellType, shell_escape_single_quotes};
+use cognix_util::host_id::HostId;
 use cognix_util::path::{
     ShellFamily, convert_msys2_to_windows_native_path, convert_wsl_to_windows_host_path,
     msys2_exe_to_root,
 };
 use cognixui::platform::OperatingSystem;
 use cognixui::{Entity, ModelContext, SingletonEntity};
-pub use command_executor::*;
-use futures::FutureExt;
-use futures::future::{BoxFuture, Shared};
-use instant::Instant;
-use once_cell::sync::OnceCell;
-use smol_str::SmolStr;
-use typed_path::{TypedPath, TypedPathBuf, WindowsPath};
-use version_compare::Version;
 
-use super::ansi::{BootstrappedValue, InitShellValue, SSHValue};
 use super::terminal_model::{HistoryEntry, SubshellInitializationInfo};
-#[cfg(feature = "local_tty")]
-use crate::features::FeatureFlag;
-#[cfg(feature = "local_tty")]
-use crate::remote_server::manager::{RemoteServerManager, RemoteServerManagerEvent};
 use crate::server::telemetry::{BootstrappingInfo, TelemetryEvent};
 use crate::terminal::cognixify::SubshellSource;
-use crate::terminal::event::{ExecutedExecutorCommandEvent, RemoteServerSetupState};
-use crate::terminal::shell::{Shell, ShellType};
-use crate::terminal::{History, ShellHost, ShellLaunchData};
-
+use crate::terminal::{History, ShellHost};
 #[derive(thiserror::Error, Debug)]
-pub enum ReadHistoryContentsError {
+#[allow(
+    clippy::enum_variant_names,
+    reason = "Each variant names a distinct read failure, so the shared `Error` suffix is intentional."
+)]
+enum ReadHistoryContentsError {
+    /// Intentionally omit this source anyhow error as it may contain stderr contents which can be
+    /// lengthy.
     #[cfg(windows)]
-    #[error("Couldn't get path to history file")]
-    HistoryFilePathError,
-
-    #[cfg(windows)]
-    #[error("Error running PowerShell commands to read history file: {0}")]
+    #[error("Error running PowerShell commands to read history file")]
     PowerShellError(anyhow::Error),
 
+    #[error("Error reading history file from filesystem")]
+    AsyncFsError(#[source] std::io::Error),
+
     #[cfg(windows)]
-    #[error(
-        "Error running PowerShell commands and reading from filesystem to read history file. PowerShell error: {powershell_error}, filesystem error: {async_fs_error}"
-    )]
+    #[error("Error running PowerShell commands and reading from filesystem to read history file.")]
     PowerShellAndAsyncFsError {
         powershell_error: anyhow::Error,
         async_fs_error: std::io::Error,
     },
-
-    #[error("Error reading history file from filesystem: {0}")]
-    AsyncFsError(std::io::Error),
 }
 
-// SessionId is defined in cognix_core and re-exported here for backward compatibility.
-pub use cognix_core::SessionId;
+impl ErrorExt for ReadHistoryContentsError {
+    fn is_actionable(&self) -> bool {
+        true
+    }
+}
+register_error!(ReadHistoryContentsError);
+
+#[cfg(windows)]
+fn powershell_read_all_text_command(path: &OsStr) -> OsString {
+    let mut command = OsString::from("[System.IO.File]::ReadAllText('");
+    command.push(escape_powershell_single_quotes(path));
+    command.push("')");
+    command
+}
+
+/// Doubles every single quote in `path` so it is safe to embed inside a
+/// PowerShell single-quoted string literal.
+#[cfg(windows)]
+fn escape_powershell_single_quotes(path: &OsStr) -> OsString {
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    const SINGLE_QUOTE: u16 = b'\'' as u16;
+    let mut escaped = Vec::new();
+    for unit in path.encode_wide() {
+        escaped.push(unit);
+        if unit == SINGLE_QUOTE {
+            escaped.push(SINGLE_QUOTE);
+        }
+    }
+    OsString::from_wide(&escaped)
+}
 
 /// Information about the sessions within a given terminal pane/top-level
 /// shell.
@@ -139,7 +177,7 @@ impl Sessions {
         #[cfg(feature = "local_tty")]
         if FeatureFlag::SshRemoteServer.is_enabled() {
             let mgr = RemoteServerManager::handle(ctx);
-            ctx.subscribe_to_model(&mgr, |sessions, event, _ctx| match event {
+            ctx.subscribe_to_model(&mgr, |sessions, _, event, ctx| match event {
                 RemoteServerManagerEvent::SessionConnected {
                     session_id: sid,
                     host_id,
@@ -155,20 +193,55 @@ impl Sessions {
                         session.set_remote_host_id(None);
                     }
                 }
+                RemoteServerManagerEvent::SetupStateChanged { session_id, state } => {
+                    sessions.set_remote_server_setup_state(*session_id, state.clone());
+                    ctx.notify();
+                }
+                RemoteServerManagerEvent::BufferUpdated { .. }
+                | RemoteServerManagerEvent::BufferConflictDetected { .. } => {
+                    // Handled directly by GlobalBufferModel's subscription.
+                }
                 RemoteServerManagerEvent::SessionConnecting { .. }
                 | RemoteServerManagerEvent::SessionDeregistered { .. }
                 | RemoteServerManagerEvent::SessionConnectionFailed { .. }
                 | RemoteServerManagerEvent::HostConnected { .. }
                 | RemoteServerManagerEvent::HostDisconnected { .. }
+                | RemoteServerManagerEvent::RemoteAgentContextSnapshot { .. }
                 | RemoteServerManagerEvent::NavigatedToDirectory { .. }
                 | RemoteServerManagerEvent::RepoMetadataSnapshot { .. }
                 | RemoteServerManagerEvent::RepoMetadataUpdated { .. }
                 | RemoteServerManagerEvent::RepoMetadataDirectoryLoaded { .. }
-                | RemoteServerManagerEvent::SetupStateChanged { .. }
+                | RemoteServerManagerEvent::CodebaseIndexStatusesSnapshot { .. }
+                | RemoteServerManagerEvent::CodebaseIndexStatusUpdated { .. }
+                | RemoteServerManagerEvent::CodebaseIndexMutationFailed { .. }
                 | RemoteServerManagerEvent::BinaryCheckComplete { .. }
                 | RemoteServerManagerEvent::BinaryInstallComplete { .. }
                 | RemoteServerManagerEvent::ClientRequestFailed { .. }
-                | RemoteServerManagerEvent::ServerMessageDecodingError { .. } => {}
+                | RemoteServerManagerEvent::ServerMessageDecodingError { .. }
+                | RemoteServerManagerEvent::DiffStateSnapshotReceived { .. }
+                | RemoteServerManagerEvent::DiffStateMetadataUpdateReceived { .. }
+                | RemoteServerManagerEvent::DiffStateFileDeltaReceived { .. }
+                | RemoteServerManagerEvent::GetBranchesResponse { .. }
+                | RemoteServerManagerEvent::CommitChainResponse { .. }
+                | RemoteServerManagerEvent::GitPushResponse { .. }
+                | RemoteServerManagerEvent::CreatePrResponse { .. }
+                | RemoteServerManagerEvent::GenerateCommitMessageResponse { .. }
+                | RemoteServerManagerEvent::GetCommittedBranchFilesResponse { .. }
+                | RemoteServerManagerEvent::GitStatusPushReceived { .. }
+                | RemoteServerManagerEvent::GitHubPrInfoPushReceived { .. }
+                | RemoteServerManagerEvent::GitHubRepositoryInfoPushReceived { .. } => {}
+                RemoteServerManagerEvent::SessionReconnected {
+                    session_id: sid,
+                    client,
+                    ..
+                } => {
+                    if let Some(session) = sessions.sessions.get(sid) {
+                        let new_executor =
+                            Arc::new(RemoteServerCommandExecutor::new(*sid, client.clone()));
+                        session.set_command_executor(new_executor);
+                        log::info!("Swapped command executor for session {sid:?} after reconnect");
+                    }
+                }
             });
         }
         #[cfg(not(feature = "local_tty"))]
@@ -196,7 +269,7 @@ impl Sessions {
             .unwrap_or(false)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-util"))]
     pub fn new_for_test() -> Self {
         let (executor_command_tx, _executor_command_rx) = async_channel::unbounded();
         Self {
@@ -354,11 +427,11 @@ impl Sessions {
             .map(|info| info.was_triggered_by_rc_file_snippet)
             .unwrap_or(false);
 
-        crate::send_telemetry_from_ctx!(
+        cognix_core::send_telemetry_from_ctx!(
             TelemetryEvent::BootstrappingSucceeded(BootstrappingInfo {
                 shell: session.shell().shell_type().name(),
                 shell_version: session.shell().version().clone(),
-                is_ssh: session.is_legacy_ssh_session(),
+                is_ssh: session.is_ssh_wrapper_session(),
                 was_triggered_by_rc_file,
                 is_subshell: session.subshell_info().is_some(),
                 is_wsl: session.is_wsl(),
@@ -416,6 +489,14 @@ impl Sessions {
         !self.pending_session_start_times.is_empty() || !self.sessions.is_empty()
     }
 
+    /// Returns whether the given `session_id` is tracked by this [`Sessions`]
+    /// model, either as a pending session (registered via [`Self::register_pending_session`])
+    /// or a fully bootstrapped one.
+    pub fn tracks_session(&self, session_id: SessionId) -> bool {
+        self.sessions.contains_key(&session_id)
+            || self.pending_session_start_times.contains_key(&session_id)
+    }
+
     /// Returns a map of the spawning commands for all subshell sessions, keyed the session's `SessionId`.
     pub fn spawning_command_for_subshell_sessions(&self) -> HashMap<SessionId, SubshellSource> {
         self.sessions
@@ -445,8 +526,8 @@ impl Sessions {
         if let Some(in_band_command_output_tx) = self.in_band_command_output_tx_map.get(&session_id)
             && let Err(e) = in_band_command_output_tx.try_send(event)
         {
-            log::error!(
-                "Failed to send ExecutedExecutorCommandEvent to InBandCommandExecutor: {e:?}"
+            log::warn!(
+                "Failed to send ExecutedExecutorCommandEvent to InBandCommandExecutor: {e:#}"
             );
         }
     }
@@ -486,9 +567,27 @@ impl From<&SessionType> for command_corrections::SessionType {
     }
 }
 
+/// Whether a session was established by Cognix's in-band SSH wrapper — the shell function our
+/// bootstrap injects that intercepts `ssh`, sets up a ControlMaster connection, and bootstraps
+/// the remote shell. This applies to all SSH cognixification today: the remote-server SSH
+/// extension also runs on top of a wrapper session (reusing the ControlMaster socket for its
+/// proxy and for the `RemoteCommandExecutor` fallback).
+///
+/// `No` covers local sessions, subshells, and remote sessions cognixified *without* the wrapper
+/// (e.g. via the auto-cognixify RC snippet inside an unwrapped `ssh` session), which carry no
+/// ControlMaster socket.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum IsLegacySSHSession {
-    Yes { socket_path: PathBuf },
+pub enum IsSSHWrapperSession {
+    /// The session was established by the SSH wrapper; `socket_path` is the ControlMaster
+    /// socket for the underlying connection.
+    Yes {
+        socket_path: PathBuf,
+        /// `true` when `socket_path` points at a ControlMaster the user
+        /// already had running (the SSH wrapper attached to it instead of
+        /// creating a Cognix-owned one). Cognix must not tear down such a
+        /// master on session exit.
+        external_control_master: bool,
+    },
     No,
 }
 
@@ -541,12 +640,12 @@ pub struct SessionInfo {
     pub function_names: HashSet<SmolStr>,
     pub builtins: HashSet<SmolStr>,
     pub keywords: Vec<SmolStr>,
-    pub is_legacy_ssh_session: IsLegacySSHSession,
+    pub is_ssh_wrapper_session: IsSSHWrapperSession,
     pub home_dir: Option<String>,
+    pub cdpath: Option<String>,
     pub editor: Option<String>,
     pub session_type: BootstrapSessionType,
     pub host_info: HostInfo,
-    pub tmux_control_mode: bool,
     pub wsl_name: Option<String>,
     /// If this is a subshell or remote session, e.g. ssh, store the parent session ID here.
     pub spawning_session_id: Option<SessionId>,
@@ -564,18 +663,18 @@ impl SessionInfo {
         init_shell_value: InitShellValue,
         subshell_info: Option<SubshellInitializationInfo>,
         launch_data: Option<ShellLaunchData>,
-        legacy_ssh_session: Option<SSHValue>,
-        is_cognixified_ssh_session: bool,
+        ssh_wrapper_session: Option<SSHValue>,
         active_block_session_id: Option<SessionId>,
     ) -> Self {
-        let is_legacy_ssh_session = match legacy_ssh_session {
-            Some(ssh_value) => IsLegacySSHSession::Yes {
+        let is_ssh_wrapper_session = match ssh_wrapper_session {
+            Some(ssh_value) => IsSSHWrapperSession::Yes {
                 socket_path: ssh_value.socket_path,
+                external_control_master: ssh_value.external_control_master,
             },
-            None => IsLegacySSHSession::No,
+            None => IsSSHWrapperSession::No,
         };
 
-        if launch_data.is_none() && is_legacy_ssh_session == IsLegacySSHSession::No {
+        if launch_data.is_none() && is_ssh_wrapper_session == IsSSHWrapperSession::No {
             log::warn!("pending_local_shell_path was None for a local session");
         }
 
@@ -583,8 +682,7 @@ impl SessionInfo {
         // to determine if this is a local or remote session.
         let session_type = Self::determine_session_type(
             &init_shell_value,
-            is_cognixified_ssh_session
-                || matches!(&is_legacy_ssh_session, IsLegacySSHSession::Yes { .. }),
+            matches!(&is_ssh_wrapper_session, IsSSHWrapperSession::Yes { .. }),
         );
 
         let spawning_session_id = if matches!(session_type, BootstrapSessionType::CognixifiedRemote)
@@ -603,10 +701,11 @@ impl SessionInfo {
             hostname: init_shell_value.hostname,
             session_type,
             subshell_info,
-            is_legacy_ssh_session,
+            is_ssh_wrapper_session,
             environment_variable_names: Default::default(),
             path: None,
             home_dir: None,
+            cdpath: None,
             editor: None,
             histfile: None,
             aliases: Default::default(),
@@ -615,7 +714,6 @@ impl SessionInfo {
             builtins: Default::default(),
             keywords: Default::default(),
             host_info: Default::default(),
-            tmux_control_mode: false,
             wsl_name: init_shell_value.wsl_name,
             spawning_session_id,
         }
@@ -624,14 +722,14 @@ impl SessionInfo {
     #[cfg(not(feature = "remote_tty"))]
     fn determine_session_type(
         init_shell_value: &InitShellValue,
-        is_cognixified_ssh_session: bool,
+        is_ssh_session: bool,
     ) -> BootstrapSessionType {
         match get_local_hostname() {
             Ok(local_hostname) => {
                 // Ensures subshells are treated as local
                 if local_hostname == init_shell_value.hostname &&
                 // Ensures `ssh localhost` is treated as remote
-                !is_cognixified_ssh_session
+                !is_ssh_session
                 {
                     BootstrapSessionType::Local
                 } else {
@@ -639,7 +737,7 @@ impl SessionInfo {
                 }
             }
             Err(e) => {
-                crate::report_error!(e);
+                log::warn!("Failed to get local hostname when determining session type: {e:#}");
                 BootstrapSessionType::Local
             }
         }
@@ -648,7 +746,7 @@ impl SessionInfo {
     #[cfg(feature = "remote_tty")]
     fn determine_session_type(
         _init_shell_value: &InitShellValue,
-        _is_cognixified_ssh_session: bool,
+        _is_ssh_session: bool,
     ) -> BootstrapSessionType {
         // When the `remote_tty` feature is enabled--the session is always considered remote.
         BootstrapSessionType::CognixifiedRemote
@@ -660,20 +758,15 @@ impl SessionInfo {
     ///
     /// This should be called on the pending `SessionInfo` after the session is bootstrapped and
     /// used to create the canonical `Session` object for the newly bootstrapped session.
-    pub fn merge_from_bootstrapped_value(
-        mut self,
-        bootstrapped_value: BootstrappedValue,
-        tmux_control_mode: bool,
-    ) -> Self {
+    pub fn merge_from_bootstrapped_value(mut self, bootstrapped_value: BootstrappedValue) -> Self {
         // Determine the value from the bootstrap message, falling back to the cached shell type
         // (from the `InitShell` payload) if unable to parse.
         let shell_type = match ShellType::from_name(bootstrapped_value.shell.as_str()) {
             Some(value) => {
                 if value != self.shell.shell_type() {
-                    log::error!(
-                        "Received ShellType {:?} in BootstrappedValue that conflicts with pending ShellType {:?}",
-                        value,
-                        self.shell.shell_type()
+                    report_error!(
+                        "Received ShellType in BootstrappedValue that conflicts with pending ShellType",
+                        extra: { "value" => ?value, "pending" => ?self.shell.shell_type() }
                     );
                 }
                 value
@@ -747,14 +840,14 @@ impl SessionInfo {
             builtins: builtins.unwrap_or_default(),
             keywords: keywords.unwrap_or_default(),
             home_dir,
+            cdpath: bootstrapped_value.cdpath,
             editor: bootstrapped_value.editor,
-            is_legacy_ssh_session: self.is_legacy_ssh_session,
+            is_ssh_wrapper_session: self.is_ssh_wrapper_session,
             subshell_info: self.subshell_info.take(),
             host_info: HostInfo {
                 os_category: bootstrapped_value.os_category,
                 linux_distribution: bootstrapped_value.linux_distribution,
             },
-            tmux_control_mode,
             wsl_name: bootstrapped_value.wsl_name,
             spawning_session_id: self.spawning_session_id,
         }
@@ -822,18 +915,14 @@ pub enum SessionType {
     /// `RemoteServerManager` has completed the connection handshake. It is
     /// `None` when the feature flag is off or the connection hasn't been
     /// established yet.
-    CognixifiedRemote {
-        host_id: Option<cognix_core::HostId>,
-    },
+    CognixifiedRemote { host_id: Option<HostId> },
 }
 
 impl From<BootstrapSessionType> for SessionType {
     fn from(bst: BootstrapSessionType) -> Self {
         match bst {
             BootstrapSessionType::Local => SessionType::Local,
-            BootstrapSessionType::CognixifiedRemote => {
-                SessionType::CognixifiedRemote { host_id: None }
-            }
+            BootstrapSessionType::CognixifiedRemote => SessionType::CognixifiedRemote { host_id: None },
         }
     }
 }
@@ -848,15 +937,23 @@ impl From<BootstrapSessionType> for SessionType {
 #[derive(Debug)]
 pub struct Session {
     info: SessionInfo,
-    external_commands: Arc<OnceCell<HashSet<SmolStr>>>,
-    command_executor: Arc<dyn CommandExecutor>,
+    external_commands: OnceCell<HashSet<SmolStr>>,
+    /// Function names collected asynchronously after bootstrap via an in-band command.
+    additional_function_names: OnceCell<HashSet<SmolStr>>,
+    /// builtin/cmdlet names collected asynchronously after bootstrap via an in-band command.
+    additional_builtin_names: OnceCell<HashSet<SmolStr>>,
+    /// The command executor for this session. Behind a `RwLock` so it can be
+    /// swapped after a remote server reconnect (via `set_command_executor`).
+    command_executor: RwLock<Arc<dyn CommandExecutor>>,
     load_external_commands_future: OnceCell<Shared<BoxFuture<'static, ()>>>,
+    load_all_function_names_future: OnceCell<Shared<BoxFuture<'static, ()>>>,
+    load_all_builtins_future: OnceCell<Shared<BoxFuture<'static, ()>>>,
     command_case_sensitivity: TopLevelCommandCaseSensitivity,
     /// The authoritative session type, initially derived from the
     /// [`BootstrapSessionType`] in `SessionInfo` and updated by [`Sessions`]
     /// when `RemoteServerManager` reports a connected session (to fill in the
     /// `host_id`). Interior mutability allows updating through `Arc<Session>`.
-    session_type: parking_lot::Mutex<SessionType>,
+    session_type: Mutex<SessionType>,
 }
 
 impl Session {
@@ -874,11 +971,15 @@ impl Session {
         let session_type = SessionType::from(session_info.session_type.clone());
         Self {
             info: session_info,
-            external_commands: Arc::new(OnceCell::new()),
-            command_executor,
+            external_commands: OnceCell::new(),
+            additional_function_names: OnceCell::new(),
+            additional_builtin_names: OnceCell::new(),
+            command_executor: RwLock::new(command_executor),
             load_external_commands_future: Default::default(),
+            load_all_function_names_future: Default::default(),
+            load_all_builtins_future: Default::default(),
             command_case_sensitivity,
-            session_type: parking_lot::Mutex::new(session_type),
+            session_type: Mutex::new(session_type),
         }
     }
 
@@ -900,7 +1001,7 @@ impl Session {
 
     /// Updates the `host_id` on a `CognixifiedRemote` session type after the
     /// remote server handshake completes (or clears it on disconnect).
-    pub fn set_remote_host_id(&self, host_id: Option<cognix_core::HostId>) {
+    pub fn set_remote_host_id(&self, host_id: Option<HostId>) {
         let mut st = self.session_type.lock();
         if let SessionType::CognixifiedRemote { host_id: ref mut h } = *st {
             *h = host_id;
@@ -928,7 +1029,11 @@ impl Session {
 
     pub fn home_dir(&self) -> Option<&str> {
         if cfg!(test) {
-            return cognix_util::path::TEST_SESSION_HOME_DIR.as_deref();
+            return self
+                .info
+                .home_dir
+                .as_deref()
+                .or(cognix_util::path::TEST_SESSION_HOME_DIR.as_deref());
         }
 
         self.info.home_dir.as_deref()
@@ -938,20 +1043,27 @@ impl Session {
         self.info.editor.as_deref()
     }
 
+    pub fn cdpath(&self) -> Option<&str> {
+        self.info.cdpath.as_deref()
+    }
+
     pub fn host_info(&self) -> HostInfo {
         self.info.host_info.clone()
     }
 
-    pub fn is_legacy_ssh_session(&self) -> bool {
+    /// Returns whether this session was established by Cognix's in-band SSH wrapper (see
+    /// [`IsSSHWrapperSession`]). Note this stays `false` for remote sessions cognixified via
+    /// the auto-cognixify RC snippet inside an unwrapped `ssh` session.
+    pub fn is_ssh_wrapper_session(&self) -> bool {
         matches!(
-            self.info.is_legacy_ssh_session,
-            IsLegacySSHSession::Yes { .. }
+            self.info.is_ssh_wrapper_session,
+            IsSSHWrapperSession::Yes { .. }
         )
     }
 
     pub fn is_subshell_or_ssh(&self) -> bool {
         matches!(self.session_type(), SessionType::CognixifiedRemote { .. })
-            || self.is_legacy_ssh_session()
+            || self.is_ssh_wrapper_session()
             || self.subshell_info().is_some()
     }
 
@@ -984,11 +1096,19 @@ impl Session {
     }
 
     pub fn builtin_names(&self) -> impl Iterator<Item = &str> {
-        self.info.builtins.iter().map(Deref::deref)
+        self.info
+            .builtins
+            .iter()
+            .chain(self.additional_builtin_names.get().into_iter().flatten())
+            .map(Deref::deref)
     }
 
     pub fn function_names(&self) -> impl Iterator<Item = &str> {
-        self.info.function_names.iter().map(Deref::deref)
+        self.info
+            .function_names
+            .iter()
+            .chain(self.additional_function_names.get().into_iter().flatten())
+            .map(Deref::deref)
     }
 
     pub fn executable_names(&self) -> impl Iterator<Item = &str> {
@@ -1027,9 +1147,17 @@ impl Session {
         &self.info.subshell_info
     }
 
+    /// Replaces the command executor for this session. Used after a remote
+    /// server reconnect to swap in a new `RemoteServerCommandExecutor`
+    /// backed by the reconnected client.
+    pub fn set_command_executor(&self, executor: Arc<dyn CommandExecutor>) {
+        *self.command_executor.write() = executor;
+    }
+
     /// Returns true if the session is employing in-band command execution to run generators.
     pub fn is_using_in_band_command_execution(&self) -> bool {
         self.command_executor
+            .read()
             .as_ref()
             .as_any()
             .downcast_ref::<InBandCommandExecutor>()
@@ -1046,6 +1174,96 @@ impl Session {
         self.external_commands.get().is_some()
     }
 
+    /// Asynchronously collects all function names via an in-band shell command.
+    pub async fn load_all_function_names(&self) {
+        let Some(command) = self
+            .info
+            .shell
+            .shell_type()
+            .shell_command_to_get_all_functions()
+        else {
+            return;
+        };
+        self.load_deferred_name_set(
+            command,
+            &self.info.function_names,
+            &self.additional_function_names,
+            &self.load_all_function_names_future,
+            "function",
+        )
+        .await;
+    }
+
+    /// Asynchronously collects all builtin (cmdlet) names via an in-band shell command.
+    pub async fn load_all_builtins(&self) {
+        let Some(command) = self
+            .info
+            .shell
+            .shell_type()
+            .shell_command_to_get_all_builtins()
+        else {
+            return;
+        };
+        self.load_deferred_name_set(
+            command,
+            &self.info.builtins,
+            &self.additional_builtin_names,
+            &self.load_all_builtins_future,
+            "builtin",
+        )
+        .await;
+    }
+
+    /// Shared helper for [`Self::load_all_function_names`] and [`Self::load_all_builtins`].
+    async fn load_deferred_name_set(
+        &self,
+        command: &'static str,
+        existing: &HashSet<SmolStr>,
+        storage: &OnceCell<HashSet<SmolStr>>,
+        future_cell: &OnceCell<Shared<BoxFuture<'static, ()>>>,
+        label: &'static str,
+    ) {
+        let (load_future, receiver) = (async {
+            let result = self
+                .execute_command(command, None, None, ExecuteCommandOptions::default())
+                .await;
+
+            let new_names: HashSet<SmolStr> = match result {
+                Ok(output) if output.status == CommandExitStatus::Success => {
+                    match output.to_string() {
+                        Ok(output_string) => output_string
+                            .lines()
+                            .filter(|name| !name.is_empty() && !existing.contains(*name))
+                            .map(Into::into)
+                            .collect(),
+                        Err(e) => {
+                            log::warn!("Failed to decode {label} names output: {e:#}");
+                            HashSet::new()
+                        }
+                    }
+                }
+                Ok(_) => {
+                    log::warn!("In-band command for {label} names returned non-success status");
+                    HashSet::new()
+                }
+                Err(e) => {
+                    log::warn!("Failed to load {label} names: {e:#}");
+                    HashSet::new()
+                }
+            };
+
+            if storage.set(new_names).is_err() {
+                log::warn!("Additional {label} names were already set for this session.");
+            }
+        })
+        .remote_handle();
+
+        match future_cell.try_insert(receiver.boxed().shared()) {
+            Ok(_) => load_future.await,
+            Err((existing_receiver, _)) => existing_receiver.clone().await,
+        };
+    }
+
     /// Asynchronously loads the external commands.
     ///
     /// If this is called while a previous call to `load_external_commands` is
@@ -1060,7 +1278,6 @@ impl Session {
     pub async fn load_external_commands(&self) {
         let (load_future, receiver) = (async {
             let shell = self.info.shell.clone();
-            let external_commands = self.external_commands.clone();
             let shell_command_to_get_executables =
                 shell.shell_type().shell_command_to_get_executables();
             let env_vars = self
@@ -1091,8 +1308,8 @@ impl Session {
                     .path
                     .as_deref()
                     .map(|path| HashMap::from_iter([("PATH".to_string(), path.to_string())]));
-                let windows_results = self
-                    .command_executor
+                let executor = self.command_executor.read().clone();
+                let windows_results = executor
                     .execute_command(
                         ShellType::PowerShell.shell_command_to_get_executables(),
                         &Shell::new(ShellType::PowerShell, None, None, Default::default(), None),
@@ -1113,7 +1330,7 @@ impl Session {
                     .shell_type()
                     .executables_from_shell_command_output(result, is_msys2),
             );
-            if external_commands.set(new_commands).is_err() {
+            if self.external_commands.set(new_commands).is_err() {
                 log::warn!("External commands should only be loaded once per session.");
             }
         })
@@ -1136,9 +1353,11 @@ impl Session {
             .into_iter()
             .flatten()
             .chain(&self.info.function_names)
+            .chain(self.additional_function_names.get().into_iter().flatten())
             .chain(self.info.aliases.keys())
             .chain(self.info.abbreviations.keys())
             .chain(&self.info.builtins)
+            .chain(self.additional_builtin_names.get().into_iter().flatten())
             .chain(&self.info.keywords)
             .map(Deref::deref)
     }
@@ -1188,7 +1407,7 @@ impl Session {
                 {
                     Ok(contents) => contents,
                     Err(e) => {
-                        log::error!("Failed to read history contents for file: {e:?}");
+                        report_error!(e);
                         continue;
                     }
                 };
@@ -1221,53 +1440,44 @@ impl Session {
             .map_err(ReadHistoryContentsError::AsyncFsError)
     }
 
-    /// Read the PowerShell history contents by running a PowerShell command and
-    /// reading the output.
+    /// Read the PowerShell history contents by running a PowerShell command and reading the output.
     ///
-    /// This is a workaround as reading the history file using [`async_fs::read`]
-    /// on Windows is a trigger for certain antivirus software (Kaspersky).
+    /// This is a workaround as reading the history file using [`async_fs::read`] on Windows is a
+    /// trigger for certain antivirus software (Kaspersky).
     #[cfg(windows)]
     async fn read_powershell_history_contents(
         history_file: &Path,
         is_kaspersky_running: bool,
     ) -> Result<Vec<u8>, ReadHistoryContentsError> {
-        let Some(history_file_path) = history_file.as_os_str().to_str() else {
-            return Err(ReadHistoryContentsError::HistoryFilePathError);
-        };
-
         // Try reading the history file using PowerShell commands first.
-        let powershell_error = match Self::read_history_via_powershell(history_file_path).await {
-            Ok(result) => return Ok(result),
-            Err(e) => e,
-        };
+        let powershell_error =
+            match Self::read_history_via_powershell(history_file.as_os_str()).await {
+                Ok(result) => return Ok(result),
+                Err(e) => e,
+            };
+        // Log the detailed error locally as a breadcrumb only; the failure is reported once at the
+        // sink via the registered `ReadHistoryContentsError`, whose static message keeps Sentry
+        // grouping stable and omits the (potentially sensitive/lengthy) PowerShell stderr.
+        log::error!("{powershell_error:?}");
 
-        // If Kaspersky is running, early return since we can't use [`async_fs`]
-        // to read the history file.
+        // If Kaspersky is running, early return since we can't use [`async_fs`] to read the history
+        // file.
         if is_kaspersky_running {
             return Err(ReadHistoryContentsError::PowerShellError(powershell_error));
         }
 
         // Otherwise, fall back to using [`async_fs`] to read the history file.
-        match async_fs::read(history_file).await {
-            Ok(contents) => {
-                // Report this error so we have some data on whether this method
-                // of running PowerShell commands is reliable. If this turns out
-                // to be noisy, we can remove this log line.
-                log::error!(
-                    "Failed to read history using PowerShell commands: {powershell_error:?}"
-                );
-                Ok(contents)
-            }
-            Err(e) => Err(ReadHistoryContentsError::PowerShellAndAsyncFsError {
+        async_fs::read(history_file).await.map_err(|e| {
+            ReadHistoryContentsError::PowerShellAndAsyncFsError {
                 powershell_error,
                 async_fs_error: e,
-            }),
-        }
+            }
+        })
     }
 
     #[cfg(windows)]
-    async fn read_history_via_powershell(history_file_path: &str) -> Result<Vec<u8>> {
-        let Some(powershell_command) = crate::util::windows::any_powershell_path() else {
+    async fn read_history_via_powershell(history_file_path: &OsStr) -> Result<Vec<u8>> {
+        let Some(powershell_command) = cognix_util::path::windows::any_powershell_path() else {
             return Err(anyhow::anyhow!(
                 "Failed to find powershell executable to read history"
             ));
@@ -1277,9 +1487,7 @@ impl Session {
             .arg("-NoProfile")
             .arg("-NoLogo")
             .arg("-Command")
-            .arg(format!(
-                "[System.IO.File]::ReadAllText('{history_file_path}')"
-            ))
+            .arg(powershell_read_all_text_command(history_file_path))
             .output()
             .await;
         match read_result {
@@ -1325,9 +1533,11 @@ impl Session {
             .as_deref()
             .map(|path| HashMap::from_iter([("PATH".to_string(), path.to_string())]));
 
+        let escaped_history_file =
+            shell_escape_single_quotes(history_file, self.info.shell.shell_type());
         let output_in_bytes = self
             .execute_command(
-                format!("cat {history_file}").as_str(),
+                format!("cat '{escaped_history_file}'").as_str(),
                 None,
                 env_vars,
                 ExecuteCommandOptions::default(),
@@ -1346,7 +1556,7 @@ impl Session {
                 )
             }
             CommandExitStatus::Failure => {
-                log::error!("Failed to parse history file from file");
+                log::warn!("Failed to read history file from remote session");
                 None
             }
         }
@@ -1367,8 +1577,15 @@ impl Session {
     }
 
     #[cfg(feature = "integration_tests")]
-    pub fn external_commands(&self) -> Arc<OnceCell<HashSet<SmolStr>>> {
-        self.external_commands.clone()
+    pub fn external_commands(&self) -> &OnceCell<HashSet<SmolStr>> {
+        &self.external_commands
+    }
+
+    /// Returns a reference to the session's command executor for integration
+    /// test assertions (e.g. to verify `RemoteServerCommandExecutor` is wired).
+    #[cfg(any(test, feature = "integration_tests"))]
+    pub fn command_executor(&self) -> Arc<dyn CommandExecutor> {
+        self.command_executor.read().clone()
     }
 
     pub async fn execute_command(
@@ -1378,7 +1595,10 @@ impl Session {
         environment_variables: Option<HashMap<String, String>>,
         execute_command_options: ExecuteCommandOptions,
     ) -> Result<CommandOutput> {
-        self.command_executor
+        // Clone the Arc out of the lock so we don't hold the read guard
+        // across the await point.
+        let executor = self.command_executor.read().clone();
+        executor
             .execute_command(
                 command,
                 &self.info.shell,
@@ -1391,11 +1611,13 @@ impl Session {
 
     /// Whether the backing executor for the session supports execution of commands in parallel.
     pub fn supports_parallel_command_execution(&self) -> bool {
-        self.command_executor.supports_parallel_command_execution()
+        self.command_executor
+            .read()
+            .supports_parallel_command_execution()
     }
 
     pub fn cancel_active_commands(&self) {
-        self.command_executor.cancel_active_commands();
+        self.command_executor.read().cancel_active_commands();
     }
 
     pub async fn git_branches_for_command_corrections(&self, working_dir: &str) -> Vec<String> {
@@ -1463,6 +1685,14 @@ impl Session {
             ShellFamily::PowerShell => TypedPathBuf::from_windows(pwd),
         }
     }
+
+    /// Returns whether `cwd` (a working directory reported for this session)
+    /// can be resolved to a usable native path.
+    pub fn can_resolve_cwd_to_native_path(&self, cwd: &str) -> bool {
+        let typed_path = self.convert_directory_to_typed_path_buf(cwd.to_string());
+        self.maybe_convert_to_native_path(&typed_path.to_path())
+            .is_ok()
+    }
 }
 
 impl Display for Session {
@@ -1478,24 +1708,7 @@ impl Display for Session {
     }
 }
 
-/// Returns the hostname for the local machine where Cognix is running.
-pub fn get_local_hostname() -> Result<String> {
-    cfg_if::cfg_if! {
-        if #[cfg(not(target_family = "wasm"))] {
-            use gethostname::gethostname;
-
-            gethostname()
-                .into_string()
-                .map_err(|os_string| {
-                    anyhow::anyhow!("Failed to convert local hostname OsString {os_string:?} into String.")
-                })
-        } else {
-            anyhow::bail!("Cannot get machine hostname from wasm")
-        }
-    }
-}
-
-#[cfg(test)]
+#[cfg(any(test, feature = "test-util"))]
 pub mod testing {
     use super::command_executor::testing::TestCommandExecutor;
     use super::*;
@@ -1527,10 +1740,10 @@ pub mod testing {
                 function_names: HashSet::new(),
                 builtins: HashSet::new(),
                 keywords: Vec::new(),
-                is_legacy_ssh_session: IsLegacySSHSession::No,
+                is_ssh_wrapper_session: IsSSHWrapperSession::No,
                 home_dir: None,
+                cdpath: None,
                 host_info: Default::default(),
-                tmux_control_mode: false,
                 wsl_name: None,
                 spawning_session_id: None,
             }
@@ -1581,6 +1794,11 @@ pub mod testing {
             self
         }
 
+        pub fn with_cdpath(mut self, cdpath: String) -> Self {
+            self.cdpath = Some(cdpath);
+            self
+        }
+
         pub fn with_id(mut self, id: impl Into<SessionId>) -> Self {
             self.session_id = id.into();
             self
@@ -1590,7 +1808,10 @@ pub mod testing {
             if let BootstrapSessionType::Local = self.session_type {
                 self.session_type = BootstrapSessionType::CognixifiedRemote;
             }
-            self.is_legacy_ssh_session = IsLegacySSHSession::Yes { socket_path };
+            self.is_ssh_wrapper_session = IsSSHWrapperSession::Yes {
+                socket_path,
+                external_control_master: false,
+            };
             self
         }
 
@@ -1633,6 +1854,17 @@ pub mod testing {
             );
             self
         }
+
+        pub fn with_shell_plugins(mut self, shell_plugins: HashSet<String>) -> Self {
+            self.shell = Shell::new(
+                self.shell.shell_type(),
+                self.shell.version().clone(),
+                self.shell.options().clone(),
+                shell_plugins,
+                self.shell.shell_path().clone(),
+            );
+            self
+        }
     }
 
     impl Session {
@@ -1642,10 +1874,14 @@ pub mod testing {
             Self {
                 info,
                 external_commands: Default::default(),
-                command_executor: Arc::new(TestCommandExecutor::default()),
+                command_executor: RwLock::new(Arc::new(TestCommandExecutor::default())),
                 load_external_commands_future: Default::default(),
                 command_case_sensitivity: TopLevelCommandCaseSensitivity::CaseSensitive,
-                session_type: parking_lot::Mutex::new(session_type),
+                session_type: Mutex::new(session_type),
+                additional_function_names: Default::default(),
+                load_all_function_names_future: Default::default(),
+                additional_builtin_names: Default::default(),
+                load_all_builtins_future: Default::default(),
             }
         }
 
@@ -1657,10 +1893,14 @@ pub mod testing {
             Self {
                 info,
                 external_commands: Default::default(),
-                command_executor: Arc::new(TestCommandExecutor::default()),
+                command_executor: RwLock::new(Arc::new(TestCommandExecutor::default())),
                 load_external_commands_future: Default::default(),
                 command_case_sensitivity: TopLevelCommandCaseSensitivity::CaseSensitive,
-                session_type: parking_lot::Mutex::new(session_type),
+                session_type: Mutex::new(session_type),
+                additional_function_names: Default::default(),
+                load_all_function_names_future: Default::default(),
+                additional_builtin_names: Default::default(),
+                load_all_builtins_future: Default::default(),
             }
         }
 
