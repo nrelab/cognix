@@ -1,18 +1,15 @@
+use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use anyhow::anyhow;
 use cognix_terminal::model::Point;
-use cognix_terminal::model::grid::Dimensions;
+use cognix_terminal::model::grid::grid_handler::GridHandler;
+use cognix_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
+use cognix_terminal::model::secrets::RespectObfuscatedSecrets;
 
 use super::{Block, SerializedAIMetadata};
-use crate::ai::agent::AIAgentActionId;
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::agent::task::TaskId;
 use crate::ai::blocklist::block::cli_controller::{
     LongRunningCommandControlState, UserTakeOverReason,
 };
 use crate::terminal::event::Event;
-use crate::terminal::model::RespectObfuscatedSecrets;
-use crate::terminal::model::grid::RespectDisplayedOutput;
-use crate::terminal::model::grid::grid_handler::GridHandler;
 
 impl Block {
     /// `true` if the command is executing and the user has opened the agent mode input.
@@ -54,6 +51,7 @@ impl Block {
     }
 
     pub fn set_is_agent_tagged_in(&mut self, value: bool) {
+        let block_id = self.id().clone();
         if let InteractionMode::User(UserMode {
             did_user_tag_in_agent,
         }) = &mut self.interaction_mode
@@ -61,7 +59,8 @@ impl Block {
         {
             *did_user_tag_in_agent = value;
             self.event_proxy
-                .send_terminal_event(Event::AgentTaggedInChanged {
+                .send_app_event(Event::AgentTaggedInChanged {
+                    block_id,
                     is_tagged_in: value,
                 });
         }
@@ -155,15 +154,17 @@ impl Block {
         }
     }
 
-    /// Sets control to user with Stop reason if a long-running control state exists.
-    pub fn set_user_control_with_stop_reason(&mut self) {
-        if let InteractionMode::Agent(AgentInteractionMetadata {
-            long_running_control_state: Some(ref mut state),
-            ..
-        }) = self.interaction_mode
+    /// Hands control to the user with a non-resuming `Stop`. Used by teardown paths (rewind,
+    /// stop) where the conversation has been cancelled and must not resume when the command
+    /// completes.
+    pub fn set_user_control_for_teardown(&mut self) {
+        if let InteractionMode::Agent(metadata) = &mut self.interaction_mode
+            && let Some(state) = &mut metadata.long_running_control_state
         {
             *state = LongRunningCommandControlState::User {
-                reason: UserTakeOverReason::Stop,
+                reason: UserTakeOverReason::Stop {
+                    should_auto_resume: false,
+                },
             };
         }
     }
@@ -193,6 +194,11 @@ impl Block {
             InteractionMode::Agent(metadata) => metadata.requested_command_action_id(),
             _ => None,
         }
+    }
+
+    /// Returns `true` if this block is associated with a command requested by an agent.
+    pub fn is_agent_requested_command(&self) -> bool {
+        self.requested_command_action_id().is_some()
     }
 
     /// Returns the `long_running_control_state` associated with this block, if any.
