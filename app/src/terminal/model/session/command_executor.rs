@@ -3,7 +3,6 @@ mod in_band_command_executor;
 mod local_command_executor;
 #[cfg(feature = "local_tty")]
 mod msys2_command_executor;
-mod tmux_executor;
 #[cfg(feature = "local_tty")]
 mod wsl_command_executor;
 use std::collections::HashMap;
@@ -21,8 +20,6 @@ use std::sync::Arc;
 use anyhow::Result;
 use async_channel::{Receiver, Sender};
 use async_trait::async_trait;
-use cognix_completer::completer::CommandOutput;
-use cognixui::ModelContext;
 pub use in_band_command_executor::{
     InBandCommand, InBandCommandCancelledEvent, InBandCommandExecutor, InBandCommandOutputReceiver,
     is_in_band_command,
@@ -32,12 +29,16 @@ pub use local_command_executor::LocalCommandExecutor;
 pub use noop_command_executor::NoOpCommandExecutor;
 #[cfg(feature = "local_tty")]
 pub use remote_command_executor::RemoteCommandExecutor;
-pub use shared::{ExecutorCommandEvent, shell_escape_single_quotes};
+pub use shared::ExecutorCommandEvent;
+use cognix_completer::completer::CommandOutput;
+#[cfg(feature = "local_tty")]
+use cognix_errors::report_error;
+use cognix_terminal::event::ExecutedExecutorCommandEvent;
+use cognix_terminal::shell::Shell;
+use cognixui::ModelContext;
 
 use super::SessionInfo;
-use crate::terminal::event::ExecutedExecutorCommandEvent;
 use crate::terminal::model::session::Sessions;
-use crate::terminal::shell::Shell;
 
 #[derive(Copy, Clone, Debug)]
 pub struct ExecuteCommandOptions {
@@ -147,23 +148,22 @@ fn new_command_executor_for_local_tty_session(
     parent_session_info: Option<&SessionInfo>,
     ctx: &mut ModelContext<Sessions>,
 ) -> Arc<dyn CommandExecutor> {
-    use cognixui::SingletonEntity as _;
+    use ::remote_server::manager::RemoteServerManager;
     use msys2_command_executor::MSYS2CommandExecutor;
     use remote_server_executor::RemoteServerCommandExecutor;
     use settings::Setting as _;
-    use tmux_executor::TmuxCommandExecutor;
+    use cognix_features::FeatureFlag;
+    use cognix_terminal::shell::{ShellLaunchData, ShellType};
+    use cognixui::SingletonEntity as _;
     use wsl_command_executor::WslCommandExecutor;
 
-    use super::IsLegacySSHSession;
-    use crate::features::FeatureFlag;
-    use crate::remote_server::manager::RemoteServerManager;
+    use super::IsSSHWrapperSession;
     use crate::settings::DebugSettings;
     use crate::terminal::available_shells::AvailableShells;
-    use crate::terminal::model::session::{BootstrapSessionType, ShellLaunchData};
-    use crate::terminal::shell::ShellType;
+    use crate::terminal::model::session::BootstrapSessionType;
 
-    // When the remote server feature flag is enabled and the session is a
-    // legacy SSH session, use the remote server executor *if* the manager
+    // When the remote server feature flag is enabled and the session is an
+    // SSH wrapper session, use the remote server executor *if* the manager
     // already has a live `Connected` client for this session.
     //
     // By construction this branch is only reached after
@@ -176,7 +176,7 @@ fn new_command_executor_for_local_tty_session(
     // `RemoteCommandExecutor` below. This preserves the fallback behavior
     // described in specs/APP-3797.
     if FeatureFlag::SshRemoteServer.is_enabled()
-        && let IsLegacySSHSession::Yes { .. } = &session_info.is_legacy_ssh_session
+        && let IsSSHWrapperSession::Yes { .. } = &session_info.is_ssh_wrapper_session
     {
         let session_id = session_info.session_id;
         let maybe_client = RemoteServerManager::handle(ctx)
@@ -191,23 +191,6 @@ fn new_command_executor_for_local_tty_session(
         );
     }
 
-    if FeatureFlag::SSHTmuxWrapper.is_enabled()
-        && session_info.tmux_control_mode
-        // We don't allow nested tmux cognixification, so if our parent session is already warified using
-        // tmux then we shouldn't.
-        && !parent_session_info.is_some_and(|s| s.tmux_control_mode)
-    {
-        log::info!("creating a tmux executor!");
-        let executor = Arc::new(TmuxCommandExecutor::new(executor_command_tx.clone()));
-        let executor_clone = executor.clone();
-        ctx.spawn_stream_local(
-            in_band_command_output_rx,
-            move |_, event, _| executor_clone.handle_executed_command_event(event),
-            |_, _| {}, /* on_done */
-        );
-        return executor;
-    }
-
     let debug_settings = DebugSettings::as_ref(ctx);
     let are_in_band_generators_for_all_sessions_enabled_debug_setting = debug_settings
         .are_in_band_generators_for_all_sessions_enabled
@@ -215,9 +198,9 @@ fn new_command_executor_for_local_tty_session(
     let should_force_disable_in_band_generators =
         debug_settings.force_disable_in_band_generators.value();
 
-    let is_legacy_ssh_session = matches!(
-        &session_info.is_legacy_ssh_session,
-        IsLegacySSHSession::Yes { .. }
+    let is_ssh_wrapper_session = matches!(
+        &session_info.is_ssh_wrapper_session,
+        IsSSHWrapperSession::Yes { .. }
     );
 
     let shell_needs_in_band_executor = session_info.shell.force_in_band_command_executor();
@@ -267,7 +250,7 @@ fn new_command_executor_for_local_tty_session(
                         false,
                         "Docker sandbox sessions should be routed through the in-band executor"
                     );
-                    log::error!(
+                    report_error!(
                         "Docker sandbox session reached the local-executor branch; \
                          falling back to a no-op command executor. \
                          `launch_data_needs_in_band_executor` routing may have drifted."
@@ -309,15 +292,17 @@ fn new_command_executor_for_local_tty_session(
             }
         }
         BootstrapSessionType::CognixifiedRemote
-            if is_legacy_ssh_session
+            if is_ssh_wrapper_session
                 && !FeatureFlag::InBandGeneratorsForSSH.is_enabled()
                 && !force_use_in_band_generators =>
         {
-            if let IsLegacySSHSession::Yes { socket_path } = &session_info.is_legacy_ssh_session {
+            if let IsSSHWrapperSession::Yes { socket_path, .. } =
+                &session_info.is_ssh_wrapper_session
+            {
                 let wsl_distro = parent_session_info
                     .and_then(|session| session.wsl_name())
                     .map(ToOwned::to_owned);
-                log::info!("creating a legacy ssh executor!");
+                log::info!("creating a ControlMaster-based ssh executor!");
                 Arc::new(RemoteCommandExecutor::new(socket_path.clone(), wsl_distro))
             } else {
                 unreachable!(
@@ -335,7 +320,7 @@ fn new_command_executor_for_local_tty_session(
                 // shortly after subshells launch. The setting that triggers this
                 // codepath is only accessible via a user defaults command that a Cognix
                 // engineer would have given to the user via some first-hand
-                // correspondance (e.g. GitHub issues).
+                // correspondence (e.g. GitHub issues).
                 log::info!("creating a no-op executor!");
                 Arc::new(NoOpCommandExecutor::new())
             } else {
@@ -364,14 +349,14 @@ fn new_command_executor_for_local_tty_session(
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-util"))]
 pub mod testing {
     use anyhow::anyhow;
-    use cognix_completer::completer::CommandOutput;
     use command::r#async::Command;
+    use cognix_completer::completer::CommandOutput;
+    use cognix_terminal::shell::ShellType;
 
     use super::*;
-    use crate::terminal::shell::ShellType;
 
     /// Implementation of `CommandExecutor` for use in tests. This implementation simply executes
     /// the given command in a bash subprocess.
@@ -389,6 +374,7 @@ pub mod testing {
             _execute_command_options: ExecuteCommandOptions,
         ) -> Result<CommandOutput> {
             let mut command_process = Command::new(match shell.shell_type() {
+                ShellType::PowerShell if cfg!(windows) => "powershell.exe",
                 ShellType::PowerShell => "pwsh",
                 _ => "bash",
             });
