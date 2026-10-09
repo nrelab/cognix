@@ -1,10 +1,9 @@
-use cognixui::App;
 use float_cmp::assert_approx_eq;
+use cognix_terminal::event_listener::ChannelEventListener;
+use cognix_terminal::model::ansi::{self, Handler as _, PreexecValue};
+use cognixui::App;
 
 use super::*;
-use crate::ai::blocklist::agent_view::AgentViewState;
-use crate::terminal::event_listener::ChannelEventListener;
-use crate::terminal::model::ansi::{self, Handler as _, PreexecValue};
 use crate::terminal::model::blocks::insert_block;
 use crate::terminal::model::blocks::tests::{
     command_finished_and_precmd, input_string, new_bootstrapped_block_list,
@@ -705,8 +704,8 @@ fn test_smart_selection_in_single_block() {
 
             let block_index = insert_block(
                 &mut block_list,
-                "echo https://cognix.khulnasoft.com/about hello/world.js\n",
-                "https://cognix.khulnasoft.com/about hello/world.js\n",
+                "echo https://khulnasoft.com/about hello/world.js\n",
+                "https://khulnasoft.com/about hello/world.js\n",
             );
             let block = block_list
                 .block_at(block_index)
@@ -730,7 +729,7 @@ fn test_smart_selection_in_single_block() {
 
             assert_eq!(
                 block_list.selection_to_string(&semantic_selection, false, ctx),
-                Some("https://cognix.khulnasoft.com/about".to_string())
+                Some("https://khulnasoft.com/about".to_string())
             );
             block_list.clear_selection();
 
@@ -748,37 +747,37 @@ fn test_smart_selection_in_single_block() {
 
             assert_eq!(
                 block_list.selection_to_string(&semantic_selection, false, ctx),
-                Some("https://cognix.khulnasoft.com/about".to_string())
+                Some("https://khulnasoft.com/about".to_string())
             );
             block_list.clear_selection();
 
             // Start a selection at the "a" in "about" and drag to the "e" in "hello";
             // this spans the 4th and 5th lines of the command grid.
             block_list.start_selection(
-                BlockListPoint::new(command_grid_offset + 5.0, 0),
+                BlockListPoint::new(command_grid_offset + 3.0, 1),
                 SelectionType::Semantic,
                 Side::Left,
             );
             block_list.update_selection(
-                BlockListPoint::new(command_grid_offset + 6.0, 0),
+                BlockListPoint::new(command_grid_offset + 4.0, 1),
                 Side::Right,
             );
 
             assert_eq!(
                 block_list.selection_to_string(&semantic_selection, false, ctx),
-                Some("https://cognix.khulnasoft.com/about hello".to_string())
+                Some("https://khulnasoft.com/about hello".to_string())
             );
             block_list.clear_selection();
 
             // Start a selection at the "e" in "hello" and drag to the "o" in "about";
             // this goes from the 5th line of the command grid back to the 4th.
             block_list.start_selection(
-                BlockListPoint::new(command_grid_offset + 6.0, 0),
+                BlockListPoint::new(command_grid_offset + 4.0, 1),
                 SelectionType::Semantic,
                 Side::Left,
             );
             block_list.update_selection(
-                BlockListPoint::new(command_grid_offset + 5.0, 2),
+                BlockListPoint::new(command_grid_offset + 3.0, 3),
                 Side::Right,
             );
 
@@ -800,8 +799,8 @@ fn test_smart_selection_in_multiple_blocks() {
 
             let first_block_index = insert_block(
                 &mut block_list,
-                "echo https://cognix.khulnasoft.com/about hello/world.js\n",
-                "https://cognix.khulnasoft.com/about hello/world.js\n",
+                "echo https://khulnasoft.com/about hello/world.js\n",
+                "https://khulnasoft.com/about hello/world.js\n",
             );
             let second_block_index =
                 insert_block(&mut block_list, "echo 192.168.0.1\n", "192.168.0.1\n");
@@ -815,7 +814,8 @@ fn test_smart_selection_in_multiple_blocks() {
 
             let first_command_grid_offset = first_block.command_grid_offset();
             let first_output_grid_offset = first_block.output_grid_offset();
-            let first_block_height = first_block.height(&AgentViewState::Inactive);
+            let first_block_height =
+                first_block.height(&crate::terminal::model::block::TranscriptScope::Terminal);
             let second_command_grid_offset =
                 first_block_height + second_block.command_grid_offset();
             let second_output_grid_offset = first_block_height + second_block.output_grid_offset();
@@ -837,7 +837,7 @@ fn test_smart_selection_in_multiple_blocks() {
 
             assert_eq!(
                 block_list.selection_to_string(&semantic_selection, false, ctx),
-                Some("https://cognix.khulnasoft.com/about hello/world.js\nhttps".to_string())
+                Some("https://khulnasoft.com/about hello/world.js\nhttps".to_string())
             );
             block_list.clear_selection();
 
@@ -845,7 +845,7 @@ fn test_smart_selection_in_multiple_blocks() {
             // to the third line of the command grid) to the "6" in the "168" in
             // the 2nd output.
             block_list.start_selection(
-                BlockListPoint::new(first_command_grid_offset + 6.0, 0),
+                BlockListPoint::new(first_command_grid_offset + 4.0, 1),
                 SelectionType::Semantic,
                 Side::Left,
             );
@@ -857,27 +857,27 @@ fn test_smart_selection_in_multiple_blocks() {
             assert_eq!(
         block_list.selection_to_string(&semantic_selection, false, ctx),
         Some(
-            "hello/world.js\nhttps://cognix.khulnasoft.com/about hello/world.js\necho 192.168.0.1\n192.168"
+            "hello/world.js\nhttps://khulnasoft.com/about hello/world.js\necho 192.168.0.1\n192.168"
                 .to_string()
         )
     );
             block_list.clear_selection();
 
-            // Start a selection at "0" in the 2nd command to the "m" in "com" in the
-            // 1st output (which has wrapped to the fifth line of the output grid).
+            // Start a selection at "0" in the 2nd command to the "e" in "dev" in the
+            // 1st output (which has wrapped to the third line of the output grid).
             block_list.start_selection(
                 BlockListPoint::new(second_command_grid_offset, 5),
                 SelectionType::Semantic,
                 Side::Left,
             );
             block_list.update_selection(
-                BlockListPoint::new(first_output_grid_offset + 4., 0),
+                BlockListPoint::new(first_output_grid_offset + 2., 0),
                 Side::Right,
             );
 
             assert_eq!(
                 block_list.selection_to_string(&semantic_selection, false, ctx),
-                Some("com/about hello/world.js\necho 192.168.0.1".to_string())
+                Some("dev/about hello/world.js\necho 192.168.0.1".to_string())
             );
             block_list.clear_selection();
         })
@@ -930,13 +930,13 @@ fn test_smart_selection_override() {
 
             let block_index = insert_block(
                 &mut block_list,
-                "echo https://cognix.khulnasoft.com/about hello/world",
-                "https://cognix.khulnasoft.com/about hello/world",
+                "echo https://khulnasoft.com/about hello/world",
+                "https://khulnasoft.com/about hello/world",
             );
 
-            // the override wraps "https://cognix.khulnasoft.com/about hello/world"
+            // the override wraps "https://khulnasoft.com/about hello/world"
             block_list.set_smart_select_override(WithinBlock::new(
-                Point::new(0, 5)..=Point::new(7, 3),
+                Point::new(0, 5)..=Point::new(5, 3),
                 block_index,
                 GridType::PromptAndCommand,
             ));
@@ -954,7 +954,7 @@ fn test_smart_selection_override() {
 
             assert_eq!(
                 block_list.selection_to_string(&semantic_selection, false, ctx),
-                Some("https://cognix.khulnasoft.com/about hello/world".to_string())
+                Some("https://khulnasoft.com/about hello/world".to_string())
             );
         })
     })
@@ -990,14 +990,21 @@ pub fn test_selection_to_string() {
             assert_eq!(second_block.prompt_and_command_number_of_rows(), 3);
             assert_eq!(second_block.output_grid().len(), 3);
 
-            assert_lines_approx_eq!(first_block.height(&AgentViewState::Inactive), 8.5);
-            assert_lines_approx_eq!(second_block.height(&AgentViewState::Inactive), 8.5);
+            assert_lines_approx_eq!(
+                first_block.height(&crate::terminal::model::block::TranscriptScope::Terminal),
+                8.5
+            );
+            assert_lines_approx_eq!(
+                second_block.height(&crate::terminal::model::block::TranscriptScope::Terminal),
+                8.5
+            );
             let semantic_selection = SemanticSelection::mock(false, "");
 
             // Save some positions for later use.
             let first_command_grid_offset = first_block.command_grid_offset();
             let first_output_grid_offset = first_block.output_grid_offset();
-            let first_block_height = first_block.height(&AgentViewState::Inactive);
+            let first_block_height =
+                first_block.height(&crate::terminal::model::block::TranscriptScope::Terminal);
             let second_command_grid_offset =
                 first_block_height + second_block.command_grid_offset();
             let second_output_grid_offset = first_block_height + second_block.output_grid_offset();
@@ -1232,7 +1239,7 @@ pub fn test_selection_to_string_hidden_blocks() {
             block_list.linefeed();
 
             // Simulate creating an SSH session
-            block_list.reinit_shell();
+            block_list.reinit_shell(None);
             // Write some data to the bootstrap block, which should be hidden.
             input_string(&mut block_list, "this should be hidden and not copied");
             block_list.carriage_return();
@@ -1505,7 +1512,8 @@ pub fn test_rect_selection_multi_block() {
 
             // Save some positions for later use.
             let first_command_grid_offset = first_block.command_grid_offset();
-            let first_block_height = first_block.height(&AgentViewState::Inactive);
+            let first_block_height =
+                first_block.height(&crate::terminal::model::block::TranscriptScope::Terminal);
             let second_output_grid_offset = first_block_height + second_block.output_grid_offset();
 
             // Start a selection at the start of the line in the first command grid.
