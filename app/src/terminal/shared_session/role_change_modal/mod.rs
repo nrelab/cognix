@@ -1,4 +1,4 @@
-use cognix_session::common::{ParticipantId, Role, RoleRequestId};
+use session_sharing_protocol::common::{ParticipantId, Role, RoleRequestId};
 use cognixui::elements::Empty;
 use cognixui::presenter::ChildView;
 use cognixui::ui_components::components::{Coords, UiComponentStyles};
