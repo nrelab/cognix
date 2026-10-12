@@ -1,7 +1,7 @@
-use cognix_session::common::BlockPoint;
+use session_sharing_protocol::common::BlockPoint;
+use cognix_terminal::model::index::Point;
 
 use crate::terminal::model::blocks::BlockList;
-use crate::terminal::model::index::Point;
 use crate::terminal::model::terminal_model::WithinBlock;
 
 impl WithinBlock<Point> {

@@ -2,26 +2,27 @@ use std::collections::{HashMap, HashSet};
 use std::iter;
 
 use asset_cache::AssetCacheExt as _;
-use cognix_session::common::{
-    InputReplicaId, ParticipantId, ParticipantInfo, ParticipantList, ParticipantPresenceUpdate,
-    PresenceUpdate, Role, RoleRequestId, Selection,
-};
-use cognixui::assets::asset_cache::{AssetCache, AssetState};
-use cognixui::r#async::SpawnedFutureHandle;
-use cognixui::image_cache::ImageType;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use futures::future::BoxFuture;
 use futures_util::future::join_all;
 use itertools::{Either, Itertools};
 use pathfinder_color::ColorU;
 use rand::Rng;
+#[cfg(not(target_arch = "wasm32"))]
+use session_sharing_protocol::common::Viewer;
+use session_sharing_protocol::common::{
+    InputReplicaId, ParticipantId, ParticipantInfo, ParticipantList, ParticipantPresenceUpdate,
+    PresenceUpdate, ProfileData, Role, RoleRequestId, Selection,
+};
+use cognix_core::ui::color::coloru_with_opacity;
+use cognix_server_auth::user_uid::UserUid;
+use cognix_terminal::model::{BlockId, BlockIndex};
+use cognixui::assets::asset_cache::{AssetCache, AssetState};
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::image_cache::ImageType;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
-use crate::auth::UserUid;
 use crate::editor::{CursorColors, PeerSelectionData};
-use crate::terminal::model::block::BlockId;
 use crate::terminal::model::blocks::BlockList;
-use crate::terminal::model::terminal_model::BlockIndex;
-use crate::util::color::coloru_with_opacity;
 
 /// Selections have 25% opacity.
 pub fn text_selection_color(participant_color: ColorU) -> ColorU {
@@ -90,7 +91,7 @@ const PRESET_COLORS: &[ColorU] = &[
 ];
 
 /// Helper struct containing participant info and anything else necessary for rendering
-/// for an present participant.
+/// for a present participant.
 #[derive(Clone)]
 pub struct Participant {
     pub info: ParticipantInfo,
@@ -118,7 +119,9 @@ impl Participant {
         &self,
         block_list: &BlockList,
     ) -> Option<BlockIndex> {
-        let cognix_session::common::Selection::Blocks { block_ids } = &self.info.selection else {
+        let session_sharing_protocol::common::Selection::Blocks { block_ids } =
+            &self.info.selection
+        else {
             return None;
         };
         let mut block_index_for_avatar = None;
@@ -324,11 +327,6 @@ impl PresenceManager {
     /// `None` if the viewer does not have a pending request.
     pub fn get_role_request(&self, participant_id: &ParticipantId) -> Option<&RoleRequestId> {
         self.role_requests.get(participant_id)
-    }
-
-    /// Returns the number of present viewers (not including ourselves).
-    pub(crate) fn present_viewer_count(&self) -> usize {
-        self.present_viewers.len()
     }
 
     /// Returns the present viewers of this shared session, not including ourselves.
@@ -654,7 +652,7 @@ impl PresenceManager {
             Either::Right(self.present_viewers.values())
         };
         for participant in participants {
-            if let cognix_session::common::Selection::Blocks { block_ids } =
+            if let session_sharing_protocol::common::Selection::Blocks { block_ids } =
                 &participant.info.selection
             {
                 for block_id in block_ids {
@@ -674,7 +672,7 @@ impl PresenceManager {
     ) {
         // Once all participant futures have completed, update the participant list and emit an event.
         for participant in latest_participants {
-            if let cognix_session::common::Selection::Blocks { block_ids } =
+            if let session_sharing_protocol::common::Selection::Blocks { block_ids } =
                 &participant.info.selection
             {
                 for block_id in block_ids {
@@ -725,6 +723,16 @@ impl PresenceManager {
         self.absent_viewers.values()
     }
 
+    pub fn participant_profile(&self, id: &ParticipantId) -> Option<&ProfileData> {
+        self.get_participant(id)
+            .map(|participant| &participant.info.profile_data)
+            .or_else(|| {
+                self.absent_viewers
+                    .get(id)
+                    .map(|viewer| &viewer.participant_info.profile_data)
+            })
+    }
+
     /// Returns a viewer's firebase uid, if the viewer is known to us.
     pub fn viewer_firebase_uid(&self, viewer_id: &ParticipantId) -> Option<UserUid> {
         if *viewer_id == self.id {
@@ -761,6 +769,33 @@ impl PresenceManager {
     /// Firebase UID.
     pub fn present_viewer_id_for_uid(&self, viewer_uid: UserUid) -> Option<&ParticipantId> {
         self.present_viewer_ids_for_uid(viewer_uid).next()
+    }
+
+    /// Returns the only distinct present viewer UID. Multiple present viewers
+    /// with the same UID count as one user.
+    pub fn single_distinct_present_viewer_uid(&self) -> Option<&str> {
+        Self::single_distinct_uid(
+            self.get_present_viewers()
+                .map(|v| v.info.profile_data.firebase_uid.as_str()),
+        )
+    }
+
+    /// Like `single_distinct_present_viewer_uid`, but reads directly from a
+    /// participant list before the presence manager finishes processing it.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn single_distinct_present_viewer_uid_from_viewers<'a>(
+        viewers: impl Iterator<Item = &'a Viewer>,
+    ) -> Option<&'a str> {
+        Self::single_distinct_uid(
+            viewers
+                .filter(|v| v.is_present)
+                .map(|v| v.info.profile_data.firebase_uid.as_str()),
+        )
+    }
+
+    fn single_distinct_uid<'a>(mut uids: impl Iterator<Item = &'a str>) -> Option<&'a str> {
+        let uid = uids.next()?;
+        uids.all(|other_uid| other_uid == uid).then_some(uid)
     }
 }
 
