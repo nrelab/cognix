@@ -1,7 +1,10 @@
 use std::default::Default;
 use std::sync::Arc;
 
+use parking_lot::FairMutex;
+use style::{DENIED_MODAL_WIDTH, MODAL_HEIGHT, MODAL_WIDTH};
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognixui::keymap::FixedBinding;
 use cognixui::presenter::ChildView;
 use cognixui::ui_components::components::UiComponentStyles;
@@ -9,13 +12,10 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use parking_lot::FairMutex;
-use style::{DENIED_MODAL_WIDTH, MODAL_HEIGHT, MODAL_WIDTH};
 
 use crate::modal::{Modal, ModalEvent};
 use crate::pane_group::TerminalPaneId;
 use crate::terminal::TerminalModel;
-use crate::ui_components::icons::Icon;
 
 mod body;
 mod denied_body;

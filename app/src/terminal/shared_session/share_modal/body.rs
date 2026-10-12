@@ -2,7 +2,9 @@ use std::default::Default;
 use std::sync::Arc;
 
 use byte_unit::Byte;
-use cognix_core::features::FeatureFlag;
+use parking_lot::FairMutex;
+use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     Container, Flex, MainAxisSize, MouseStateHandle, ParentElement, Shrinkable, Text,
 };
@@ -13,11 +15,9 @@ use cognixui::ui_components::radio_buttons::{
     RadioButtonItem, RadioButtonLayout, RadioButtonStateHandle,
 };
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use parking_lot::FairMutex;
 
 use super::style::{self, BUTTON_GAP, MODAL_MARGIN};
 use crate::ai::blocklist::BlocklistAIHistoryModel;
-use crate::appearance::Appearance;
 use crate::terminal::TerminalModel;
 use crate::terminal::shared_session::ai_agent::encode_agent_response_event;
 use crate::terminal::shared_session::replay_agent_conversations::reconstruct_response_events_from_conversations;
@@ -81,7 +81,7 @@ impl Body {
         ctx: &ViewContext<Self>,
     ) -> Byte {
         let conversations: Vec<_> = BlocklistAIHistoryModel::as_ref(ctx)
-            .all_live_conversations_for_terminal_view(terminal_view_id)
+            .all_live_conversations_for_terminal_surface(terminal_view_id)
             .filter(|conv| conv.exchange_count() > 0)
             .cloned()
             .collect();
@@ -104,7 +104,7 @@ impl Body {
         ctx: &mut ViewContext<Self>,
     ) {
         let model = model.lock();
-        let max_session_size = max_session_size(ctx);
+        let max_session_size = max_session_size(ctx.window_id(), ctx);
 
         // TODO: serializing the blocks to compute their sizes is
         // inefficient but it matches how the server checks limits.
@@ -121,7 +121,7 @@ impl Body {
         // Check if agent shared sessions is enabled and there are active conversations
         self.has_agent_conversations = if FeatureFlag::AgentSharedSessions.is_enabled() {
             BlocklistAIHistoryModel::as_ref(ctx)
-                .all_live_conversations_for_terminal_view(terminal_view_id)
+                .all_live_conversations_for_terminal_surface(terminal_view_id)
                 .any(|conv| conv.exchange_count() > 0)
         } else {
             false

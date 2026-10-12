@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use cognixui::App;
 use parking_lot::FairMutex;
+use cognixui::App;
 
 use super::Body;
 use crate::terminal::TerminalModel;
