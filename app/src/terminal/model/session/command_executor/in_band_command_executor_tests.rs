@@ -1,5 +1,5 @@
-use cognixui::App;
 use futures_util::future::{AbortHandle, Abortable, Aborted};
+use cognixui::App;
 
 use super::*;
 use crate::terminal::model::session::ExecuteCommandOptions;

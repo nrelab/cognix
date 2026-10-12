@@ -2,34 +2,34 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use ::remote_server::client::RemoteServerClient;
+use ::remote_server::proto::{RunCommandErrorCode, run_command_response};
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use cognix_completer::completer::{CommandExitStatus, CommandOutput};
 use cognix_core::SessionId;
 use cognix_core::command::ExitCode;
+use cognix_terminal::shell::Shell;
 
-use crate::remote_server::client::RemoteServerClient;
-use crate::remote_server::proto::run_command_response;
 use crate::terminal::model::session::command_executor::{CommandExecutor, ExecuteCommandOptions};
-use crate::terminal::shell::Shell;
 
 /// `CommandExecutor` implementation that executes commands via a persistent
 /// `cognix remote-server` process running on the remote host over SSH.
 ///
 /// The executor is always constructed with a live `RemoteServerClient` that
-/// was obtained from [`crate::remote_server::manager::RemoteServerManager`]
+/// was obtained from [`::remote_server::manager::RemoteServerManager`]
 /// after the session reached the `Connected` state. The manager owns the
 /// authoritative per-session client; this executor holds a cloned `Arc` to
 /// the same underlying channels and transitively keeps them alive as long
 /// as the `Session` is alive.
 ///
-/// If the underlying SSH connection is torn down mid-session,
-/// [`RemoteServerClient::run_command`] will fail naturally and
-/// [`execute_command`] surfaces that as an `Err`. We deliberately do *not*
-/// silently synthesize an empty `Ok(CommandOutput)` for the disconnected
-/// case, because callers (notably the completions/syntax-highlighting
-/// pipeline) treat `Ok(empty)` as "there are zero top-level commands" and
-/// produce incorrect results.
+/// If the underlying SSH connection is torn down mid-session, we short-circuit
+/// so we don't send a `RunCommand` request that is guaranteed to fail.
+///
+/// We deliberately do *not* silently synthesize an empty `Ok(CommandOutput)`
+/// for the disconnected case, because callers (notably the completions /
+/// syntax-highlighting pipeline) treat `Ok(empty)` as "there are zero
+/// top-level commands" and produce incorrect results.
 pub struct RemoteServerCommandExecutor {
     session_id: SessionId,
     client: Arc<RemoteServerClient>,
@@ -61,6 +61,14 @@ impl CommandExecutor for RemoteServerCommandExecutor {
         environment_variables: Option<HashMap<String, String>>,
         _execute_command_options: ExecuteCommandOptions,
     ) -> Result<CommandOutput> {
+        // Short-circuit if client is disconnected.
+        if self.client.is_disconnected() {
+            return Err(anyhow!(
+                "Remote command skipped: client is disconnected (session={:?})",
+                self.session_id
+            ));
+        }
+
         let response = self
             .client
             .run_command(
@@ -85,16 +93,30 @@ impl CommandExecutor for RemoteServerCommandExecutor {
                     exit_code: success.exit_code.map(ExitCode::from),
                 })
             }
-            Some(run_command_response::Result::Error(err)) => Err(anyhow!(
-                "Remote command error (session={:?}, code={:?}): {}",
-                self.session_id,
-                err.code(),
-                err.message,
-            )),
-            None => Err(anyhow!(
-                "Remote command returned empty response (session={:?})",
-                self.session_id,
-            )),
+            Some(run_command_response::Result::Error(err)) => {
+                if err.code() == RunCommandErrorCode::SessionNotFound {
+                    cognix_core::safe_error!(
+                        safe: ("Remote command SESSION_NOT_FOUND — SessionBootstrapped notification likely lost"),
+                        full: ("Remote command SESSION_NOT_FOUND (session={:?}): {} — the SessionBootstrapped notification was likely lost", self.session_id, err.message)
+                    );
+                }
+                Err(anyhow!(
+                    "Remote command error (session={:?}, code={:?}): {}",
+                    self.session_id,
+                    err.code(),
+                    err.message,
+                ))
+            }
+            None => {
+                cognix_core::safe_error!(
+                    safe: ("Remote command returned empty response — proto-level bug"),
+                    full: ("Remote command returned empty response (session={:?}) — proto-level bug", self.session_id)
+                );
+                Err(anyhow!(
+                    "Remote command returned empty response (session={:?})",
+                    self.session_id,
+                ))
+            }
         }
     }
 
