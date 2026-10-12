@@ -1,8 +1,8 @@
 use anyhow::Result;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD_NO_PAD;
-use cognix_multi_agent_api::ResponseEvent;
 use prost::Message;
+use cognix_multi_agent_api::ResponseEvent;
 
 /// Decodes a serialized response event string by base64-decoding
 /// and then decoding the protobuf payload into a ResponseEvent.

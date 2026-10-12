@@ -1,5 +1,10 @@
-use cognix_session::common::{ParticipantId, ParticipantInfo, Role};
-use cognix_session::sharer::RoleUpdateReason;
+use instant::Duration;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use session_sharing_protocol::common::{ParticipantId, ParticipantInfo, Role};
+use session_sharing_protocol::sharer::RoleUpdateReason;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognixui::accessibility::AccessibilityContent;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
@@ -13,17 +18,12 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use instant::Duration;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 
 use super::render_util::non_hoverable_participant_avatar;
-use crate::appearance::Appearance;
 use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields};
 use crate::pane_group::{PaneHeaderAction, PaneHeaderCustomAction};
 use crate::terminal::view::TerminalAction;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons::Icon;
 
 #[derive(Debug, Clone)]
 pub enum HoveredElement {

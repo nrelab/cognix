@@ -1,12 +1,12 @@
 use cognix_core::semantic_selection::SemanticSelection;
+use cognix_terminal::event_listener::ChannelEventListener;
+use cognix_terminal::model::block_filter::BlockFilterQuery;
+use cognix_terminal::model::index::{Point, Side};
 use cognixui::App;
 use cognixui::text::SelectionType;
 
-use crate::terminal::block_filter::BlockFilterQuery;
-use crate::terminal::event_listener::ChannelEventListener;
 use crate::terminal::model::block::SerializedBlock;
 use crate::terminal::model::blocks::BlockListPoint;
-use crate::terminal::model::index::{Point, Side};
 use crate::terminal::model::terminal_model::WithinBlock;
 use crate::terminal::shared_session::tests::terminal_model_for_viewer;
 use crate::terminal::{GridType, SizeInfo, SizeUpdate, SizeUpdateReason, TerminalModel};
@@ -39,13 +39,10 @@ fn create_sharer_and_viewer_models_with_same_block(
     let mut viewer_model = terminal_model_for_viewer(channel_event_proxy);
     let block = sharer_model.block_list().last_non_hidden_block().unwrap();
     let serialized_block = SerializedBlock::from(block);
-    viewer_model.load_shared_session_scrollback(
-        &[
-            serialized_block,
-            SerializedBlock::new_active_block_for_test(),
-        ],
-        false,
-    );
+    viewer_model.load_shared_session_scrollback(&[
+        serialized_block,
+        SerializedBlock::new_active_block_for_test(),
+    ]);
 
     assert_eq!(
         viewer_model
