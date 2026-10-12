@@ -127,7 +127,7 @@ impl InteractiveSshCommand {
 
                 // Otherwise, it's a positional argument (e.g., hostname, command to run)
                 pos_arg => {
-                    // If we detect mutliple positional args, there's some type of unknown command formulation.
+                    // If we detect multiple positional args, there's some type of unknown command formulation.
                     if host.is_some() {
                         return None;
                     }
@@ -147,11 +147,9 @@ pub enum SshLikeCommand {
     DigitalOceanDroplet,
 }
 
-/// TMUX SSH Cognixification can be triggered by any command that
-/// we determine to be an interactive SSH command. This enum
-/// represents the different types of SSH commands we support
-/// for TMUX Cognixification. `Ssh` means a literal `ssh` command,
-/// where all other commands are categorized as SSH-like commands.
+/// Represents the different kinds of commands we recognize as starting an interactive SSH
+/// session. `Ssh` means a literal `ssh` command, where all other commands (e.g. `gcloud
+/// compute ssh`) are categorized as SSH-like commands.
 pub enum SshCognixifyCommand {
     Ssh,
     SshLike(SshLikeCommand),
@@ -159,7 +157,7 @@ pub enum SshCognixifyCommand {
 
 impl SshCognixifyCommand {
     /// Not a literal `ssh` command, but another command that starts an interactive SSH
-    /// session that we can Cognixify with TMUX.
+    /// session.
     pub fn is_ssh_like_command(&self) -> bool {
         matches!(self, SshCognixifyCommand::SshLike(_))
     }
@@ -190,9 +188,7 @@ impl SshCognixifyCommand {
         } else if GCLOUD_REGEX.is_match(command) {
             Some(SshCognixifyCommand::SshLike(SshLikeCommand::Gcloud))
         } else if ELASTIC_BEANSTALK_REGEX.is_match(command) {
-            Some(SshCognixifyCommand::SshLike(
-                SshLikeCommand::ElasticBeanstalk,
-            ))
+            Some(SshCognixifyCommand::SshLike(SshLikeCommand::ElasticBeanstalk))
         } else if DIGITAL_OCEAN_DROPLET_REGEX.is_match(command) {
             Some(SshCognixifyCommand::SshLike(
                 SshLikeCommand::DigitalOceanDroplet,
