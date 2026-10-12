@@ -1,18 +1,22 @@
+// The test harness in this file is adapted from the alacritty_terminal crate
+// under the Apache license; see: crates/cognix_terminal/src/model/LICENSE-ALACRITTY.
+
 use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::Path;
 use std::sync::Arc;
 
-use cognixui::r#async::executor::Background;
 use serde::Deserialize;
 use serde_json as json;
+use cognix_terminal::event_listener::ChannelEventListener;
+use cognix_terminal::model::ansi;
+use cognix_terminal::model::grid::{Dimensions, GridStorage};
+use cognix_terminal::model::secrets::ObfuscateSecrets;
+use cognix_terminal::shell::{ShellName, ShellType};
+use cognixui::r#async::executor::Background;
 
 use crate::terminal::color::Colors;
-use crate::terminal::event_listener::ChannelEventListener;
 use crate::terminal::model::block::BlockSize;
-use crate::terminal::model::grid::{Dimensions, GridStorage};
-use crate::terminal::model::{ObfuscateSecrets, ansi};
-use crate::terminal::shell::{ShellName, ShellType};
 use crate::terminal::{BlockPadding, ShellLaunchState, SizeInfo, TerminalModel, color};
 
 macro_rules! ref_tests {
@@ -101,7 +105,7 @@ fn ref_test(dir: &Path) {
     let history_size = ref_config.history_size;
 
     let (wakeups_tx, _) = async_channel::unbounded();
-    let (events_tx, _) = async_channel::unbounded();
+    let (events_tx, _) = async_channel::unbounded::<crate::terminal::event::Event>();
     let (pty_reads_tx, _) = async_broadcast::broadcast(1000);
 
     let channel_event_proxy = ChannelEventListener::new(wakeups_tx, events_tx, pty_reads_tx);
