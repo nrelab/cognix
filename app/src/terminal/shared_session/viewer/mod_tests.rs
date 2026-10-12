@@ -1,5 +1,5 @@
-use cognixui::{App, SingletonEntity};
 use settings::Setting;
+use cognixui::{App, SingletonEntity};
 
 use crate::terminal::TerminalModel;
 use crate::terminal::safe_mode_settings::SafeModeSettings;
