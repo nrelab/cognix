@@ -7,23 +7,19 @@ use std::sync::Arc;
 use anyhow::Result;
 use async_channel::{self, Receiver, Sender};
 use async_trait::async_trait;
-use chrono::DateTime;
+use parking_lot::{Mutex, MutexGuard};
 use cognix_completer::completer::{CommandExitStatus, CommandOutput};
 use cognix_core::command::ExitCode;
+use cognix_core::safe_info;
+use cognix_terminal::SizeInfo;
+use cognix_terminal::event::ExecutedExecutorCommandEvent;
 use cognix_terminal::model::Point;
+use cognix_terminal::shell::{Shell, ShellType, shell_escape_single_quotes};
 use cognix_util::on_cancel::OnCancelFutureExt;
 use cognixui::r#async::block_on;
-use parking_lot::{Mutex, MutexGuard};
 
 use super::ExecuteCommandOptions;
-use crate::safe_info;
-use crate::server::datetime_ext::DateTimeExt;
-use crate::terminal::SizeInfo;
-use crate::terminal::event::ExecutedExecutorCommandEvent;
-use crate::terminal::model::session::command_executor::{
-    CommandExecutor, ExecutorCommandEvent, shared,
-};
-use crate::terminal::shell::{Shell, ShellType};
+use crate::terminal::model::session::command_executor::{CommandExecutor, ExecutorCommandEvent};
 
 #[derive(Clone, Debug)]
 pub struct InBandCommand {
@@ -201,7 +197,7 @@ impl InBandCommandExecutor {
     /// completes the `Future` returned by `Self::execute_command()` for the command with the
     /// same command ID.
     ///
-    /// Afterwords, attempts to execute the next pending command, if there is any.
+    /// Afterwards, attempts to execute the next pending command, if there is any.
     pub fn handle_executed_command_event(&self, event: ExecutedExecutorCommandEvent) {
         {
             // Scope all of this within a block so the `running_command` MutexGuard is not in scope when we call
@@ -228,7 +224,7 @@ impl InBandCommandExecutor {
                             }
                         };
                         if let Err(error) = output_tx.try_send(command_output) {
-                            log::error!(
+                            log::warn!(
                                 "Error occurred when sending generator command output: {error}"
                             );
                         }
@@ -326,8 +322,7 @@ impl InBandCommandExecutor {
 
                 // Because we wrap the command in single quotes in the string sent to the pty,
                 // escape the single quotes in a valid way given the session's shell type.
-                let escaped_command =
-                    shared::shell_escape_single_quotes(command, shell.shell_type());
+                let escaped_command = shell_escape_single_quotes(command, shell.shell_type());
 
                 let in_band_command = match shell.shell_type() {
                     ShellType::PowerShell => {
@@ -400,7 +395,7 @@ impl CommandExecutor for InBandCommandExecutor {
         _environment_variables: Option<HashMap<String, String>>,
         _execute_command_options: ExecuteCommandOptions,
     ) -> Result<CommandOutput> {
-        let command_id = DateTime::now().timestamp_micros().to_string();
+        let command_id = chrono::Local::now().timestamp_micros().to_string();
 
         // If the future is aborted (via a call to `AbortHandle#abort`) we need to make sure to
         // remove the command from the in-band generator pending command queue to ensure that
@@ -445,8 +440,8 @@ impl CommandExecutor for InBandCommandExecutor {
 /// fish's command history.  Thus we strip leading whitespace before matching the `command`.
 pub fn is_in_band_command(command: &str) -> bool {
     let trimmed = command.trim_start();
-    trimmed.starts_with("Cognix-Run-GeneratorCommand ")
-        || trimmed.starts_with("cognix_run_generator_command ")
+    trimmed.starts_with("Cognix-Run-GeneratorCommand")
+        || trimmed.starts_with("cognix_run_generator_command")
 }
 
 #[cfg(test)]
