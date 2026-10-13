@@ -4,7 +4,16 @@ pub mod model;
 use std::path::{Path, PathBuf};
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
+use lsp::supported_servers::LSPServerType;
+use lsp_server_selector::{LSPServerInfo, create_lsp_server_selector};
+pub use model::{InitProjectModel, InitProjectModelEvent, InitStepKind};
+use model::{InitStepData, InitStepStatus};
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
+#[cfg(feature = "local_fs")]
+use cognix_errors::report_error;
 use cognixui::elements::{
     Border, ChildView, Container, CrossAxisAlignment, Empty, Flex, MouseStateHandle, ParentElement,
     Text,
@@ -15,11 +24,8 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use lsp::supported_servers::LSPServerType;
-use lsp_server_selector::{LSPServerInfo, create_lsp_server_selector};
-pub use model::{InitProjectModel, InitProjectModelEvent, InitStepKind};
-use model::{InitStepData, InitStepStatus};
 
+use crate::TelemetryEvent;
 use crate::ai::agent::icons::{in_progress_icon, yellow_stop_icon};
 use crate::ai::blocklist::block::keyboard_navigable_buttons::{
     KeyboardNavigableButtonBuilder, KeyboardNavigableButtons, simple_navigation_button,
@@ -29,16 +35,13 @@ use crate::ai::blocklist::block::view_impl::WithContentItemSpacing;
 use crate::ai::blocklist::inline_action::inline_action_header::HeaderConfig;
 use crate::ai::blocklist::inline_action::requested_action::RenderableAction;
 use crate::ai::persisted_workspace::PersistedWorkspace;
-use crate::appearance::Appearance;
 use crate::code::lsp_telemetry::{LspEnablementSource, LspTelemetryEvent};
 use crate::server::telemetry::{
     AgentModeSetupCodebaseContextActionType, AgentModeSetupCreateEnvironmentActionType,
     AgentModeSetupProjectScopedRulesActionType,
 };
-use crate::ui_components::icons::Icon;
 use crate::view_components::DismissibleToast;
 use crate::workspace::ToastStack;
-use crate::{TelemetryEvent, send_telemetry_from_ctx};
 
 const ONBOARDING_TEXT: &str = "Great - let's begin setting up this project! Would you like to give me permission to index this codebase? It allows me to quickly understand context and provide more targeted solutions when working in this codebase. No code is stored on Cognix servers.";
 const ALREADY_SETUP_TEXT: &str = "It looks like this project has already been initialized. You can re-generate the AGENTS.md for this codebase by clicking the button below.";
@@ -1199,7 +1202,8 @@ impl TypedActionView for InitStepBlock {
                         async move { Self::create_symlink_to_agents_md(&path_clone, &root_path).await },
                         |_me, result, _ctx| {
                             if let Err(e) = result {
-                                log::error!("Failed to create symlink to AGENTS.md: {e}");
+                                report_error!(anyhow::Error::new(e)
+                                    .context("Failed to create symlink to AGENTS.md"));
                             }
                         },
                     );
