@@ -1,62 +1,25 @@
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::Element;
 use cognixui::elements::{
-    Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, HighlightedHyperlink,
-    MouseStateHandle, ParentElement, Shrinkable,
+    Align, Container, CrossAxisAlignment, Flex, MouseStateHandle, ParentElement, Shrinkable,
 };
 use cognixui::fonts::Weight;
 use cognixui::keymap::Keystroke;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::{AppContext, Element};
-use pathfinder_color::ColorU;
 
-use super::{BLOCK_BANNER_DESCRIPTION_MAX_HEIGHT, render_block_banner};
-use crate::appearance::Appearance;
-use crate::terminal::ssh::cognixify::cognixify_description;
+use super::render_block_banner;
 use crate::terminal::view::{RememberForCognixification, TerminalAction};
-use crate::themes::theme::Fill;
-use crate::ui_components::blended_colors;
 
 const CLOSE_BUTTON_DIAMETER: f32 = 20.0;
 const STANDARD_PADDING: f32 = 8.0;
 
-#[derive(Clone)]
-pub enum CognixificationMode {
-    Ssh {
-        command: String,
-        host: Option<String>,
-        hyperlink_index: HighlightedHyperlink,
-    },
-    Subshell {
-        command: String,
-    },
-}
-
-impl CognixificationMode {
-    pub fn ssh(command: String, host: Option<String>) -> Self {
-        Self::Ssh {
-            command,
-            host,
-            hyperlink_index: Default::default(),
-        }
-    }
-
-    pub fn has_host(&self) -> bool {
-        matches!(self, Self::Ssh { host: Some(_), .. })
-    }
-
-    pub fn subshell(command: String) -> Self {
-        Self::Subshell { command }
-    }
-}
-
-impl CognixificationMode {
-    pub fn is_ssh(&self) -> bool {
-        matches!(self, Self::Ssh { .. })
-    }
-}
-
 pub struct CognixifyBannerState {
-    pub mode: CognixificationMode,
+    /// The subshell command that triggered the banner.
+    pub command: String,
     pub height: f32,
     pub accept_button_mouse_state: MouseStateHandle,
     pub dont_ask_button_mouse_state: MouseStateHandle,
@@ -70,12 +33,9 @@ pub struct CognixifyBannerState {
 }
 
 impl CognixifyBannerState {
-    pub fn new(
-        mode: CognixificationMode,
-        initialize_cognixify_keybinding: Option<Keystroke>,
-    ) -> Self {
+    pub fn new(command: String, initialize_cognixify_keybinding: Option<Keystroke>) -> Self {
         Self {
-            mode,
+            command,
             height: 0.0,
             initialize_cognixify_keybinding,
             accept_button_mouse_state: Default::default(),
@@ -85,59 +45,29 @@ impl CognixifyBannerState {
         }
     }
 
-    pub fn is_ssh(&self) -> bool {
-        self.mode.is_ssh()
-    }
-
     pub fn title(&self) -> &str {
-        match &self.mode {
-            CognixificationMode::Ssh { .. } => "Cognixify SSH session",
-            CognixificationMode::Subshell { .. } => "Cognixify subshell",
-        }
+        "Cognixify subshell"
     }
 
     pub fn action(&self) -> TerminalAction {
-        match &self.mode {
-            CognixificationMode::Ssh { .. } => TerminalAction::CognixifySSHSession,
-            CognixificationMode::Subshell { .. } => TerminalAction::TriggerSubshellBootstrap,
-        }
+        TerminalAction::TriggerSubshellBootstrap
     }
 
     fn remember_for_cognixification(&self, should_remember: bool) -> RememberForCognixification {
-        match &self.mode {
-            CognixificationMode::Ssh { command, host, .. } => {
-                let Some(host) = host else {
-                    if should_remember {
-                        return RememberForCognixification::RememberSubshellCommand(
-                            command.to_owned(),
-                        );
-                    }
-                    return RememberForCognixification::DoNotRememberSSHHost;
-                };
-                if should_remember {
-                    RememberForCognixification::RememberSSHHost(host.to_owned())
-                } else {
-                    RememberForCognixification::DoNotRememberSSHHost
-                }
-            }
-            CognixificationMode::Subshell { command } => {
-                if should_remember {
-                    RememberForCognixification::RememberSubshellCommand(command.to_owned())
-                } else {
-                    RememberForCognixification::DoNotRememberSubshellCommand
-                }
-            }
+        if should_remember {
+            RememberForCognixification::RememberSubshellCommand(self.command.to_owned())
+        } else {
+            RememberForCognixification::DoNotRememberSubshellCommand
         }
     }
 }
 
 /// This banner is shown when the user runs a command which is recognized as a subshell-compatible
-/// command. It asks if they want to boostrap a subshell and, if so, whether we should ask again
+/// command. It asks if they want to bootstrap a subshell and, if so, whether we should ask again
 /// next time they run the same command.
 pub fn render_cognixification_banner(
     state: &CognixifyBannerState,
     appearance: &Appearance,
-    app: &AppContext,
 ) -> Box<dyn Element> {
     let yes_button = render_yes_button(
         state,
@@ -181,7 +111,7 @@ pub fn render_cognixification_banner(
         })
         .finish();
 
-    let mut col = Flex::column()
+    let col = Flex::column()
         .with_child(
             Flex::row()
                 .with_child(Align::new(yes_button).finish())
@@ -195,26 +125,7 @@ pub fn render_cognixification_banner(
         .with_cross_axis_alignment(CrossAxisAlignment::Start);
 
     render_block_banner(
-        |hover_state| {
-            if let CognixificationMode::Ssh {
-                hyperlink_index, ..
-            } = &state.mode
-            {
-                let description = Container::new(cognixify_description(app, hyperlink_index))
-                    .with_uniform_margin(STANDARD_PADDING)
-                    .with_margin_top(4.)
-                    .finish();
-                let description = if hover_state.is_hovered() {
-                    description
-                } else {
-                    ConstrainedBox::new(description)
-                        .with_max_height(2. * BLOCK_BANNER_DESCRIPTION_MAX_HEIGHT)
-                        .finish()
-                };
-                col.add_child(description);
-            }
-            col.finish()
-        },
+        |_hover_state| col.finish(),
         state.hover_state.clone(),
         appearance.theme(),
     )
@@ -249,7 +160,7 @@ fn render_yes_button(
                 height: Some(36.),
                 font_size: Some(appearance.ui_font_size() + 2.),
                 font_weight: Some(Weight::Bold),
-                font_color: Some(blended_colors::text_main(
+                font_color: Some(internal_colors::text_main(
                     appearance.theme(),
                     appearance.theme().background(),
                 )),
@@ -260,7 +171,7 @@ fn render_yes_button(
             })
             .with_hovered_styles(UiComponentStyles {
                 background: Some(appearance.theme().surface_3().into()),
-                border_color: Some(blended_colors::accent(appearance.theme()).into()),
+                border_color: Some(internal_colors::accent(appearance.theme()).into()),
                 ..Default::default()
             }),
     };
