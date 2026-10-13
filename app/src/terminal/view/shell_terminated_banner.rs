@@ -5,16 +5,13 @@ use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
 use cognix_core::ui::theme::CognixTheme;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_terminal::event::ExitReason;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::*;
 use cognixui::text_layout::ClipConfig;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::UiComponent as _;
 use cognixui::{Entity, SingletonEntity as _, TypedActionView, View, ViewContext};
-
-use crate::terminal::model::terminal_model::ExitReason;
-use crate::ui_components;
-
 const FILE_ISSUE_TEXT: &str = "File issue";
 const MORE_INFO_TEXT: &str = "More info";
 
@@ -143,9 +140,9 @@ impl TerminationType {
         const ICON_SIZE: f32 = 16.;
 
         let icon_type = match self {
-            TerminationType::Normal => ui_components::icons::Icon::Info,
+            TerminationType::Normal => cognix_core::ui::icons::Icon::Info,
             TerminationType::Premature { .. } | TerminationType::PtySpawnFailure { .. } => {
-                ui_components::icons::Icon::Warning
+                cognix_core::ui::icons::Icon::Warning
             }
         };
 
@@ -216,7 +213,7 @@ impl TerminationType {
                         .build()
                         .on_click(|ctx, _, _| {
                             ctx.dispatch_typed_action(Action::OpenUrl(
-                                "https://github.com/nrelab/cognix/issues/new/choose".to_string(),
+                                "https://github.com/nrelab/Cognix/issues/new/choose".to_string(),
                             ));
                         })
                         .finish(),
@@ -226,7 +223,7 @@ impl TerminationType {
                         .build()
                         .on_click(|ctx, _, _| {
                             ctx.dispatch_typed_action(Action::OpenUrl(
-                                "https://docs.cognix.khulnasoft.com/support-and-community/troubleshooting-and-support/known-issues#debugging".to_string(),
+                                "https://docs.khulnasoft.com/support-and-community/troubleshooting-and-support/known-issues#debugging".to_string(),
                             ));
                         })
                         .finish(),
@@ -254,7 +251,7 @@ impl TerminationType {
                         .build()
                         .on_click(|ctx, _, _| {
                             ctx.dispatch_typed_action(Action::OpenUrl(
-                                "https://github.com/nrelab/cognix/issues/new/choose".to_string(),
+                                "https://github.com/nrelab/Cognix/issues/new/choose".to_string(),
                             ));
                         })
                         .finish(),
@@ -264,7 +261,7 @@ impl TerminationType {
                         .build()
                         .on_click(|ctx, _, _| {
                             ctx.dispatch_typed_action(Action::OpenUrl(
-                                "https://docs.cognix.khulnasoft.com/support-and-community/troubleshooting-and-support/known-issues#debugging".to_string(),
+                                "https://docs.khulnasoft.com/support-and-community/troubleshooting-and-support/known-issues#debugging".to_string(),
                             ));
                         })
                         .finish(),
