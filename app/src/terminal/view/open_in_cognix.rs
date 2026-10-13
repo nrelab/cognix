@@ -2,36 +2,37 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use settings::Setting as _;
 use cognix_completer::completer::TopLevelCommandCaseSensitivity;
 use cognix_completer::parsers::classify_command;
 use cognix_completer::parsers::hir::{Command, Expression};
 use cognix_completer::parsers::simple::all_parsed_commands;
 use cognix_completer::signatures::CommandRegistry;
+use cognix_errors::report_if_error;
 use cognix_util::path::EscapeChar;
 use cognixui::accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole};
 use cognixui::{SingletonEntity, ViewContext};
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use settings::Setting as _;
 
 use super::{Event, InlineBannerItem, InlineBannerType, TerminalView};
 #[cfg(feature = "local_fs")]
 use crate::code::editor_management::CodeSource;
-use crate::report_if_error;
 use crate::terminal::event::UserBlockCompleted;
 use crate::terminal::general_settings::GeneralSettings;
 use crate::terminal::model::session::Session;
 use crate::terminal::view::inline_banner::{OpenInCognixBannerAction, OpenInCognixBannerState};
-use crate::util::openable_file_type::{OpenableFileType, is_file_openable_in_cognix};
+use crate::util::openable_file_type::{
+    OpenableFileType, is_file_openable_in_cognix, renders_in_cognix_notebook_viewer,
+};
 
 #[cfg(test)]
 #[path = "open_in_cognix_tests.rs"]
 mod tests;
 
 const LEARN_MORE_MARKDOWN_URL: &str =
-    "https://docs.cognix.khulnasoft.com/terminal/more-features/markdown-viewer";
-const LEARN_MORE_CODE_URL: &str =
-    "https://docs.cognix.khulnasoft.com/code/overview#built-in-code-editor";
+    "https://docs.khulnasoft.com/terminal/more-features/markdown-viewer";
+const LEARN_MORE_CODE_URL: &str = "https://docs.khulnasoft.com/code/overview#built-in-code-editor";
 
 /// A path to a file that can be opened in Cognix, along with its type.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,7 +58,13 @@ impl TerminalView {
                 return;
             }
 
-            let command = block_completed.command.clone();
+            let command = block_completed
+                .command
+                .get_with(|compute| {
+                    let model = self.model.lock();
+                    compute(model.block_list())
+                })
+                .to_owned();
             let working_directory = active_block_metadata
                 .current_working_directory()
                 .map(Into::into);
@@ -75,10 +82,8 @@ impl TerminalView {
                 },
                 move |view, maybe_match, ctx| {
                     if let Some(openable_path) = maybe_match
-                        && matches!(
-                            openable_path.file_type,
-                            OpenableFileType::Markdown | OpenableFileType::Code
-                        )
+                        && (renders_in_cognix_notebook_viewer(&openable_path.path)
+                            || matches!(openable_path.file_type, OpenableFileType::Code))
                     {
                         view.suggest_open_in_cognix(openable_path, session, ctx);
                     }
@@ -102,17 +107,14 @@ impl TerminalView {
 
     fn open_in_cognix_banner_type_dismissed(
         &self,
-        file_type: OpenableFileType,
+        openable_path: &OpenablePath,
         ctx: &ViewContext<Self>,
     ) -> bool {
         let general_settings = GeneralSettings::as_ref(ctx);
-        match file_type {
-            OpenableFileType::Markdown => {
-                *general_settings.open_in_cognix_banner_dismissed_for_markdown
-            }
-            OpenableFileType::Code | OpenableFileType::Text => {
-                *general_settings.open_in_cognix_banner_dismissed_for_code_and_text
-            }
+        if renders_in_cognix_notebook_viewer(&openable_path.path) {
+            *general_settings.open_in_cognix_banner_dismissed_for_markdown
+        } else {
+            *general_settings.open_in_cognix_banner_dismissed_for_code_and_text
         }
     }
 
@@ -124,7 +126,7 @@ impl TerminalView {
         session: Arc<Session>,
         ctx: &mut ViewContext<Self>,
     ) {
-        if self.open_in_cognix_banner_type_dismissed(openable_path.file_type, ctx) {
+        if self.open_in_cognix_banner_type_dismissed(&openable_path, ctx) {
             return;
         }
 
@@ -157,26 +159,25 @@ impl TerminalView {
         match action {
             OpenInCognixBannerAction::OpenFile => {
                 if let Some(banner_state) = self.inline_banners_state.open_in_cognix_banner.take() {
-                    match banner_state.target.file_type {
-                        OpenableFileType::Markdown => {
-                            ctx.emit(Event::OpenFileInCognix {
+                    if renders_in_cognix_notebook_viewer(&banner_state.target.path) {
+                        // Markdown and Jupyter notebooks open in the notebook viewer.
+                        ctx.emit(Event::OpenFileInCognix {
+                            path: banner_state.target.path,
+                            session: banner_state.session,
+                        });
+                    } else {
+                        // Code and other text files open in the code editor.
+                        #[cfg(feature = "local_fs")]
+                        ctx.emit(Event::OpenCodeInCognix {
+                            source: CodeSource::Link {
                                 path: banner_state.target.path,
-                                session: banner_state.session,
-                            });
-                        }
-                        OpenableFileType::Code | OpenableFileType::Text => {
-                            #[cfg(feature = "local_fs")]
-                            ctx.emit(Event::OpenCodeInCognix {
-                                source: CodeSource::Link {
-                                    path: banner_state.target.path,
-                                    range_start: None,
-                                    range_end: None,
-                                },
-                                layout: *crate::terminal::view::EditorSettings::as_ref(ctx)
-                                    .open_file_layout
-                                    .value(),
-                            });
-                        }
+                                range_start: None,
+                                range_end: None,
+                            },
+                            layout: *crate::terminal::view::EditorSettings::as_ref(ctx)
+                                .open_file_layout
+                                .value(),
+                        });
                     }
                     self.close_open_in_cognix_banner(banner_state.id);
                     ctx.notify();
@@ -184,9 +185,10 @@ impl TerminalView {
             }
             OpenInCognixBannerAction::LearnMore => {
                 if let Some(banner_state) = &self.inline_banners_state.open_in_cognix_banner {
-                    let url = match banner_state.target.file_type {
-                        OpenableFileType::Markdown => LEARN_MORE_MARKDOWN_URL,
-                        OpenableFileType::Code | OpenableFileType::Text => LEARN_MORE_CODE_URL,
+                    let url = if renders_in_cognix_notebook_viewer(&banner_state.target.path) {
+                        LEARN_MORE_MARKDOWN_URL
+                    } else {
+                        LEARN_MORE_CODE_URL
                     };
                     ctx.open_url(url);
                 }
@@ -194,25 +196,22 @@ impl TerminalView {
             OpenInCognixBannerAction::Close => {
                 if let Some(banner_state) = self.inline_banners_state.open_in_cognix_banner.take() {
                     self.close_open_in_cognix_banner(banner_state.id);
-                    match banner_state.target.file_type {
-                        OpenableFileType::Markdown => {
-                            GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
-                                report_if_error!(
-                                    settings
-                                        .open_in_cognix_banner_dismissed_for_markdown
-                                        .set_value(true, ctx)
-                                );
-                            });
-                        }
-                        OpenableFileType::Code | OpenableFileType::Text => {
-                            GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
-                                report_if_error!(
-                                    settings
-                                        .open_in_cognix_banner_dismissed_for_code_and_text
-                                        .set_value(true, ctx)
-                                );
-                            });
-                        }
+                    if renders_in_cognix_notebook_viewer(&banner_state.target.path) {
+                        GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
+                            report_if_error!(
+                                settings
+                                    .open_in_cognix_banner_dismissed_for_markdown
+                                    .set_value(true, ctx)
+                            );
+                        });
+                    } else {
+                        GeneralSettings::handle(ctx).update(ctx, |settings, ctx| {
+                            report_if_error!(
+                                settings
+                                    .open_in_cognix_banner_dismissed_for_code_and_text
+                                    .set_value(true, ctx)
+                            );
+                        });
                     }
                     ctx.notify();
                 }
