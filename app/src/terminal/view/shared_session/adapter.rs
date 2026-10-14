@@ -4,16 +4,17 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use chrono::{DateTime, Local};
-use cognix_core::features::FeatureFlag;
-use cognix_session::common::{ParticipantId, ParticipantList, Role, SessionId};
-use cognix_session::sharer::SessionSourceType;
+use markdown_parser::FormattedTextFragment;
+use session_sharing_protocol::common::{ParticipantId, ParticipantList, Role, SessionId};
+use session_sharing_protocol::sharer::SessionSourceType;
+use cognix_core::ui::icons::Icon;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::user_uid::UserUid;
 use cognixui::elements::MouseStateHandle;
 use cognixui::{AppContext, Element, ModelHandle, ViewContext, ViewHandle};
-use markdown_parser::FormattedTextFragment;
 
 use super::sharer::Sharer;
 use super::viewer::Viewer;
-use crate::auth::UserUid;
 use crate::banner::{Banner, BannerTextContent};
 use crate::terminal::shared_session::participant_avatar_view::ParticipantAvatarView;
 use crate::terminal::shared_session::presence_manager::PresenceManager;
@@ -21,7 +22,6 @@ use crate::terminal::shared_session::render_util::{
     ParticipantAvatarParams, participant_avatar_for_selected_block,
 };
 use crate::terminal::view::{TerminalAction, TerminalView, throttle};
-use crate::ui_components::icons::Icon;
 
 /// The kind of shared session this is.
 pub enum Kind {
