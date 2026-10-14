@@ -1,13 +1,13 @@
+use serde::Serialize;
+use cognix_core::ui::appearance::Appearance;
 use cognixui::Element;
 use cognixui::elements::MouseStateHandle;
 use cognixui::notification::NotificationSendError;
-use serde::Serialize;
 
 use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerStyle,
     InlineBannerTextButton, InlineBannerTextButtonVariant, render_inline_block_list_banner,
 };
-use crate::appearance::Appearance;
 use crate::terminal::view::{InlineBannerId, TerminalAction};
 
 #[derive(Clone, Copy, Debug, Serialize)]

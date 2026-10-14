@@ -1,3 +1,4 @@
+use cognix_core::ui::appearance::Appearance;
 use cognixui::Element;
 use cognixui::elements::{MouseStateHandle, Text};
 
@@ -5,7 +6,6 @@ use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerStyle,
     InlineBannerTextButton, InlineBannerTextButtonVariant, render_inline_block_list_banner,
 };
-use crate::appearance::Appearance;
 use crate::terminal::alias::AliasedCommand;
 use crate::terminal::view::TerminalAction;
 
