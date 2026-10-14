@@ -3,7 +3,6 @@
 //! the Blocklist (between blocks) while app banners are pinned to the top of the window.
 mod agent_mode_setup;
 mod alias_expansion;
-mod anonymous_user_ai_sign_up;
 mod aws_bedrock_login;
 mod aws_cli_not_installed;
 mod notifications_discovery;
@@ -14,14 +13,26 @@ pub(crate) mod prompt_suggestions;
 mod session_state;
 mod shared_sessions;
 mod shell_process_terminated;
-mod ssh;
 mod vim_mode;
 
 pub use agent_mode_setup::*;
 pub use alias_expansion::*;
-pub use anonymous_user_ai_sign_up::*;
 pub use aws_bedrock_login::*;
 pub use aws_cli_not_installed::*;
+pub use notifications_discovery::*;
+pub use notifications_error::*;
+pub use open_in_cognix::*;
+pub use passive_code_diff::*;
+use pathfinder_color::ColorU;
+pub use session_state::*;
+pub use shared_sessions::*;
+pub use shell_process_terminated::*;
+pub use vim_mode::*;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
+use cognix_core::ui::color::{ContrastingColor, Opacity, coloru_with_opacity};
+use cognix_core::ui::icons::Icon as UiIcon;
 use cognixui::Element;
 use cognixui::elements::{
     Align, Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Icon,
@@ -31,24 +42,10 @@ use cognixui::elements::{
 use cognixui::fonts::{FamilyId, Properties, Weight};
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-pub use notifications_discovery::*;
-pub use notifications_error::*;
-pub use open_in_cognix::*;
-pub use passive_code_diff::*;
-use pathfinder_color::ColorU;
-pub use session_state::*;
-pub use shared_sessions::*;
-pub use shell_process_terminated::*;
-pub use ssh::*;
-pub use vim_mode::*;
 
 pub use self::prompt_suggestions::*;
-use crate::appearance::Appearance;
 use crate::terminal::view::TerminalAction;
-use crate::themes::theme::Blend;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons::Icon as UiIcon;
-use crate::util::color::{ContrastingColor, MinimumAllowedContrast, Opacity, coloru_with_opacity};
 
 pub const INLINE_BANNER_BUTTON_PADDING: f32 = 4.0;
 const INLINE_BANNER_MARGIN: f32 = 20.0;
@@ -373,12 +370,12 @@ fn render_inline_block_list_banner(
             theme
                 .accent()
                 .with_opacity(40)
-                .blend(&crate::themes::theme::Fill::Solid(ColorU::new(
+                .blend(&cognix_core::ui::theme::Fill::Solid(ColorU::new(
                     0, 0, 0, 153,
                 )))
         }
         InlineBannerStyle::VeryLowPriority => {
-            crate::themes::theme::Fill::Solid(ColorU::new(0, 0, 0, 51))
+            cognix_core::ui::theme::Fill::Solid(ColorU::new(0, 0, 0, 51))
         }
     };
     Container::new(Clipped::new(banner.finish()).finish())

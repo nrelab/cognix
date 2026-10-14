@@ -1,13 +1,12 @@
 //! The rendering logic for shared session banners.
 use chrono::{DateTime, Datelike, Local};
+use cognix_core::ui::appearance::Appearance;
 use cognixui::Element;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
     ParentElement, Radius, Rect, Shrinkable, Text,
 };
 use cognixui::fonts::{Properties, Weight};
-
-use crate::appearance::Appearance;
 
 fn render_inline_shared_session_banner(
     is_active: bool,

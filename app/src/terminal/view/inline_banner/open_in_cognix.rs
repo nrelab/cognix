@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::MouseStateHandle;
 use cognixui::fonts::Weight;
 use cognixui::{Element, EntityId};
@@ -9,7 +10,6 @@ use super::{
     InlineBannerTextButton, InlineBannerTextButtonFont, InlineBannerTextButtonVariant,
     render_inline_block_list_banner,
 };
-use crate::appearance::Appearance;
 use crate::terminal::model::session::Session;
 use crate::terminal::view::open_in_cognix::OpenablePath;
 use crate::terminal::view::{InlineBannerId, TerminalAction};
@@ -55,7 +55,7 @@ fn file_title_text(openable_path: &OpenablePath) -> String {
                 if #[cfg(not(target_family = "wasm"))] {
                     // Language is a temporary variable to ensure our copy of the Arc<Language>
                     // lives long enough to borrow the display name for the duration of the function.
-                    let language = languages::language_by_filename(&openable_path.path);
+                    let language = languages::language_by_local_filename(&openable_path.path);
 
                     match language.as_ref().map(|language| language.display_name()) {
                         Some(display_name) => {
