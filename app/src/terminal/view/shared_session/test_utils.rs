@@ -1,10 +1,10 @@
-use cognix_session::common::{ParticipantId, ParticipantList, SessionId};
-use cognix_session::sharer::SessionSourceType;
+use session_sharing_protocol::common::{ParticipantId, ParticipantList, SessionId};
+use session_sharing_protocol::sharer::SessionSourceType;
+use cognix_server_auth::user_uid::UserUid;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, SingletonEntity, ViewHandle};
 
 use crate::GlobalResourceHandles;
-use crate::auth::UserUid;
 use crate::editor::ReplicaId;
 use crate::pane_group::PaneGroup;
 use crate::server::server_api::ServerApiProvider;
@@ -37,6 +37,7 @@ pub fn terminal_view_for_viewer(app: &mut App) -> ViewHandle<TerminalView> {
             user_default_shell_unsupported_banner_model_handle,
             server_api,
             model_event_sender,
+            false, // is_ambient_agent
             ctx,
         )
     });
@@ -56,7 +57,7 @@ pub fn terminal_view_for_viewer(app: &mut App) -> ViewHandle<TerminalView> {
             ReplicaId::random(),
             Box::new(ParticipantList::default()),
             SessionId::new(),
-            SessionSourceType::default(),
+            SessionSourceType::User,
             ctx,
         );
     });

@@ -1,14 +1,16 @@
 use std::path::Path;
 
-#[cfg(not(target_family = "wasm"))]
-use cognix_cli::agent::Harness;
+use ai_types::{AIConversationId, AmbientAgentTaskId};
+use cloud_objects::ids::SyncId;
 use cognix_core::paths::home_relative_path;
 use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognixui::elements::{
-    Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Flex,
-    MainAxisSize, Padding, ParentElement, Radius, Shrinkable, Text,
+    Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty,
+    Expanded, Flex, MainAxisSize, Padding, ParentElement, Radius, Shrinkable, Text,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{
@@ -16,21 +18,15 @@ use cognixui::{
     ViewHandle,
 };
 
-use crate::ai::agent::conversation::AIConversationId;
+use super::cloud_conversation_continuation::TombstoneCta;
 use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, ArtifactType};
-#[cfg(not(target_family = "wasm"))]
-use crate::ai::ambient_agents::AmbientAgentTask;
 use crate::ai::ambient_agents::{
-    AmbientAgentTaskId, AmbientConversationStatus, conversation_output_status_from_conversation,
+    AmbientAgentTask, AmbientConversationStatus, conversation_output_status_from_conversation,
 };
 use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent};
 use crate::ai::blocklist::{BlocklistAIHistoryModel, format_credits};
-use crate::appearance::Appearance;
-use crate::server::ids::SyncId;
-#[cfg(not(target_family = "wasm"))]
 use crate::server::server_api::ServerApiProvider;
 use crate::settings::ai::{AISettings, AISettingsChangedEvent};
-use crate::ui_components::blended_colors;
 use crate::util::time_format::human_readable_precise_duration;
 use crate::view_components::action_button::{ActionButton, PrimaryTheme};
 use crate::workspace::WorkspaceAction;
@@ -54,9 +50,11 @@ struct TombstoneDisplayData {
     working_directory: Option<String>,
     /// Artifacts from the conversation
     artifacts: Vec<Artifact>,
-    /// Execution harness for the task. None until the task is loaded.
-    #[cfg(not(target_family = "wasm"))]
-    harness: Option<Harness>,
+}
+
+#[derive(Debug, Clone)]
+pub enum ConversationEndedTombstoneEvent {
+    ContinueInCloud { task_id: AmbientAgentTaskId },
 }
 
 impl TombstoneDisplayData {
@@ -70,10 +68,10 @@ impl TombstoneDisplayData {
         let conversation_is_transcript = !has_task_id
             && history_model
                 .as_ref(ctx)
-                .is_terminal_view_conversation_transcript_viewer(terminal_view_id);
+                .is_terminal_surface_conversation_transcript_viewer(terminal_view_id);
         let conversation = history_model
             .as_ref(ctx)
-            .all_live_conversations_for_terminal_view(terminal_view_id)
+            .all_live_conversations_for_terminal_surface(terminal_view_id)
             .find(|c| c.id() == conversation_id);
 
         let Some(conversation) = conversation else {
@@ -112,13 +110,9 @@ impl TombstoneDisplayData {
             credits: Some(format_credits(conversation.credits_spent())),
             working_directory: conversation.initial_working_directory(),
             artifacts: conversation.artifacts().to_vec(),
-            #[cfg(not(target_family = "wasm"))]
-            harness: None,
         }
     }
 
-    /// Update with data from an AmbientAgentTask fetch
-    #[cfg(not(target_family = "wasm"))]
     fn enrich_from_task(&mut self, task: AmbientAgentTask) {
         // Use task title if we don't have a conversation title.
         if self.title.is_none() {
@@ -129,15 +123,8 @@ impl TombstoneDisplayData {
             self.source = Some(source.display_name().to_string());
         }
         if let Some(config) = &task.agent_config_snapshot {
+            // FIXME: this can be the orchestrator agent name, not a skill.
             self.skill_name = config.name.clone();
-            // Default to the built-in harness when the snapshot exists but has no explicit harness.
-            self.harness = Some(
-                config
-                    .harness
-                    .as_ref()
-                    .map(|h| h.harness_type)
-                    .unwrap_or(Harness::Cognix),
-            );
         }
 
         if task.state.is_failure_like() {
@@ -170,6 +157,7 @@ impl TombstoneDisplayData {
 pub struct ConversationEndedTombstoneView {
     display_data: TombstoneDisplayData,
     artifact_buttons_view: ViewHandle<ArtifactButtonsRow>,
+    continue_in_cloud_button: Option<ViewHandle<ActionButton>>,
     #[cfg(not(target_family = "wasm"))]
     continue_locally_button: Option<ViewHandle<ActionButton>>,
     #[cfg(target_family = "wasm")]
@@ -177,20 +165,20 @@ pub struct ConversationEndedTombstoneView {
 }
 
 impl ConversationEndedTombstoneView {
+    #[cfg_attr(target_family = "wasm", allow(unused_variables))]
     pub fn new(
         ctx: &mut ViewContext<Self>,
         terminal_view_id: EntityId,
-        #[cfg_attr(target_family = "wasm", allow(unused_variables))] task_id: Option<
-            AmbientAgentTaskId,
-        >,
+        task_id: Option<AmbientAgentTaskId>,
+        tombstone_cta: Option<TombstoneCta>,
     ) -> Self {
         let conversation_id = BlocklistAIHistoryModel::handle(ctx)
             .as_ref(ctx)
-            .all_live_conversations_for_terminal_view(terminal_view_id)
+            .all_live_conversations_for_terminal_surface(terminal_view_id)
             .next()
             .map(|c| c.id());
 
-        let display_data = conversation_id
+        let mut display_data = conversation_id
             .map(|id| {
                 TombstoneDisplayData::from_conversation(
                     id,
@@ -200,41 +188,68 @@ impl ConversationEndedTombstoneView {
                 )
             })
             .unwrap_or_default();
+        if display_data.is_error && task_id.is_none() && !display_data.conversation_is_transcript {
+            display_data.title = Some("Cloud agent failed to start".to_string());
+            display_data.credits = None;
+        }
 
         let artifact_buttons_view =
             ctx.add_typed_action_view(|ctx| ArtifactButtonsRow::new(&display_data.artifacts, ctx));
+        let continue_in_cloud_button = match tombstone_cta {
+            Some(TombstoneCta::ContinueInCloud { task_id }) => {
+                Some(ctx.add_typed_action_view(move |_| {
+                    ActionButton::new("Continue", PrimaryTheme)
+                        .with_tooltip("Continue this cloud conversation")
+                        .on_click(move |ctx| {
+                            ctx.dispatch_typed_action(
+                                ConversationEndedTombstoneAction::ContinueInCloud { task_id },
+                            );
+                        })
+                }))
+            }
+            Some(TombstoneCta::ContinueLocally { .. }) | None => None,
+        };
 
         #[cfg(not(target_family = "wasm"))]
-        let continue_locally_button = conversation_id.map(|conv_id| {
-            ctx.add_typed_action_view(move |_| {
-                ActionButton::new("Continue locally", PrimaryTheme)
-                    .with_tooltip("Fork this conversation locally")
-                    .on_click(move |ctx| {
-                        ctx.dispatch_typed_action(
-                            ConversationEndedTombstoneAction::ContinueLocally(conv_id),
-                        );
-                    })
-            })
-        });
+        let continue_locally_button = match tombstone_cta {
+            Some(TombstoneCta::ContinueLocally { conversation_id }) => {
+                Some(ctx.add_typed_action_view(move |_| {
+                    ActionButton::new("Continue locally", PrimaryTheme)
+                        .with_tooltip("Fork this conversation locally")
+                        .on_click(move |ctx| {
+                            ctx.dispatch_typed_action(
+                                ConversationEndedTombstoneAction::ContinueLocally(conversation_id),
+                            );
+                        })
+                }))
+            }
+            Some(TombstoneCta::ContinueInCloud { .. }) | None => None,
+        };
 
         // In wasm, continuing locally is impossible so we instead
         // offer to open the conversation in cognix (where you can continue locally).
         #[cfg(target_family = "wasm")]
-        let open_in_cognix_button = conversation_id.map(|conv_id| {
-            ctx.add_typed_action_view(move |_| {
-                ActionButton::new("Open in Cognix", PrimaryTheme)
-                    .with_tooltip("Open this conversation in the Cognix desktop app")
-                    .on_click(move |ctx| {
-                        ctx.dispatch_typed_action(ConversationEndedTombstoneAction::OpenInCognix(
-                            conv_id,
-                        ));
+        let open_in_cognix_button =
+            if matches!(tombstone_cta, Some(TombstoneCta::ContinueInCloud { .. })) {
+                None
+            } else {
+                conversation_id.map(|conv_id| {
+                    ctx.add_typed_action_view(move |_| {
+                        ActionButton::new("Open in Cognix", PrimaryTheme)
+                            .with_tooltip("Open this conversation in the Cognix desktop app")
+                            .on_click(move |ctx| {
+                                ctx.dispatch_typed_action(
+                                    ConversationEndedTombstoneAction::OpenInCognix(conv_id),
+                                );
+                            })
                     })
-            })
-        });
+                })
+            };
 
         let view = Self {
             display_data,
             artifact_buttons_view,
+            continue_in_cloud_button,
             #[cfg(not(target_family = "wasm"))]
             continue_locally_button,
             #[cfg(target_family = "wasm")]
@@ -299,7 +314,6 @@ impl ConversationEndedTombstoneView {
         });
 
         // Fetch AmbientAgentTask for additional metadata (source, skill, artifacts, etc.)
-        #[cfg(not(target_family = "wasm"))]
         if let Some(task_id) = task_id {
             let ai_client = ServerApiProvider::handle(ctx).as_ref(ctx).get_ai_client();
             ctx.spawn(
@@ -333,7 +347,7 @@ impl ConversationEndedTombstoneView {
                 appearance.overline_font_family(),
                 appearance.monospace_font_size(),
             )
-            .with_color(blended_colors::text_main(theme, theme.background()))
+            .with_color(internal_colors::text_main(theme, theme.background()))
             .with_style(Properties::default().weight(Weight::Bold))
             .finish();
         }
@@ -374,7 +388,7 @@ impl ConversationEndedTombstoneView {
                         appearance.overline_font_family(),
                         appearance.monospace_font_size(),
                     )
-                    .with_color(blended_colors::text_main(theme, theme.background()))
+                    .with_color(internal_colors::text_main(theme, theme.background()))
                     .with_style(Properties::default().weight(Weight::Bold))
                     .soft_wrap(true)
                     .finish(),
@@ -393,7 +407,7 @@ impl ConversationEndedTombstoneView {
                 appearance.overline_font_family(),
                 appearance.monospace_font_size(),
             )
-            .with_color(blended_colors::text_main(theme, theme.background()))
+            .with_color(internal_colors::text_main(theme, theme.background()))
             .soft_wrap(true)
             .finish(),
         )
@@ -435,7 +449,7 @@ impl ConversationEndedTombstoneView {
             appearance.overline_font_family(),
             appearance.monospace_font_size(),
         )
-        .with_color(blended_colors::text_sub(theme, theme.background()))
+        .with_color(internal_colors::text_sub(theme, theme.background()))
         .soft_wrap(true)
         .finish()
     }
@@ -474,19 +488,15 @@ impl ConversationEndedTombstoneView {
 
         let mut has_button = false;
 
+        let is_any_ai_enabled = AISettings::as_ref(app).is_any_ai_enabled(app);
+        if is_any_ai_enabled && let Some(continue_in_cloud_button) = &self.continue_in_cloud_button
+        {
+            row.add_child(ChildView::new(continue_in_cloud_button).finish());
+            has_button = true;
+        }
         #[cfg(not(target_family = "wasm"))]
         {
-            // Hide for non-Oz harnesses (e.g. Claude, Gemini): they can't be
-            // forked into a local Cognix conversation. Unknown harness (None) is
-            // treated as allowed so plain conversations and pre-load tasks still
-            // show the button.
-            let harness_allows_continue =
-                !matches!(self.display_data.harness, Some(h) if h != Harness::Cognix);
-            if let Some(continue_locally_button) =
-                self.continue_locally_button.as_ref().filter(|_| {
-                    AISettings::as_ref(app).is_any_ai_enabled(app) && harness_allows_continue
-                })
-            {
+            if let Some(continue_locally_button) = &self.continue_locally_button {
                 row.add_child(ChildView::new(continue_locally_button).finish());
                 has_button = true;
             }
@@ -510,8 +520,34 @@ impl ConversationEndedTombstoneView {
     }
 }
 
+#[cfg(test)]
+impl ConversationEndedTombstoneView {
+    pub(in crate::terminal::view) fn title_for_test(&self) -> Option<&str> {
+        self.display_data.title.as_deref()
+    }
+
+    pub(in crate::terminal::view) fn error_message_for_test(&self) -> Option<&str> {
+        self.display_data.error_message.as_deref()
+    }
+
+    pub(in crate::terminal::view) fn credits_for_test(&self) -> Option<&str> {
+        self.display_data.credits.as_deref()
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    pub(in crate::terminal::view) fn has_continue_locally_button_for_test(&self) -> bool {
+        self.continue_locally_button.is_some()
+    }
+
+    pub(in crate::terminal::view) fn has_continue_in_cloud_button_for_test(&self) -> bool {
+        self.continue_in_cloud_button.is_some()
+    }
+}
 #[derive(Debug, Clone)]
 pub enum ConversationEndedTombstoneAction {
+    ContinueInCloud {
+        task_id: AmbientAgentTaskId,
+    },
     #[cfg(not(target_family = "wasm"))]
     ContinueLocally(AIConversationId),
     #[cfg(target_family = "wasm")]
@@ -560,7 +596,7 @@ impl View for ConversationEndedTombstoneView {
             .with_main_axis_size(MainAxisSize::Max)
             .with_cross_axis_alignment(CrossAxisAlignment::Start)
             .with_spacing(12.)
-            .with_child(Shrinkable::new(1., left_column.finish()).finish())
+            .with_child(Expanded::new(1., left_column.finish()).finish())
             .with_child(self.render_action_buttons(appearance, app))
             .finish();
 
@@ -587,7 +623,7 @@ impl View for ConversationEndedTombstoneView {
 }
 
 impl Entity for ConversationEndedTombstoneView {
-    type Event = ();
+    type Event = ConversationEndedTombstoneEvent;
 }
 
 impl TypedActionView for ConversationEndedTombstoneView {
@@ -595,6 +631,15 @@ impl TypedActionView for ConversationEndedTombstoneView {
 
     fn handle_action(&mut self, action: &Self::Action, ctx: &mut ViewContext<Self>) {
         match action {
+            ConversationEndedTombstoneAction::ContinueInCloud { task_id } => {
+                send_telemetry_from_ctx!(
+                    AgentManagementTelemetryEvent::TombstoneContinueInCloud {
+                        task_id: task_id.to_string()
+                    },
+                    ctx
+                );
+                ctx.emit(ConversationEndedTombstoneEvent::ContinueInCloud { task_id: *task_id });
+            }
             #[cfg(not(target_family = "wasm"))]
             ConversationEndedTombstoneAction::ContinueLocally(conversation_id) => {
                 send_telemetry_from_ctx!(
@@ -618,13 +663,16 @@ impl TypedActionView for ConversationEndedTombstoneView {
                         if let Ok(url) = url::Url::parse(&url_string) {
                             ctx.dispatch_typed_action(&WorkspaceAction::OpenLinkOnDesktop(url));
                         } else {
-                            log::error!("Failed to parse conversation URL: {}", url_string);
+                            cognix_errors::report_error!(
+                                "Failed to parse conversation URL",
+                                extra: { "url" => %url_string }
+                            );
                         }
                     } else {
                         log::warn!("No server conversation token available for conversation");
                     }
                 } else {
-                    log::error!("Conversation not found in history model");
+                    cognix_errors::report_error!("Conversation not found in history model");
                 }
             }
         }
