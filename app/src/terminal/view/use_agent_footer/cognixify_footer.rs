@@ -1,28 +1,28 @@
 use std::sync::Arc;
 
+use parking_lot::FairMutex;
+use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
     ChildView, Container, CrossAxisAlignment, Expanded, Flex, MainAxisSize, ParentElement,
 };
 use cognixui::prelude::Empty;
 use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
-use parking_lot::FairMutex;
 
 use super::{AgentFooterButtonTheme, USE_AGENT_KEYSTROKE};
-use crate::terminal::view::block_banner::CognixificationMode;
 use crate::terminal::view::{PADDING_LEFT, TerminalModel};
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, KeystrokeSource, TooltipAlignment,
 };
 
-/// Footer view rendered for detected subshell/SSH commands, offering both
+/// Footer view rendered for detected subshell commands, offering both
 /// "Cognixify" and "Use agent" buttons in a horizontal row.
 pub(super) struct CognixifyFooterView {
     terminal_model: Arc<FairMutex<TerminalModel>>,
     cognixify_button: ViewHandle<ActionButton>,
     use_agent_button: ViewHandle<ActionButton>,
     dismiss_button: ViewHandle<ActionButton>,
-    mode: Option<CognixificationMode>,
+    /// Whether the footer is currently offering subshell cognixification.
+    is_active: bool,
 }
 
 impl CognixifyFooterView {
@@ -42,7 +42,7 @@ impl CognixifyFooterView {
 
         let use_agent_button = ctx.add_typed_action_view(|ctx| {
             ActionButton::new("Use agent", AgentFooterButtonTheme::new(None))
-                .with_icon(Icon::Oz)
+                .with_icon(Icon::Agent)
                 .with_keybinding(KeystrokeSource::Fixed(USE_AGENT_KEYSTROKE.clone()), ctx)
                 .with_size(button_size)
                 .with_tooltip("Ask the Cognix agent to assist")
@@ -65,36 +65,30 @@ impl CognixifyFooterView {
             cognixify_button,
             use_agent_button,
             dismiss_button,
-            mode: None,
+            is_active: false,
         }
     }
 
-    /// Updates the cognixify button label, keybinding, and stores the current cognixification mode.
-    pub fn set_mode(&mut self, mode: CognixificationMode, ctx: &mut ViewContext<Self>) {
-        let (label, binding_name) = match mode {
-            CognixificationMode::Ssh { .. } => {
-                ("Cognixify SSH session", "terminal:cognixify_ssh_session")
-            }
-            CognixificationMode::Subshell { .. } => {
-                ("Cognixify subshell", "terminal:cognixify_subshell")
-            }
-        };
+    /// Activates the footer so it offers subshell cognixification.
+    pub fn show(&mut self, ctx: &mut ViewContext<Self>) {
         self.cognixify_button.update(ctx, |button, ctx| {
-            button.set_label(label, ctx);
-            button.set_keybinding(Some(KeystrokeSource::Binding(binding_name)), ctx);
+            button.set_keybinding(
+                Some(KeystrokeSource::Binding("terminal:cognixify_subshell")),
+                ctx,
+            );
         });
-        self.mode = Some(mode);
+        self.is_active = true;
         ctx.notify();
     }
 
-    /// Returns the current cognixification mode, if set.
-    pub fn mode(&self) -> Option<&CognixificationMode> {
-        self.mode.as_ref()
+    /// Returns whether the footer is currently offering subshell cognixification.
+    pub fn is_active(&self) -> bool {
+        self.is_active
     }
 
-    /// Clears the cognixification mode.
-    pub fn clear_mode(&mut self, ctx: &mut ViewContext<Self>) {
-        self.mode = None;
+    /// Deactivates the footer.
+    pub fn clear(&mut self, ctx: &mut ViewContext<Self>) {
+        self.is_active = false;
         self.cognixify_button.update(ctx, |button, ctx| {
             button.set_keybinding(None, ctx);
         });
@@ -110,7 +104,7 @@ pub enum CognixifyFooterViewAction {
 }
 
 pub enum CognixifyFooterViewEvent {
-    Cognixify { mode: CognixificationMode },
+    Cognixify,
     UseAgent,
     Dismiss,
 }
@@ -156,17 +150,17 @@ impl TypedActionView for CognixifyFooterView {
     fn handle_action(&mut self, action: &Self::Action, ctx: &mut ViewContext<Self>) {
         match action {
             CognixifyFooterViewAction::Cognixify => {
-                if let Some(mode) = self.mode.clone() {
-                    self.clear_mode(ctx);
-                    ctx.emit(CognixifyFooterViewEvent::Cognixify { mode });
+                if self.is_active {
+                    self.clear(ctx);
+                    ctx.emit(CognixifyFooterViewEvent::Cognixify);
                 }
             }
             CognixifyFooterViewAction::UseAgent => {
-                self.clear_mode(ctx);
+                self.clear(ctx);
                 ctx.emit(CognixifyFooterViewEvent::UseAgent);
             }
             CognixifyFooterViewAction::Dismiss => {
-                self.clear_mode(ctx);
+                self.clear(ctx);
                 ctx.emit(CognixifyFooterViewEvent::Dismiss);
             }
         }
