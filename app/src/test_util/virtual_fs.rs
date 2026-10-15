@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-pub use virtual_fs::{Dirs, Stub, VirtualFS};
+use virtual_fs::Dirs;
 
 pub trait CognixDirs {
     #[allow(dead_code)]
