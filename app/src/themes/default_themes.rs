@@ -1,12 +1,12 @@
 use asset_macro::bundled_or_fetched_asset;
+use pathfinder_color::ColorU;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::color::{OPAQUE, coloru_with_opacity};
 use cognix_core::ui::theme::color::CustomDetails;
 use cognix_core::ui::theme::{
-    AnsiColor, AnsiColors, CognixTheme, Details, Fill, HorizontalGradient, Image, TerminalColors,
-    VerticalGradient,
+    AnsiColor, AnsiColors, Details, Fill, HorizontalGradient, Image, TerminalColors,
+    VerticalGradient, CognixTheme,
 };
-use pathfinder_color::ColorU;
 
 const DARK_MODE_NORMAL_COLORS: AnsiColors = AnsiColors::new(
     AnsiColor::from_u32(0x616161FF),
@@ -261,7 +261,7 @@ pub(super) fn adeberry_colors() -> TerminalColors {
 /// Default bundled themes
 pub fn dark_theme() -> CognixTheme {
     CognixTheme::new(
-        Fill::Solid(ColorU::from_u32(0x000000FF)),
+        Fill::Solid(ColorU::from_u32(0x050505FF)),
         ColorU::from_u32(0xffffffff),
         Fill::Solid(ColorU::from_u32(0x19AAD8FF)),
         None,

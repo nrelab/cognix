@@ -1,4 +1,11 @@
+use pathfinder_color::ColorU;
+use settings::Setting as _;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons;
+use cognix_core::ui::theme::CognixTheme;
 use cognix_editor::editor::NavigationKey;
+use cognix_errors::report_if_error;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::elements::{
     Align, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
@@ -17,11 +24,8 @@ use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, Tracked, TypedActionView,
     UpdateModel, View, ViewContext, ViewHandle,
 };
-use pathfinder_color::ColorU;
-use settings::Setting as _;
 
-use super::theme;
-use crate::appearance::{Appearance, AppearanceManager};
+use crate::appearance::AppearanceManager;
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
     TextOptions,
@@ -33,16 +37,14 @@ use crate::resource_center::{
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{ThemeSettings, respect_system_theme};
 use crate::themes::theme::{
-    CognixTheme, CognixThemeConfig, RespectSystemTheme, SelectedSystemThemes, ThemeKind,
+    RespectSystemTheme, SelectedSystemThemes, ThemeKind, CognixThemeConfig, render_preview,
 };
 use crate::ui_components::buttons::{close_button, icon_button};
-use crate::ui_components::icons;
 use crate::ui_components::window_focus_dimming::WindowFocusDimming;
 use crate::user_config::{CognixConfig, CognixConfigUpdateEvent, load_theme_configs, themes_dir};
 use crate::util::traffic_lights::{TrafficLightData, TrafficLightSide, traffic_light_data};
 use crate::window_settings::WindowSettings;
 use crate::workspace::PANEL_HEADER_HEIGHT;
-use crate::{report_if_error, send_telemetry_from_ctx};
 
 // All units in px
 const THEME_CHOOSER_TITLE: &str = "Themes";
@@ -798,9 +800,7 @@ impl ThemeChooser {
                 cognix_theme
                     .disabled_text_color(cognix_theme.surface_2())
                     .into(),
-                cognix_theme
-                    .main_text_color(cognix_theme.surface_2())
-                    .into(),
+                cognix_theme.main_text_color(cognix_theme.surface_2()).into(),
                 Fill::None,
             )
             .finish()
@@ -889,7 +889,7 @@ impl ThemeChooserItem {
     }
 
     fn render_thumbnail(&self, font_family: FamilyId) -> Box<dyn Element> {
-        theme::render_preview(&self.cognix_theme, font_family, None)
+        render_preview(&self.cognix_theme, font_family, None)
     }
 
     pub fn render(
