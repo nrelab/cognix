@@ -2,6 +2,9 @@ use std::default::Default;
 use std::fs;
 use std::fs::remove_file;
 
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::CognixTheme;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{
     Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize, MouseStateHandle,
@@ -13,12 +16,11 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
-use crate::appearance::Appearance;
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{ThemeSettings, active_theme_kind};
-use crate::themes::theme::{CognixTheme, ThemeKind};
+use crate::themes::theme::ThemeKind;
+use crate::user_config;
 use crate::user_config::util::from_yaml;
-use crate::{send_telemetry_from_ctx, user_config};
 
 const BUTTON_PADDING: f32 = 12.;
 const BUTTON_FONT_SIZE: f32 = 14.;
@@ -82,13 +84,16 @@ impl ThemeDeletionBody {
             if let Some(image) = theme_from_yaml.background_image() {
                 // Only delete the image if it is in the ./cognix/themes directory.
                 // We don't want to delete images from other parts of the user's filesystem.
-                if let AssetSource::LocalFile { path } = image.source() {
-                    let image_path_in_themes_dir = dir.join(path.as_str());
-                    let _ = remove_file(image_path_in_themes_dir);
-                } else {
-                    log::warn!(
-                        "Attempted to delete a custom theme image with an unexpected image source"
-                    );
+                match image.source() {
+                    AssetSource::LocalFile { path, .. } => {
+                        let image_path_in_themes_dir = dir.join(path.as_str());
+                        let _ = remove_file(image_path_in_themes_dir);
+                    }
+                    _ => {
+                        log::warn!(
+                            "Attempted to delete a custom theme image with an unexpected image source"
+                        );
+                    }
                 }
             }
 
