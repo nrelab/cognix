@@ -2,10 +2,9 @@
 use std::io::Write;
 use std::path::PathBuf;
 
-use cognix_util::path::{WSLPathConversionError, convert_wsl_to_windows_host_path};
 use typed_path::TypedPath;
-
-use crate::terminal::shell::ShellType;
+use cognix_terminal::shell::ShellType;
+use cognix_util::path::{WSLPathConversionError, convert_wsl_to_windows_host_path};
 
 /// Represents a temporary file used for bootstrap.
 /// This is necessary because [`tempfile`] requires us to hold on to the file handle. However,
