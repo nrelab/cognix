@@ -1,3 +1,7 @@
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::{
     Align, Border, ChildAnchor, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
     Container, CornerRadius, CrossAxisAlignment, DispatchEventResult, Element, EventHandler, Flex,
@@ -13,12 +17,9 @@ use cognixui::{
     Action, AppContext, BlurContext, Entity, EntityId, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, WindowId,
 };
-use pathfinder_geometry::vector::vec2f;
 
 use super::WELCOME_TIP_FEATURE_LENGTH;
-use crate::appearance::Appearance;
 use crate::resource_center::{Tip, TipAction, TipsCompleted};
-use crate::themes::theme::{Blend, Fill};
 use crate::util::bindings::trigger_to_keystroke;
 
 const CHECK_MARK_WIDTH: f32 = 20.;
@@ -522,9 +523,9 @@ impl TipsView {
 /// we should send the actions from the welcome tips. When the tip view is opened,
 /// we cache the current active window ID as well as the input ID of the active
 /// tab/pane. By sending all the actions to the input view, we ensure that
-/// they propgate correctly. This propogation assumes that each welcome tip action
-/// must be in the reponder chain. If an action is not in the responder chain
-/// (such as a block navigation action) then it won't propogate correctly.
+/// they propagate correctly. This propagation assumes that each welcome tip action
+/// must be in the responder chain. If an action is not in the responder chain
+/// (such as a block navigation action) then it won't propagate correctly.
 enum ActionTarget {
     None,
     View {
