@@ -1,6 +1,6 @@
-//! The headless `warp-tui` front-end's app-side entry point.
+//! The headless `cognix-tui` front-end's app-side entry point.
 //!
-//! `cognix_tui` boots the real headless Warp app via [`crate::run_tui`]. Once
+//! `cognix_tui` boots the real headless Cognix app via [`crate::run_tui`]. Once
 //! shared initialization is done, [`init`] registers the [`TuiLoginModel`] that
 //! the TUI observes, mounts the TUI immediately (so it renders right away), and
 //! leaves device authorization behind an explicit welcome-screen action. The
@@ -21,7 +21,7 @@ use telemetry::{
 use url::Url;
 pub use user_info::{TuiUserInfoManager, TuiUserInfoManagerEvent, TuiUserInfoSnapshot};
 use cognix_core::telemetry::TelemetryEvent as _;
-use crate::auth::auth_state::{AuthState, AuthStateProvider};
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
 use cognixui::{AppContext, Entity, SingletonEntity};
 
 use crate::TuiMountFn;
@@ -352,7 +352,7 @@ fn tui_verification_url(verification_url: &str, user_code: &str) -> String {
 
 fn activate_global_mcp_servers(ctx: &mut AppContext) {
     FileBasedMCPManager::handle(ctx).update(ctx, |manager, ctx| {
-        manager.activate_global_warp_servers(ctx);
+        manager.activate_global_cognix_servers(ctx);
     });
 }
 
@@ -386,7 +386,7 @@ fn start_tui_device_login_with_entrypoint(
         authorize_device(ctx);
     }
 }
-/// Logs out the current TUI user and sends them to Warp web's logged-out flow.
+/// Logs out the current TUI user and sends them to Cognix web's logged-out flow.
 pub fn log_out_tui(ctx: &mut AppContext) {
     auth::log_out(ctx);
     TuiOnboardingMarkers::handle(ctx).update(ctx, |markers, ctx| {

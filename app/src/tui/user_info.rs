@@ -3,7 +3,7 @@
 //! Mirrors [`crate::tui::TuiMcpManager`]: one app-side singleton model that
 //! joins data scattered across auth/workspace singletons into a single plain
 //! snapshot the headless `cognix_tui` front-end can read without depending on
-//! `crate::auth` or the workspace client directly. Both the `/status`
+//! `cognix_server_auth` or the workspace client directly. Both the `/status`
 //! inline menu and the zero-state login line read it.
 //!
 //! The snapshot is computed live from [`AuthStateProvider`] and
@@ -11,7 +11,7 @@
 //! only drive `Updated` events so observers re-render when auth or workspace
 //! metadata changes.
 
-use crate::auth::auth_state::AuthStateProvider;
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::auth::auth_manager::AuthManager;

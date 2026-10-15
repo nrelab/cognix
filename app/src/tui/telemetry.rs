@@ -2,7 +2,7 @@ use instant::Instant;
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use crate::server::server_api::auth::UserAuthenticationError;
+use cognix_server_client::auth::UserAuthenticationError;
 
 use super::TuiLoginPhase;
 
