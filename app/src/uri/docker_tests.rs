@@ -1,7 +1,7 @@
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::App;
 
 use super::*;
-use crate::auth::AuthStateProvider;
 use crate::auth::auth_manager::AuthManager;
 use crate::server::server_api::ServerApiProvider;
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;

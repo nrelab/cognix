@@ -1,8 +1,10 @@
 use anyhow::{Result, anyhow};
-#[cfg(target_family = "wasm")]
-use cognix_core::context_flag::ContextFlag;
 use url::Url;
 use uuid::Uuid;
+#[cfg(target_family = "wasm")]
+use cognix_core::context_flag::ContextFlag;
+#[cfg(target_family = "wasm")]
+use cognix_web_event_bus::{CognixEvent, emit_event};
 
 use crate::ChannelState;
 #[cfg(target_family = "wasm")]
@@ -16,6 +18,7 @@ pub enum WebIntent {
     DriveObject(Url),
     SettingsView(Url),
     Home(Url),
+    CloudAgentHome(Url),
     Action(Url),
 }
 
@@ -43,8 +46,8 @@ impl WebIntent {
             } else {
                 match segments[0] {
                     "app" => {
-                        return Ok(WebIntent::Home(Url::parse(&format!(
-                            "{url_scheme}://home"
+                        return Ok(WebIntent::CloudAgentHome(Url::parse(&format!(
+                            "{url_scheme}://action/new_cloud_agent_conversation?source=web_home"
                         ))?));
                     }
                     // For sessions, we expect the URL to be in the format: {scheme}/session/{session_id}
@@ -154,8 +157,19 @@ impl WebIntent {
             WebIntent::DriveObject(url) => url,
             WebIntent::SettingsView(url) => url,
             WebIntent::Home(url) => url,
+            WebIntent::CloudAgentHome(url) => url,
             WebIntent::Action(url) => url,
         }
+    }
+
+    /// True when `url` resolves to a `ConversationView` or `SessionView` —
+    /// the two routes that anchor the web session viewer.
+    #[cfg(any(target_family = "wasm", test))]
+    pub fn is_conversation_or_session_view(url: &Url) -> bool {
+        matches!(
+            Self::try_from_url(url),
+            Ok(WebIntent::ConversationView(_) | WebIntent::SessionView(_))
+        )
     }
 }
 
@@ -174,10 +188,9 @@ pub fn open_url_on_desktop(url: &Url) {
         Ok(WebIntent::ConversationView(intent))
         | Ok(WebIntent::DriveObject(intent))
         | Ok(WebIntent::SessionView(intent))
+        | Ok(WebIntent::CloudAgentHome(intent))
         | Ok(WebIntent::Action(intent)) => {
-            crate::platform::wasm::emit_event(crate::platform::wasm::CognixEvent::OpenOnNative {
-                url: intent.into(),
-            });
+            emit_event(CognixEvent::OpenOnNative { url: intent.into() });
         }
         _ => {
             log::warn!("Attempting to open invalid url on desktop app:{url}");
@@ -193,6 +206,7 @@ fn set_context_flags_from_url(url: Url) {
         Ok(WebIntent::DriveObject(_)) => ContextFlag::set_cognix_drive_link_only(),
         Ok(WebIntent::SettingsView(_)) => ContextFlag::set_settings_link_only(),
         Ok(WebIntent::Home(_)) => ContextFlag::set_cognix_home_link_only(),
+        Ok(WebIntent::CloudAgentHome(_)) => {}
         Ok(WebIntent::Action(_)) => {} // No special context flag for actions
         _ => {}
     }
