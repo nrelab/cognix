@@ -1,3 +1,6 @@
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognixui::Element;
@@ -7,10 +10,6 @@ use cognixui::elements::{
 };
 use cognixui::ui_components::checkbox::Checkbox;
 use cognixui::ui_components::components::UiComponentStyles;
-use pathfinder_color::ColorU;
-
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 
 /// Which direction the callout arrow points.
 #[derive(Debug, Clone, Copy)]

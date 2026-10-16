@@ -1,5 +1,9 @@
 use std::time::Duration;
 
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use uuid::Uuid;
+use cognix_core::ui::appearance::Appearance;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult,
@@ -13,11 +17,7 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
     WindowId,
 };
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use uuid::Uuid;
 
-use crate::appearance::Appearance;
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
 use crate::terminal::view::TerminalAction;
 use crate::util::bindings::keybinding_name_to_keystroke;
@@ -431,15 +431,14 @@ impl AgentToast {
         appearance: &Appearance,
         keystroke: Keystroke,
     ) -> Box<dyn Element> {
+        use cognix_core::ui::theme::color::internal_colors;
         use cognixui::ui_components::keyboard_shortcut::KeyboardShortcut;
-
-        use crate::ui_components::blended_colors;
 
         let theme = appearance.theme();
 
         let keybinding_style = UiComponentStyles {
             font_family_id: Some(appearance.monospace_font_family()),
-            font_color: Some(blended_colors::text_main(theme, theme.surface_2())),
+            font_color: Some(internal_colors::text_main(theme, theme.surface_2())),
             font_size: Some(appearance.ui_font_size()),
             background: Some(theme.surface_2().into()),
             border_radius: Some(CornerRadius::with_all(Radius::Pixels(3.0))),

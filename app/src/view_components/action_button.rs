@@ -1,9 +1,12 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::MinimumAllowedContrast;
 use cognix_core::ui::color::{ContrastingColor, coloru_with_opacity};
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognixui::elements::{
@@ -21,12 +24,9 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, EventContext, FocusContext, Gradient,
     SingletonEntity as _, TypedActionView, View, ViewContext,
 };
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
 use crate::terminal::input::{MenuPositioning, MenuPositioningProvider};
-use crate::ui_components::icons::Icon;
 use crate::util::bindings::keybinding_name_to_keystroke;
 
 /// Maximum width of a tooltip before it soft-wraps.
@@ -52,6 +52,7 @@ pub struct ActionButton {
     /// An optional tooltip to show on hover.
     tooltip: Option<String>,
     tooltip_sublabel: Option<String>,
+    tooltip_keybinding: Option<&'static str>,
     /// Maximum height of a tooltip before it truncates.
     tooltip_max_height: Option<f32>,
     size: ButtonSize,
@@ -224,6 +225,7 @@ impl ActionButton {
             label: label.into(),
             tooltip: None,
             tooltip_sublabel: None,
+            tooltip_keybinding: None,
             tooltip_max_height: None,
             has_menu: false,
             size: Default::default(),
@@ -269,6 +271,11 @@ impl ActionButton {
 
     pub fn with_tooltip_sublabel(mut self, tooltip_sublabel: impl Into<String>) -> Self {
         self.tooltip_sublabel = Some(tooltip_sublabel.into());
+        self
+    }
+
+    pub fn with_tooltip_keybinding(mut self, binding_name: &'static str) -> Self {
+        self.tooltip_keybinding = Some(binding_name);
         self
     }
 
@@ -323,6 +330,10 @@ impl ActionButton {
     pub fn with_menu(mut self, has_menu: bool) -> Self {
         self.has_menu = has_menu;
         self
+    }
+    pub fn set_has_menu(&mut self, has_menu: bool, ctx: &mut ViewContext<Self>) {
+        self.has_menu = has_menu;
+        ctx.notify();
     }
 
     #[allow(dead_code)]
@@ -429,6 +440,16 @@ impl ActionButton {
 
     pub fn set_tooltip(&mut self, tooltip: Option<impl Into<String>>, ctx: &mut ViewContext<Self>) {
         self.tooltip = tooltip.map(|t| t.into());
+        ctx.notify();
+    }
+
+    #[cfg(test)]
+    pub fn tooltip_for_test(&self) -> Option<&str> {
+        self.tooltip.as_deref()
+    }
+
+    pub fn clear_tooltip(&mut self, ctx: &mut ViewContext<Self>) {
+        self.tooltip = None;
         ctx.notify();
     }
 
@@ -547,7 +568,11 @@ impl ActionButton {
             return;
         };
 
-        let tooltip_element = if let Some(tooltip_sublabel) = self.tooltip_sublabel.clone() {
+        let tooltip_sublabel = self
+            .tooltip_keybinding
+            .and_then(|name| KeystrokeSource::Binding(name).displayed(app))
+            .or_else(|| self.tooltip_sublabel.clone());
+        let tooltip_element = if let Some(tooltip_sublabel) = tooltip_sublabel {
             appearance
                 .ui_builder()
                 .tool_tip_with_sublabel(tooltip, tooltip_sublabel)
@@ -820,9 +845,7 @@ impl View for ActionButton {
                 row.add_child(
                     Container::new(
                         ConstrainedBox::new(
-                            Icon::ChevronDown
-                                .to_cognixui_icon(text_color.into())
-                                .finish(),
+                            Icon::ChevronDown.to_cognixui_icon(text_color.into()).finish(),
                         )
                         .with_width(icon_size)
                         .with_height(icon_size)
