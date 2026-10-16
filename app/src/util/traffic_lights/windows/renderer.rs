@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use cognix_core::ui::theme::{CognixTheme, Fill};
+use pathfinder_color::ColorU;
+use cognix_core::ui::theme::{Fill, CognixTheme};
 use cognixui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, ParentElement, Text,
@@ -10,7 +11,6 @@ use cognixui::elements::{
 use cognixui::fonts::FamilyId;
 use cognixui::platform::FullscreenState;
 use cognixui::{AppContext, Element, SingletonEntity};
-use pathfinder_color::ColorU;
 
 use crate::util::traffic_lights::windows::RendererState;
 use crate::util::traffic_lights::windows_only::WINDOWS_BRIGHT_RED;
@@ -28,8 +28,7 @@ pub(super) enum WindowsTrafficLightIcon {
 
 /// The golden ratio. Windows uses this ratio as the line height--using it ensures that each symbol
 /// icon is perfectly centered within its bounding box.
-#[allow(clippy::approx_constant)]
-const GOLDEN_RATIO: f32 = 1.618_034;
+const GOLDEN_RATIO: f32 = std::f32::consts::GOLDEN_RATIO;
 
 /// The width of each icon. Though not well documented, this matches the exact width of the window
 /// controls when rendered natively by the OS.
