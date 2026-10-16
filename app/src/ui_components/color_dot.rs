@@ -1,3 +1,9 @@
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use ui_components::tooltip::{Params as TooltipParams, Tooltip as TooltipComponent};
+use ui_components::{Component as _, Options as ComponentOptions};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill};
 use cognixui::elements::{
     Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, Element, Hoverable,
@@ -5,13 +11,6 @@ use cognixui::elements::{
     Stack,
 };
 use cognixui::platform::Cursor;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use ui_components::tooltip::{Params as TooltipParams, Tooltip as TooltipComponent};
-use ui_components::{Component as _, Options as ComponentOptions};
-
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 
 const COLOR_DOT_SIZE: f32 = 16.;
 
@@ -40,11 +39,7 @@ pub(crate) fn render_color_dot(
 ) -> Hoverable {
     Hoverable::new(mouse_state, move |state| {
         let overlay: Option<Box<dyn Element>> = if is_no_color {
-            Some(
-                Icon::SlashCircle
-                    .to_cognixui_icon(foreground_color)
-                    .finish(),
-            )
+            Some(Icon::SlashCircle.to_cognixui_icon(foreground_color).finish())
         } else {
             None
         };

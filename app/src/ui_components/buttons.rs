@@ -1,11 +1,12 @@
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::{Fill, CognixTheme};
 use cognixui::elements::{CornerRadius, MouseStateHandle, Radius};
 use cognixui::ui_components::button::Button;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 
-use super::icons::{ICON_DIMENSIONS, Icon};
-use super::{BORDER_RADIUS, blended_colors};
-use crate::appearance::Appearance;
-use crate::themes::theme::{CognixTheme, Fill};
+use super::BORDER_RADIUS;
 
 const ICON_BUTTON_PADDING: f32 = 4.;
 
@@ -37,11 +38,7 @@ fn all_icon_button_styles(cognix_theme: &CognixTheme, mode: ButtonMode) -> AllBu
         default_styles: icon_button_styles(cognix_theme, mode, ButtonState::Default),
         hovered_styles: Some(icon_button_styles(cognix_theme, mode, ButtonState::Hover)),
         clicked_styles: Some(icon_button_styles(cognix_theme, mode, ButtonState::Pressed)),
-        disabled_styles: Some(icon_button_styles(
-            cognix_theme,
-            mode,
-            ButtonState::Disabled,
-        )),
+        disabled_styles: Some(icon_button_styles(cognix_theme, mode, ButtonState::Disabled)),
     }
 }
 
@@ -54,23 +51,21 @@ fn icon_button_styles(
 
     let (background_color, border_color): (Option<Fill>, Option<Fill>) = match (mode, state) {
         (ButtonMode::Base, ButtonState::Default) => (None, None),
-        (ButtonMode::Base, ButtonState::Hover) => (
-            Some(cognix_theme.surface_2()),
-            Some(cognix_theme.surface_3()),
-        ),
-        (ButtonMode::Base, ButtonState::Pressed) | (ButtonMode::Base, ButtonState::Disabled) => (
-            Some(cognix_theme.background()),
-            Some(cognix_theme.surface_3()),
-        ),
+        (ButtonMode::Base, ButtonState::Hover) => {
+            (Some(cognix_theme.surface_2()), Some(cognix_theme.surface_3()))
+        }
+        (ButtonMode::Base, ButtonState::Pressed) | (ButtonMode::Base, ButtonState::Disabled) => {
+            (Some(cognix_theme.background()), Some(cognix_theme.surface_3()))
+        }
         (ButtonMode::Accent, ButtonState::Default) => (None, None),
         (ButtonMode::Accent, ButtonState::Hover) => (
             Some(cognix_theme.surface_3()),
-            Some(blended_colors::accent(cognix_theme)),
+            Some(internal_colors::accent(cognix_theme)),
         ),
         (ButtonMode::Accent, ButtonState::Pressed)
         | (ButtonMode::Accent, ButtonState::Disabled) => (
             Some(cognix_theme.background()),
-            Some(blended_colors::accent_pressed(cognix_theme)),
+            Some(internal_colors::accent_pressed(cognix_theme)),
         ),
     };
 
@@ -94,8 +89,8 @@ fn icon_button_styles(
 fn combo_inner_button_styles(cognix_theme: &CognixTheme, state: ButtonState) -> UiComponentStyles {
     let background = match state {
         ButtonState::Default => None,
-        ButtonState::Hover => Some(blended_colors::neutral_2(cognix_theme)),
-        ButtonState::Pressed => Some(blended_colors::neutral_4(cognix_theme)),
+        ButtonState::Hover => Some(internal_colors::neutral_2(cognix_theme)),
+        ButtonState::Pressed => Some(internal_colors::neutral_4(cognix_theme)),
         ButtonState::Disabled => Some(cognix_theme.background().into()),
     };
 
@@ -146,7 +141,7 @@ pub fn combo_inner_button(
 fn icon_color(cognix_theme: &CognixTheme, mode: ButtonMode) -> Fill {
     match mode {
         ButtonMode::Base => cognix_theme.foreground(),
-        ButtonMode::Accent => blended_colors::accent(cognix_theme),
+        ButtonMode::Accent => internal_colors::accent(cognix_theme),
     }
 }
 
@@ -237,7 +232,7 @@ pub fn close_button(appearance: &Appearance, mouse_state_handle: MouseStateHandl
 pub fn highlight(button: Button, appearance: &Appearance) -> Button {
     button
         .with_style(UiComponentStyles::default().set_font_color(
-            crate::ui_components::blended_colors::text_main(
+            cognix_core::ui::theme::color::internal_colors::text_main(
                 appearance.theme(),
                 appearance.theme().background(),
             ),
