@@ -1,3 +1,4 @@
+use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::external_product_icon::ExternalProductIcon;
 use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
@@ -5,7 +6,6 @@ use cognixui::elements::{
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Stack, Text,
 };
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use pathfinder_geometry::vector::vec2f;
 
 use super::red_notification_dot::RedNotificationDot;
 
