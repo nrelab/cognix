@@ -5,10 +5,11 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use cognix_util::path::LineAndColumnArg;
-use cognixui::AppContext;
 use command::r#async::Command;
 use enum_iterator::{all, cardinality};
+use cognix_errors::report_error;
+use cognix_util::path::LineAndColumnArg;
+use cognixui::AppContext;
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 use winreg::{HKEY, RegKey};
 
@@ -219,7 +220,10 @@ pub fn open_file_path_with_line_and_col(
             && let Some(mut command) = editor.command(line_column_number, full_path)
         {
             if let Err(err) = command.spawn() {
-                log::error!("Error launching {editor:?}: {err:#}");
+                report_error!(
+                    anyhow::Error::new(err).context("Error launching editor"),
+                    extra: { "editor" => ?editor }
+                );
             }
             return;
         }
