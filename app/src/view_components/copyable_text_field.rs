@@ -3,6 +3,9 @@
 
 use std::time::Duration;
 
+use instant::Instant;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognixui::color::ColorU;
 use cognixui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Element, Expanded, Flex, MouseStateHandle,
@@ -11,10 +14,6 @@ use cognixui::elements::{
 use cognixui::text_layout::ClipConfig;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, SingletonEntity};
-use instant::Instant;
-
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 
 /// Duration to show the checkmark after copying.
 pub const COPY_FEEDBACK_DURATION: Duration = Duration::from_secs(2);

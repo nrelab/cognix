@@ -1,33 +1,32 @@
-pub use cognixui::AppContext;
-pub use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use pathfinder_color::ColorU;
+use serde::Serialize;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::elements::{
     Align, Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DropShadow, Element, Flex, Hoverable, MouseStateHandle, OffsetPositioning,
-    ParentAnchor, ParentOffsetBounds, Radius, SavePosition, Shrinkable, Text,
+    ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, SavePosition, Shrinkable, Stack,
+    Text,
 };
-pub use cognixui::elements::{ParentElement as _, Stack};
-pub use cognixui::geometry::vector::vec2f;
+use cognixui::geometry::vector::vec2f;
 use cognixui::keymap::EditableBinding;
 use cognixui::presenter::ChildView;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{
-    Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
-    ViewHandle,
+    AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext, ViewHandle,
 };
-use pathfinder_color::ColorU;
-use serde::Serialize;
 
-use crate::appearance::Appearance;
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,
     TextOptions,
 };
-use crate::send_telemetry_from_ctx;
 use crate::server::telemetry::{FindOption, TelemetryEvent};
 use crate::settings::InputModeSettings;
-use crate::themes::theme::Fill;
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
 
 pub const FIND_BAR_WIDTH: f32 = 500.;
 const ICON_PADDING: f32 = 4.;
@@ -66,6 +65,12 @@ pub trait FindModel {
             FindDirection::Up => FindDirection::Down,
             FindDirection::Down => FindDirection::Up,
         }
+    }
+
+    /// Returns true if a find operation is currently in progress (scanning).
+    /// Default implementation returns false for synchronous find implementations.
+    fn is_scanning(&self) -> bool {
+        false
     }
 }
 
@@ -315,15 +320,33 @@ impl<T: FindModel + Entity<Event = FindEvent> + 'static> Find<T> {
     }
 
     fn render_match_index(&self, appearance: &Appearance, app: &AppContext) -> Box<dyn Element> {
+        let model = self.model.as_ref(app);
+
+        // Show scanning indicator if async find is in progress.
+        if model.is_scanning() {
+            let match_count = model.match_count();
+            let label = if match_count > 0 {
+                format!("{}+ ...", match_count)
+            } else {
+                "Scanning...".to_string()
+            };
+            return Text::new_inline(label, appearance.ui_font_family(), FIND_EDITOR_FONT_SIZE)
+                .with_color(internal_colors::text_sub(
+                    appearance.theme(),
+                    appearance.theme().surface_1(),
+                ))
+                .finish();
+        }
+
         // If there is some match index, we add 1 to it since the UI is 1-indexed
         // (i.e. first match starts at index 1 out of the total number of matches).
-        let index = match self.model.as_ref(app).focused_match_index() {
+        let index = match model.focused_match_index() {
             None => 0,
             Some(idx) => idx + 1,
         };
-        let label = format!("{}/{}", index, self.model.as_ref(app).match_count());
+        let label = format!("{}/{}", index, model.match_count());
         Text::new_inline(label, appearance.ui_font_family(), FIND_EDITOR_FONT_SIZE)
-            .with_color(blended_colors::text_sub(
+            .with_color(internal_colors::text_sub(
                 appearance.theme(),
                 appearance.theme().surface_1(),
             ))

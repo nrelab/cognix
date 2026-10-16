@@ -1,3 +1,6 @@
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::{
     Border, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Shrinkable,
@@ -7,13 +10,10 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use pathfinder_color::ColorU;
 
-use crate::appearance::Appearance;
 use crate::editor::{
     EditorOptions, EditorView, Event as EditorEvent, InteractionState, TextOptions,
 };
-use crate::themes::theme::Fill;
 
 const ENTER_BUTTON_SIZE: f32 = 22.;
 

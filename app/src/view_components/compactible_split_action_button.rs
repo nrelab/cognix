@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
+use cognix_core::ui::icons::Icon;
 use cognixui::elements::{ChildView, Flex, ParentElement, SavePosition};
 use cognixui::{Action, Element, TypedActionView, View, ViewContext, ViewHandle};
 
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
     ActionButton, AdjoinedSide, ButtonSize, KeystrokeSource, NakedTheme, PrimaryRightBiasedTheme,
     PrimaryTheme,
@@ -104,6 +104,19 @@ impl CompactibleSplitActionButton {
         ctx: &mut ViewContext<T>,
     ) {
         self.primary_button.set_keybinding(keybinding, ctx);
+    }
+
+    /// Sets the disabled state on both the primary and menu buttons.
+    pub fn set_disabled<T: View>(&mut self, disabled: bool, ctx: &mut ViewContext<T>) {
+        self.primary_button.set_disabled(disabled, ctx);
+        self.menu_button.update(ctx, |button, ctx| {
+            button.set_disabled(disabled, ctx);
+        });
+    }
+
+    /// Sets the tooltip on the primary button.
+    pub fn set_tooltip<T: View>(&mut self, tooltip: Option<String>, ctx: &mut ViewContext<T>) {
+        self.primary_button.set_tooltip(tooltip, ctx);
     }
 }
 

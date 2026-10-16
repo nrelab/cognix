@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
+use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::App;
 use cognixui::platform::WindowStyle;
 
 use super::{Find, FindDirection, FindEvent, FindModel};
-use crate::auth::AuthStateProvider;
 use crate::server::server_api::team::MockTeamClient;
 use crate::server::server_api::workspace::MockWorkspaceClient;
 use crate::server::telemetry::context_provider::AppTelemetryContextProvider;

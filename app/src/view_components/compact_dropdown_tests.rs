@@ -1,12 +1,12 @@
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, View};
 
 use super::{CompactDropdown, CompactDropdownItem};
 use crate::menu::MenuVariant;
-use crate::ui_components::icons::Icon;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 struct TestAction;
 
 /// Baseline test that the view can render.

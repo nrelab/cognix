@@ -1,3 +1,6 @@
+use pathfinder_color::ColorU;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::Element;
 use cognixui::elements::{
@@ -5,10 +8,6 @@ use cognixui::elements::{
     ParentElement, Radius, Shrinkable,
 };
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use pathfinder_color::ColorU;
-
-use crate::appearance::Appearance;
-use crate::themes::theme::Fill;
 
 const ALERT_CORNER_RADIUS: f32 = 4.;
 const ALERT_VERTICAL_PADDING: f32 = 8.;
