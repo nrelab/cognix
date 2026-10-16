@@ -3,16 +3,16 @@
 #[cfg(feature = "local_fs")]
 use std::path::Path;
 
+use secret_redaction::SecretLevel;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     Border, Container, CornerRadius, Flex, MouseStateHandle, ParentElement, Radius, Text,
 };
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, EventContext, SingletonEntity};
 
-use crate::appearance::Appearance;
 use crate::settings::PrivacySettings;
-use crate::terminal::model::secrets::SecretLevel;
-use crate::ui_components::blended_colors;
 
 /// A link to be shown in a tooltip
 pub struct TooltipLink<OnClick> {
@@ -205,7 +205,7 @@ where
                     .with_style(UiComponentStyles {
                         font_size: Some(12.),
                         margin: Some(Coords::default().top(4.)),
-                        font_color: Some(blended_colors::text_disabled(
+                        font_color: Some(internal_colors::text_disabled(
                             appearance.theme(),
                             background_color,
                         )),
@@ -239,13 +239,14 @@ where
 /// This checks:
 /// - Whether Cognix is already the default editor (skip if so)
 /// - Whether this file is openable in Cognix (skips binary files and directories)
-/// - Whether Cognix is an OS-level default editor (skips Markdown files)
+/// - Whether the file renders in Cognix's notebook viewer, which is reached via a
+///   different affordance (skips Markdown and, when enabled, Jupyter notebooks)
 #[cfg(feature = "local_fs")]
 pub fn should_show_open_in_cognix_link(path: &Path, app: &AppContext) -> bool {
+    use cognix_util::file_type::is_binary_file;
     use cognixui::SingletonEntity;
 
-    use crate::code::view::is_binary_file;
-    use crate::notebooks::file::is_markdown_file;
+    use crate::notebooks::file::renders_in_cognix_notebook_viewer;
     use crate::util::file::external_editor::EditorSettings;
     use crate::util::file::external_editor::settings::EditorChoice;
 
@@ -255,7 +256,7 @@ pub fn should_show_open_in_cognix_link(path: &Path, app: &AppContext) -> bool {
         return false;
     }
 
-    !is_markdown_file(path) && !is_binary_file(path) && !path.is_dir()
+    !renders_in_cognix_notebook_viewer(path) && !is_binary_file(path) && !path.is_dir()
 }
 
 #[cfg(not(feature = "local_fs"))]
