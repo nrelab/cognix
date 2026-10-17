@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use cloud_object_models::Workflow;
 use cognix_util::path::ShellFamily;
 use cognix_workflows::workflows as global_workflows;
 #[cfg(not(target_family = "wasm"))]
@@ -9,7 +10,6 @@ use cognixui::platform::OperatingSystem;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use super::WorkflowSource;
-use super::workflow::Workflow;
 use crate::terminal::model::session::Session;
 use crate::user_config::CognixConfig;
 #[cfg(feature = "local_fs")]
@@ -96,7 +96,7 @@ impl LocalWorkflows {
         &mut self,
         working_directory: &Path,
         use_cache: UseCache,
-    ) -> impl Iterator<Item = &Workflow> {
+    ) -> impl Iterator<Item = &Workflow> + use<'_> {
         let has_cached_copy = self.project_workflows.contains_key(working_directory);
         if !has_cached_copy || use_cache == UseCache::No {
             let repo_workflows = load_project_workflows(working_directory);
@@ -199,7 +199,7 @@ pub fn tail_command_for_shell(shell_family: ShellFamily, path: &PathBuf) -> Stri
         // the format string.
         ShellFamily::Posix => format!("tail -f {path:?}"),
         // We avoid the debug formatting here so that backslashes don't get escaped, which is not
-        // desireable for PowerShell.  Note that this may be lossy conversion if the path is not
+        // desirable for PowerShell.  Note that this may be lossy conversion if the path is not
         // valid UTF-8.
         ShellFamily::PowerShell => {
             format!("Get-Content -Wait -Tail 10 -Path \"{}\"", path.display())

@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
+use cloud_object_models::{Argument, Workflow};
 use lazy_static::lazy_static;
 
 use super::{compute_workflow_display_data, compute_workflow_display_data_for_history_command};
-use crate::workflows::workflow::{Argument, Workflow};
 
 lazy_static! {
     static ref WORKFLOW: Workflow = Workflow::Command {
@@ -177,13 +177,13 @@ fn test_compute_workflow_display_data_for_linked_history_command() {
     );
     assert_eq!(
         display_data.replaced_ranges,
-        vec![38.into()..60.into(), 157.into()..190.into()]
+        vec![36.into()..58.into(), 155.into()..188.into()]
     );
     assert_eq!(
         display_data.argument_index_to_char_range_map,
         HashMap::from([
-            (0.into(), vec![38.into()..60.into()]),
-            (1.into(), vec![157.into()..190.into()])
+            (0.into(), vec![36.into()..58.into()]),
+            (1.into(), vec![155.into()..188.into()])
         ])
     );
 }
@@ -207,9 +207,9 @@ fn test_compute_workflow_display_data_for_linked_history_command_with_multiple_i
     assert_eq!(
         display_data.replaced_ranges,
         vec![
-            5.into()..11.into(),
-            12.into()..18.into(),
-            19.into()..25.into()
+            5.into()..9.into(),
+            10.into()..14.into(),
+            15.into()..19.into()
         ]
     );
     assert_eq!(
@@ -217,9 +217,9 @@ fn test_compute_workflow_display_data_for_linked_history_command_with_multiple_i
         HashMap::from([(
             0.into(),
             vec![
-                5.into()..11.into(),
-                12.into()..18.into(),
-                19.into()..25.into()
+                5.into()..9.into(),
+                10.into()..14.into(),
+                15.into()..19.into()
             ]
         ),])
     );

@@ -1,12 +1,31 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+use ::settings::Setting;
 use alias_bar::{AliasBar, AliasBarEvent};
 use argument_editor::{ArgumentEditorRow, DEFAULT_ARGUMENT_PREFIX};
+use cloud_object_models::{Argument, CloudWorkflow, Workflow};
+use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, ObjectType, Owner, Revision};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::drive::sharing::SharingAccessLevel;
+use cloud_objects::ids::{ClientId, ServerId, SyncId};
+use env_var_selector::{EnvVarSelector, EnvVarSelectorEvent};
+use itertools::Itertools;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use secret_redaction::find_secrets_in_text;
+use string_offset::CharOffset;
+use syntax_highlightable::SyntaxHighlightable;
+use url::Url;
 use cognix_core::context_flag::ContextFlag;
-use cognix_core::settings::Setting;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognix_editor::editor::NavigationKey;
+use cognix_errors::report_error;
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
+use cognix_server_auth::user_uid::UserUid;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
     Align, Border, ChildAnchor, ChildView, Clipped, ClippedScrollStateHandle, ClippedScrollable,
@@ -24,32 +43,19 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WindowId,
 };
-use env_var_selector::{EnvVarSelector, EnvVarSelectorEvent};
-use itertools::Itertools;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use string_offset::CharOffset;
-use syntax_highlightable::SyntaxHighlightable;
-use url::Url;
 
 use super::aliases::WorkflowAliases;
 use super::command_parser::WorkflowCommandDisplayData;
 use super::{CloudWorkflowModel, WorkflowSource, WorkflowType, WorkflowViewMode};
 use crate::ai::AIRequestUsageModel;
-use crate::ai::blocklist::secret_redaction::find_secrets_in_text;
-use crate::appearance::Appearance;
-use crate::auth::auth_state::AuthState;
-use crate::auth::{AuthStateProvider, UserUid};
 use crate::cloud_object::breadcrumbs::ContainingObject;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
 use crate::cloud_object::model::view::CloudViewModel;
-use crate::cloud_object::{
-    CloudObject, CloudObjectEventEntrypoint, ObjectType, Owner, Revision, Space,
-};
+use crate::cloud_object::{CloudObject, Space};
 use crate::drive::cloud_object_styling::cognix_drive_icon_color;
 use crate::drive::drive_helpers::has_feature_gated_anonymous_user_reached_workflow_limit;
 use crate::drive::items::CognixDriveItemId;
-use crate::drive::sharing::{ContentEditability, ShareableObject, SharingAccessLevel};
+use crate::drive::sharing::{ContentEditability, ShareableObject};
 use crate::drive::workflows::ai_assist::GeneratedCommandMetadataError;
 use crate::drive::workflows::arguments::ArgumentsState;
 use crate::drive::workflows::enum_creation_dialog::{
@@ -59,7 +65,7 @@ use crate::drive::workflows::workflow_arg_selector::{
     WorkflowArgSelector, WorkflowArgSelectorEvent,
 };
 use crate::drive::workflows::workflow_arg_type_helpers::{self, ArgumentEditorRowIndex};
-use crate::drive::{CloudObjectTypeAndId, DriveObjectType, OpenCognixDriveObjectSettings};
+use crate::drive::{DriveObjectType, OpenCognixDriveObjectSettings};
 use crate::editor::{
     EditorOptions, EditorView, EnterAction, EnterSettings, Event as EditorEvent, InteractionState,
     PlainTextEditorViewAction as EditorAction, PropagateAndNoOpNavigationKeys,
@@ -74,7 +80,6 @@ use crate::server::cloud_objects::update_manager::{
     FetchSingleObjectOption, ObjectOperation, OperationSuccessType, UpdateManager,
     UpdateManagerEvent,
 };
-use crate::server::ids::{ClientId, ServerId, SyncId};
 use crate::server::server_api::ServerApiProvider;
 use crate::server::server_api::ai::AIClient;
 use crate::server::telemetry::{
@@ -88,15 +93,12 @@ use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::ui_components::breadcrumb::{BreadcrumbState, render_breadcrumbs};
 use crate::ui_components::buttons::{accent_icon_button, icon_button};
 use crate::ui_components::dialog::{Dialog, dialog_styles};
-use crate::ui_components::icons::Icon;
 #[cfg(target_family = "wasm")]
 use crate::uri::web_intent_parser::open_url_on_desktop;
 use crate::util::bindings::CustomAction;
 use crate::view_components::{DismissibleToast, ToastLink, ToastType};
-use crate::workflows::CloudWorkflow;
-use crate::workflows::workflow::{Argument, Workflow};
 use crate::workspace::{ToastStack, WorkspaceAction};
-use crate::{FeatureFlag, UserWorkspaces, send_telemetry_from_ctx};
+use crate::{FeatureFlag, UserWorkspaces};
 
 mod alias_argument_selector;
 mod alias_bar;
@@ -567,7 +569,7 @@ impl WorkflowView {
                 if let Result::Err(e) =
                     aliases.update_workflow_id(self.workflow_id, server_id.into(), ctx)
                 {
-                    log::error!("Failed to update aliases after workflow creation: {e:?}");
+                    report_error!(e.context("Failed to update aliases after workflow creation"));
                 }
             });
 
@@ -725,7 +727,7 @@ impl WorkflowView {
             mode => mode,
         };
 
-        self.revision_ts = workflow.metadata.revision.clone();
+        self.revision_ts = workflow.metadata.revision;
 
         let owner = workflow.permissions.owner;
         self.owner = Some(owner);
@@ -1568,7 +1570,7 @@ impl WorkflowView {
 
     fn save_aliases(&mut self, ctx: &mut ViewContext<Self>) {
         if let Err(e) = self.alias_bar.update(ctx, |bar, ctx| bar.save(ctx)) {
-            log::error!("Error saving aliases: {e:?}");
+            report_error!(e.context("Error saving aliases"));
             self.display_error_toast("Error saving aliases".to_string(), ctx);
         }
     }
@@ -1593,7 +1595,7 @@ impl WorkflowView {
                     update_manager.update_workflow(
                         workflow.clone(),
                         self.workflow_id,
-                        self.revision_ts.clone(),
+                        self.revision_ts,
                         ctx,
                     );
                 });
@@ -1612,7 +1614,7 @@ impl WorkflowView {
                 let client_id = if let Some(id) = self.workflow_id.into_client() {
                     id
                 } else {
-                    log::error!("No client_id obtained for creating workflow");
+                    report_error!("No client_id obtained for creating workflow");
                     self.display_error_toast(String::from("Could not create workflow"), ctx);
                     return;
                 };
@@ -1642,10 +1644,10 @@ impl WorkflowView {
                     self.try_set_view_mode(ctx);
                     ctx.emit(WorkflowViewEvent::CreatedWorkflow(self.workflow_id));
                 } else {
-                    log::error!("Attempting to create workflow but now space found");
+                    report_error!("Attempting to create workflow but now space found");
                 }
             }
-            _ => log::error!("Did not match conditions to either create or save the workflow"),
+            _ => report_error!("Did not match conditions to either create or save the workflow"),
         }
     }
 
@@ -2636,7 +2638,7 @@ impl WorkflowView {
                         let message = err.user_facing_message();
                         if let GeneratedCommandMetadataError::RateLimited = err {
                             let current_user_id = pane.auth_state.user_id().unwrap_or_default();
-                            if let Some(team) = UserWorkspaces::as_ref(ctx).current_team() {
+                            if let Some(team) = UserWorkspaces::as_ref(ctx).team_for_view(ctx) {
                                 let current_user_email =
                                     pane.auth_state.user_email().unwrap_or_default();
                                 let has_admin_permissions = team.has_admin_permissions(&current_user_email);
@@ -3245,7 +3247,12 @@ impl BackingView for WorkflowView {
         _ctx: &view::HeaderRenderContext<'_>,
         app: &AppContext,
     ) -> view::HeaderContent {
-        view::HeaderContent::simple(self.pane_configuration().as_ref(app).title())
+        let mut content =
+            view::HeaderContent::simple(self.pane_configuration().as_ref(app).title());
+        if let view::HeaderContent::Standard(header) = &mut content {
+            header.options.always_show_icons = true;
+        }
+        content
     }
 
     fn set_focus_handle(&mut self, focus_handle: PaneFocusHandle, _ctx: &mut ViewContext<Self>) {
