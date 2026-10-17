@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
-use cognix_core::context_flag::ContextFlag;
-use cognix_core::features::FeatureFlag;
-use cognixui::{AppContext, SingletonEntity};
+use cloud_object_models::{CloudWorkflow, CloudWorkflowModel, Workflow, WorkflowId};
 use serde::{Deserialize, Serialize};
+use cognix_core::context_flag::ContextFlag;
+use cognix_features::FeatureFlag;
+use cognixui::{AppContext, SingletonEntity};
 
 pub mod categories;
 use anyhow::Result;
-use workflow::Workflow;
 
 pub mod aliases;
 pub mod command_parser;
@@ -15,29 +15,30 @@ pub mod export_workflow;
 pub mod info_box;
 pub mod local_workflows;
 pub mod manager;
-pub mod workflow;
 pub mod workflow_enum;
 pub mod workflow_view;
 
 use async_trait::async_trait;
 pub use categories::{CategoriesView, CategoriesViewEvent, WorkflowsViewAction};
-
-use crate::appearance::Appearance;
-use crate::cloud_object::model::view::CloudViewModel;
-use crate::cloud_object::{
-    CloudModelType, CloudObjectEventEntrypoint, CreateCloudObjectResult, CreateObjectRequest,
-    GenericCloudObject, GenericServerObject, ObjectType, Revision, ServerCloudObject,
+use cloud_object_client::ObjectClient;
+use cloud_object_models::NotebookId;
+use cloud_objects::cloud_object::{
+    CloudObjectEventEntrypoint, CloudObjectUpsertParams, CreateCloudObjectResult,
+    CreateObjectRequest, GenericServerObject, ObjectType, Revision, SerializedModel,
     UpdateCloudObjectResult,
 };
-use crate::drive::CloudObjectTypeAndId;
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::{ServerId, SyncId};
+use cognix_core::ui::appearance::Appearance;
+
+use crate::cloud_object::CloudModelType;
+use crate::cloud_object::model::view::CloudViewModel;
 use crate::drive::items::CognixDriveItem;
 use crate::drive::items::workflow::CognixDriveWorkflow;
-use crate::notebooks::{NotebookId, NotebookLocation};
+use crate::notebooks::NotebookLocation;
 use crate::persistence::ModelEvent;
 use crate::server::cloud_objects::update_manager::InitiatedBy;
-use crate::server::ids::{ServerId, SyncId};
-use crate::server::server_api::object::ObjectClient;
-use crate::server::sync_queue::{QueueItem, SerializedModel};
+use crate::server::sync_queue::QueueItem;
 
 pub fn init(app: &mut AppContext) {
     categories::init(app);
@@ -81,7 +82,7 @@ pub enum WorkflowSelectionSource {
     Alias,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkflowViewMode {
     View,
     Edit,
@@ -137,10 +138,6 @@ impl WorkflowViewMode {
         }
     }
 }
-
-#[derive(Clone, Debug, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
-pub struct WorkflowId(ServerId);
-crate::server_id_traits! { WorkflowId, "Workflow" }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum AIWorkflowOrigin {
@@ -214,21 +211,6 @@ impl WorkflowType {
     }
 }
 
-/// The model for a `CloudWorkflow`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct CloudWorkflowModel {
-    pub data: Workflow,
-}
-
-impl CloudWorkflowModel {
-    pub fn new(workflow: Workflow) -> Self {
-        Self { data: workflow }
-    }
-}
-
-/// `CloudWorkflow` is a workflow retrieved from the server.
-pub type CloudWorkflow = GenericCloudObject<WorkflowId, CloudWorkflowModel>;
-
 #[cfg_attr(not(target_family = "wasm"), async_trait)]
 #[cfg_attr(target_family = "wasm", async_trait(?Send))]
 impl CloudModelType for CloudWorkflowModel {
@@ -259,14 +241,14 @@ impl CloudModelType for CloudWorkflowModel {
         self.data.set_name(name);
     }
 
-    fn upsert_event(&self, workflow: &CloudWorkflow) -> ModelEvent {
+    fn upsert_event(params: CloudObjectUpsertParams<Self>) -> ModelEvent {
         ModelEvent::UpsertWorkflow {
-            workflow: workflow.clone(),
+            workflow: CloudWorkflow::from(params),
         }
     }
 
-    fn bulk_upsert_event(objects: &[CloudWorkflow]) -> ModelEvent {
-        ModelEvent::UpsertWorkflows(objects.to_vec())
+    fn bulk_upsert_event(objects: Vec<CloudObjectUpsertParams<Self>>) -> ModelEvent {
+        ModelEvent::UpsertWorkflows(objects.into_iter().map(CloudWorkflow::from).collect())
     }
 
     fn create_object_queue_item(
@@ -299,7 +281,7 @@ impl CloudModelType for CloudWorkflowModel {
             // a snapshot to update at a moment in time.
             model: workflow.model().clone().into(),
             id: workflow.id,
-            revision: revision_ts.or_else(|| workflow.metadata.revision.clone()),
+            revision: revision_ts.or(workflow.metadata.revision),
         }
     }
 
@@ -311,15 +293,6 @@ impl CloudModelType for CloudWorkflowModel {
         SerializedModel::new(
             serde_json::to_string(&self.data).expect("failed to serialize workflow"),
         )
-    }
-
-    fn new_from_server_update(&self, server_cloud_object: &ServerCloudObject) -> Option<Self> {
-        if let ServerCloudObject::Workflow(server_workflow) = server_cloud_object {
-            return Some(CloudWorkflowModel {
-                data: server_workflow.model.data.clone(),
-            });
-        }
-        None
     }
 
     async fn send_create_request(
@@ -364,31 +337,3 @@ impl CloudModelType for CloudWorkflowModel {
         true
     }
 }
-
-impl PartialEq<Workflow> for CloudWorkflow {
-    fn eq(&self, other: &Workflow) -> bool {
-        self.model().data == *other
-    }
-}
-
-impl PartialEq<CloudWorkflow> for CloudWorkflow {
-    fn eq(&self, other: &CloudWorkflow) -> bool {
-        self.model().data == other.model().data && self.id == other.id
-    }
-}
-
-impl From<CloudWorkflow> for Workflow {
-    fn from(cloud_workflow: CloudWorkflow) -> Self {
-        cloud_workflow.model().data.clone()
-    }
-}
-
-impl From<&CloudWorkflow> for Workflow {
-    fn from(cloud_workflow: &CloudWorkflow) -> Self {
-        cloud_workflow.model().data.to_owned()
-    }
-}
-
-#[cfg(test)]
-#[path = "mod_tests.rs"]
-mod tests;

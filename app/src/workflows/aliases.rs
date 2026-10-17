@@ -1,16 +1,17 @@
 use std::collections::{HashMap, HashSet};
 
+use ::settings::macros::define_settings_group;
+use ::settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 use anyhow::Error;
-use cognix_core::define_settings_group;
-use cognix_core::settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
-use cognixui::{AppContext, ModelContext, SingletonEntity};
+use cloud_objects::drive::CloudObjectTypeAndId;
+use cloud_objects::ids::SyncId;
 use serde::{Deserialize, Serialize};
 use settings_value::SettingsValue;
+use cognix_errors::report_error;
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::cloud_object::CloudObject as _;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
-use crate::drive::CloudObjectTypeAndId;
-use crate::server::ids::SyncId;
 
 define_settings_group!(WorkflowAliases, settings: [
     aliases: Aliases {
@@ -40,7 +41,7 @@ pub struct WorkflowAlias {
 impl WorkflowAliases {
     /// Call once to subscribe to UpdateManager notifications that a workflow has been deleted.
     pub fn connect(&self, ctx: &mut ModelContext<Self>) {
-        ctx.subscribe_to_model(&CloudModel::handle(ctx), |me, event, ctx| {
+        ctx.subscribe_to_model(&CloudModel::handle(ctx), |me, _, event, ctx| {
             let result = match event {
                 CloudModelEvent::ObjectTrashed {
                     type_and_id: CloudObjectTypeAndId::Workflow(server_id),
@@ -50,7 +51,7 @@ impl WorkflowAliases {
             };
 
             if let Err(e) = result {
-                log::error!("Error removing aliases for workflow: {e:?}");
+                report_error!(e.context("Error removing aliases for workflow"));
             }
         });
     }

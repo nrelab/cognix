@@ -1,21 +1,22 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
-use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
+use cloud_object_models::Workflow;
+use cloud_objects::cloud_object::{GenericCloudObject, Owner};
+use cloud_objects::ids::{ClientId, SyncId};
+use cognix_core::safe_warn;
+use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use super::CloudWorkflowModel;
-use super::workflow::Workflow;
 use crate::cloud_object::model::persistence::CloudModel;
-use crate::cloud_object::{GenericCloudObject, Owner};
 use crate::drive::OpenCognixDriveObjectSettings;
 use crate::pane_group::{PaneContent, WorkflowPane};
 use crate::server::cloud_objects::update_manager::{
     ObjectOperation, OperationSuccessType, UpdateManager, UpdateManagerEvent,
 };
-use crate::server::ids::{ClientId, SyncId};
 use crate::workflows::WorkflowViewMode;
 use crate::workflows::workflow_view::WorkflowView;
-use crate::{PaneViewLocator, WindowId, safe_warn};
+use crate::{PaneViewLocator, WindowId};
 
 pub struct WorkflowManager {
     panes_by_hashed_id: HashMap<String, WorkflowPaneData>,
@@ -179,6 +180,7 @@ impl WorkflowManager {
 
     fn handle_update_manager_event(
         &mut self,
+        _: ModelHandle<UpdateManager>,
         event: &UpdateManagerEvent,
         ctx: &mut ModelContext<Self>,
     ) {
