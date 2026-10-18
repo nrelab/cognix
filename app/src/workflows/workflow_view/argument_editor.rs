@@ -1,8 +1,12 @@
 use std::cmp::Ordering;
 
-use cognix_core::features::FeatureFlag;
+use cloud_object_models::Workflow;
+use itertools::Itertools;
+use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_editor::editor::NavigationKey;
+use cognix_features::FeatureFlag;
 use cognixui::elements::{
     ChildView, ConstrainedBox, Container, CrossAxisAlignment, Fill, Flex, MainAxisAlignment,
     MainAxisSize, ParentElement, Shrinkable,
@@ -11,8 +15,6 @@ use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity as _, ViewContext, ViewHandle};
-use itertools::Itertools;
-use pathfinder_color::ColorU;
 
 use super::alias_argument_selector::{AliasArgumentSelector, AliasArgumentSelectorEvent};
 use super::{
@@ -30,8 +32,6 @@ use crate::editor::{
 };
 use crate::pane_group::PaneEvent;
 use crate::ui_components::buttons::icon_button;
-use crate::ui_components::icons::Icon;
-use crate::workflows::workflow::Workflow;
 use crate::workspace::WorkspaceAction;
 
 const ARGUMENT_INPUT_HEIGHT: f32 = 30.;
