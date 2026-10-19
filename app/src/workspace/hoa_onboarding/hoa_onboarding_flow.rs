@@ -1,5 +1,12 @@
 use std::path::PathBuf;
 
+use markdown_parser::{
+    FormattedText, FormattedTextFragment, FormattedTextLine, FormattedTextStyles, Hyperlink,
+};
+use pathfinder_color::ColorU;
+use settings::Setting;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognixui::elements::{
@@ -17,18 +24,11 @@ use cognixui::{
     AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
-use markdown_parser::{
-    FormattedText, FormattedTextFragment, FormattedTextLine, FormattedTextStyles, Hyperlink,
-};
-use pathfinder_color::ColorU;
-use settings::Setting;
 
 use super::{tab_config_step, welcome_banner};
-use crate::appearance::Appearance;
 use crate::settings::AISettings;
 use crate::tab_configs::session_config::{SessionConfigSelection, SessionType, is_git_repo};
 use crate::tab_configs::session_config_rendering;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{
     ActionButton, ActionButtonTheme, ButtonSize, KeystrokeSource,
 };
@@ -189,8 +189,8 @@ pub struct HoaOnboardingFlow {
 
 impl HoaOnboardingFlow {
     pub fn new(ctx: &mut ViewContext<Self>) -> Self {
-        let show_oz = AISettings::as_ref(ctx).is_any_ai_enabled(ctx);
-        let session_types = session_config_rendering::visible_session_types(show_oz);
+        let show_cognix = AISettings::as_ref(ctx).is_any_ai_enabled(ctx);
+        let session_types = session_config_rendering::visible_session_types(show_cognix);
         let pill_mouse_states: Vec<_> = session_types
             .iter()
             .map(|_| MouseStateHandle::default())
@@ -469,8 +469,7 @@ impl HoaOnboardingFlow {
             styles: FormattedTextStyles {
                 underline: true,
                 hyperlink: Some(Hyperlink::Url(
-                    "https://docs.cognix.khulnasoft.com/agent-platform/cognix-agents/agent-notifications"
-                        .into(),
+                    "https://docs.khulnasoft.com/agents/capabilities/agent-notifications".into(),
                 )),
                 ..Default::default()
             },
