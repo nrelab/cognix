@@ -2,10 +2,10 @@
 
 use std::path::PathBuf;
 
+use cognix_terminal::shell::ShellLaunchData;
 use cognixui::{AppContext, SingletonEntity, ViewContext, WindowId};
 
 use super::Workspace;
-use crate::terminal::ShellLaunchData;
 use crate::terminal::available_shells::AvailableShell;
 #[cfg(feature = "local_tty")]
 use crate::terminal::available_shells::AvailableShells;

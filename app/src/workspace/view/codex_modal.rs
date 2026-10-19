@@ -1,6 +1,10 @@
 use asset_macro::bundled_or_fetched_asset;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
+use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     Align, Border, CacheOption, ChildAnchor, ConstrainedBox, Container, CornerRadius,
     CrossAxisAlignment, DropShadow, Flex, FormattedTextElement, Image, MainAxisAlignment,
@@ -14,11 +18,7 @@ use cognixui::ui_components::components::UiComponent;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{ActionButton, ActionButtonTheme};
 
 /// White button theme for the Codex modal CTA.
@@ -114,9 +114,9 @@ impl CodexModal {
             appearance.ui_font_family(),
             24.,
         )
-        .with_color(blended_colors::text_main(
+        .with_color(internal_colors::text_main(
             theme,
-            blended_colors::neutral_1(theme),
+            internal_colors::neutral_1(theme),
         ))
         .with_weight(Weight::Bold)
         .finish();
@@ -127,9 +127,9 @@ impl CodexModal {
             appearance.ui_font_family(),
             14.,
         )
-        .with_color(blended_colors::text_sub(
+        .with_color(internal_colors::text_sub(
             theme,
-            blended_colors::neutral_1(theme),
+            internal_colors::neutral_1(theme),
         ))
         .finish();
 
@@ -140,9 +140,9 @@ impl CodexModal {
             appearance.ui_font_family(),
             14.,
         )
-        .with_color(blended_colors::text_sub(
+        .with_color(internal_colors::text_sub(
             theme,
-            blended_colors::neutral_1(theme),
+            internal_colors::neutral_1(theme),
         ))
         .finish();
 
@@ -168,7 +168,7 @@ impl CodexModal {
                 .with_child(ChildView::new(&self.cta_button).finish())
                 .finish(),
         )
-        .with_background_color(blended_colors::neutral_1(theme))
+        .with_background_color(internal_colors::neutral_1(theme))
         .with_corner_radius(CornerRadius::with_left(Radius::Pixels(10.)))
         .with_uniform_padding(24.)
         .finish()
