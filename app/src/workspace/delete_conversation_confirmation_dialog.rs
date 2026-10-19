@@ -1,4 +1,8 @@
+use ai_types::AIConversationId;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
+use cognix_errors::report_error;
 use cognixui::elements::{
     Align, ChildAnchor, ChildView, Container, OffsetPositioning, ParentAnchor, ParentOffsetBounds,
     Stack,
@@ -8,10 +12,7 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use pathfinder_geometry::vector::vec2f;
 
-use crate::ai::agent::conversation::AIConversationId;
-use crate::appearance::Appearance;
 use crate::ui_components::dialog::{Dialog, dialog_styles};
 use crate::view_components::action_button::{
     ActionButton, DangerPrimaryTheme, KeystrokeSource, NakedTheme,
@@ -162,7 +163,7 @@ impl TypedActionView for DeleteConversationConfirmationDialog {
         match action {
             DeleteConversationConfirmationAction::Confirm => {
                 let Some(source) = self.source.clone() else {
-                    log::error!("Delete confirm button pressed with no source");
+                    report_error!("Delete confirm button pressed with no source");
                     return;
                 };
                 ctx.emit(DeleteConversationConfirmationEvent::Confirm { source });

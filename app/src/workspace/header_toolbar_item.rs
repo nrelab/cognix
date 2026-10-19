@@ -1,11 +1,11 @@
-use cognixui::{AppContext, SingletonEntity};
 use serde::{Deserialize, Serialize};
 use settings::Setting as _;
+use cognix_core::ui::icons::Icon;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::{AppContext, SingletonEntity};
 
-use crate::auth::AuthStateProvider;
-use crate::features::FeatureFlag;
 use crate::settings::AISettings;
-use crate::ui_components::icons::Icon;
 use crate::workspace::tab_settings::TabSettings;
 
 /// A configurable item in the vertical tabs header toolbar.

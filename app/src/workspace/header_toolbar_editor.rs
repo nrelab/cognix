@@ -1,18 +1,18 @@
+use settings::Setting as _;
+use cognix_errors::report_if_error;
 use cognixui::keymap::FixedBinding;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use settings::Setting as _;
 
+use crate::Appearance;
 use crate::chip_configurator::{
     ChipConfigurator, ChipConfiguratorAction, ChipConfiguratorLayout, ChipEditorModalConfig,
     ChipEditorMouseHandles, ChipEditorSectionsConfig, ConfigurableItem, ControlItemRenderer,
     render_chip_editor_modal, render_chip_editor_sections,
 };
-use crate::settings::AISettings;
 use crate::workspace::header_toolbar_item::HeaderToolbarItemKind;
 use crate::workspace::tab_settings::{
     HeaderToolbarChipSelection, TabSettings, TabSettingsChangedEvent,
 };
-use crate::{Appearance, report_if_error};
 
 const MODAL_TITLE: &str = "Edit toolbar";
 
@@ -177,17 +177,6 @@ fn sync_show_hide_settings<V: View>(
                 settings
                     .show_code_review_button
                     .set_value(code_review_placed, ctx)
-            );
-        });
-    }
-
-    let notifications_placed = placed.contains(&&HeaderToolbarItemKind::NotificationsMailbox);
-    if *AISettings::as_ref(ctx).show_agent_notifications != notifications_placed {
-        AISettings::handle(ctx).update(ctx, |settings, ctx| {
-            report_if_error!(
-                settings
-                    .show_agent_notifications
-                    .set_value(notifications_placed, ctx)
             );
         });
     }
