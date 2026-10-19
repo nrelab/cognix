@@ -1,3 +1,6 @@
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognixui::assets::asset_cache::AssetSource;
@@ -8,10 +11,7 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{Element, ViewHandle};
-use pathfinder_geometry::vector::vec2f;
 
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::ActionButton;
 
 const BANNER_WIDTH: f32 = 420.;
@@ -84,15 +84,23 @@ pub fn render_welcome_banner(
     );
 
     // "New" badge
-    let badge = Container::new(
-        Text::new_inline("New".to_string(), appearance.ui_font_family(), 14.)
-            .with_color(PhenomenonStyle::modal_badge_text())
-            .finish(),
+    let text = Text::new_inline("New".to_string(), appearance.ui_font_family(), 14.)
+        .with_color(PhenomenonStyle::modal_badge_text())
+        .finish();
+    let badge = ConstrainedBox::new(
+        Container::new(
+            Flex::row()
+                .with_cross_axis_alignment(CrossAxisAlignment::Center)
+                .with_main_axis_size(MainAxisSize::Min)
+                .with_child(text)
+                .finish(),
+        )
+        .with_horizontal_padding(8.)
+        .with_background(Fill::Solid(PhenomenonStyle::modal_badge_background()))
+        .with_corner_radius(CornerRadius::with_all(Radius::Percentage(50.)))
+        .finish(),
     )
-    .with_horizontal_padding(8.)
-    .with_vertical_padding(2.)
-    .with_corner_radius(CornerRadius::with_all(Radius::Pixels(4.)))
-    .with_background(Fill::Solid(PhenomenonStyle::modal_badge_background()))
+    .with_height(24.)
     .finish();
 
     // Title
