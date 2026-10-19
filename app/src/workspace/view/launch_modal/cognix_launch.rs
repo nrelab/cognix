@@ -1,29 +1,29 @@
 use asset_macro::bundled_or_fetched_asset;
+use markdown_parser::{FormattedTextFragment, FormattedTextLine};
+use onboarding::OnboardingIntention;
 use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::icons::Icon;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::{AppContext, SingletonEntity};
-use markdown_parser::{FormattedTextFragment, FormattedTextLine};
 
 use super::{CTAButton, CheckboxConfig, LaunchModalEvent, Slide};
 use crate::ai::ambient_agents::telemetry::{CloudAgentTelemetryEvent, CloudModeEntryPoint};
-use crate::terminal::view::OnboardingIntention;
-use crate::ui_components::icons::Icon;
 use crate::workspace::action::WorkspaceAction;
 use crate::workspace::view::OnboardingTutorial;
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::workspaces::workspace::{AdminEnablementSetting, UgcCollectionEnablementSetting};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum CloudAgentLaunchSlide {
+pub enum CognixLaunchSlide {
     CloudAgents,
     AgentAutomations,
     AgentManagement,
     LaunchCredits,
 }
 
-impl Slide for CloudAgentLaunchSlide {
+impl Slide for CognixLaunchSlide {
     fn modal_title(&self) -> String {
-        "Introducing cloud agents".to_string()
+        "Introducing Cognix".to_string()
     }
 
     fn modal_subtext_paragraphs(&self) -> Vec<FormattedTextLine> {
@@ -35,53 +35,53 @@ impl Slide for CloudAgentLaunchSlide {
     }
 
     fn first() -> Self {
-        CloudAgentLaunchSlide::CloudAgents
+        CognixLaunchSlide::CloudAgents
     }
 
     fn next(&self) -> Option<Self> {
         match self {
-            CloudAgentLaunchSlide::CloudAgents => Some(CloudAgentLaunchSlide::AgentAutomations),
-            CloudAgentLaunchSlide::AgentAutomations => Some(CloudAgentLaunchSlide::AgentManagement),
-            CloudAgentLaunchSlide::AgentManagement => Some(CloudAgentLaunchSlide::LaunchCredits),
-            CloudAgentLaunchSlide::LaunchCredits => None,
+            CognixLaunchSlide::CloudAgents => Some(CognixLaunchSlide::AgentAutomations),
+            CognixLaunchSlide::AgentAutomations => Some(CognixLaunchSlide::AgentManagement),
+            CognixLaunchSlide::AgentManagement => Some(CognixLaunchSlide::LaunchCredits),
+            CognixLaunchSlide::LaunchCredits => None,
         }
     }
 
     fn prev(&self) -> Option<Self> {
         match self {
-            CloudAgentLaunchSlide::CloudAgents => None,
-            CloudAgentLaunchSlide::AgentAutomations => Some(CloudAgentLaunchSlide::CloudAgents),
-            CloudAgentLaunchSlide::AgentManagement => Some(CloudAgentLaunchSlide::AgentAutomations),
-            CloudAgentLaunchSlide::LaunchCredits => Some(CloudAgentLaunchSlide::AgentManagement),
+            CognixLaunchSlide::CloudAgents => None,
+            CognixLaunchSlide::AgentAutomations => Some(CognixLaunchSlide::CloudAgents),
+            CognixLaunchSlide::AgentManagement => Some(CognixLaunchSlide::AgentAutomations),
+            CognixLaunchSlide::LaunchCredits => Some(CognixLaunchSlide::AgentManagement),
         }
     }
 
     fn display_text(&self) -> Option<&'static str> {
         Some(match self {
-            CloudAgentLaunchSlide::CloudAgents => "Cloud agents",
-            CloudAgentLaunchSlide::AgentAutomations => "Agent automations",
-            CloudAgentLaunchSlide::AgentManagement => "Agent management",
-            CloudAgentLaunchSlide::LaunchCredits => "A little gift",
+            CognixLaunchSlide::CloudAgents => "Cloud agents",
+            CognixLaunchSlide::AgentAutomations => "Agent automations",
+            CognixLaunchSlide::AgentManagement => "Agent management",
+            CognixLaunchSlide::LaunchCredits => "A little gift",
         })
     }
 
     fn short_label(&self) -> &'static str {
         match self {
-            CloudAgentLaunchSlide::CloudAgents => "Cloud agents",
-            CloudAgentLaunchSlide::AgentAutomations => "Agent automations",
-            CloudAgentLaunchSlide::AgentManagement => "Agent management",
-            CloudAgentLaunchSlide::LaunchCredits => "Launch credits",
+            CognixLaunchSlide::CloudAgents => "Cloud agents",
+            CognixLaunchSlide::AgentAutomations => "Agent automations",
+            CognixLaunchSlide::AgentManagement => "Agent management",
+            CognixLaunchSlide::LaunchCredits => "Launch credits",
         }
     }
 
     fn title(&self) -> &'static str {
         match self {
-            CloudAgentLaunchSlide::CloudAgents => "Break out of your laptop with cloud agents",
-            CloudAgentLaunchSlide::AgentAutomations => {
+            CognixLaunchSlide::CloudAgents => "Break out of your laptop with cloud agents",
+            CognixLaunchSlide::AgentAutomations => {
                 "Orchestrate agents, turning Skills into automations"
             }
-            CloudAgentLaunchSlide::AgentManagement => "Track local and cloud agents seamlessly",
-            CloudAgentLaunchSlide::LaunchCredits => {
+            CognixLaunchSlide::AgentManagement => "Track local and cloud agents seamlessly",
+            CognixLaunchSlide::LaunchCredits => {
                 "1,000 free cloud agent credits when you upgrade to Cognix Build"
             }
         }
@@ -93,17 +93,17 @@ impl Slide for CloudAgentLaunchSlide {
 
     fn content(&self) -> &'static str {
         match self {
-            CloudAgentLaunchSlide::CloudAgents => {
+            CognixLaunchSlide::CloudAgents => {
                 "Use cloud agents to run many agents in parallel, keep agents working when you close your laptop, or start agents programmatically. Plus, you can check on their work through the web."
             }
-            CloudAgentLaunchSlide::AgentAutomations => {
-                "Cloud agents can be defined using the standard Skills format. You can use the built-in scheduler to set up agents to run autonomously at set intervals, or use the Cognix SDK or API to programmatically start and manage agents."
+            CognixLaunchSlide::AgentAutomations => {
+                "Cognix agents can be defined using the standard Skills format. You can use the built in scheduler to setup agents to run autonomously at set intervals, or use the Cognix SDK or API to programmatically start and manage Cognix agents."
             }
-            CloudAgentLaunchSlide::AgentManagement => {
-                "View all of your agents across local and cloud sessions in the Cognix app or at [oz.cognix.khulnasoft.com](https://oz.cognix.khulnasoft.com). Join live agent sessions, continue tasks locally, and steer agents with one click."
+            CognixLaunchSlide::AgentManagement => {
+                "View all of your agents across local and cloud sessions in the Cognix app or at [cognix.khulnasoft.com](https://cognix.khulnasoft.com). Join live agent sessions, continue tasks locally, and steer agents with one click."
             }
-            CloudAgentLaunchSlide::LaunchCredits => {
-                "Upgrade to Build this month and receive 1,000 extra credits to try cloud agents. Credits are only eligible for cloud agent runs in Cognix-hosted cloud environments."
+            CognixLaunchSlide::LaunchCredits => {
+                "Upgrade to Build this month and receive 1,000 extra credits to try using Cognix. Credits are only eligible for Cognix runs in Cognix-hosted cloud environments."
             }
         }
     }
@@ -111,42 +111,42 @@ impl Slide for CloudAgentLaunchSlide {
     fn image(&self) -> AssetSource {
         // TODO: Replace with new images once provided.
         match self {
-            CloudAgentLaunchSlide::CloudAgents => {
-                bundled_or_fetched_asset!("png/oz_cloud_agents.png")
+            CognixLaunchSlide::CloudAgents => {
+                bundled_or_fetched_asset!("png/cognix_cloud_agents.png")
             }
-            CloudAgentLaunchSlide::AgentAutomations => {
-                bundled_or_fetched_asset!("png/oz_agent_automations.png")
+            CognixLaunchSlide::AgentAutomations => {
+                bundled_or_fetched_asset!("png/cognix_agent_automations.png")
             }
-            CloudAgentLaunchSlide::AgentManagement => {
-                bundled_or_fetched_asset!("png/oz_agent_management.png")
+            CognixLaunchSlide::AgentManagement => {
+                bundled_or_fetched_asset!("png/cognix_agent_management.png")
             }
-            CloudAgentLaunchSlide::LaunchCredits => {
-                bundled_or_fetched_asset!("png/oz_launch_credits.png")
+            CognixLaunchSlide::LaunchCredits => {
+                bundled_or_fetched_asset!("png/cognix_launch_credits.png")
             }
         }
     }
 
     fn all() -> Vec<Self> {
         vec![
-            CloudAgentLaunchSlide::CloudAgents,
-            CloudAgentLaunchSlide::AgentAutomations,
-            CloudAgentLaunchSlide::AgentManagement,
-            CloudAgentLaunchSlide::LaunchCredits,
+            CognixLaunchSlide::CloudAgents,
+            CognixLaunchSlide::AgentAutomations,
+            CognixLaunchSlide::AgentManagement,
+            CognixLaunchSlide::LaunchCredits,
         ]
     }
 
     fn cta_button(&self) -> CTAButton<Self> {
         match self {
-            CloudAgentLaunchSlide::CloudAgents
-            | CloudAgentLaunchSlide::AgentAutomations
-            | CloudAgentLaunchSlide::AgentManagement => {
+            CognixLaunchSlide::CloudAgents
+            | CognixLaunchSlide::AgentAutomations
+            | CognixLaunchSlide::AgentManagement => {
                 let next = self.next().expect("Non-final slides should have a next");
                 CTAButton::next_slide(next, format!("Next: {}", next.short_label()))
             }
-            CloudAgentLaunchSlide::LaunchCredits => CTAButton::custom("Try it out", |ctx| {
+            CognixLaunchSlide::LaunchCredits => CTAButton::custom("Try it out", |ctx| {
                 send_telemetry_from_ctx!(
                     CloudAgentTelemetryEvent::EnteredCloudMode {
-                        entry_point: CloudModeEntryPoint::CloudAgentLaunchModal,
+                        entry_point: CloudModeEntryPoint::CognixLaunchModal,
                     },
                     ctx
                 );
@@ -163,10 +163,10 @@ impl Slide for CloudAgentLaunchSlide {
 
     fn secondary_cta_button(&self) -> Option<CTAButton<Self>> {
         match self {
-            CloudAgentLaunchSlide::LaunchCredits => Some(CTAButton::close("Skip for now")),
-            CloudAgentLaunchSlide::CloudAgents
-            | CloudAgentLaunchSlide::AgentAutomations
-            | CloudAgentLaunchSlide::AgentManagement => None,
+            CognixLaunchSlide::LaunchCredits => Some(CTAButton::close("Skip for now")),
+            CognixLaunchSlide::CloudAgents
+            | CognixLaunchSlide::AgentAutomations
+            | CognixLaunchSlide::AgentManagement => None,
         }
     }
 
@@ -199,5 +199,5 @@ impl Slide for CloudAgentLaunchSlide {
 }
 
 pub fn init(app: &mut cognixui::AppContext) {
-    super::init::<CloudAgentLaunchSlide>(app);
+    super::init::<CognixLaunchSlide>(app);
 }
