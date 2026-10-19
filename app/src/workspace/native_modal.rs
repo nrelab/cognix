@@ -1,3 +1,5 @@
+use settings::Setting as _;
+use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognixui::elements::{Align, Container, Empty, Flex, MouseStateHandle, ParentElement};
 use cognixui::fonts::Weight;
@@ -10,9 +12,7 @@ use cognixui::ui_components::text::Span;
 use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
-use settings::Setting as _;
 
-use crate::appearance::Appearance;
 use crate::terminal::general_settings::{GeneralSettings, GeneralSettingsChangedEvent};
 use crate::ui_components::dialog::{Dialog, dialog_styles};
 
