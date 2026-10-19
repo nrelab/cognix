@@ -1,5 +1,4 @@
-use std::path::PathBuf;
-
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{Entity, ModelContext};
 
 use crate::workspace::view::global_search::SearchConfig;
@@ -16,12 +15,12 @@ impl GlobalSearch {
         GlobalSearch {}
     }
 
-    pub fn abort_search(&mut self) {}
+    pub fn abort_search(&mut self, _ctx: &mut ModelContext<Self>) {}
 
     pub fn run_search(
         &mut self,
         _pattern: String,
-        _root: Vec<PathBuf>,
+        _roots: Vec<LocalOrRemotePath>,
         _search_config: SearchConfig,
         _ctx: &mut ModelContext<Self>,
     ) {
