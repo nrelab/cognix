@@ -1,3 +1,10 @@
+use markdown_parser::{
+    FormattedText, FormattedTextFragment, FormattedTextLine, FormattedTextStyles, Hyperlink,
+};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
 use cognixui::assets::asset_cache::AssetSource;
@@ -12,14 +19,7 @@ use cognixui::keymap::FixedBinding;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
-use markdown_parser::{
-    FormattedText, FormattedTextFragment, FormattedTextLine, FormattedTextStyles, Hyperlink,
-};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 
-use crate::appearance::Appearance;
-use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{ActionButton, ActionButtonTheme, ButtonSize};
 
 const MODAL_WIDTH: f32 = 420.;
@@ -27,7 +27,7 @@ const HERO_HEIGHT: f32 = 92.;
 const HERO_IMAGE_PATH: &str = "async/png/onboarding/opencognix_launch_banner.png";
 const REPO_URL: &str = "https://github.com/nrelab/cognix";
 const CONTRIBUTING_URL: &str = "https://github.com/nrelab/cognix/blob/master/CONTRIBUTING.md";
-const OZ_URL: &str = "https://oz.cognix.khulnasoft.com";
+const COGNIX_URL: &str = "https://cognix.khulnasoft.com";
 
 struct InlineLink {
     text: &'static str,
@@ -53,12 +53,12 @@ const FEATURE_ITEMS: &[FeatureItem] = &[
         }),
     },
     FeatureItem {
-        icon: Icon::Oz,
+        icon: Icon::Cognix,
         title: "Open Automated Development",
-        description: "The Cognix repo is managed by an agent-first workflow powered by the Automation Platform.",
+        description: "The Cognix repo is managed by an agent-first workflow powered by Cognix, our cloud agent orchestration platform.",
         inline_link: Some(InlineLink {
-            text: "Automation Platform",
-            url: OZ_URL,
+            text: "Cognix",
+            url: COGNIX_URL,
         }),
     },
     FeatureItem {
@@ -191,27 +191,31 @@ impl OpenCognixLaunchModal {
     }
 
     fn render_badge(appearance: &Appearance) -> Box<dyn Element> {
-        Container::new(
-            Text::new_inline("New".to_string(), appearance.ui_font_family(), 14.)
-                .with_color(PhenomenonStyle::modal_badge_text())
-                .finish(),
+        let text = Text::new_inline("New".to_string(), appearance.ui_font_family(), 14.)
+            .with_color(PhenomenonStyle::modal_badge_text())
+            .finish();
+        ConstrainedBox::new(
+            Container::new(
+                Flex::row()
+                    .with_cross_axis_alignment(CrossAxisAlignment::Center)
+                    .with_main_axis_size(MainAxisSize::Min)
+                    .with_child(text)
+                    .finish(),
+            )
+            .with_horizontal_padding(8.)
+            .with_background(Fill::Solid(PhenomenonStyle::modal_badge_background()))
+            .with_corner_radius(CornerRadius::with_all(Radius::Percentage(50.)))
+            .finish(),
         )
-        .with_horizontal_padding(8.)
-        .with_vertical_padding(2.)
-        .with_corner_radius(CornerRadius::with_all(Radius::Pixels(4.)))
-        .with_background(Fill::Solid(PhenomenonStyle::modal_badge_background()))
+        .with_height(24.)
         .finish()
     }
 
     fn render_title(appearance: &Appearance) -> Box<dyn Element> {
-        Text::new(
-            "Cognix is now open-source",
-            appearance.ui_font_family(),
-            20.,
-        )
-        .with_color(PhenomenonStyle::modal_title_text())
-        .with_style(Properties::default().weight(Weight::Semibold))
-        .finish()
+        Text::new("Cognix is now open-source", appearance.ui_font_family(), 20.)
+            .with_color(PhenomenonStyle::modal_title_text())
+            .with_style(Properties::default().weight(Weight::Semibold))
+            .finish()
     }
 
     fn render_description(appearance: &Appearance) -> Box<dyn Element> {
