@@ -19,19 +19,19 @@ fn test_parse_comments() {
     let content = r#"
 /// This is a struct for NewFunc
 struct NewFunc {
-    a: str,
+a: str,
 }
 
 // Hello
 // World
 fn first_function() {
-    println!("First");
+println!("First");
 }
 
 impl NewFunc {
-    fn second_function() {
-        println!("Second");
-    }
+fn second_function() {
+    println!("Second");
+}
 }
 "#;
     let file_path = create_test_file(&temp_dir, "multiple.rs", content);
@@ -58,17 +58,17 @@ fn test_parse_multiple_languages() {
     let temp_dir = TempDir::new().unwrap();
     let content = r#"
 struct NewFunc {
-    a: str,
+a: str,
 }
 
 fn first_function() {
-    println!("First");
+println!("First");
 }
 
 impl NewFunc {
-    fn second_function() {
-        println!("Second");
-    }
+fn second_function() {
+    println!("Second");
+}
 }
 "#;
     let file_path = create_test_file(&temp_dir, "multiple.rs", content);
@@ -90,17 +90,17 @@ impl NewFunc {
     // - Method definitions within a class (def keyword)
     let python_content = r#"
 def first_function():
-    print("First")
+print("First")
 
 class TestClass:
-    def __init__(self):
-        pass
+def __init__(self):
+    pass
 
-    def class_method(self):
-        print("Method")
+def class_method(self):
+    print("Method")
 
 def second_function():
-    print("Second")
+print("Second")
 "#;
     let file_path = create_test_file(&temp_dir, "multiple.py", python_content);
     let outline = parse_file_outline(&file_path).unwrap();
@@ -125,17 +125,17 @@ def second_function():
     // - Arrow functions assigned to variables
     let js_content = r#"
 function regularFunction() {
-    console.log('Regular function');
+console.log('Regular function');
 }
 
 class TestClass {
-    constructor() {
-        this.value = 42;
-    }
+constructor() {
+    this.value = 42;
+}
 
-    classMethod() {
-        return this.value;
-    }
+classMethod() {
+    return this.value;
+}
 }
 "#;
     let file_path = create_test_file(&temp_dir, "multiple.js", js_content);
@@ -160,23 +160,23 @@ class TestClass {
 package main
 
 func mainFunction() {
-    fmt.Println("Main function")
+fmt.Println("Main function")
 }
 
 type TestStruct struct {
-    field string
+field string
 }
 
 func (t *TestStruct) structMethod() string {
-    return t.field
+return t.field
 }
 
 type TestInterface interface {
-    InterfaceMethod() string
+InterfaceMethod() string
 }
 
 func helperFunction() {
-    fmt.Println("Helper function")
+fmt.Println("Helper function")
 }
 "#;
     let file_path = create_test_file(&temp_dir, "multiple.go", go_content);
