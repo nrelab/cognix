@@ -227,4 +227,4 @@ impl fmt::Display for MerkleHash {
 
 #[cfg(test)]
 #[path = "hash_tests.rs"]
-mod hash_tests;
+mod hash_test;

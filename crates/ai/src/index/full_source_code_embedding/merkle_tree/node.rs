@@ -4,24 +4,26 @@ use std::path::{Path, PathBuf};
 
 use anyhow::anyhow;
 use chrono::{DateTime, Utc};
-use cognix_util::standardized_path::StandardizedPath;
 use itertools::Itertools;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use repo_metadata::entry::is_file_parsable;
+use repo_metadata::{DirectoryEntry, Entry, FileMetadata};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use string_offset::ByteOffset;
+use cognix_errors::report_error;
+use cognix_util::standardized_path::StandardizedPath;
 
 use super::hash::MerkleHash;
 use super::serialized_tree::{SerializedFilesystemInfo, SerializedMerkleNode};
 use super::tree::UpdateFileResult;
 use super::{ContentHash, DirEntryOrFragment, NodeHash};
+use crate::index::THREADPOOL;
 use crate::index::full_source_code_embedding::Error;
 use crate::index::full_source_code_embedding::chunker::chunk_code;
 use crate::index::full_source_code_embedding::fragment_metadata::{
     FragmentMetadata, LeafToFragmentMetadataUpdates,
 };
-use crate::index::{DirectoryEntry, Entry, FileMetadata, THREADPOOL};
 
 /// ID that uniquely identifies a node in the merkle tree. It contains the node type
 /// as well as metadata that distinguishes nodes of the same type.
@@ -269,7 +271,7 @@ impl MerkleNode {
                 self.hash = MerkleHash::from_hashes(self.children.iter().map(|child| &child.hash));
             }
             NodeId::Fragment { .. } => {
-                log::error!("Shouldn't need to recompute hash for fragments");
+                report_error!("Shouldn't need to recompute hash for fragments");
             }
         }
     }
@@ -342,7 +344,7 @@ impl MerkleNode {
                 }
 
                 if !updated_idx.is_empty() {
-                    log::error!("Updated index should be empty after an upsert request!");
+                    report_error!("Updated index should be empty after an upsert request!");
                 }
 
                 // Otherwise, update the cache.
@@ -537,7 +539,7 @@ impl MerkleNode {
                 }
 
                 if !updated_idx.is_empty() {
-                    log::error!("Updated index should be empty after an upsert request!");
+                    report_error!("Updated index should be empty after an upsert request!");
                 }
                 self.recompute_hash();
                 UpdateFileResult::Updated
