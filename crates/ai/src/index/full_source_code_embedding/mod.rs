@@ -5,21 +5,25 @@ mod fragment_metadata;
 pub mod manager;
 mod merkle_tree;
 mod priority_queue;
+pub mod search_shaping;
 mod snapshot;
 pub mod store_client;
 mod sync_client;
 
 use std::ops::Range;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 pub use codebase_index::{CodebaseIndex, RetrievalID, SyncProgress};
-use cognix_graphql::queries::rerank_fragments::FragmentLocationInput;
-use fragment_metadata::FragmentMetadata;
+pub use fragment_metadata::{FragmentLocation as FragmentMetadataLocation, FragmentMetadata};
 pub use merkle_tree::{ContentHash, NodeHash};
+use repo_metadata::BuildTreeError;
+pub use snapshot::SnapshotStorage;
 use string_offset::ByteOffset;
 pub use sync_client::SyncTask;
 use thiserror::Error;
+use cognix_errors::{AnyhowErrorExt, ErrorExt, register_error};
+use cognix_graphql::queries::rerank_fragments::FragmentLocationInput;
 
 #[derive(Error, Debug)]
 pub enum Error {
@@ -28,7 +32,7 @@ pub enum Error {
     #[error("Not a git repository")]
     NotAGitRepository,
     #[error("Build tree error {0:#}")]
-    BuildTreeError(#[from] crate::index::BuildTreeError),
+    BuildTreeError(#[from] BuildTreeError),
     #[error("Unsupported platform")]
     UnsupportedPlatform,
     #[error("Invalid hash: {0:#}")]
@@ -54,6 +58,38 @@ pub enum Error {
     #[error("Failed to parse snapshot")]
     SnapshotParsingFailed,
 }
+
+impl ErrorExt for Error {
+    fn is_actionable(&self) -> bool {
+        match self {
+            Self::Io(_)
+            | Self::NotAGitRepository
+            | Self::BuildTreeError(_)
+            | Self::UnsupportedPlatform
+            | Self::FailedToGetMetadata(_)
+            | Self::FileSizeExceeded
+            | Self::FileSystemStateChanged
+            | Self::DiffMerkleTreeError(
+                DiffMerkleTreeError::Ignored
+                | DiffMerkleTreeError::Symlink
+                | DiffMerkleTreeError::MaxDepthExceeded
+                | DiffMerkleTreeError::ExceededMaxFileLimit,
+            ) => false,
+            Self::InvalidHash(_)
+            | Self::EmptyNodeContent
+            | Self::InconsistentState(_)
+            | Self::FailedToGenerateEmbeddings(_)
+            | Self::FailedToSyncIntermediateNodes(_)
+            | Self::DiffMerkleTreeError(
+                DiffMerkleTreeError::CurrentNodeMismatch(_) | DiffMerkleTreeError::Fragment(_),
+            )
+            | Self::SnapshotParsingFailed => true,
+            Self::Other(error) => error.is_actionable(),
+        }
+    }
+}
+
+register_error!(Error);
 
 // Based off of BuildTreeError in entry.rs
 #[derive(Debug, Error)]
@@ -88,6 +124,7 @@ pub enum EmbeddingConfig {
     Voyage3_5_Lite_512,
     #[default]
     Voyage3_5_512,
+    Voyage4_512,
 }
 
 #[derive(Debug, Clone)]
@@ -116,6 +153,9 @@ impl From<EmbeddingConfig> for cognix_graphql::full_source_code_embedding::Embed
             EmbeddingConfig::Voyage3_5_Lite_512 => {
                 cognix_graphql::full_source_code_embedding::EmbeddingConfig::Voyage35Lite512
             }
+            EmbeddingConfig::Voyage4_512 => {
+                cognix_graphql::full_source_code_embedding::EmbeddingConfig::Voyage4512
+            }
         }
     }
 }
@@ -139,6 +179,9 @@ impl TryFrom<cognix_graphql::full_source_code_embedding::EmbeddingConfig> for Em
             cognix_graphql::full_source_code_embedding::EmbeddingConfig::Voyage35512 => {
                 Ok(Self::Voyage3_5_512)
             }
+            cognix_graphql::full_source_code_embedding::EmbeddingConfig::Voyage4512 => {
+                Ok(Self::Voyage4_512)
+            }
         }
     }
 }
@@ -160,6 +203,36 @@ pub struct Fragment {
     content: String,
     content_hash: ContentHash,
     location: FragmentLocation,
+}
+
+impl Fragment {
+    pub fn from_byte_range(
+        content: String,
+        content_hash: ContentHash,
+        absolute_path: PathBuf,
+        byte_range: Range<ByteOffset>,
+    ) -> Self {
+        Self {
+            content,
+            content_hash,
+            location: FragmentLocation {
+                absolute_path,
+                byte_range,
+            },
+        }
+    }
+
+    pub fn content_hash(&self) -> &ContentHash {
+        &self.content_hash
+    }
+
+    pub fn absolute_path(&self) -> &Path {
+        &self.location.absolute_path
+    }
+
+    pub fn byte_range(&self) -> Range<ByteOffset> {
+        self.location.byte_range.clone()
+    }
 }
 
 impl From<Fragment> for cognix_graphql::full_source_code_embedding::Fragment {
