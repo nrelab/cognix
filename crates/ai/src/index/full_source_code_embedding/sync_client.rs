@@ -6,8 +6,9 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
-use cognix_core::sync_queue::{IsTransientError, SyncQueue, SyncQueueTaskTrait};
 use itertools::Itertools;
+use cognix_core::sync_queue::{IsTransientError, SyncQueue, SyncQueueTaskTrait};
+use cognix_errors::report_error;
 
 use super::changed_files::ChangedFiles;
 use super::codebase_index::{SyncProgress, build_fragments_from_metadata};
@@ -338,7 +339,7 @@ impl<'a> CodebaseIndexSyncOperation<'a> {
             }) {
                 Ok(res) => res,
                 Err(err) => {
-                    log::error!("Failed to generate embeddings: {err:?}");
+                    report_error!(&err);
                     if files_need_resync.is_empty() {
                         return Err(SyncOperationError::ServerSyncError(err));
                     } else {
@@ -415,7 +416,7 @@ impl<'a> CodebaseIndexSyncOperation<'a> {
             }) {
                 Ok(res) => res,
                 Err(err) => {
-                    log::error!("Failed to sync intermediate node: {err:?}");
+                    report_error!(&err);
                     if files_need_resync.is_empty() {
                         return Err(SyncOperationError::ServerSyncError(err));
                     } else {
