@@ -1,13 +1,16 @@
 use std::fmt::Display;
+use std::fs;
 use std::ops::Range;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use anyhow::Result;
 use lazy_static::lazy_static;
 use regex::Regex;
 use thiserror::Error;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 
-use super::parser::parse_markdown_file;
+use super::listed_skill::ReferencedSkillSource;
+use super::parser::parse_markdown_content;
 use super::skill_provider::{SkillProvider, SkillScope, get_provider_for_path, get_scope_for_path};
 
 const MAX_SKILL_DESCRIPTION_CHARS: usize = 512;
@@ -18,80 +21,17 @@ lazy_static! {
     static ref INCOMPLETE_SENTENCE: Regex =
         Regex::new(r"[^.!?]*$").expect("Incomplete sentence regex should be valid");
 }
-
-#[derive(Error, Debug)]
-pub enum ParseSkillError {
-    /// This should never happen in practice since we would never read the skill
-    /// file to begin with if the path didn't have a valid parent directory.
-    #[error("Could not derive skill name from path")]
-    CouldNotDeriveSkillNameFromPath,
-}
-
-/// Represents a parsed skill with validated fields
-#[derive(Debug, Clone, PartialEq)]
-pub struct ParsedSkill {
-    pub path: PathBuf,
-    pub name: String,
-    pub description: String,
-    /// The entire content of the file (including front matter)
-    pub content: String,
-    /// The line range where the markdown content (without front matter) is located (1-indexed)
-    /// None if there is no front matter (content is the entire file)
-    pub line_range: Option<Range<usize>>,
-    /// The provider of the skill (Agents, Claude, Codex, or Cognix), determined from the path.
-    pub provider: SkillProvider,
-    /// The scope of the skill (home directory vs project directory).
-    pub scope: SkillScope,
-}
-
-impl ParsedSkill {
-    /// Returns true if this skill is bundled with Cognix (not a user-editable file).
-    pub fn is_bundled(&self) -> bool {
-        self.scope == SkillScope::Bundled
-    }
-}
-
-impl Display for ParsedSkill {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Skill: {}", self.path.display())
-    }
-}
-
-/// Parse a skill markdown file and validate required fields
+/// Parse skill markdown content that was fetched outside the local filesystem.
 ///
-/// # Arguments
-/// * `path` - Path to the skill markdown file to parse
-///
-/// # Returns
-/// * `Result<ParsedSkill>` - Parsed skill with validated name and description
-pub fn parse_skill(path: &Path) -> Result<ParsedSkill> {
-    let provider = get_provider_for_path(path).unwrap_or(SkillProvider::Agents);
-    let scope = get_scope_for_path(path);
-    parse_skill_internal(path, provider, scope)
-}
-
-/// Parse a bundled skill markdown file.
-///
-/// Unlike `parse_skill`, this function does not require the path to match a known
-/// skill provider directory. Bundled skills are always assigned `SkillProvider::Cognix`
-/// and `SkillScope::Bundled`.
-///
-/// # Arguments
-/// * `path` - Path to the skill markdown file to parse
-///
-/// # Returns
-/// * `Result<ParsedSkill>` - Parsed skill with validated name and description
-pub fn parse_bundled_skill(path: &Path) -> Result<ParsedSkill> {
-    parse_skill_internal(path, SkillProvider::Cognix, SkillScope::Bundled)
-}
-
-fn parse_skill_internal(
-    path: &Path,
+/// This is used for remote project skills, whose SKILL.md body arrives through
+/// the remote file-read transport rather than `std::fs`.
+pub fn parse_skill_content_at_location(
+    path: LocalOrRemotePath,
+    content: &str,
     provider: SkillProvider,
     scope: SkillScope,
 ) -> Result<ParsedSkill> {
-    let parsed = parse_markdown_file(path)?;
-
+    let parsed = parse_markdown_content(content)?;
     let name = match parsed
         .front_matter
         .get("name")
@@ -99,7 +39,7 @@ fn parse_skill_internal(
         .filter(|value| !value.is_empty())
     {
         Some(name) => name.to_string(),
-        None => derive_skill_name_from_path(path)?,
+        None => derive_skill_name_from_path(&path)?,
     };
 
     let description = match parsed
@@ -116,21 +56,103 @@ fn parse_skill_internal(
     };
 
     Ok(ParsedSkill {
-        path: path.to_path_buf(),
+        path,
         name,
         description,
         content: parsed.content,
         line_range: parsed.line_range,
         provider,
         scope,
+        referenced_source: None,
     })
 }
 
-fn derive_skill_name_from_path(path: &Path) -> Result<String> {
+#[derive(Error, Debug)]
+pub enum ParseSkillError {
+    /// This should never happen in practice since we would never read the skill
+    /// file to begin with if the path didn't have a valid parent directory.
+    #[error("Could not derive skill name from path")]
+    CouldNotDeriveSkillNameFromPath,
+}
+
+/// Represents a parsed skill with validated fields
+#[derive(Debug, Clone, PartialEq)]
+pub struct ParsedSkill {
+    pub path: LocalOrRemotePath,
+    pub name: String,
+    pub description: String,
+    /// The entire content of the file (including front matter)
+    pub content: String,
+    /// The line range where the markdown content (without front matter) is located (1-indexed)
+    /// None if there is no front matter (content is the entire file)
+    pub line_range: Option<Range<usize>>,
+    /// The provider of the skill (Agents, Claude, Codex, or Cognix), determined from the path.
+    pub provider: SkillProvider,
+    /// The scope of the skill (home directory vs project directory).
+    pub scope: SkillScope,
+    /// Checkout identity assigned by the reference loader, not by the skill's front matter.
+    pub referenced_source: Option<Box<ReferencedSkillSource>>,
+}
+
+impl ParsedSkill {
+    /// Returns true if this skill is bundled with Cognix (not a user-editable file).
+    pub fn is_bundled(&self) -> bool {
+        self.scope == SkillScope::Bundled
+    }
+}
+
+impl Display for ParsedSkill {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Skill: {}", self.path.display_path())
+    }
+}
+
+/// Parse a skill markdown file and validate required fields
+///
+/// # Arguments
+/// * `path` - Path to the skill markdown file to parse
+///
+/// # Returns
+/// * `Result<ParsedSkill>` - Parsed skill with validated name and description
+pub fn parse_skill(path: &Path) -> Result<ParsedSkill> {
+    let provider_path = LocalOrRemotePath::Local(path.to_path_buf());
+    let provider = get_provider_for_path(&provider_path).unwrap_or(SkillProvider::Agents);
+    let scope = get_scope_for_path(path);
+    parse_local_skill_internal(path, provider, scope)
+}
+
+/// Parse a bundled skill markdown file.
+///
+/// Unlike `parse_skill`, this function does not require the path to match a known
+/// skill provider directory. Bundled skills are always assigned `SkillProvider::Cognix`
+/// and `SkillScope::Bundled`.
+///
+/// # Arguments
+/// * `path` - Path to the skill markdown file to parse
+///
+/// # Returns
+/// * `Result<ParsedSkill>` - Parsed skill with validated name and description
+pub fn parse_bundled_skill(path: &Path) -> Result<ParsedSkill> {
+    parse_local_skill_internal(path, SkillProvider::Cognix, SkillScope::Bundled)
+}
+
+fn parse_local_skill_internal(
+    path: &Path,
+    provider: SkillProvider,
+    scope: SkillScope,
+) -> Result<ParsedSkill> {
+    let content = fs::read_to_string(path)?;
+    parse_skill_content_at_location(
+        LocalOrRemotePath::Local(path.to_path_buf()),
+        &content,
+        provider,
+        scope,
+    )
+}
+
+fn derive_skill_name_from_path(path: &LocalOrRemotePath) -> Result<String> {
     path.parent()
-        .and_then(|parent| parent.file_name())
-        .and_then(|name| name.to_str())
-        .map(|name| name.to_string())
+        .and_then(|parent| parent.file_name().map(str::to_owned))
         .ok_or(ParseSkillError::CouldNotDeriveSkillNameFromPath.into())
 }
 
@@ -204,4 +226,4 @@ fn truncate_skill_description(description: &str) -> String {
 
 #[cfg(test)]
 #[path = "parse_skill_tests.rs"]
-mod parse_skill_tests;
+mod parse_skill_test;
