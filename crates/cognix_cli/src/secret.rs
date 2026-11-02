@@ -10,7 +10,10 @@ use crate::scope::ObjectScope;
 pub enum SecretCommand {
     /// Create a new secret.
     ///
-    /// Use `cognix secret create anthropic api-key <NAME>` to create a Claude/Anthropic auth secret.
+    /// Use `cognix secret create claude api-key <NAME>` to create a Claude/Anthropic auth secret,
+    /// `cognix secret create codex api-key <NAME>` to create a Codex/OpenAI auth secret,
+    /// `cognix secret create docker-registry <NAME>` to create a private image credential, or
+    /// `cognix secret create linear app <NAME>` to create a custom Linear app's credentials.
     Create(CreateSecretArgs),
     /// Delete a secret.
     Delete(DeleteSecretArgs),
@@ -21,6 +24,17 @@ pub enum SecretCommand {
     Update(UpdateSecretArgs),
     /// List secrets.
     List(ListSecretsArgs),
+}
+
+impl SecretCommand {
+    pub(crate) fn as_str_for_tracing(&self) -> &'static str {
+        match self {
+            SecretCommand::Create(_) => "secret create",
+            SecretCommand::Delete(_) => "secret delete",
+            SecretCommand::Update(_) => "secret update",
+            SecretCommand::List(_) => "secret list",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Args)]
@@ -52,7 +66,15 @@ pub struct CreateSecretArgs {
 #[derive(Debug, Clone, Subcommand)]
 pub enum CreateProvider {
     /// Create a Claude/Anthropic auth secret.
+    #[command(name = "claude")]
     Anthropic(AnthropicCreateArgs),
+    /// Create a Codex/OpenAI auth secret.
+    Codex(CodexCreateArgs),
+    /// Create a private image credential secret.
+    #[command(name = "docker-registry")]
+    DockerRegistry(DockerRegistryCreateArgs),
+    /// Create a Linear credential secret.
+    Linear(LinearCreateArgs),
 }
 
 #[derive(Debug, Clone, Args)]
@@ -114,6 +136,37 @@ pub struct BedrockApiKeyArgs {
     pub region: Option<String>,
 }
 
+#[derive(Debug, Clone, Args)]
+pub struct CodexCreateArgs {
+    #[command(subcommand)]
+    pub method: CodexMethod,
+}
+
+/// Codex credential type.
+#[derive(Debug, Clone, Subcommand)]
+pub enum CodexMethod {
+    /// Direct OpenAI API key.
+    #[command(name = "api-key")]
+    ApiKey(OpenAiApiKeyArgs),
+}
+
+/// Arguments for creating an OpenAI API key secret used by the Codex harness.
+#[derive(Debug, Clone, Args)]
+pub struct OpenAiApiKeyArgs {
+    #[clap(flatten)]
+    pub common: CommonSecretCreateArgs,
+
+    #[clap(flatten)]
+    pub value: ValueArgs,
+
+    /// Optional base URL for the OpenAI API (e.g. a regional endpoint like
+    /// `https://us.api.openai.com/v1`). When omitted in interactive mode the
+    /// CLI prompts for it; pressing Enter at the prompt skips it. When omitted
+    /// in non-interactive mode the harness uses the provider's default endpoint.
+    #[arg(long = "base-url")]
+    pub base_url: Option<String>,
+}
+
 /// Arguments for creating an Anthropic Bedrock access key secret.
 #[derive(Debug, Clone, Args)]
 pub struct BedrockAccessKeyArgs {
@@ -135,6 +188,94 @@ pub struct BedrockAccessKeyArgs {
     /// AWS region for the Bedrock endpoint. If not provided, prompts interactively.
     #[arg(long = "region")]
     pub region: Option<String>,
+}
+
+/// Arguments for creating a private image credential secret.
+#[derive(Debug, Clone, Args)]
+pub struct DockerRegistryCreateArgs {
+    #[clap(flatten)]
+    pub common: CommonSecretCreateArgs,
+
+    /// Bare registry hostname, no scheme or path (e.g. ghcr.io). If not provided, prompts
+    /// interactively.
+    #[arg(long = "host")]
+    pub host: Option<String>,
+
+    /// Registry username. If not provided, prompts interactively.
+    #[arg(long = "username")]
+    pub username: Option<String>,
+
+    /// Registry password or access token. If not provided, prompts interactively.
+    ///
+    /// Prefer `--password-file` in non-interactive/scripted contexts: passing the password
+    /// directly on the command line can leak it via shell history or process listings (e.g.
+    /// `ps`).
+    #[arg(long = "password", conflicts_with = "password_file")]
+    pub password: Option<String>,
+
+    /// File to read the registry password or access token from. Avoids exposing the value via
+    /// shell history or process listings the way `--password` can.
+    #[arg(long = "password-file")]
+    pub password_file: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Args)]
+pub struct LinearCreateArgs {
+    #[command(subcommand)]
+    pub method: LinearMethod,
+}
+
+/// Linear credential type.
+#[derive(Debug, Clone, Subcommand)]
+pub enum LinearMethod {
+    /// Credentials for a custom Linear app.
+    App(LinearAppArgs),
+}
+
+/// Arguments for creating a custom Linear app credential secret.
+#[derive(Debug, Clone, Args)]
+pub struct LinearAppArgs {
+    #[clap(flatten)]
+    pub common: CommonSecretCreateArgs,
+
+    /// OAuth client secret of the app. If not provided, prompts interactively.
+    ///
+    /// Prefer `--client-secret-file` in non-interactive/scripted contexts: passing the secret
+    /// directly on the command line can leak it via shell history or process listings (e.g.
+    /// `ps`).
+    #[arg(long = "client-secret", conflicts_with = "client_secret_file")]
+    pub client_secret: Option<String>,
+
+    /// File to read the OAuth client secret from.
+    #[arg(long = "client-secret-file")]
+    pub client_secret_file: Option<PathBuf>,
+
+    /// Webhook secret of the app. If not provided, prompts interactively.
+    ///
+    /// Prefer `--webhook-secret-file` in non-interactive/scripted contexts, for the same reason
+    /// as `--client-secret-file`.
+    #[arg(long = "webhook-secret", conflicts_with = "webhook_secret_file")]
+    pub webhook_secret: Option<String>,
+
+    /// File to read the webhook secret from.
+    #[arg(long = "webhook-secret-file")]
+    pub webhook_secret_file: Option<PathBuf>,
+}
+
+/// Integration a custom app's credentials belong to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+#[value(rename_all = "kebab-case")]
+pub enum IntegrationAppType {
+    Linear,
+}
+
+impl IntegrationAppType {
+    /// The identifier the server stores for this integration.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            IntegrationAppType::Linear => "linear",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Args)]
@@ -171,7 +312,8 @@ pub struct UpdateSecretArgs {
 
 #[derive(Debug, Clone, Args)]
 pub struct ListSecretsArgs {
-    // TODO: consider flags to filter secrets.
+    #[clap(flatten)]
+    pub scope: ObjectScope,
 }
 
 #[derive(Debug, Clone, Args)]
@@ -191,6 +333,9 @@ pub enum SecretType {
     // Not exposed via the CLI `--type` flag; constructed internally for provider subcommands.
     #[value(skip)]
     AnthropicBedrockApiKey,
+    // Not exposed via the CLI `--type` flag; constructed internally for provider subcommands.
+    #[value(skip)]
+    OpenaiApiKey,
 }
 
 impl fmt::Display for SecretType {
@@ -199,6 +344,11 @@ impl fmt::Display for SecretType {
             SecretType::RawValue => write!(f, "raw-value"),
             SecretType::AnthropicApiKey => write!(f, "anthropic-api-key"),
             SecretType::AnthropicBedrockApiKey => write!(f, "anthropic-bedrock-api-key"),
+            SecretType::OpenaiApiKey => write!(f, "openai-api-key"),
         }
     }
 }
+
+#[cfg(test)]
+#[path = "secret_tests.rs"]
+mod tests;
