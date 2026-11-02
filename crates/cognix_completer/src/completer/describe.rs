@@ -1,6 +1,6 @@
-use cognixui_core::platform::OperatingSystem;
 use itertools::Itertools;
 use string_offset::ByteOffset;
+use cognixui_core::platform::OperatingSystem;
 
 use super::context::CompletionContext;
 use super::suggest::{CompleterOptions, CompletionsFallbackStrategy, SuggestionType, suggestions};
@@ -254,6 +254,6 @@ fn floor_char_boundary(original_string: &str, idx: usize) -> usize {
     }
 }
 
-#[cfg(all(test, not(feature = "v2")))]
+#[cfg(test)]
 #[path = "describe_tests.rs"]
 mod tests;
