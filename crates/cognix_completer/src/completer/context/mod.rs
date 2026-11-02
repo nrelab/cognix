@@ -1,20 +1,13 @@
-cfg_if::cfg_if! {
-    if #[cfg(feature = "v2")] {
-        mod v2;
-        pub use v2::*;
-    }
-}
-
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use anyhow::Result;
 use async_trait::async_trait;
+use smol_str::SmolStr;
+use typed_path::{TypedPath, TypedPathBuf};
 use cognix_core::command::ExitCode;
 use cognix_util::path::{EscapeChar, ShellFamily};
 use cognixui_core::platform::OperatingSystem;
-use smol_str::SmolStr;
-use typed_path::{TypedPath, TypedPathBuf};
 
 use super::engine::EngineDirEntry;
 use crate::completer::TopLevelCommandCaseSensitivity;
@@ -51,12 +44,6 @@ pub trait CompletionContext: Send + Sync {
                 EscapeChar::Backslash
             }
         }
-    }
-
-    #[cfg(feature = "v2")]
-    /// If JS execution is supported, should return an instance of `JsExecutionContext`.
-    fn js_context(&self) -> Option<&dyn JsExecutionContext> {
-        None
     }
 
     /// Returns top-level commands to be suggested when completing on an empty buffer.
@@ -164,8 +151,7 @@ pub trait PathCompletionContext: Send + Sync {
     /// This is used to expand '~' and '$HOME' in user input.
     fn home_directory(&self) -> Option<&str>;
 
-    /// The value of the `CDPATH` environment variable, used to suggest
-    /// directories for `cd` completions. `None` if unset or unsupported.
+    /// `CDPATH`/`cdpath` from the shell, colon-separated. Used to extend `cd` argument completions.
     fn cdpath(&self) -> Option<&str> {
         None
     }
