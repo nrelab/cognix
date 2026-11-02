@@ -20,6 +20,17 @@ pub struct ScheduleCommand {
 }
 
 impl ScheduleCommand {
+    pub(crate) fn as_str_for_tracing(&self) -> &'static str {
+        match self.subcommand() {
+            Some(ScheduleSubcommand::Create(_)) | None => "schedule create",
+            Some(ScheduleSubcommand::List) => "schedule list",
+            Some(ScheduleSubcommand::Get(_)) => "schedule get",
+            Some(ScheduleSubcommand::Update(_)) => "schedule update",
+            Some(ScheduleSubcommand::Pause(_)) => "schedule pause",
+            Some(ScheduleSubcommand::Unpause(_)) => "schedule unpause",
+            Some(ScheduleSubcommand::Delete(_)) => "schedule delete",
+        }
+    }
     /// Get the specific scheduling subcommand. Returns `None` if using the `cognix schedule` creation shorthand.
     pub fn subcommand(&self) -> Option<&ScheduleSubcommand> {
         self.subcommand.as_ref()
@@ -40,24 +51,24 @@ impl ScheduleCommand {
 /// Schedule-related subcommands.
 #[derive(Debug, Clone, Subcommand)]
 pub enum ScheduleSubcommand {
-    /// Create a scheduled agent.
+    /// Create a scheduled Cognix agent.
     Create(CreateScheduleArgs),
-    /// List scheduled agents.
+    /// List scheduled Cognix agents.
     List,
-    /// Get a scheduled agent's configuration.
+    /// Get a scheduled Cognix agent's configuration.
     Get(GetScheduleArgs),
-    /// Update a scheduled agent.
+    /// Update a scheduled Cognix agent.
     Update(UpdateScheduleArgs),
-    /// Pause a scheduled agent.
+    /// Pause a scheduled Cognix agent.
     ///
     /// A paused agent still exists, but will not run according to its schedule.
     Pause(PauseScheduleArgs),
-    /// Unpause a scheduled agent.
+    /// Unpause a scheduled Cognix agent.
     ///
     /// The agent will resume executing on its previously-configured schedule.
     #[command(alias = "resume")]
     Unpause(UnpauseScheduleArgs),
-    /// Delete a scheduled agent.
+    /// Delete a scheduled Cognix agent.
     Delete(DeleteScheduleArgs),
 }
 
@@ -114,7 +125,7 @@ pub struct CreateScheduleArgs {
     ///
     /// When used with --prompt, the skill provides the base context and the prompt is the user task.
     /// This is useful for running recurring workflows like code reviews, dependency updates, or reports.
-    #[arg(long = "skill", value_name = "SPEC")]
+    #[arg(long = "skill", value_name = "SKILL")]
     pub skill: Option<SkillSpec>,
 
     /// Where this job should be hosted.
@@ -186,7 +197,7 @@ pub struct UpdateScheduleArgs {
     ///
     /// Skills are searched in `.agents/skills/`, `.cognix/skills/`, `.claude/skills/`, and `.codex/skills/` directories.
     /// The skill is resolved at runtime in the agent's cloud environment.
-    #[arg(long = "skill", value_name = "SPEC", conflicts_with = "remove_skill")]
+    #[arg(long = "skill", value_name = "SKILL", conflicts_with = "remove_skill")]
     pub skill: Option<SkillSpec>,
 
     /// Remove the skill from this scheduled agent.
