@@ -12,13 +12,17 @@ clap = { workspace = true, features = ["derive", "env"] }
 cfg-if = { workspace = true }
 humantime.workspace = true
 jaq-all.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
 url = { workspace = true, features = ["serde"] }
 uuid = { workspace = true }
+cognix_features.workspace = true
 cognix_core = { path = "../cognix_core" }
 color-print = "0.3"
 cognix_util = { path = "../cognix_util" }
 clap_complete = "4.5.58"
 anyhow.workspace = true
+local_control.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows = { workspace = true, features = [
@@ -29,9 +33,9 @@ windows = { workspace = true, features = [
 cfg_aliases.workspace = true
 
 [features]
-plugin_host = []
 integration_tests = []
-api_key_authentication = []
+
 
 [dev-dependencies]
 serial_test = "0.8.0"
+cognix_core = { workspace = true, features = ["test-util"] }
