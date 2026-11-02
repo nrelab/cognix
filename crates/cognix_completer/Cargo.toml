@@ -1,6 +1,6 @@
 [package]
 name = "cognix_completer"
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 version = "0.1.0"
 edition = "2024"
 description = "Cognix completions engine"
@@ -11,8 +11,6 @@ license.workspace = true
 async-recursion.workspace = true
 async-trait.workspace = true
 anyhow.workspace = true
-bincode = { workspace = true, optional = true }
-cfg-if.workspace = true
 clap.workspace = true
 dirs.workspace = true
 futures.workspace = true
@@ -29,22 +27,19 @@ smol_str.workspace = true
 string-offset.workspace = true
 thiserror.workspace = true
 cognix_cli.workspace = true
+cognix_features.workspace = true
 cognix_core.workspace = true
-cognix_js = { workspace = true, optional = true }
 cognixui_core.workspace = true
 cognix_util.workspace = true
 typed-path.workspace = true
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 # For wasm, we don't use the feature "embed-signatures".
-cognix-command-signatures = { workspace = true }
+cognix-command-signatures = {workspace = true}
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 command = { path = "../command" }
-rquickjs = { workspace = true, optional = true }
-cognix-command-signatures = { workspace = true, features = [
-    "embed-signatures",
-] }
+cognix-command-signatures = {workspace = true, features = ["embed-signatures"]}
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 command = { path = "../command", features = ["test-util"] }
@@ -55,8 +50,5 @@ anyhow.workspace = true
 cognix_completer = { path = ".", features = ["test-util"] }
 
 [features]
-# Enables the completions-on-js implementation of the completion engine.
-# Note that this feature is only compatible with non-wasm targets.
-v2 = ["dep:bincode", "dep:cognix_js", "dep:rquickjs"]
 # Enables utilities for testing.
-test-util = ["cognix_js?/test-util"]
+test-util = []
