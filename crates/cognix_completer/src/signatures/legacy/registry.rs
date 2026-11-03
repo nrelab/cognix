@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use cognix_command_signatures::{Argument, DynamicCompletionData, IsArgumentOptional, Signature};
 use itertools::Itertools;
 use memo_map::MemoMap;
+use cognix_command_signatures::{Argument, DynamicCompletionData, IsArgumentOptional, Signature};
 
 use super::miss_cache::MissCache;
 use crate::completer::{CommandExitStatus, CompletionContext, TopLevelCommandCaseSensitivity};
