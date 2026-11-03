@@ -1,20 +1,17 @@
-#[cfg_attr(feature = "v2", path = "v2.rs")]
-#[cfg_attr(not(feature = "v2"), path = "legacy.rs")]
-mod imp;
-#[cfg(not(feature = "v2"))]
-pub use imp::SignatureAtTokenIndex;
-use imp::*;
+mod legacy;
+pub use legacy::SignatureAtTokenIndex;
+use legacy::*;
 
 mod errors;
 pub use errors::{ArgumentError, ParseError, ParseErrorReason};
 pub mod hir;
 pub mod simple;
 
-use cognix_command_signatures::Argument;
 use hir::{ArgType, Command, Expression, ExternalCommand};
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use regex::Regex;
+use cognix_command_signatures::Argument;
 
 use crate::completer::TopLevelCommandCaseSensitivity;
 use crate::meta::{HasSpan, Span, Spanned, SpannedItem};
