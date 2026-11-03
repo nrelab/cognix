@@ -1,6 +1,6 @@
-use cognix_util::path::EscapeChar;
 use itertools::Itertools;
 use string_offset::ByteOffset;
+use cognix_util::path::EscapeChar;
 
 use super::LocationType;
 use crate::completer::CompletionContext;
@@ -105,7 +105,7 @@ fn completes_command_names() {
 #[test]
 fn completes_unregistered_command_names() {
     assert_eq!(
-        location("cognix", CommandRegistry::empty(), 6),
+        location("cognix", CommandRegistry::empty(), 4),
         vec![LocationType::Command {
             is_recognized: false,
             parsed_token: ParsedToken::new("cognix")
