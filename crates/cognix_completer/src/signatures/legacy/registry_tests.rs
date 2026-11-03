@@ -277,36 +277,6 @@ fn test_alias_expansion_path_skips_flag_with_value_before_subcommand() {
 }
 
 #[test]
-fn test_alias_expansion_path_skips_multiple_flags_before_subcommand() {
-    // Exercises signature_with_alias_expansion with multiple flags (valued and
-    // switch) placed before the subcommand.
-    let kubectl = cognix_command_signatures::signature_by_name("kubectl")
-        .expect("global command signatures should include 'kubectl'");
-
-    let registry = create_test_command_registry([kubectl]);
-    let ctx = FakeCompletionContext::new(registry).with_case_sensitivity();
-
-    let result =
-        cognixui_core::r#async::block_on(ctx.command_registry().signature_with_alias_expansion(
-            &[
-                "kubectl",
-                "--context",
-                "staging-cluster",
-                "-n",
-                "project1",
-                "get",
-            ],
-            true,
-            &ctx,
-        ));
-    let SignatureResult::Success(found_signature) = result else {
-        panic!("expected SignatureResult::Success");
-    };
-    assert_eq!(found_signature.signature.name(), "get");
-    assert_eq!(found_signature.token_index, 5);
-}
-
-#[test]
 fn test_oversized_command_is_not_cached_and_resolves_to_none() {
     let registry = create_test_command_registry([test_signature()]);
     let positive_len_before = registry.signatures.signatures.len();
@@ -428,4 +398,34 @@ fn test_registered_commands_unaffected_by_oversized_lookups() {
 
     let registered = registry.registered_commands().collect::<Vec<_>>();
     assert_eq!(registered, vec!["test"]);
+}
+
+#[test]
+fn test_alias_expansion_path_skips_multiple_flags_before_subcommand() {
+    // Exercises signature_with_alias_expansion with multiple flags (valued and
+    // switch) placed before the subcommand.
+    let kubectl = cognix_command_signatures::signature_by_name("kubectl")
+        .expect("global command signatures should include 'kubectl'");
+
+    let registry = create_test_command_registry([kubectl]);
+    let ctx = FakeCompletionContext::new(registry).with_case_sensitivity();
+
+    let result =
+        cognixui_core::r#async::block_on(ctx.command_registry().signature_with_alias_expansion(
+            &[
+                "kubectl",
+                "--context",
+                "staging-cluster",
+                "-n",
+                "project1",
+                "get",
+            ],
+            true,
+            &ctx,
+        ));
+    let SignatureResult::Success(found_signature) = result else {
+        panic!("expected SignatureResult::Success");
+    };
+    assert_eq!(found_signature.signature.name(), "get");
+    assert_eq!(found_signature.token_index, 5);
 }
