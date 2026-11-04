@@ -58,6 +58,18 @@ impl Channel {
             Channel::Oss => "cognix-oss",
         }
     }
+
+    /// Returns the Cognix Control CLI command name corresponding to this channel.
+    pub fn cognixctrl_command_name(&self) -> &'static str {
+        match self {
+            Channel::Stable => "cognixctrl",
+            Channel::Dev => "cognixctrl-dev",
+            Channel::Preview => "cognixctrl-preview",
+            Channel::Local => "cognixctrl-local",
+            Channel::Integration => "cognixctrl-integration",
+            Channel::Oss => "cognixctrl-oss",
+        }
+    }
 }
 
 impl fmt::Display for Channel {
