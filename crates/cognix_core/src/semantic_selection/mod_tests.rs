@@ -43,17 +43,17 @@ fn test_email_selection() {
     let sel = SemanticSelection::mock(true, "");
     assert_eq!(
         sel.smart_search(
-            "mail to: acarl005@g.ucla.edu andy+1.hello@cognix.khulnasoft.com",
+            "mail to: acarl005@g.ucla.edu andy+1.hello@khulnasoft.com",
             15.into()
         ),
         Some(ByteOffset::range(9..28))
     );
     assert_eq!(
         sel.smart_search(
-            "mail to: acarl005@g.ucla.edu andy+1.hello@cognix.khulnasoft.com",
+            "mail to: acarl005@g.ucla.edu andy+1.hello@khulnasoft.com",
             33.into()
         ),
-        Some(ByteOffset::range(29..63))
+        Some(ByteOffset::range(29..50))
     );
 }
 
