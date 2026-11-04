@@ -1,21 +1,13 @@
-//! "Legacy" versions of command signatures used for testing.
-//!
-//! Each signature in this file should be semantically equivalent to a command signature returned
-//! by a function of the same name in `super::v2`; this is to ensure that the same test
-//! coverage can run with the "v2" Cargo feature both enabled and disabled.
-//!
-//! Any new test signatures should also have a corresponding "v2" implementation in `super::v2`;
-//! and the test should be written using common testing APIs (e.g. create_test_command_registry) to
-//! provide coverage for both flag states of "v2".
+//! Command signatures used for testing.
 use std::borrow::Cow;
 
+use itertools::Itertools;
 use cognix_command_signatures::{
     Alias, AliasGeneratorName, Argument, ArgumentType, CommandBuilder, CommandSignatureGenerators,
     Generator, GeneratorName, GeneratorResults, Importance, IsArgumentOptional, Opt, Order,
     ParserDirectives, Priority, Signature, Suggestion as MetadataSuggestion, Template,
 };
 use cognix_util::path::ShellFamily;
-use itertools::Itertools;
 
 use super::{TEST_ALIAS_COMMAND, TEST_GENERATOR_1_COMMAND, TEST_GENERATOR_2_COMMAND};
 
@@ -811,9 +803,7 @@ pub fn cd_signature() -> Signature {
             argument_types: vec![
                 create_hidden_argument_suggestion('-'),
                 ArgumentType::Template(Template {
-                    type_name: cognix_command_signatures::TemplateType::Folders {
-                        must_exist: true,
-                    },
+                    type_name: cognix_command_signatures::TemplateType::Folders { must_exist: true },
                     filter_name: None,
                 }),
             ],
@@ -943,6 +933,54 @@ pub fn ls_signature() -> Signature {
                 priority: Priority::Default,
             },
         ]),
+        parser_directives: Default::default(),
+    }
+}
+
+/// Models the `rustfmt --print-config <emit> <file>` shape: a single option whose first argument
+/// is a static enum and whose last argument is a path template -- two arguments of different
+/// types. Completing the first value must offer the enum, not the last argument's paths.
+pub fn enum_then_path_option_signature() -> Signature {
+    Signature {
+        name: "rustfmt".to_string(),
+        alias_generator: None,
+        description: Some("testing...".to_string()),
+        priority: Priority::default(),
+        arguments: None,
+        subcommands: None,
+        options: Some(vec![Opt {
+            exact_string: vec!["--print-config".to_string()],
+            description: None,
+            arguments: Some(vec![
+                Argument {
+                    display_name: Some("emit".to_string()),
+                    description: None,
+                    is_variadic: false,
+                    is_command: false,
+                    argument_types: vec![
+                        create_argument_suggestion("default"),
+                        create_argument_suggestion("minimal"),
+                        create_argument_suggestion("current"),
+                    ],
+                    optional: IsArgumentOptional::Required,
+                    skip_generator_validation: false,
+                },
+                Argument {
+                    display_name: Some("file".to_string()),
+                    description: None,
+                    is_variadic: false,
+                    is_command: false,
+                    argument_types: vec![ArgumentType::Template(Template {
+                        type_name: cognix_command_signatures::TemplateType::FilesAndFolders,
+                        filter_name: None,
+                    })],
+                    optional: IsArgumentOptional::Required,
+                    skip_generator_validation: false,
+                },
+            ]),
+            required: false,
+            priority: Priority::Default,
+        }]),
         parser_directives: Default::default(),
     }
 }
