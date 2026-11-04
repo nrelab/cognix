@@ -1,4 +1,4 @@
-pub use cognix_features::*;
+use cognix_features::{FeatureFlag, RUNTIME_FEATURE_FLAGS};
 use cognixui_core::platform::menu::{CustomMenuItem, MenuItem, MenuItemPropertyChanges};
 fn feature_flag_menu_item(flag: FeatureFlag) -> MenuItem {
     MenuItem::Custom(CustomMenuItem::new(

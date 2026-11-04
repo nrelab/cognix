@@ -1,16 +1,16 @@
 use std::fmt;
 use std::marker::PhantomData;
 
-use cognixui_core::{AppContext, Entity, SingletonEntity};
 // Re-export for macro use.
 #[doc(hidden)]
 #[cfg(not(target_family = "wasm"))]
 pub use inventory::submit;
 use serde_json::Value;
 use strum::IntoEnumIterator;
+use cognix_features::FeatureFlag;
+use cognixui_core::{AppContext, Entity, SingletonEntity};
 
 use crate::channel::{Channel, ChannelState};
-use crate::features::FeatureFlag;
 
 /// Core trait defining telemetry event behavior.
 ///
@@ -151,13 +151,11 @@ macro_rules! send_telemetry_from_ctx {
         let event = $event;
         if event.enablement_state().is_enabled() {
             let auth_state =
-                <$crate::telemetry::TelemetryContextModel as cognixui_core::SingletonEntity>::handle(
-                    $ctx,
-                )
-                .as_ref($ctx);
+                <$crate::telemetry::TelemetryContextModel as $crate::cognixui_core::SingletonEntity>::handle($ctx)
+                    .as_ref($ctx);
             let user_id = auth_state.user_id($ctx);
             let anonymous_id = auth_state.anonymous_id($ctx);
-            cognixui_core::record_telemetry_from_ctx!(
+            $crate::cognixui_core::record_telemetry_from_ctx!(
                 user_id,
                 anonymous_id,
                 event.name().into(),
@@ -180,13 +178,13 @@ macro_rules! send_telemetry_from_app_ctx {
         let event = $event;
         if event.enablement_state().is_enabled() {
             let auth_state =
-                <$crate::telemetry::TelemetryContextModel as cognixui_core::SingletonEntity>::handle(
+                <$crate::telemetry::TelemetryContextModel as $crate::cognixui_core::SingletonEntity>::handle(
                     $app_ctx,
                 )
                 .as_ref($app_ctx);
             let user_id = auth_state.user_id($app_ctx.as_ref());
             let anonymous_id = auth_state.anonymous_id($app_ctx.as_ref());
-            cognixui_core::record_telemetry_on_executor!(
+            $crate::cognixui_core::record_telemetry_on_executor!(
                 user_id,
                 anonymous_id,
                 event.name().into(),
