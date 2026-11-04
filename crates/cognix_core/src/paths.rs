@@ -43,6 +43,7 @@ fn base_cognix_config_dir_name() -> String {
         Channel::Local => format!("{COGNIX_CONFIG_DIR}-local"),
     }
 }
+
 /// Returns the home-relative Cognix config directory name for the current channel and data profile.
 ///
 /// This preserves the historical `.cognix*` directory shape while still isolating dev, local,
@@ -74,22 +75,40 @@ pub fn cognix_home_mcp_config_file_path() -> Option<PathBuf> {
     cognix_home_config_dir().map(|cognix_config_dir| cognix_config_dir.join(".mcp.json"))
 }
 
-/// Returns the macOS config directory name for the current channel.
+/// Returns the macOS config directory name for the current channel and data
+/// profile.
 ///
 /// Stable uses `.cognix`, while other channels include a channel suffix
 /// (e.g., `.cognix-dev`, `.cognix-local`).
+///
+/// Development data profiles append a further `-{profile}` suffix. Without it,
+/// every profile of a channel would share this directory — and with it the
+/// public settings in `settings.toml` — defeating the isolation that profiles
+/// already provide for UserDefaults, Application Support, and the keychain.
 ///
 /// These suffixes are persisted on disk as directory names and must not be
 /// changed once established, or existing user data will be orphaned.
 #[cfg(target_os = "macos")]
 fn macos_config_dir_name() -> String {
-    match ChannelState::channel() {
+    macos_config_dir_name_for(
+        ChannelState::channel(),
+        ChannelState::data_profile().as_deref(),
+    )
+}
+
+#[cfg(target_os = "macos")]
+fn macos_config_dir_name_for(channel: Channel, data_profile: Option<&str>) -> String {
+    let base_dir_name = match channel {
         Channel::Stable => COGNIX_CONFIG_DIR.to_owned(),
         Channel::Preview => format!("{COGNIX_CONFIG_DIR}-preview"),
         Channel::Oss => format!("{COGNIX_CONFIG_DIR}-oss"),
         Channel::Dev => format!("{COGNIX_CONFIG_DIR}-dev"),
         Channel::Integration => format!("{COGNIX_CONFIG_DIR}-integration"),
         Channel::Local => format!("{COGNIX_CONFIG_DIR}-local"),
+    };
+    match data_profile {
+        Some(profile) => format!("{base_dir_name}-{profile}"),
+        None => base_dir_name,
     }
 }
 
@@ -109,6 +128,28 @@ pub fn data_dir() -> PathBuf {
     }
 }
 
+/// Returns the GUI application ID for the current channel.
+///
+/// Most TUI channel binaries use the same application ID as the GUI. The OSS
+/// TUI is the exception: it uses `CognixTui`, while the corresponding GUI uses
+/// `CognixOss`.
+#[cfg(any(not(target_os = "macos"), test))]
+fn gui_app_id_for_channel(channel: Channel, current_app_id: AppId) -> AppId {
+    match channel {
+        Channel::Oss => AppId::new("dev", "cognix", "CognixOss"),
+        Channel::Stable
+        | Channel::Preview
+        | Channel::Dev
+        | Channel::Integration
+        | Channel::Local => current_app_id,
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn gui_app_id() -> AppId {
+    gui_app_id_for_channel(ChannelState::channel(), ChannelState::app_id())
+}
+
 /// Returns the path to the directory where non-portable configuration files
 /// should be stored.
 pub fn config_local_dir() -> PathBuf {
@@ -125,16 +166,57 @@ pub fn config_local_dir() -> PathBuf {
     }
 }
 
-/// Returns the name of the home-relative config directory for the TUI
-/// front-end. Mirrors [`macos_config_dir_name`] but swaps the `.cognix*`
-/// prefix for `.cognix_cli*` so the GUI and TUI never share a config dir.
+/// Resolves the GUI's non-portable configuration directory from any frontend.
+///
+/// This differs from [`config_local_dir`] when the active process uses a
+/// frontend-specific application ID, as the OSS TUI does on Linux and Windows.
+/// On macOS, development data profiles do not have an unambiguous corresponding
+/// GUI `.cognix*` directory, so this fails closed instead of selecting a source
+/// profile implicitly.
+pub fn gui_config_local_dir() -> Option<PathBuf> {
+    cfg_if! {
+        if #[cfg(target_os = "macos")] {
+            if ChannelState::data_profile().is_some() {
+                return None;
+            }
+            dirs::home_dir().map(|home_dir| home_dir.join(macos_config_dir_name()))
+        } else {
+            project_dirs_for_app_id(
+                gui_app_id(),
+                ChannelState::data_profile().as_deref(),
+            )
+            .map(|dirs| dirs.config_local_dir().to_owned())
+        }
+    }
+}
+
+/// Resolves the GUI's global file-based MCP configuration from any frontend.
+///
+/// As with [`gui_config_local_dir`], macOS development data profiles fail
+/// closed because the matching GUI source profile is ambiguous.
+pub fn gui_mcp_config_file_path() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    if ChannelState::data_profile().is_some() {
+        return None;
+    }
+
+    cognix_home_mcp_config_file_path()
+}
+
+/// Returns the macOS config directory name for the TUI front-end (`cognix-tui`)
+/// for the current channel.
+///
+/// This mirrors [`macos_config_dir_name`] but under a `.cognix_cli*` directory so
+/// the TUI keeps its settings separate from the GUI's `.cognix*` directory. Like
+/// the GUI names, these are persisted on disk as directory names and must not be
+/// changed once established.
 #[cfg(target_os = "macos")]
 fn macos_tui_config_dir_name() -> String {
     macos_config_dir_name().replacen(COGNIX_CONFIG_DIR, ".cognix_cli", 1)
 }
 
 /// Returns the path to the directory where non-portable configuration files for
-/// the TUI front-end should be stored.
+/// the TUI front-end (`cognix-tui`) should be stored.
 ///
 /// This is intentionally distinct from [`config_local_dir`] so the GUI and the
 /// TUI never share (and clobber) a settings file. On macOS it is a sibling
@@ -161,7 +243,6 @@ pub fn tui_config_local_dir() -> PathBuf {
 pub fn tui_mcp_config_file_path() -> PathBuf {
     tui_config_local_dir().join(".mcp.json")
 }
-
 /// Returns the base directory for general config files. Useful for accessing the config files for
 /// other programs.
 pub fn base_config_dir() -> PathBuf {
@@ -211,6 +292,19 @@ pub fn secure_state_dir() -> Option<PathBuf> {
     }
 
     None
+}
+
+/// Returns the path to the directory where non-portable application state
+/// data for the TUI front-end (`cognix-tui`) should be stored.
+///
+/// This is intentionally distinct from the GUI's state directory (see
+/// [`state_dir`] / [`secure_state_dir`]) so the two front-ends never share a
+/// SQLite database: they can be on different versions with different
+/// persistence schemas, and whichever binary is newer would otherwise migrate
+/// the shared database out from under the older one. Like other on-disk
+/// names, the `tui` directory name must not be changed once established.
+pub fn tui_state_dir() -> PathBuf {
+    secure_state_dir().unwrap_or_else(state_dir).join("tui")
 }
 
 /// Returns the path to the directory containing the user's custom themes.
@@ -272,7 +366,7 @@ fn project_dirs_for_app_id(
     data_profile: Option<&str>,
 ) -> Option<directories::ProjectDirs> {
     cfg_if::cfg_if! {
-        if #[cfg(target_os = "linux")] {
+        if #[cfg(any(target_os = "linux", target_os = "freebsd"))] {
             // Adjust the base application name so that we end up with
             // directories like "cognix-terminal" and "cognix-terminal-dev", to
             // match our Linux package name.
@@ -336,7 +430,11 @@ pub fn app_group_container_path() -> Option<PathBuf> {
 /// stored on the filesystem alongside the rest of Cognix.
 ///
 /// ## macOS
-/// The resources directory is `$APP_DIR/Contents/Resources` (e.g. `/Applications/Cognix.app/Contents/Resources`).
+/// For the `.app` bundle, the resources directory is `$APP_DIR/Contents/Resources`
+/// (e.g. `/Applications/Cognix.app/Contents/Resources`). For the standalone CLI build
+/// (compiled with the `standalone` feature) the binary is not inside a `.app` bundle,
+/// and its resources live in a sibling `resources` directory next to the binary
+/// (e.g. `$INSTALL_DIR/resources`), matching the Linux/Windows layout.
 ///
 /// ## Linux
 /// The resources directory is `$INSTALL_DIR/resources`, where `$INSTALL_DIR` depends on the
@@ -348,13 +446,21 @@ pub fn app_group_container_path() -> Option<PathBuf> {
 pub fn bundled_resources_dir() -> Option<PathBuf> {
     cfg_if::cfg_if! {
         if #[cfg(target_os = "macos")] {
-            crate::macos::get_bundle_path().ok()
-                .map(|bundle_path| {
-                    PathBuf::from(bundle_path)
-                        .join("Contents")
-                        .join("Resources")
-                })
-        } else if #[cfg(target_os = "linux")] {
+            if cfg!(feature = "standalone") {
+                // Standalone CLI build: the binary is not inside a `.app` bundle, so
+                // its resources live in a sibling `resources` directory next to the
+                // binary (matching the Linux/Windows layout).
+                std::env::current_exe()
+                    .ok()
+                    .and_then(|executable| std::fs::canonicalize(executable).ok())
+                    .and_then(|executable| executable.parent().map(|parent| parent.join("resources")))
+            } else {
+                // Regular `.app` bundle: resources live in `Contents/Resources`.
+                crate::macos::get_bundle_path()
+                    .ok()
+                    .map(|bundle_path| PathBuf::from(bundle_path).join("Contents").join("Resources"))
+            }
+        } else if #[cfg(any(target_os = "linux", target_os = "freebsd"))] {
             std::env::current_exe()
                 .ok()
                 .and_then(|executable| std::fs::canonicalize(executable).ok())
