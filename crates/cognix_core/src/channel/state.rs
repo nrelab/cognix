@@ -4,14 +4,14 @@ use std::collections::HashSet;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use url::{Origin, ParseError, Url};
+use cognix_features::FeatureFlag;
 
 use super::Channel;
 use crate::AppId;
 use crate::channel::config::{
-    ChannelConfig, CognixServerConfig, FirstPartyTelemetryConfig, McpOAuthProviderConfig, OzConfig,
-    RudderStackDestination,
+    ChannelConfig, IapConfig, McpOAuthProviderConfig, CognixConfig, RudderStackDestination,
+    CognixServerConfig,
 };
-use crate::features::FeatureFlag;
 
 lazy_static! {
     static ref CHANNEL_STATE: Mutex<ChannelState> = Mutex::new(ChannelState::init());
@@ -19,8 +19,8 @@ lazy_static! {
 
 #[cfg(feature = "test-util")]
 lazy_static! {
-    static ref MOCK_SERVER: mockito::ServerGuard = mockito::Server::new();
-    static ref MOCK_SERVER_URL: String = MOCK_SERVER.url();
+    static ref MOCK_SERVER: Mutex<mockito::ServerGuard> = Mutex::new(mockito::Server::new());
+    static ref MOCK_SERVER_URL: String = MOCK_SERVER.lock().url();
     static ref APP_VERSION: Mutex<Option<&'static str>> = Mutex::new(None);
 }
 
@@ -45,13 +45,20 @@ impl ChannelState {
                 app_id,
                 logfile_name: "".into(),
                 server_config: CognixServerConfig::production(),
-                oz_config: OzConfig::production(),
+                cognix_config: CognixConfig::production(),
                 telemetry_config: None,
                 autoupdate_config: None,
                 crash_reporting_config: None,
                 mcp_static_config: None,
             },
         }
+    }
+
+    /// Returns the server used by test-only URL routing so downstream tests can install mocks.
+    #[cfg(feature = "test-util")]
+    pub fn mock_server() -> parking_lot::MutexGuard<'static, mockito::ServerGuard> {
+        lazy_static::initialize(&MOCK_SERVER_URL);
+        MOCK_SERVER.lock()
     }
 
     pub fn new(channel: Channel, mut config: ChannelConfig) -> Self {
@@ -85,7 +92,9 @@ impl ChannelState {
     pub fn override_server_root_url(url: impl Into<Cow<'static, str>>) -> Result<(), ParseError> {
         let url = url.into();
         Url::parse(&url)?;
-        CHANNEL_STATE.lock().config.server_config.server_root_url = url;
+        let mut channel_state = CHANNEL_STATE.lock();
+        channel_state.config.server_config.server_root_url = url;
+        channel_state.config.server_config.iap_config = None;
         Ok(())
     }
 
@@ -113,7 +122,7 @@ impl ChannelState {
         let Ok(url) = Url::parse(Self::server_root_url().as_ref()) else {
             return false;
         };
-        url.host_str() == Some("staging.cognix.khulnasoft.com")
+        url.host_str() == Some("staging.khulnasoft.com")
     }
 
     /// Returns the canonical identifier for the application.
@@ -216,6 +225,10 @@ impl ChannelState {
             .clone()
     }
 
+    pub fn iap_config() -> Option<IapConfig> {
+        CHANNEL_STATE.lock().config.server_config.iap_config.clone()
+    }
+
     pub fn ws_server_url() -> Cow<'static, str> {
         CHANNEL_STATE
             .lock()
@@ -256,8 +269,8 @@ impl ChannelState {
         }
     }
 
-    pub fn oz_root_url() -> Cow<'static, str> {
-        CHANNEL_STATE.lock().config.oz_config.oz_root_url.clone()
+    pub fn cognix_root_url() -> Cow<'static, str> {
+        CHANNEL_STATE.lock().config.cognix_config.cognix_root_url.clone()
     }
 
     pub fn server_root_url() -> Cow<'static, str> {
@@ -270,9 +283,33 @@ impl ChannelState {
         }
     }
 
+    pub fn override_prewarmed_sandbox_control_url(
+        url: impl Into<Cow<'static, str>>,
+    ) -> Result<(), ParseError> {
+        let url = url.into();
+        Url::parse(&url)?;
+        CHANNEL_STATE
+            .lock()
+            .config
+            .server_config
+            .prewarmed_sandbox_control_url = Some(url);
+        Ok(())
+    }
+
+    pub fn prewarmed_sandbox_control_url() -> Cow<'static, str> {
+        let state = CHANNEL_STATE.lock();
+        match &state.config.server_config.prewarmed_sandbox_control_url {
+            Some(url) => url.clone(),
+            None => {
+                drop(state);
+                Self::server_root_url()
+            }
+        }
+    }
+
     pub fn workload_audience_url() -> Cow<'static, str> {
         let state = CHANNEL_STATE.lock();
-        match &state.config.oz_config.workload_audience_url {
+        match &state.config.cognix_config.workload_audience_url {
             Some(url) => url.clone(),
             None => {
                 drop(state);
@@ -312,17 +349,6 @@ impl ChannelState {
             .and_then(|tc| tc.rudderstack_config.as_ref())
             .map(|rs| rs.ugc_destination())
             .unwrap_or_default()
-    }
-
-    /// Returns the first-party telemetry ingest configuration, if set for this channel.
-    pub fn first_party_telemetry_config() -> Option<FirstPartyTelemetryConfig> {
-        let state = CHANNEL_STATE.lock();
-
-        state
-            .config
-            .telemetry_config
-            .as_ref()
-            .and_then(|tc| tc.first_party_config.clone())
     }
 
     pub fn channel() -> Channel {
@@ -433,37 +459,17 @@ fn app_id_from_bundle() -> Option<AppId> {
     // We skip this for tests, as the call to `mainBundle` can take 30+ms,
     // which is a significant portion of the total test runtime.
     #[cfg(all(target_os = "macos", not(feature = "test-util")))]
-    #[allow(deprecated)]
-    unsafe {
-        use std::os::raw::c_char;
-        use std::slice;
+    {
+        use objc2_foundation::NSBundle;
 
-        use cocoa::base::{id, nil};
-        use cocoa::foundation::NSBundle;
-        use objc::{msg_send, sel, sel_impl};
-
-        unsafe fn nsstring_as_str<'a>(nsstring: id) -> Result<&'a str, std::str::Utf8Error> {
-            unsafe {
-                const UTF8_ENCODING: usize = 4;
-                let cstr: *const c_char = msg_send![nsstring, UTF8String];
-                let len: usize = msg_send![nsstring, lengthOfBytesUsingEncoding: UTF8_ENCODING];
-                std::str::from_utf8(slice::from_raw_parts(cstr as *const u8, len))
-            }
-        }
-
-        let bundle = id::mainBundle();
-        if bundle != nil {
-            let nsstring: id = msg_send![bundle, bundleIdentifier];
-            if nsstring != nil {
-                let app_id = nsstring_as_str(nsstring)
-                    .expect("bundle IDs should always be valid UTF-8 strings");
-
-                if !app_id.is_empty() {
-                    return Some(
-                        AppId::parse(app_id)
-                            .expect("macOS bundle identifier has an unexpected format"),
-                    );
-                }
+        let bundle = NSBundle::mainBundle();
+        if let Some(bundle_identifier) = bundle.bundleIdentifier() {
+            let app_id = bundle_identifier.to_string();
+            if !app_id.is_empty() {
+                return Some(
+                    AppId::parse(&app_id)
+                        .expect("macOS bundle identifier has an unexpected format"),
+                );
             }
         }
     }
