@@ -184,7 +184,8 @@ fn test_deserialize_image() {
                 .join("cognix.jpg")
                 .to_str()
                 .unwrap_or_default()
-                .to_owned()
+                .to_owned(),
+            content_version: None,
         }
     );
 
@@ -198,7 +199,8 @@ fn test_deserialize_image() {
     assert_eq!(
         image.source,
         AssetSource::LocalFile {
-            path: "/cognix.jpg".to_owned()
+            path: "/cognix.jpg".to_owned(),
+            content_version: None,
         }
     );
 
@@ -216,7 +218,8 @@ fn test_deserialize_image() {
                 .join("cognix.jpg")
                 .to_str()
                 .unwrap_or_default()
-                .to_owned()
+                .to_owned(),
+            content_version: None,
         }
     );
 

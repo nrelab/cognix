@@ -3,15 +3,15 @@
 //! These colors can be further understood here:
 //! https://docs.google.com/document/d/1YMovEoXsPRziPk99a4i9LZNEKGm_rjEyzhcHsFkT3ac/edit.
 
-use cognixui_core::color::ColorU;
 use getset::Getters;
 use serde::{Deserialize, Serialize};
+use cognixui_core::color::ColorU;
 
 use self::internal_colors::{
     accent_overlay_2, fg_overlay_1, fg_overlay_2, fg_overlay_3, neutral_1, neutral_2, neutral_3,
     neutral_4,
 };
-use super::{AnsiColor, AnsiColorIdentifier, CognixTheme, Fill, TerminalColors};
+use super::{AnsiColor, AnsiColorIdentifier, Fill, TerminalColors, CognixTheme};
 use crate::ui::color::Opacity;
 use crate::ui::color::blend::Blend;
 use crate::ui::color::contrast::{MinimumAllowedContrast, pick_best_foreground_color};
@@ -406,8 +406,16 @@ impl CognixTheme {
         self.ansi_fg(AnsiColorIdentifier::Yellow.to_ansi_color(&self.terminal_colors().normal))
     }
 
+    pub fn ansi_bg_magenta(&self) -> ColorU {
+        self.ansi_bg(AnsiColorIdentifier::Magenta.to_ansi_color(&self.terminal_colors().normal))
+    }
+
     pub fn ansi_fg_magenta(&self) -> ColorU {
         self.ansi_fg(AnsiColorIdentifier::Magenta.to_ansi_color(&self.terminal_colors().normal))
+    }
+
+    pub fn ansi_bg_yellow(&self) -> ColorU {
+        self.ansi_bg(AnsiColorIdentifier::Yellow.to_ansi_color(&self.terminal_colors().normal))
     }
 
     pub fn ansi_fg_cyan(&self) -> ColorU {
@@ -420,7 +428,7 @@ impl CognixTheme {
 pub mod internal_colors {
     use cognixui_core::color::ColorU;
 
-    use super::{CognixTheme, Fill};
+    use super::{Fill, CognixTheme};
     use crate::ui::color::blend::Blend;
     use crate::ui::color::coloru_with_opacity;
 

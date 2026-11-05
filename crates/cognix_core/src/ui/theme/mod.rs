@@ -3,11 +3,11 @@ pub mod phenomenon;
 
 use std::path::PathBuf;
 
+use dirs::home_dir;
+use serde::{Deserialize, Serialize};
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::color::ColorU;
 use cognixui_core::geometry::vector::vec2f;
-use dirs::home_dir;
-use serde::{Deserialize, Serialize};
 
 use self::color::CustomDetails;
 use super::color::blend::Blend;
@@ -38,7 +38,7 @@ impl Serialize for Image {
     where
         S: serde::Serializer,
     {
-        let AssetSource::LocalFile { path } = self.source.clone() else {
+        let AssetSource::LocalFile { path, .. } = self.source.clone() else {
             return Err(serde::ser::Error::custom(
                 "image path was serialized but it's not a local file",
             ));
@@ -75,6 +75,7 @@ impl<'de> Deserialize<'de> for Image {
         Ok(Image {
             source: AssetSource::LocalFile {
                 path: path.to_str().unwrap_or_default().to_owned(),
+                content_version: None,
             },
             opacity: value.opacity,
         })
@@ -526,12 +527,15 @@ impl AnsiColors {
     Eq,
     schemars::JsonSchema,
     settings_value::SettingsValue,
+    strum_macros::Display,
+    strum_macros::EnumString,
 )]
 #[schemars(
     description = "One of the eight standard ANSI terminal colors.",
     rename_all = "snake_case"
 )]
 #[serde(rename_all = "lowercase")]
+#[strum(ascii_case_insensitive)]
 pub enum AnsiColorIdentifier {
     Black,
     Red,
@@ -541,22 +545,6 @@ pub enum AnsiColorIdentifier {
     Magenta,
     Cyan,
     White,
-}
-
-impl std::fmt::Display for AnsiColorIdentifier {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let color_name = match self {
-            Self::Black => "Black",
-            Self::Red => "Red",
-            Self::Green => "Green",
-            Self::Yellow => "Yellow",
-            Self::Blue => "Blue",
-            Self::Magenta => "Magenta",
-            Self::Cyan => "Cyan",
-            Self::White => "White",
-        };
-        write!(f, "{color_name}")
-    }
 }
 
 impl AnsiColorIdentifier {
