@@ -3,7 +3,7 @@ module.exports = {
     // Download the GraphQL schema from the staging server.
     staging: {
       schema: {
-        'https://staging.cognix.khulnasoft.com/graphql/v2': {
+        'https://staging.khulnasoft.com/graphql/v2': {
           loader: './api/client-schema.ts'
         }
       },
