@@ -113,9 +113,10 @@ pub enum FeatureFlag {
     /// Enables the settings file feature.
     SettingsFile,
 
-    /// Enables the settings import onboarding block and pre-parsing
-    /// configs on app startup.
-    SettingsImport,
+    /// Stores GUI execution profiles in the shared settings collection.
+    ///
+    /// TUI builds use the collection on every channel independently of this flag.
+    FileBackedExecutionProfiles,
 
     /// Enables rect selection.
     RectSelection,
@@ -138,22 +139,12 @@ pub enum FeatureFlag {
     /// Enables AI rules for use with Agent Mode.
     AIRules,
 
-    /// Routes SSH sessions through the tmux-backed SSH wrapper.
-    SSHTmuxWrapper,
-
-    /// Reduces the amount of horizontal padding in the blocklist
-    /// from 20px to 16px.
-    LessHorizontalTerminalPadding,
-
     /// Enables the shell selector, allowing us to open a new tab in
     /// a shell other than the default shell.
     ShellSelector,
 
     /// Enables writing to long-running commands in shared sessions.
     SharedSessionWriteToLongRunningCommands,
-
-    /// Replaces the bookmark button with a "save as workflow" button.
-    BlockToolbeltSaveAsWorkflow,
 
     /// Lazily builds scenes at render time instead of eagerly when a view
     /// changes.
@@ -163,12 +154,6 @@ pub enum FeatureFlag {
     /// corresponding `use_acls` flag in the session sharing server is disabled.
     /// https://github.com/nrelab/session-sharing-server/blob/b6590ebd0b0e7f6847d6b2228b4e77d63939ce22/server/Cargo.toml#L13
     SessionSharingAcls,
-
-    /// Removes the extraneous padding from the alt-screen that we previously had
-    /// to keep consistent size between blocklist and alt-screen.
-    ///
-    /// See plan here: https://docs.google.com/document/d/1TBPSWNfh4KylkEgL5o5xyYgK_KQzUQk1oxjuIx2ipXw
-    RemoveAltScreenPadding,
 
     /// Enables the full-screen "zen mode" setting, where we hide the tab bar if there's only one
     /// tab.
@@ -331,9 +316,6 @@ pub enum FeatureFlag {
     /// Enables inline review comments on specific lines of code.
     ContextLineReviewComments,
 
-    /// Enables the natural language classification model.
-    NLDClassifierModelEnabled,
-
     /// Enables the fast-forward autoexecute button
     FastForwardAutoexecuteButton,
 
@@ -363,6 +345,11 @@ pub enum FeatureFlag {
     /// Enables fallback model load output messaging in the cognixing indicator.
     FallbackModelLoadOutputMessaging,
 
+    /// Names the model doing the work in the cognixing indicator (e.g. "Cognixing with
+    /// Claude Sonnet 4.5.") once the server reports which model a response is
+    /// running on, rather than only naming it when the model is a fallback.
+    CognixingModelName,
+
     /// Enables close button on left side of tabs
     TabCloseButtonOnLeft,
 
@@ -376,9 +363,6 @@ pub enum FeatureFlag {
     /// Enables new Search Codebase UI
     SearchCodebaseUI,
 
-    /// Enables return changed lines on apply diff result
-    ChangedLinesOnlyApplyDiffResult,
-
     /// Enables us to render linked code blocks
     LinkedCodeBlocks,
 
@@ -388,29 +372,14 @@ pub enum FeatureFlag {
     /// Enables sending telemetry data to a file in addition to the server
     SendTelemetryToFile,
 
-    /// Dual-writes telemetry events to both RudderStack and the first-party
-    /// `POST /telemetry/v1/batch` endpoint during migration.
-    FirstPartyTelemetryDualWrite,
-
-    /// Sends telemetry events exclusively to the first-party
-    /// `POST /telemetry/v1/batch` endpoint (replaces RudderStack).
-    FirstPartyTelemetryOnly,
-
     /// Enables multiple agent profiles in settings for managing different AI agent configurations.
     MultiProfile,
-
-    /// Enables the /pr-comments slash command.
-    PRCommentsSlashCommand,
 
     /// Enables displaying imported PR review comments in the blocklist.
     PRCommentsV2,
 
     /// Gates the bundled skill-based implementation of PR comment fetching.
     PRCommentsSkill,
-
-    /// An entrypoint pane type to launch other pane types from a search palette. The default view
-    /// when creating a tab.
-    WelcomeTab,
 
     /// A new first-time user experience which prioritizes choosing a coding repository.
     GetStartedTab,
@@ -436,9 +405,6 @@ pub enum FeatureFlag {
     /// Allows opening file links using the $EDITOR environment variable.
     AllowOpeningFileLinksUsingEditorEnv,
 
-    /// Enables improvements to our natural language detection functionality.
-    NldImprovements,
-
     /// Enables the ability to undo closed panes.
     UndoClosedPanes,
 
@@ -456,9 +422,6 @@ pub enum FeatureFlag {
 
     /// Enables the one-time modal on app startup for existing users for the Code launch.
     CodeLaunchModal,
-
-    /// Enables API key authentication for Agent SDK
-    APIKeyAuthentication,
 
     /// Enables API key management UI in settings
     APIKeyManagement,
@@ -543,6 +506,9 @@ pub enum FeatureFlag {
     /// Enables editable Mermaid diagrams to behave atomically in notebook and plan editors.
     EditableMarkdownMermaid,
 
+    /// Enables zoom and two-axis scrolling in the full-screen image viewer.
+    LightboxZoom,
+
     /// Enables rendering markdown tables in notebooks.
     MarkdownTables,
 
@@ -561,8 +527,8 @@ pub enum FeatureFlag {
     /// Enables v2 of the context window usage UI.
     ContextWindowUsageV2,
 
-    /// Dev-only: enables the expandable per-segment context window usage
-    /// breakdown in the conversation usage card.
+    /// Enables the expandable per-segment context window usage breakdown in
+    /// the conversation usage card.
     ContextWindowUsageBreakdown,
 
     /// Enables global search
@@ -628,8 +594,22 @@ pub enum FeatureFlag {
     /// raising it or moving the cursor.  Currently only supported on macOS.
     BackgroundComputerUse,
 
+    /// Exposes computer use to third-party agent harnesses through a stdio MCP server.
+    ComputerUseMcp,
+
     /// Enables video recording of computer-use sessions for cloud agents.
     VideoRecording,
+
+    /// Appends a branded end card to computer-use recordings.
+    VideoRecordingEndCard,
+
+    /// Enables timestamped narration cues during cloud computer-use recordings.
+    ComputerUseNarration,
+
+    /// Gates the Windows `gdigrab` recorder behind its own switch, on top of
+    /// [`FeatureFlag::VideoRecording`]. Windows capture is newer and less proven than the
+    /// macOS/Linux ffmpeg paths, so it rolls out and can be killed independently of them.
+    WindowsVideoRecording,
 
     /// Enables team API key creation in the API key management UI.
     TeamApiKeys,
@@ -688,12 +668,12 @@ pub enum FeatureFlag {
     ///
     /// Skills are loaded from `.agents/skills/`, `.cognix/skills/`, `.claude/skills/`, and `.codex/skills/`
     /// directories to provide base prompts for agent runs.
-    PlatformSkills,
-    /// Enables identity federation commands.
-    IdentityFederation,
+    CognixPlatformSkills,
+    /// Enables Cognix identity federation commands.
+    CognixIdentityFederation,
 
-    /// Gates populating/reading `cognix_updates` (serialized as `oz_updates`) from channel versions in the changelog model.
-    ChangelogUpdates,
+    /// Gates populating/reading cognix updates from channel versions in the changelog model.
+    CognixChangelogUpdates,
 
     /// Enables image upload for ambient agents.
     AmbientAgentsImageUpload,
@@ -704,8 +684,11 @@ pub enum FeatureFlag {
     /// Enables loading and returning bundled skills in the SkillManager.
     BundledSkills,
 
-    /// Enables the launch modal introducing cloud agent features.
-    CloudAgentLaunchModal,
+    /// Scopes cloud repository skill listings to the active working directory.
+    CwdScopedCloudSkills,
+
+    /// Enables the Cognix launch modal for introducing cloud agent features.
+    CognixLaunchModal,
 
     /// Enables the OpenCognix launch modal announcing Cognix going open-source.
     /// When enabled, the HOA onboarding flow is suppressed.
@@ -713,6 +696,9 @@ pub enum FeatureFlag {
 
     /// Enables the orchestration launch modal announcing multi-agent orchestration features.
     OrchestrationLaunchModal,
+
+    /// Enables the launch modal announcing the Cognix Agent CLI.
+    AgentCliLaunchModal,
 
     /// Updated tab styling (background colors, border, close button positioning, margins).
     NewTabStyling,
@@ -741,27 +727,16 @@ pub enum FeatureFlag {
     /// content changes via auto-reload.
     CodeReviewScrollPreservation,
 
-    /// Enables orchestration mode (multi-agent parallel execution).
-    Orchestration,
-
-    /// Enables server-side durable messaging for orchestration (v2).
-    /// When enabled, messages and events are stored in Postgres and discovered
-    /// via server polling instead of client-local conversation history.
-    OrchestrationV2,
-
-    /// Enables SSE-based event push for orchestration instead of polling.
-    /// When enabled the client opens a persistent SSE connection to the server
-    /// and receives events in real time instead of short-polling.
-    OrchestrationEventPush,
-
     /// Re-enables local Claude Code and Codex child harnesses in orchestration
     /// flows while the default behavior temporarily keeps them disabled.
     LocalClaudeCodexChildHarnesses,
 
-    /// On `wait_for_events`, confirms parent status against the server and
-    /// registers an orchestrator for the owner-side ancestor stream so it
-    /// receives events for children created out-of-band (`cognix` CLI / web API).
-    WaitForEventsParentRegistration,
+    /// Gates the client-side multi-level orchestration surfaces: child
+    /// conversations auto-executing their own `run_agents` calls and the
+    /// confirmation-card disclosure that launched agents may start
+    /// children of their own. When disabled, a child's `run_agents` call
+    /// fails gracefully instead of presenting a card in a hidden pane.
+    MultiLevelOrchestration,
 
     /// Shows a pending user query indicator during summarization when a follow-up
     /// prompt is queued via `/fork-and-compact` or `/compact-and`.
@@ -794,10 +769,6 @@ pub enum FeatureFlag {
     /// adopt the configured color when their working directory matches.
     DirectoryTabColors,
 
-    /// Enables the new settings to control visibility of Cognix Drive, Code Review Panel,
-    /// and Project Explorer & Global Search features.
-    OpenCognixNewSettingsModes,
-
     /// Enables vertical tab layout as an alternative to the horizontal tab bar.
     VerticalTabs,
 
@@ -809,6 +780,11 @@ pub enum FeatureFlag {
     /// CLIs (e.g. `claude`) to execute prompts instead of Cognix's agent harness.
     AgentHarness,
 
+    /// Enables the `--harness-transport acp` flag for `cognix agent run`, which drives a third-party
+    /// harness over the Agent Client Protocol instead of as an interactive CLI in the terminal
+    /// session.
+    AcpHarness,
+
     /// Enables workspace- and block-snapshot handoff between cloud agent runs
     /// and the local Cognix client.
     /// When enabled:
@@ -817,7 +793,10 @@ pub enum FeatureFlag {
     /// - Subsequent executions download the prior execution's handoff snapshot attachments.
     /// - Third-party harness conversations hydrate their terminal output inline by fetching a
     ///   block snapshot from the server.
-    Handoff,
+    CognixHandoff,
+
+    /// Restores native-local descendants when a cloud parent resumes after handoff.
+    RestoreLocalSubtree,
 
     /// Enables the upgraded CLI agent session tracking and notifications infrastructure.
     HOANotifications,
@@ -845,9 +824,6 @@ pub enum FeatureFlag {
 
     /// Enables tab configs — user-definable TOML templates for launching custom tab layouts.
     TabConfigs,
-
-    /// When enabled, free-tier users are blocked from AI features (no-AI experiment arm).
-    FreeUserNoAi,
 
     /// Enables Cognix local control through the standalone cognixctrl CLI.
     CognixControlCli,
@@ -895,10 +871,10 @@ pub enum FeatureFlag {
     /// Enables continuing cloud mode conversations in the cloud after an execution ends.
     HandoffCloudCloud,
 
-    /// Enables the local-to-cloud handoff entry points (footer chip and
-    /// `/move-to-cloud` slash command) that fork the active local
+    /// Enables the local-to-cloud Cognix handoff entry points (footer chip and
+    /// `/move-to-cloud` slash command) that fork the active local Cognix
     /// conversation into a fresh cloud agent run with the current workspace
-    /// snapshot attached. Requires `Handoff` to also be enabled.
+    /// snapshot attached. Requires `CognixHandoff` to also be enabled.
     HandoffLocalCloud,
 
     /// Enables creating API keys scoped to named agents in the API key
@@ -906,6 +882,14 @@ pub enum FeatureFlag {
     /// selector is replaced with "Agent" and users can pick which agent
     /// identity the key authenticates as.
     NamedAgents,
+    /// Loads server-owned execution settings for paired cloud agent launches.
+    CloudAgentExecutionConfig,
+    /// Delivers cloud agent messages through typed shared-session wakes.
+    SessionAgentMessages,
+    /// Delivers cloud agent lifecycle events through typed shared-session wakes.
+    SessionLifecycleEvents,
+    /// Enables on-demand Factory repository checkouts and their credential scope.
+    FactoryDeferredRepositories,
     /// Gates the driver behavior that writes GitHub credentials to disk
     /// (`~/.git-credentials`, `~/.config/gh/hosts.yaml`) and runs the
     /// background refresh loop that keeps them fresh during a task run.
@@ -934,6 +918,10 @@ pub enum FeatureFlag {
     /// connect a Grok subscription instead of pasting an API key.
     SuperGrok,
 
+    /// Gates connecting a ChatGPT subscription via Sign in with ChatGPT.
+    /// Account linking is server-side (iss+client_id+sub), not local tokens.
+    ChatGPTSubscription,
+
     /// Gates Gemini Enterprise (GEAP) BYOLLM, which lets users
     /// route eliglible models to GEAP instead of Cognix-managed inference.
     GeminiEnterprise,
@@ -951,6 +939,9 @@ pub enum FeatureFlag {
 
     /// Enables state-mutating recovery for abnormal terminal lifecycle sequences.
     TerminalLifecycleRecovery,
+
+    /// Recovers native cloud agent commands that terminate their persistent shell.
+    CloudAgentShellRespawn,
 
     /// Shows a warning in the agent view when the active conversation's
     /// provider-side prompt cache has expired.
@@ -975,6 +966,74 @@ pub enum FeatureFlag {
     /// orchestration (`run_agents`) confirmation card and plan-card config
     /// block for choosing a runner when starting remote child agents.
     CloudAgentRunners,
+
+    /// Gates the account-first onboarding flow, including the reordered
+    /// pre-auth slides and post-auth account offer.
+    AccountFirstOnboarding,
+
+    /// Accepts well-known non-UUID managed MCP ids (e.g. `"linear"`) as
+    /// `cognix_id` values in MCP configs and as bare identifiers in CLI
+    /// `--mcp` arguments, resolved server-side at run setup.
+    WellKnownMcpIds,
+
+    /// Automatically attaches the Cognix-hosted Factory MCP server
+    /// (`/api/v1/mcp/factory`) to agents as a built-in MCP server,
+    /// authenticated with the logged-in user's session token. No manual MCP
+    /// setup or API key required.
+    FactoryMcp,
+
+    /// Attaches the Cognix-hosted preview URLs MCP server (`/api/v1/mcp/preview-urls`)
+    /// to agent runs, so a cloud run can expose a sandbox port as a preview URL.
+    PreviewUrlsMcp,
+
+    /// Enables periodic workspace-handoff checkpoints during a cloud agent run,
+    /// rather than only uploading a workspace snapshot once at end-of-run.
+    /// Requires `CognixHandoff` to also be enabled; a no-op for local runs and when
+    /// `--no-snapshot` is set.
+    PeriodicHandoffCheckpoints,
+
+    /// Observes Ctrl-C (`0x03`) written on the shared-session viewer input
+    /// path to a terminal with a working, rich-status-capable CLI agent
+    /// session (e.g. Claude Code). Arms a short grace window; if no further
+    /// plugin activity is seen, the session (and its ambient task) resolves
+    /// to `Cancelled`. Purely client-side status synthesis: the keystroke is
+    /// always forwarded unchanged and the harness process/sandbox are never
+    /// signaled or torn down.
+    CtrlCCancelsThirdPartyHarness,
+
+    /// Uses fzf or atuin for history search instead of Cognix's command search.
+    ShellWidgetHandoff,
+
+    /// Attaches process-tree liveness signals to long-running command
+    /// snapshots, giving the agent evidence that a silent command is still
+    /// doing work before it decides to cancel.
+    LrcActivitySignal,
+
+    /// Gates Ctrl+R / Command Search history ranking on match quality and usage priors (recency,
+    /// session, exit status) plus whitespace space-AND tokenization, instead of Skim's raw
+    /// fuzzy-match score against the whole query as a single pattern. Disabling this is a full
+    /// return to the pre-APP-5650 history search behavior, not an approximation of it.
+    HistorySearchRankingV2,
+
+    /// Advertises client support for server-issued task-message updates that
+    /// replace inline computer-use screenshot bytes with references to
+    /// Cognix-managed object storage.
+    StoredScreenshots,
+
+    /// Lets cloud agent environment checkouts build repositories from bare git
+    /// mirrors kept in the persistent build cache instead of cloning each one
+    /// from the remote. Disabling it restores direct, network-only checkouts.
+    GitMirrorCache,
+    AgentPromptSteering,
+
+    /// Resolves skill reference files in a Factory definition's skill folders during cloud runs,
+    /// loading the selected skills from other repositories.
+    FactorySkillReferences,
+    CreditEquivalentBillingUsage,
+
+    /// Refreshes the short-lived proxy credentials of managed MCP servers during an agent run,
+    /// before they expire and on first use after they have expired.
+    ManagedMcpCredentialRefresh,
 }
 
 static FLAG_STATES: [AtomicBool; cardinality::<FeatureFlag>()] =
@@ -1009,7 +1068,6 @@ pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
     FeatureFlag::LazySceneBuilding,
     FeatureFlag::SshDragAndDrop,
     FeatureFlag::MultiWorkspace,
-    FeatureFlag::OscHyperlinks,
     FeatureFlag::ImeMarkedText,
     FeatureFlag::MSYS2Shells,
     FeatureFlag::RetryTruncatedCodeResponses,
@@ -1023,7 +1081,10 @@ pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
     FeatureFlag::SummarizationViaMessageReplacement,
     FeatureFlag::LocalComputerUse,
     FeatureFlag::VideoRecording,
-    FeatureFlag::CloudAgentLaunchModal,
+    FeatureFlag::VideoRecordingEndCard,
+    FeatureFlag::ComputerUseNarration,
+    FeatureFlag::WindowsVideoRecording,
+    FeatureFlag::CognixLaunchModal,
     // These are enabled via 100% experiment on prod cognix-server,
     // but we need to enable here for dogfood builds.
     FeatureFlag::CrossRepoContext,
@@ -1032,6 +1093,7 @@ pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
     FeatureFlag::CodebaseIndexSpeedbump,
     // End manually enabled Code features.
     FeatureFlag::EditableMarkdownMermaid,
+    FeatureFlag::LightboxZoom,
     FeatureFlag::CodeReviewScrollPreservation,
     FeatureFlag::RememberFastForwardState,
     FeatureFlag::GeminiNotifications,
@@ -1040,20 +1102,21 @@ pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
     FeatureFlag::SshRemoteServer,
     FeatureFlag::RemoteCodebaseIndexing,
     FeatureFlag::GPTConfigurableContextWindow,
-    FeatureFlag::RestorePromptOnInlineModelSelectorSearch,
     FeatureFlag::CognixControlCli,
     FeatureFlag::TerminalLifecycleRecovery,
     FeatureFlag::PromptCacheExpiryWarning,
-    FeatureFlag::BackgroundComputerUse,
-    FeatureFlag::ContextWindowUsageBreakdown,
     FeatureFlag::JupyterNotebookRendering,
-    FeatureFlag::CloudRunners,
-    FeatureFlag::WaitForEventsParentRegistration,
+    FeatureFlag::MultiLevelOrchestration,
+    FeatureFlag::RestoreLocalSubtree,
     FeatureFlag::McpJsonTreeView,
-    FeatureFlag::GeminiEnterprise,
     FeatureFlag::BoxDrawingGlyphs,
-    FeatureFlag::CloudAgentRunners,
-    FeatureFlag::FirstPartyTelemetryDualWrite,
+    FeatureFlag::CtrlCCancelsThirdPartyHarness,
+    FeatureFlag::CognixingModelName,
+    FeatureFlag::StoredScreenshots,
+    FeatureFlag::GitMirrorCache,
+    FeatureFlag::AgentPromptSteering,
+    FeatureFlag::SessionAgentMessages,
+    FeatureFlag::SessionLifecycleEvents,
 ];
 
 /// Features enabled for feature preview build users (e.g.: Friends of Cognix).
@@ -1064,11 +1127,15 @@ pub const PREVIEW_FLAGS: &[FeatureFlag] = &[];
 /// NOTE: if you are promoting a feature from Preview to launch, you'll likely
 /// want to enable the feature by default in app/Cargo.toml, rather than add it to RELEASE_FLAGS.
 pub const RELEASE_FLAGS: &[FeatureFlag] = &[
+    FeatureFlag::CreditEquivalentBillingUsage,
     FeatureFlag::Autoupdate,
     FeatureFlag::Changelog,
     FeatureFlag::CrashReporting,
-    // Marked text is currently only supported on MacOS.
-    #[cfg(target_os = "macos")]
+    FeatureFlag::PeriodicHandoffCheckpoints,
+    FeatureFlag::FactorySkillReferences,
+    FeatureFlag::GitMirrorCache,
+    FeatureFlag::VideoRecording,
+    FeatureFlag::WindowsVideoRecording,
     FeatureFlag::ImeMarkedText,
     // Remote server binary is not yet supported on Windows.
     #[cfg(not(windows))]
