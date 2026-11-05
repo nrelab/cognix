@@ -12,6 +12,7 @@ const clientMutations = [
   'createFileArtifactUploadTarget',
   'createFolder',
   'createGenericStringObject',
+  'createManagedMcpClientConfig',
   'createManagedSecret',
   'createNotebook',
   'createTeam',
@@ -21,7 +22,6 @@ const clientMutations = [
   'deleteManagedSecret',
   'updateManagedSecret',
   'deleteObject',
-  'deleteRunner',
   'deleteTeamInvite',
   'emptyTrash',
   'expireApiKey',
@@ -35,18 +35,21 @@ const clientMutations = [
   'grabNotebookEditAccess',
   'issueTaskIdentityToken',
   'joinTeamWithTeamDiscovery',
+  'joinWorkspaceFromDiscovery',
   'leaveObject',
   'markAcceptedIntelligentAutosuggestion',
   'mintCustomToken',
   'moveObject',
   'populateMerkleTreeCache',
+  'prewarmedSandboxConfig',
   'provideNegativeFeedbackResponseForAiConversation',
-  'purchaseAddonCredits',
+  'purchaseUsage',
   'recordObjectAction',
   'removeObjectGuest',
   'removeObjectLinkPermissions',
   'removeUserFromTeam',
   'renameTeam',
+  'reportHarnessTransport',
   'resetInviteLinks',
   'sendOnboardingSurveyResponses',
   'sendReferralInviteEmails',
@@ -74,7 +77,6 @@ const clientMutations = [
   'updateUserSettings',
   'updateWorkflow',
   'updateWorkspaceSettings',
-  'upsertRunner',
   'updateOnboardingSurveyStatus',
   'createSimpleIntegration',
 ];
@@ -82,8 +84,10 @@ const clientMutations = [
 const clientQueries = [
   'cloudObject',
   'codebaseContextConfig',
+  'freeAvailableModels',
   'getRelevantFragments',
   'rerankFragments',
+  'harnessAuthSecrets',
   'listCognixDevImages',
   'pricingInfo',
   'managedSecrets',
@@ -95,12 +99,13 @@ const clientQueries = [
   'apiKeys',
   'getOAuthConnectTxStatus',
   'getCloudEnvironments',
-  'getRunners',
   'simpleIntegrations',
   'getIntegrationsUsingEnvironment',
   'scheduledAgentHistory',
   'task',
+  'taskGitCredentials',
   'taskSecrets',
+  'tuiOnboardingMarkers',
   'listAIConversations',
   'suggestCloudEnvironmentImage'
 ];
@@ -127,7 +132,7 @@ function filterToClient(schema: GraphQLSchema): GraphQLSchema {
   return pruneSchema(filtered);
 }
 
-export default async (schemaUrl: string) => {
+module.exports = async (schemaUrl: string) => {
   // Adapted from https://the-guild.dev/graphql/codegen/docs/config-reference/schema-field#custom-schema-loader
   const response = await fetch(schemaUrl, {
     method: 'POST',
