@@ -162,18 +162,19 @@ impl Log for WasmLogger {
                     console::warn_4(&s, &JsValue::from(&style.lvl_warn), &tgt_style, &args_style)
                 }
                 Level::Error => {
-                    let error = format!(
-                        "ERROR: {}\n\n{}:{}",
-                        record.args(),
-                        record.file().unwrap_or_else(|| record.target()),
-                        record
-                            .line()
-                            .map_or_else(|| "[Unknown]".to_string(), |line| line.to_string()),
-                    );
-                    // Send error logs to Sentry.
-                    cognix_web_event_bus::emit_event(
-                        cognix_web_event_bus::CognixEvent::ErrorLogged { error },
-                    );
+                    if record.target() == cognix_errors::LOG_TARGET {
+                        let error = format!(
+                            "ERROR: {}\n\n{}:{}",
+                            record.args(),
+                            record.file().unwrap_or_else(|| record.target()),
+                            record
+                                .line()
+                                .map_or_else(|| "[Unknown]".to_string(), |line| line.to_string()),
+                        );
+                        cognix_web_event_bus::emit_event(
+                            cognix_web_event_bus::CognixEvent::ErrorLogged { error },
+                        );
+                    }
 
                     console::error_4(
                         &s,
@@ -189,7 +190,7 @@ impl Log for WasmLogger {
     fn flush(&self) {}
 }
 
-/// Initialize the logger which the given config. If failed, it will log a message to the the browser console.
+/// Initialize the logger with the given config. If initialization fails, it will log a message to the browser console.
 fn init_logger(config: Config) {
     let max_level = config.level;
     let wl = WasmLogger {
