@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 use std::time::Duration;
 
+use ordered_float::OrderedFloat;
 use cognix_core::telemetry::testing::MockTelemetryContextProvider;
 use cognixui_core::r#async::Timer;
 use cognixui_core::{App, AppContext, Element};
-use ordered_float::OrderedFloat;
 
 use super::*;
 use crate::item::SearchItem;

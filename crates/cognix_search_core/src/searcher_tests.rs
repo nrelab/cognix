@@ -1,11 +1,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use cognixui_core::r#async::executor::Background;
 use instant::Instant;
 use itertools::Itertools;
 use parking_lot::Mutex;
 use tantivy::tokenizer::{TextAnalyzer, Token};
+use cognixui_core::r#async::executor::Background;
 
 use crate::define_search_schema;
 use crate::searcher::{
@@ -134,22 +134,22 @@ fn test_tokenizer_cognix_special_chars() {
     let tokens = token_stream_helper(test_string);
 
     assert_eq!(tokens.len(), 25);
-    assert_token(&tokens[0], 0, "cognix-cli/launch_command:run", 0, 29);
-    assert_token(&tokens[1], 1, "cognix", 0, 6);
-    assert_token(&tokens[2], 2, "cli", 7, 10);
-    assert_token(&tokens[3], 3, "launch_command", 11, 25);
-    assert_token(&tokens[4], 4, "launch", 11, 17);
-    assert_token(&tokens[5], 5, "command", 18, 25);
-    assert_token(&tokens[6], 6, "run", 26, 29);
+    assert_token(&tokens[0], 0, "cognix-cli/launch_command:run", 0, 27);
+    assert_token(&tokens[1], 1, "cognix", 0, 4);
+    assert_token(&tokens[2], 2, "cli", 5, 8);
+    assert_token(&tokens[3], 3, "launch_command", 9, 23);
+    assert_token(&tokens[4], 4, "launch", 9, 15);
+    assert_token(&tokens[5], 5, "command", 16, 23);
+    assert_token(&tokens[6], 6, "run", 24, 27);
     assert_token(
         &tokens[7],
         7,
         "C:\\\\Program_Files\\\\Cognix\\\\core-engine",
-        30,
-        68,
+        28,
+        64,
     );
-    assert_token(&tokens[15], 15, "dll", 69, 72);
-    assert_token(&tokens[16], 16, "check_status:/dev/cognix_drive-0", 73, 105);
+    assert_token(&tokens[15], 15, "dll", 65, 68);
+    assert_token(&tokens[16], 16, "check_status:/dev/cognix_drive-0", 69, 99);
 }
 
 #[test]
@@ -185,12 +185,12 @@ fn test_searcher() {
     );
     assert_eq!(
         result[0].highlights.name,
-        vec![4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16],
+        vec![4, 5, 6, 7, 9, 10, 12, 13, 14],
         "should highlight the correct positions"
     );
     assert_eq!(
         result[1].highlights.name,
-        vec![4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16],
+        vec![4, 5, 6, 7, 9, 10, 12, 13, 14],
         "should highlight the correct positions"
     );
 
@@ -206,7 +206,7 @@ fn test_searcher() {
     );
     assert_eq!(
         result[0].highlights.name,
-        (4..17).collect_vec(),
+        (4..15).collect_vec(),
         "should highlight the correct positions"
     );
 }

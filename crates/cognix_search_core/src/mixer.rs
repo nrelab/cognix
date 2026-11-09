@@ -6,11 +6,11 @@ use std::time::Duration;
 
 use async_channel::Sender;
 use async_trait::async_trait;
+use futures_util::stream::AbortHandle;
+use itertools::Itertools;
 use cognix_core::r#async::debounce;
 use cognixui_core::r#async::{BoxFuture, Timer};
 use cognixui_core::{Action, AppContext, Entity, ModelContext};
-use futures_util::stream::AbortHandle;
-use itertools::Itertools;
 
 use super::data_source::{Query, QueryFilter, QueryResult};
 

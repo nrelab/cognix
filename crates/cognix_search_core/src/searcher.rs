@@ -7,9 +7,6 @@ use std::thread::available_parallelism;
 use std::time::Duration;
 
 use anyhow::Context;
-use cognix_errors::report_error;
-use cognixui_core::r#async::executor::Background;
-use cognixui_core::r#async::{Timer, block_on};
 use futures::FutureExt as _;
 use instant::Instant;
 use itertools::Itertools;
@@ -28,6 +25,9 @@ use tantivy::schema::{
 use tantivy::snippet::SnippetGenerator;
 use tantivy::tokenizer::{Token, TokenStream, Tokenizer};
 use tantivy::{Index, IndexReader, IndexWriter, ReloadPolicy, TantivyDocument, Term};
+use cognix_errors::report_error;
+use cognixui_core::r#async::executor::Background;
+use cognixui_core::r#async::{Timer, block_on};
 
 pub type FullTextSearchDocumentEntry = HashMap<String, FullTextSearchFieldValue>;
 
