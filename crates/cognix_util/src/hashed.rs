@@ -10,7 +10,7 @@ use std::ops::Deref;
 /// (for example `hashbrown`'s `raw_entry().from_hash(..)`), avoiding a rehash
 /// on every lookup.
 ///
-/// The hash is only meaningful for the [`BuildHasher`] it was produced with, so
+/// The hash is only meaningful for the [`BuildHasher`] it was computed with, so
 /// a `Hashed` must only be used against the container whose hasher produced it.
 /// Use [`Hashed::rehash`] when the key moves to a container with a different
 /// hasher.
