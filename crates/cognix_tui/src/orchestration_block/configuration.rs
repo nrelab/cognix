@@ -14,13 +14,13 @@ use cognixui_core::{AppContext, ModelHandle};
 const LOCATION_CLOUD_ID: &str = "cloud";
 
 /// Applies the TUI policy that Local configuration has no harness page and
-/// therefore always uses the built-in harness.
+/// therefore always uses Cognix.
 pub(super) fn normalize_tui_local_harness(state: &mut OrchestrationConfigState) {
     if matches!(state.execution_mode, RunAgentsExecutionMode::Local)
         && !state.harness_type.trim().is_empty()
-        && !state.harness_type.eq_ignore_ascii_case("oz")
+        && !state.harness_type.eq_ignore_ascii_case("cognix")
     {
-        state.harness_type = "oz".to_string();
+        state.harness_type = "cognix".to_string();
         state.model_id.clear();
     }
 }
@@ -160,10 +160,10 @@ impl OrchestrationBlockController for ModelOrchestrationBlockController {
             ConfigPage::Location => {
                 let is_remote = id == LOCATION_CLOUD_ID;
                 if !is_remote {
-                    // For now, we only allow local runs to use the oz harness
+                    // For now, we only allow local runs to use the cognix harness
                     edit_state.apply_harness_change(
                         team_scope,
-                        "oz",
+                        "cognix",
                         fallback_base_model_id.clone(),
                         ctx,
                     );
