@@ -13,7 +13,7 @@
 use std::cell::Cell;
 
 use ai_types::AIConversationId;
-use cognix::tui_export::OZ_ENVIRONMENTS_URL;
+use cognix::tui_export::COGNIX_ENVIRONMENTS_URL;
 use cognixui_core::elements::CrossAxisAlignment;
 use cognixui_core::elements::tui::{
     Modifier, TuiChildView, TuiConstraint, TuiContainer, TuiElement, TuiFlex, TuiLayoutContext,
@@ -407,7 +407,7 @@ impl TuiHandoffBlock {
                         .finish(),
                 )
                 .child(
-                    TuiText::new("Create one in the web app, then refresh this card.")
+                    TuiText::new("Create one in Cognix, then refresh this card.")
                         .with_style(builder.muted_text_style())
                         .finish(),
                 )
@@ -736,7 +736,7 @@ impl TypedActionView for TuiHandoffBlock {
             TuiHandoffBlockAction::NextPage => {
                 self.navigate_page(PageNavigationDirection::Next, ctx)
             }
-            TuiHandoffBlockAction::OpenEnvironments => ctx.open_url(OZ_ENVIRONMENTS_URL),
+            TuiHandoffBlockAction::OpenEnvironments => ctx.open_url(COGNIX_ENVIRONMENTS_URL),
             TuiHandoffBlockAction::RefreshEnvironments => {
                 self.model
                     .update(ctx, |model, ctx| model.refresh_environments(ctx));
