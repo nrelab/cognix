@@ -8,7 +8,7 @@
 
 use anyhow::Result;
 use cognix_core::AppId;
-use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixServerConfig, OzConfig};
+use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig};
 
 fn main() -> Result<()> {
     let mut state = ChannelState::new(
@@ -17,7 +17,7 @@ fn main() -> Result<()> {
             app_id: AppId::new("dev", "cognix", "CognixTui"),
             logfile_name: "cognix-tui.log".into(),
             server_config: CognixServerConfig::production(),
-            oz_config: OzConfig::production(),
+            cognix_config: CognixConfig::production(),
             telemetry_config: None,
             crash_reporting_config: None,
             autoupdate_config: None,

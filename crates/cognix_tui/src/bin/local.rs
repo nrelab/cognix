@@ -8,22 +8,16 @@
 
 use anyhow::Result;
 use cognix_core::channel::{Channel, ChannelState};
-use cognix_features::{DEBUG_FLAGS, DOGFOOD_FLAGS, FeatureFlag, PREVIEW_FLAGS};
+use cognix_features::{DEBUG_FLAGS, DOGFOOD_FLAGS, LOCAL_FLAGS, PREVIEW_FLAGS};
 
 fn main() -> Result<()> {
-    let config = cognix_channel_config::load_config!("local");
-
-    let mut state = ChannelState::new(Channel::Local, config)
-        .with_additional_features(DEBUG_FLAGS)
-        .with_additional_features(DOGFOOD_FLAGS)
-        .with_additional_features(PREVIEW_FLAGS);
-
-    // Enable sandbox telemetry feature flag if the env var is set.
-    if std::env::var("WITH_SANDBOX_TELEMETRY").is_ok() {
-        state = state.with_additional_features(&[FeatureFlag::WithSandboxTelemetry]);
-    }
-
-    ChannelState::set(state);
+    ChannelState::set(
+        ChannelState::new(Channel::Local, cognix_channel_config::load_config!("local"))
+            .with_additional_features(DEBUG_FLAGS)
+            .with_additional_features(DOGFOOD_FLAGS)
+            .with_additional_features(PREVIEW_FLAGS)
+            .with_additional_features(LOCAL_FLAGS),
+    );
 
     cognix_tui::run()
 }
