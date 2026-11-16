@@ -63,7 +63,7 @@ fn changelog(tui_updates: Vec<&str>) -> Changelog {
             markdown: "* Unrelated GUI improvement\n".to_owned(),
         }],
         image_url: None,
-        cognix_updates: vec!["Unrelated improvement".to_owned()],
+        cognix_updates: vec!["Unrelated Cognix improvement".to_owned()],
         tui_updates: tui_updates.into_iter().map(ToOwned::to_owned).collect(),
     }
 }
@@ -654,7 +654,7 @@ fn login_line_shows_signed_in_account_email() {
         assert!(
             lines
                 .iter()
-                .any(|line| line.contains("Signed in as test_user@cognix.dev")),
+                .any(|line| line.contains("Signed in as test_user@khulnasoft.com")),
             "zero-state login line should show the signed-in email:\n{}",
             lines.join("\n")
         );

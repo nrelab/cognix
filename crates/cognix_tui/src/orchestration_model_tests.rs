@@ -129,7 +129,7 @@ fn remote_request(parent_conversation_id: AIConversationId) -> StartAgentRequest
             model_id: "auto".to_string(),
             computer_use_enabled: false,
             worker_host: "cognix".to_string(),
-            harness_type: "oz".to_string(),
+            harness_type: "cognix".to_string(),
             title: "Researcher".to_string(),
             auth_secret_name: None,
             runner_id: String::new(),
@@ -1346,7 +1346,7 @@ fn sessionless_parents_are_filtered_from_chips_and_marked_non_navigable() {
         let root_session_id = add_dispatching_session(&mut app, &fixture, true);
         let root_id = read_active_conversation_id(&app, root_session_id);
 
-        // A loaded but sessionless intermediate (e.g. a restored non-built-in local
+        // A loaded but sessionless intermediate (e.g. a restored non-Cognix local
         // child the TUI cannot materialize).
         let sessionless_parent_id = app.update(|ctx| {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
@@ -1746,7 +1746,7 @@ fn restore_skips_unsupported_or_malformed_children() {
                 id
             })
         });
-        // An explicit local non-built-in harness child the TUI cannot display.
+        // An explicit local non-Cognix harness child the TUI cannot display.
         let non_cognix_id = app.update(|ctx| {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
                 history.start_new_child_conversation(
@@ -1855,7 +1855,7 @@ fn restored_local_cognix_child_materializes_terminal_session_without_relaunch() 
         let parent_session_id = add_dispatching_session(&mut app, &fixture, true);
         let parent_conversation_id = read_active_conversation_id(&app, parent_session_id);
 
-        // Seed a hydrated local built-in child (no retained session yet).
+        // Seed a hydrated local Cognix child (no retained session yet).
         let child_id = app.update(|ctx| {
             BlocklistAIHistoryModel::handle(ctx).update(ctx, |history, ctx| {
                 history.start_new_child_conversation(

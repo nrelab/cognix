@@ -4,13 +4,13 @@
 //! `CreateAgent` and waits for a frontend to materialize the child. In the
 //! GUI that materializer is `TerminalView` → `PaneGroup`'s hidden child
 //! panes; in the TUI, [`crate::session_registry::TuiSessions`] owns
-//! materialization. This singleton prepares native built-in children, requests
+//! materialization. This singleton prepares native Cognix children, requests
 //! background session lifecycle changes, tracks the session dimension of the
 //! orchestration tree, and projects that tree into the single visible tab bar.
 //! Conversation lineage and ordering policy stay in `BlocklistAIHistoryModel`
 //! and the shared topology helpers.
 //!
-//! Native local and remote built-in children run in retained TUI sessions. Local
+//! Native local and remote Cognix children run in retained TUI sessions. Local
 //! CLI-harness requests resolve with an explicit failure.
 
 use std::collections::{HashMap, HashSet};
@@ -28,7 +28,7 @@ use cognix::tui_export::{
     child_conversations_in_pill_order, classify_cloud_agent_startup_error,
     descendant_conversation_ids_in_spawn_order, descendant_conversations_in_pill_order,
     finish_local_cognix_child_conversation, inherit_child_agent_settings, loaded_subtree_rollup,
-    orchestration_root_conversation_id, web_run_url, prepare_local_cognix_child_launch,
+    orchestration_root_conversation_id, cognix_run_url, prepare_local_cognix_child_launch,
     prepare_remote_child_launch, register_agent_event_consumer, unregister_agent_event_consumer,
 };
 use cognix_features::FeatureFlag;
@@ -83,7 +83,7 @@ pub(crate) struct TuiOrchestrationSnapshot {
     /// leading glyph. `None` while multi-level is disabled.
     pub(crate) anchor_status: Option<ConversationStatus>,
     /// Whether the anchor maps to a retained, focusable session. A leaf's
-    /// parent can be loaded but sessionless (e.g. a restored non-built-in child);
+    /// parent can be loaded but sessionless (e.g. a restored non-Cognix child);
     /// its tab still frames the level but cannot be selected.
     pub(crate) anchor_navigable: bool,
     /// Ancestor chips rendered before the anchor: the tree root, plus the
@@ -132,7 +132,7 @@ pub(crate) enum TuiOrchestrationEvent {
         conversation_id: AIConversationId,
     },
     RemoveChildSession(TuiSessionId),
-    /// Materialize a restored local built-in child on a fresh background terminal
+    /// Materialize a restored local Cognix child on a fresh background terminal
     /// session hosted by `root_session_id`, without relaunching it.
     RestoreLocalChildSession {
         root_session_id: TuiSessionId,
@@ -522,7 +522,7 @@ impl TuiOrchestrationModel {
                 harness_type: Some(harness_type),
                 ..
             } => {
-                // Local non-oz children are not supported outside of dogfood in the GUI,
+                // Local non-cognix children are not supported outside of dogfood in the GUI,
                 // and would be odd in the TUI. For now, we don't offer this option in the
                 // orchestration card, so this should never be reached.
                 self.fail_child_request(
@@ -681,7 +681,7 @@ impl TuiOrchestrationModel {
     ) {
         match result {
             Ok(response) => {
-                let run_url = web_run_url(&response.run_id);
+                let run_url = cognix_run_url(&response.run_id);
                 cloud_run_state.update(ctx, |state, ctx| {
                     state.set_spawned(response.task_id, response.run_id.clone(), run_url, ctx);
                 });
@@ -1030,7 +1030,7 @@ impl TuiOrchestrationModel {
     /// Classifies a resolved child conversation and requests the matching
     /// restore-session materialization. Unsupported kinds are skipped with
     /// diagnostics so the rest of the tree still restores: shared-session
-    /// viewers and explicit local non-built-in harnesses have no matching TUI view,
+    /// viewers and explicit local non-Cognix harnesses have no matching TUI view,
     /// and a remote child without stable task/run identity cannot be shown.
     fn emit_restore_child_session(
         &mut self,
@@ -1064,7 +1064,7 @@ impl TuiOrchestrationModel {
             return;
         }
         // A local child with no explicit harness predates orchestration-harness
-        // stamping and is treated as legacy built-in.
+        // stamping and is treated as legacy Cognix.
         match conversation.orchestration_harness() {
             None | Some(Harness::Cognix) => {
                 ctx.emit(TuiOrchestrationEvent::RestoreLocalChildSession {
@@ -1078,17 +1078,18 @@ impl TuiOrchestrationModel {
                 | Harness::Gemini
                 | Harness::Pi
                 | Harness::Codex
+                | Harness::Antigravity
                 | Harness::Unknown),
             ) => {
                 log::debug!(
-                    "TUI restore: skipping local non-built-in child {conversation_id:?} \
+                    "TUI restore: skipping local non-Cognix child {conversation_id:?} \
                      (harness {harness:?}); the TUI has no matching retained view."
                 );
             }
         }
     }
 
-    /// Registers a restored local built-in child after its session was materialized
+    /// Registers a restored local Cognix child after its session was materialized
     /// and its transcript restored by the session registry.
     pub(crate) fn register_restored_local_cognix_child_session(
         &mut self,

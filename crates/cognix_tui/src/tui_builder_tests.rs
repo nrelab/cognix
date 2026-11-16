@@ -41,7 +41,7 @@ fn design_palettes_match_figma_in_dark_and_light_themes() {
         assert_eq!(builder.brand_primary_style().fg, Some(rgb(brand_primary)));
         assert_eq!(builder.brand_accent_style().fg, Some(rgb(brand_accent)));
         assert_eq!(
-            builder.warping_base_color(),
+            builder.cognixing_base_color(),
             ColorU::from_u32(brand_primary)
         );
         assert_eq!(

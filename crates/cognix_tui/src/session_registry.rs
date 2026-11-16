@@ -13,7 +13,7 @@ use cognix::tui_export::{
     AIConversation, AIConversationAutoexecuteMode, BannerState, BlocklistAIHistoryModel,
     GlobalResourceHandlesProvider, IsSharedSessionCreator, LocalTtyTerminalManager,
     PersistenceWriter, ServerConversationToken, TEAM_CHANGED_DURING_CHILD_LAUNCH_ERROR,
-    TerminalManagerTrait, TerminalSurfaceResult, UserWorkspaces, web_run_url,
+    TerminalManagerTrait, TerminalSurfaceResult, UserWorkspaces, cognix_run_url,
 };
 use cognixui::SingletonEntity;
 use cognixui_core::runtime::TuiDriverHandle;
@@ -299,7 +299,7 @@ impl TuiSessions {
         ctx: &mut AppContext,
     ) -> TuiSessionId {
         let conversation_id = conversation.id();
-        let run_url = web_run_url(&run_id);
+        let run_url = cognix_run_url(&run_id);
         let cloud_run_state = ctx.add_model(|_| {
             TuiCloudRunState::new_restored(conversation_id, task_id, run_id, run_url)
         });

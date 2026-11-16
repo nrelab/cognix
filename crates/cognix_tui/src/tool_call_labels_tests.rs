@@ -126,7 +126,7 @@ fn all_failed_run_agents_uses_failure_glyph() {
     let status = finished(AIAgentActionResultType::RunAgents(
         RunAgentsResult::Launched {
             model_id: "auto".to_owned(),
-            harness_type: "oz".to_owned(),
+            harness_type: "cognix".to_owned(),
             execution_mode: RunAgentsLaunchedExecutionMode::Local,
             agents,
         },

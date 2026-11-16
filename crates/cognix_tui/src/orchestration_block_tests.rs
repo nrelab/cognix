@@ -55,7 +55,7 @@ fn request(harness: &str, execution_mode: RunAgentsExecutionMode) -> RunAgentsRe
 #[test]
 fn environment_selector_is_searchable() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", remote("env-1", "cognix")));
+        let (block, _) = test_block(&mut app, &request("cognix", remote("env-1", "cognix")));
         block.update(&mut app, |block, ctx| {
             block.open_page(ConfigPage::Environment, ctx);
         });
@@ -95,7 +95,7 @@ fn remote(environment_id: &str, worker_host: &str) -> RunAgentsExecutionMode {
 #[test]
 fn local_collapses_the_page_sequence_to_two_pages() {
     let state = TuiOrchestrationBlock::config_state_from_request(
-        &request("oz", RunAgentsExecutionMode::Local),
+        &request("cognix", RunAgentsExecutionMode::Local),
         None,
     );
     assert_eq!(
@@ -107,7 +107,7 @@ fn local_collapses_the_page_sequence_to_two_pages() {
 #[test]
 fn cloud_cognix_uses_five_pages_without_the_api_key_page() {
     let state = TuiOrchestrationBlock::config_state_from_request(
-        &request("oz", remote("env-1", "cognix")),
+        &request("cognix", remote("env-1", "cognix")),
         None,
     );
     assert_eq!(
@@ -289,7 +289,7 @@ fn window_team_change_reseeds_the_auth_secret_for_the_new_scope() {
 
 #[test]
 fn edit_state_is_overridden_by_an_approved_config() {
-    let incoming = request("oz", RunAgentsExecutionMode::Local);
+    let incoming = request("cognix", RunAgentsExecutionMode::Local);
     let config = OrchestrationConfig {
         model_id: "sonnet".to_string(),
         harness_type: "claude".to_string(),
@@ -312,7 +312,7 @@ fn edit_state_is_overridden_by_an_approved_config() {
         &incoming,
         Some(&(config, OrchestrationConfigStatus::Disapproved)),
     );
-    assert_eq!(state.harness_type, "oz");
+    assert_eq!(state.harness_type, "cognix");
     assert_eq!(state.model_id, "auto");
     assert!(!state.execution_mode.is_remote());
 }
@@ -324,7 +324,7 @@ fn unapproved_local_request_forces_cognix_harness() {
         None,
     );
 
-    assert_eq!(state.harness_type, "oz");
+    assert_eq!(state.harness_type, "cognix");
     assert_eq!(state.model_id, "");
 }
 #[test]
@@ -340,7 +340,7 @@ fn local_request_with_implicit_cognix_harness_preserves_explicit_model() {
 
 #[test]
 fn build_request_carries_card_fields_and_edited_run_wide_state() {
-    let mut original = request("oz", remote("env-1", "cognix"));
+    let mut original = request("cognix", remote("env-1", "cognix"));
     original.delegated_github_coauthor_user_uid = Some("delegating-human".to_string());
     let mut state = TuiOrchestrationBlock::config_state_from_request(&original, None);
     state.model_id = "gpt-5".to_string();
@@ -418,7 +418,7 @@ impl OrchestrationBlockController for TestController {
                     "local"
                 },
             ),
-            ConfigPage::Harness => (vec![row("oz", "Cognix")], "oz"),
+            ConfigPage::Harness => (vec![row("cognix", "Cognix")], "cognix"),
             ConfigPage::ApiKey => (vec![row("", "Skip")], ""),
             ConfigPage::Host => (vec![row("cognix", "Cognix")], "cognix"),
             ConfigPage::Environment => (vec![row("", "Empty environment")], ""),
@@ -551,7 +551,7 @@ fn act(
 /// so the acceptance card body (harness/model labels) can actually render.
 fn renderable_test_block(app: &mut App) -> ViewHandle<TuiOrchestrationBlock> {
     register_tui_session_view_test_singletons(app);
-    let request = request("oz", RunAgentsExecutionMode::Local);
+    let request = request("cognix", RunAgentsExecutionMode::Local);
     let action = AIAgentAction {
         id: AIAgentActionId::from("run-agents-1".to_string()),
         task_id: TaskId::new("task-1".to_string()),
@@ -626,7 +626,7 @@ fn acceptance_card_discloses_nested_children_only_with_multi_level_enabled() {
 #[test]
 fn selector_layout_invalidations_are_forwarded() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+        let (block, _) = test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         let events = Rc::new(RefCell::new(Vec::new()));
         let captured_events = events.clone();
         app.update(|ctx| {
@@ -651,7 +651,7 @@ fn selector_layout_invalidations_are_forwarded() {
 #[test]
 fn selector_actions_commit_edits_and_follow_the_dynamic_page_sequence() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", remote("env-1", "cognix")));
+        let (block, _) = test_block(&mut app, &request("cognix", remote("env-1", "cognix")));
         act(&mut app, &block, TuiOrchestrationBlockAction::Configure);
         let selector = app.read(|ctx| block.as_ref(ctx).selector.clone());
         assert!(app.read(|ctx| selector.is_focused(ctx)));
@@ -710,7 +710,7 @@ fn selector_actions_commit_edits_and_follow_the_dynamic_page_sequence() {
 #[test]
 fn focusing_a_configuring_card_delegates_to_the_selector() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+        let (block, _) = test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         act(&mut app, &block, TuiOrchestrationBlockAction::Configure);
         let selector = app.read(|ctx| block.as_ref(ctx).selector.clone());
         assert!(app.read(|ctx| selector.is_focused(ctx)));
@@ -724,7 +724,7 @@ fn focusing_a_configuring_card_delegates_to_the_selector() {
 #[test]
 fn opening_configuration_only_invalidates_layout() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+        let (block, _) = test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         let events = Rc::new(RefCell::new(Vec::new()));
         let captured_events = events.clone();
         app.update(|ctx| {
@@ -754,7 +754,7 @@ fn opening_configuration_only_invalidates_layout() {
 fn model_selector_arrows_navigate_after_search_takes_focus() {
     App::test((), |mut app| async move {
         app.update(crate::option_selector::init);
-        let (block, _) = test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+        let (block, _) = test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         block.update(&mut app, |block, ctx| {
             block.open_page(ConfigPage::Model, ctx);
         });
@@ -809,7 +809,7 @@ fn model_selector_arrows_navigate_after_search_takes_focus() {
 fn blocked_accept_invalidates_card_layout() {
     App::test((), |mut app| async move {
         let (block, controller) =
-            test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+            test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         *controller.accept_error.borrow_mut() = Some("Choose a model.".to_string());
         let layout_invalidations = Rc::new(Cell::new(0));
         let blocking_state_changes = Rc::new(Cell::new(0));
@@ -842,7 +842,7 @@ fn blocked_accept_invalidates_card_layout() {
 #[test]
 fn failed_arrow_confirmation_does_not_change_later_enter_navigation() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+        let (block, _) = test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         act(&mut app, &block, TuiOrchestrationBlockAction::Configure);
         let selector = app.read(|ctx| block.as_ref(ctx).selector.clone());
 
@@ -889,7 +889,7 @@ fn failed_arrow_confirmation_does_not_change_later_enter_navigation() {
 #[test]
 fn confirming_a_search_result_returns_focus_to_the_acceptance_card() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+        let (block, _) = test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         block.update(&mut app, |block, ctx| {
             block.open_page(ConfigPage::Model, ctx);
         });
@@ -915,7 +915,7 @@ fn confirming_a_search_result_returns_focus_to_the_acceptance_card() {
 #[test]
 fn background_page_invalidation_does_not_take_focus() {
     App::test((), |mut app| async move {
-        let (block, _) = test_block(&mut app, &request("oz", RunAgentsExecutionMode::Local));
+        let (block, _) = test_block(&mut app, &request("cognix", RunAgentsExecutionMode::Local));
         block.update(&mut app, |block, ctx| {
             block.open_page(ConfigPage::Model, ctx);
         });
@@ -937,7 +937,7 @@ fn background_page_invalidation_does_not_take_focus() {
 #[test]
 fn accepting_dispatches_once_and_releases_focus() {
     App::test((), |mut app| async move {
-        let mut request = request("oz", RunAgentsExecutionMode::Local);
+        let mut request = request("cognix", RunAgentsExecutionMode::Local);
         request.metadata = [("ticket_id".to_string(), "ENG-42".to_string())].into();
         request.agent_run_configs[0].metadata = [("stage".to_string(), String::new())].into();
         let (block, controller) = test_block(&mut app, &request);

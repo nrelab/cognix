@@ -14,8 +14,9 @@ use tempfile::TempDir;
 #[cfg(feature = "voice_input")]
 use cognix::settings::TuiVoiceSettings;
 use cognix::settings::{
-    AISettings, SettingsFileError, TuiStatuslineConfig, TuiStatuslineItem, TuiTheme,
-    TuiThemeSettings, TuiUsageDisplayMode, TuiVoiceInputHoldKey, TuiZeroStateObject,
+    AISettings, IapRoutingEnabled, IapRoutingSettings, SettingsFileError, TuiStatuslineConfig,
+    TuiStatuslineItem, TuiTheme, TuiThemeSettings, TuiUsageDisplayMode, TuiVoiceInputHoldKey,
+    TuiZeroStateObject,
 };
 use cognix::terminal::model::session::SessionInfo;
 use cognix::terminal::model::session::command_executor::LocalCommandExecutor;
@@ -967,16 +968,16 @@ fn auto_approve_controls_retain_independent_mouse_state() {
             assert!(
                 !Arc::ptr_eq(
                     &view.footer_auto_approve_mouse,
-                    &view.warping_auto_approve_mouse,
+                    &view.cognixing_auto_approve_mouse,
                 ),
-                "footer and warping controls must not share retained mouse state",
+                "footer and cognixing controls must not share retained mouse state",
             );
         });
 
         let (mut element, scene, buffer) = view.read(&app, |view, ctx| {
             let builder = TuiUiBuilder::from_app(ctx);
             let controls = TuiFlex::column()
-                .child(view.render_warping_indicator("Warping...", Duration::ZERO, ctx))
+                .child(view.render_cognixing_indicator("Cognixing...", Duration::ZERO, ctx))
                 .child(view.render_auto_approve_statusline(&builder, ctx))
                 .finish();
             render_retained_element(controls, ctx, 80, 2)
@@ -987,7 +988,7 @@ fn auto_approve_controls_retain_independent_mouse_state() {
             .position(|line| line.trim_end() == "▶▶")
             .expect("footer control should render") as u16;
         let footer_col = first_visible_column(&lines[usize::from(footer_row)]) as u16;
-        let (warping_col, warping_row) = footer_label_position(&buffer, "▶▶ Auto approve off");
+        let (cognixing_col, cognixing_row) = footer_label_position(&buffer, "▶▶ Auto approve off");
 
         assert!(dispatch_session_event(
             &app,
@@ -998,7 +999,7 @@ fn auto_approve_controls_retain_independent_mouse_state() {
         ));
         view.read(&app, |view, _| {
             assert!(view.footer_auto_approve_mouse.lock().unwrap().is_clicked());
-            assert!(!view.warping_auto_approve_mouse.lock().unwrap().is_clicked());
+            assert!(!view.cognixing_auto_approve_mouse.lock().unwrap().is_clicked());
         });
         assert!(
             dispatch_session_event(
@@ -1008,11 +1009,11 @@ fn auto_approve_controls_retain_independent_mouse_state() {
                 scene.clone(),
                 &left_mouse_up(footer_col, footer_row),
             ),
-            "warping control must not cancel the footer's armed click",
+            "cognixing control must not cancel the footer's armed click",
         );
         view.read(&app, |view, _| {
             assert!(!view.footer_auto_approve_mouse.lock().unwrap().is_clicked());
-            assert!(!view.warping_auto_approve_mouse.lock().unwrap().is_clicked());
+            assert!(!view.cognixing_auto_approve_mouse.lock().unwrap().is_clicked());
         });
 
         assert!(dispatch_session_event(
@@ -1020,11 +1021,11 @@ fn auto_approve_controls_retain_independent_mouse_state() {
             &view,
             &mut element,
             scene.clone(),
-            &left_mouse_down(warping_col, warping_row),
+            &left_mouse_down(cognixing_col, cognixing_row),
         ));
         view.read(&app, |view, _| {
             assert!(!view.footer_auto_approve_mouse.lock().unwrap().is_clicked());
-            assert!(view.warping_auto_approve_mouse.lock().unwrap().is_clicked());
+            assert!(view.cognixing_auto_approve_mouse.lock().unwrap().is_clicked());
         });
         assert!(
             dispatch_session_event(
@@ -1032,9 +1033,9 @@ fn auto_approve_controls_retain_independent_mouse_state() {
                 &view,
                 &mut element,
                 scene,
-                &left_mouse_up(warping_col, warping_row),
+                &left_mouse_up(cognixing_col, cognixing_row),
             ),
-            "footer control must not cancel the warping control's armed click",
+            "footer control must not cancel the cognixing control's armed click",
         );
     });
 }
@@ -1243,7 +1244,7 @@ fn tui_cli_shell_command_uses_channel_entry_points() {
 #[test]
 fn log_bundle_failure_hint_does_not_hardcode_a_frontend_path() {
     assert!(!LOG_BUNDLE_FAILED_HINT.contains("cognix.log"));
-    assert!(!LOG_BUNDLE_FAILED_HINT.contains("/oz/"));
+    assert!(!LOG_BUNDLE_FAILED_HINT.contains("/cognix/"));
     assert!(!LOG_BUNDLE_FAILED_HINT.contains("/tui/"));
     assert!(!LOG_BUNDLE_FAILED_HINT.contains("/cognix-cli/"));
 }
@@ -1353,6 +1354,73 @@ fn settings_reload_failure_renders_as_an_error_footer_hint() {
                 vec![super::SETTINGS_INVALID_VALUES_HINT.to_owned()]
             );
         });
+    });
+}
+
+#[test]
+fn iap_slash_command_controls_persisted_routing() {
+    App::test((), |mut app| async move {
+        let fixture = focus_test_fixture(&mut app);
+        app.update(IapRoutingSettings::register);
+        let (view, _) = add_focus_test_session(&mut app, &fixture, true);
+
+        view.update(&mut app, |view, ctx| {
+            view.execute_tui_slash_command(&slash_commands::IAP, Some(&"off".to_owned()), ctx);
+        });
+        app.update(|ctx| assert!(!*IapRoutingEnabled::new_from_storage(ctx)));
+        assert_eq!(
+            render_footer_lines(&mut app, &view, 120),
+            vec!["IAP routing for staging requests is off."]
+        );
+
+        view.update(&mut app, |view, ctx| {
+            view.execute_tui_slash_command(&slash_commands::IAP, Some(&"status".to_owned()), ctx);
+        });
+        app.update(|ctx| assert!(!*IapRoutingEnabled::new_from_storage(ctx)));
+        assert_eq!(
+            render_footer_lines(&mut app, &view, 120),
+            vec!["IAP routing for staging requests is off."]
+        );
+
+        view.update(&mut app, |view, ctx| {
+            view.execute_tui_slash_command(&slash_commands::IAP, Some(&"on".to_owned()), ctx);
+        });
+        app.update(|ctx| assert!(*IapRoutingEnabled::new_from_storage(ctx)));
+        assert_eq!(
+            render_footer_lines(&mut app, &view, 120),
+            vec!["IAP routing for staging requests is on."]
+        );
+
+        view.update(&mut app, |view, ctx| {
+            view.execute_tui_slash_command(&slash_commands::IAP, Some(&"invalid".to_owned()), ctx);
+        });
+        app.update(|ctx| assert!(*IapRoutingEnabled::new_from_storage(ctx)));
+        assert_eq!(
+            render_footer_lines(&mut app, &view, 120),
+            vec!["Usage: /iap [status|on|off]"]
+        );
+    });
+}
+
+#[test]
+fn iap_slash_command_is_unavailable_without_staging_settings() {
+    App::test((), |mut app| async move {
+        let fixture = focus_test_fixture(&mut app);
+        let (view, _) = add_focus_test_session(&mut app, &fixture, true);
+        assert!(ChannelState::iap_config().is_none());
+        assert!(
+            slash_commands::Registry::new()
+                .get_command_with_name("/iap")
+                .is_none()
+        );
+        view.update(&mut app, |view, ctx| {
+            view.execute_tui_slash_command(&slash_commands::IAP, Some(&"on".to_owned()), ctx);
+        });
+        assert!(app.read(|ctx| !ctx.has_singleton_model::<IapRoutingSettings>()));
+        assert_eq!(
+            render_footer_lines(&mut app, &view, 120),
+            vec!["IAP routing is only available on staging builds."]
+        );
     });
 }
 
@@ -3278,7 +3346,7 @@ fn status_slash_command_opens_dedicated_status_menu_via_shared_structure() {
         // email. No workspace is loaded (Org degrades to the em-dash placeholder)
         // and there is no conversation yet (Session falls back to "Untitled").
         assert!(
-            rendered.contains("test_user@cognix.dev"),
+            rendered.contains("test_user@khulnasoft.com"),
             "Email value:\n{rendered}"
         );
         assert!(rendered.contains("Untitled"), "Session value:\n{rendered}");
@@ -6514,7 +6582,7 @@ fn copy_debugging_id_available_in_active_commands_at_zero_state() {
 #[test]
 fn handoff_is_available_at_zero_state() {
     App::test((), |mut app| async move {
-        let _handoff = FeatureFlag::Handoff.override_enabled(true);
+        let _cognix_handoff = FeatureFlag::CognixHandoff.override_enabled(true);
         let _local_cloud = FeatureFlag::HandoffLocalCloud.override_enabled(true);
         let fixture = focus_test_fixture(&mut app);
         let (view, _) = add_focus_test_session(&mut app, &fixture, true);

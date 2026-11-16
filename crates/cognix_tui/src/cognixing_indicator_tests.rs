@@ -6,7 +6,7 @@ use cognixui_core::elements::shimmer_math::ShimmerConfig;
 use cognixui_core::elements::tui::{Color, TuiBufferExt, TuiElement, TuiRect, TuiText};
 use cognixui_core::presenter::tui::TuiPresenter;
 
-use super::{SPINNER_TIMELINE, render_warping_indicator_row};
+use super::{SPINNER_TIMELINE, render_cognixing_indicator_row};
 use crate::tui_builder::TuiUiBuilder;
 
 #[test]
@@ -46,8 +46,8 @@ fn renders_the_indicator_row_and_requests_a_repaint() {
             ctx.add_singleton_model(|_| Appearance::mock());
         });
         app.read(|app_ctx| {
-            let element = render_warping_indicator_row(
-                "Warping",
+            let element = render_cognixing_indicator_row(
+                "Cognixing",
                 Duration::ZERO,
                 TuiText::new("▶▶ Auto approve off")
                     .with_style(TuiUiBuilder::from_app(app_ctx).muted_text_style())
@@ -69,7 +69,7 @@ fn renders_the_indicator_row_and_requests_a_repaint() {
                 "unexpected spinner glyph in row: {line:?}"
             );
             assert!(
-                line.contains(" Warping... (0s)"),
+                line.contains(" Cognixing... (0s)"),
                 "unexpected indicator row: {line:?}"
             );
             assert!(line.ends_with("▶▶ Auto approve off  Ctrl + C to stop"));
@@ -81,15 +81,15 @@ fn renders_the_indicator_row_and_requests_a_repaint() {
 }
 
 #[test]
-fn shimmer_only_applies_to_the_warping_label_and_groups_its_ellipsis() {
+fn shimmer_only_applies_to_the_cognixing_label_and_groups_its_ellipsis() {
     App::test((), |mut app| async move {
         app.update(|ctx| {
             ctx.add_singleton_model(|_| Appearance::mock());
         });
         app.read(|app_ctx| {
             let config = ShimmerConfig::default();
-            let element = render_warping_indicator_row(
-                "Warping",
+            let element = render_cognixing_indicator_row(
+                "Cognixing",
                 config.period / 2,
                 TuiText::new("▶▶ Auto approve off").finish(),
                 app_ctx,
@@ -97,7 +97,7 @@ fn shimmer_only_applies_to_the_warping_label_and_groups_its_ellipsis() {
             let mut presenter = TuiPresenter::new();
             let frame = presenter.present_element(element, TuiRect::new(0, 0, 20, 1), app_ctx);
 
-            let base = TuiUiBuilder::from_app(app_ctx).warping_base_color();
+            let base = TuiUiBuilder::from_app(app_ctx).cognixing_base_color();
             let base = Color::Rgb(base.r, base.g, base.b);
             assert_eq!(frame.buffer[(0, 0)].fg, base);
             assert_ne!(frame.buffer[(5, 0)].fg, base);
@@ -116,7 +116,7 @@ fn renders_a_custom_progress_label() {
         });
         app.read(|app_ctx| {
             let builder = TuiUiBuilder::from_app(app_ctx);
-            let element = render_warping_indicator_row(
+            let element = render_cognixing_indicator_row(
                 "Summarizing conversation",
                 Duration::ZERO,
                 TuiText::new("▶▶ Auto approve on")
