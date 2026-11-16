@@ -1,6 +1,6 @@
-//! The in-progress `⋮ Warping... (Ns)` indicator row rendered between the
+//! The in-progress `⋮ Cognixing... (Ns)` indicator row rendered between the
 //! transcript and the input box while the selected conversation is in
-//! progress — the TUI counterpart of the GUI's warping indicator — and its
+//! progress — the TUI counterpart of the GUI's cognixing indicator — and its
 //! resting form, the completed-response summary row (`∷ 5s • 0.5 credits`).
 //!
 //! All animation state (spinner frame, shimmer phase, elapsed counter) is
@@ -80,7 +80,7 @@ pub(crate) fn render_spinner(clock: AnimationClock, style: TuiStyle) -> Box<dyn 
 }
 /// Renders the animated progress row for an exchange that has been running
 /// for `elapsed`.
-pub(crate) fn render_warping_indicator_row(
+pub(crate) fn render_cognixing_indicator_row(
     label: impl Into<String>,
     elapsed: Duration,
     auto_approve_control: Box<dyn TuiElement>,
@@ -93,12 +93,12 @@ pub(crate) fn render_warping_indicator_row(
 
     // The spinner repaints at its timeline's shortest hold so the fast spins
     // don't skip frames; repaint requests coalesce to the earliest deadline.
-    let spinner = render_spinner(clock, builder.warping_spinner_style());
+    let spinner = render_spinner(clock, builder.cognixing_spinner_style());
 
     let label = TuiShimmeringText::new(
         label,
-        builder.warping_base_color(),
-        builder.warping_shimmer_color(),
+        builder.cognixing_base_color(),
+        builder.cognixing_shimmer_color(),
         ShimmerConfig::default(),
         clock,
     )
@@ -153,5 +153,5 @@ pub(crate) fn render_response_summary(
 }
 
 #[cfg(test)]
-#[path = "warping_indicator_tests.rs"]
+#[path = "cognixing_indicator_tests.rs"]
 mod tests;

@@ -410,29 +410,29 @@ impl TuiUiBuilder {
         TuiStyle::default().fg(cell_color(ThemeFill::Solid(self.cognix_theme.ansi_fg_blue())))
     }
 
-    /// The warping indicator's base fill: Lilac-200 in dark themes and
+    /// The cognixing indicator's base fill: Lilac-200 in dark themes and
     /// Lilac-600 in light themes.
-    fn warping_base_fill(&self) -> ThemeFill {
+    fn cognixing_base_fill(&self) -> ThemeFill {
         ThemeFill::Solid(self.design_palette().brand_primary)
     }
 
-    /// The warping indicator's base color as a solid color, for per-glyph
+    /// The cognixing indicator's base color as a solid color, for per-glyph
     /// shimmer lerping.
-    pub(crate) fn warping_base_color(&self) -> ColorU {
-        self.warping_base_fill().into_solid()
+    pub(crate) fn cognixing_base_color(&self) -> ColorU {
+        self.cognixing_base_fill().into_solid()
     }
 
-    /// The peak color the "Warping" shimmer band lerps toward: a theme text
+    /// The peak color the "Cognixing" shimmer band lerps toward: a theme text
     /// color selected for contrast against the resolved terminal background.
-    pub(crate) fn warping_shimmer_color(&self) -> ColorU {
+    pub(crate) fn cognixing_shimmer_color(&self) -> ColorU {
         self.cognix_theme
             .font_color(self.base_background())
             .into_solid()
     }
 
-    /// Style for the warping indicator's spinner glyph.
-    pub(crate) fn warping_spinner_style(&self) -> TuiStyle {
-        TuiStyle::default().fg(cell_color(self.warping_base_fill()))
+    /// Style for the cognixing indicator's spinner glyph.
+    pub(crate) fn cognixing_spinner_style(&self) -> TuiStyle {
+        TuiStyle::default().fg(cell_color(self.cognixing_base_fill()))
     }
 
     /// The magenta-tinted background behind the orchestration permission

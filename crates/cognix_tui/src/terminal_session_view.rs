@@ -15,8 +15,8 @@ use cognix::editor::{CodeEditorModel, CodeEditorModelEvent};
 #[cfg(feature = "voice_input")]
 use cognix::settings::TuiVoiceSettings;
 use cognix::settings::{
-    AISettings, AISettingsChangedEvent, AppEditorSettings, SettingsFileError, TuiStatuslineConfig,
-    TuiTheme, TuiThemeSettings,
+    AISettings, AISettingsChangedEvent, AppEditorSettings, IapRoutingSettings, SettingsFileError,
+    TuiStatuslineConfig, TuiTheme, TuiThemeSettings,
 };
 #[cfg(feature = "voice_input")]
 use cognix::tui_export::slash_commands;
@@ -155,7 +155,7 @@ use crate::usage::UsageToggle;
 use crate::voice_input::{
     TuiVoiceInputEvent, TuiVoiceInputState, VoiceInputStartSource, configured_hold_key,
 };
-use crate::warping_indicator::{render_response_summary, render_warping_indicator_row};
+use crate::cognixing_indicator::{render_response_summary, render_cognixing_indicator_row};
 use crate::zero_state::TuiZeroStateView;
 use crate::zero_state_animation::{
     ZeroStateAnimationConfig, ZeroStateAnimationConfigEvent, ZeroStateAnimationLoadFailure,
@@ -758,7 +758,7 @@ pub(crate) struct TuiTerminalSessionView {
     auto_approve_feedback_conversation_id: Option<AIConversationId>,
     auto_approve_feedback_timer: Option<SpawnedFutureHandle>,
     footer_auto_approve_mouse: MouseStateHandle,
-    warping_auto_approve_mouse: MouseStateHandle,
+    cognixing_auto_approve_mouse: MouseStateHandle,
     usage_manage_billing_link: TuiLink,
     usage_upgrade_link: TuiLink,
     conversation_restore_state: ConversationRestoreState,
@@ -2038,7 +2038,7 @@ impl TuiTerminalSessionView {
         ctx.subscribe_to_model(&TuiVoiceSettings::handle(ctx), |_, _, _, ctx| {
             ctx.notify();
         });
-        // The warping indicator between the transcript and the input box
+        // The cognixing indicator between the transcript and the input box
         // tracks the selected conversation: re-render when its status changes
         // or an exchange starts (the elapsed counter's anchor) on this
         // surface, and when the selected conversation changes.
@@ -2333,7 +2333,7 @@ impl TuiTerminalSessionView {
             auto_approve_feedback_conversation_id: None,
             auto_approve_feedback_timer: None,
             footer_auto_approve_mouse: MouseStateHandle::default(),
-            warping_auto_approve_mouse: MouseStateHandle::default(),
+            cognixing_auto_approve_mouse: MouseStateHandle::default(),
             usage_manage_billing_link: TuiLink::default(),
             usage_upgrade_link: TuiLink::default(),
             conversation_restore_state: ConversationRestoreState::Idle,
@@ -2947,7 +2947,7 @@ impl TuiTerminalSessionView {
             .is_some_and(|id| id.surface_id() == self.terminal_surface_id)
     }
 
-    /// Restores a Cognix conversation into the TUI's sole conversation surface.
+    /// Restores an Cognix conversation into the TUI's sole conversation surface.
     pub(crate) fn restore_conversation(
         &mut self,
         target: TuiConversationRestoreTarget,
@@ -3022,7 +3022,7 @@ impl TuiTerminalSessionView {
             Some(CloudConversationData::CLIAgent(_)) => {
                 self.fail_conversation_restore(
                     request_id,
-                    "Cognix Agent CLI only supports Cognix conversations.".to_owned(),
+                    "Cognix Agent CLI only supports Cognix/Cognix conversations.".to_owned(),
                     ctx,
                 );
                 return;
@@ -3349,7 +3349,7 @@ impl TuiTerminalSessionView {
         is_focused
     }
 
-    /// Re-renders on history events that can change the warping indicator:
+    /// Re-renders on history events that can change the cognixing indicator:
     /// the selected conversation's status changing, or an exchange starting
     /// (which re-anchors the elapsed counter) on this surface.
     fn handle_history_event(
@@ -3687,7 +3687,7 @@ impl TuiTerminalSessionView {
         })
     }
 
-    fn render_warping_indicator(
+    fn render_cognixing_indicator(
         &self,
         label: &'static str,
         elapsed: Duration,
@@ -3695,7 +3695,7 @@ impl TuiTerminalSessionView {
     ) -> Box<dyn TuiElement> {
         let builder = TuiUiBuilder::from_app(ctx);
         let is_hovered = self
-            .warping_auto_approve_mouse
+            .cognixing_auto_approve_mouse
             .lock()
             .is_ok_and(|state| state.is_hovered());
         let enabled = self
@@ -3712,7 +3712,7 @@ impl TuiTerminalSessionView {
             style = style.add_modifier(Modifier::BOLD);
         }
         let auto_approve = TuiHoverable::new(
-            self.warping_auto_approve_mouse.clone(),
+            self.cognixing_auto_approve_mouse.clone(),
             TuiText::new(format!(
                 "▶▶ Auto approve {}",
                 if enabled { "on" } else { "off" }
@@ -3727,7 +3727,7 @@ impl TuiTerminalSessionView {
             });
         })
         .finish();
-        render_warping_indicator_row(label, elapsed, auto_approve, ctx)
+        render_cognixing_indicator_row(label, elapsed, auto_approve, ctx)
     }
 
     /// Flips the footer usage entry's persisted credits⇄cost display mode.
@@ -4884,6 +4884,9 @@ impl TuiTerminalSessionView {
             SlashCommandKind::Theme => {
                 self.toggle_theme(command.name, argument.map(String::as_str), ctx);
             }
+            SlashCommandKind::Iap => {
+                self.configure_iap(command.name, argument.map(String::as_str), ctx);
+            }
             SlashCommandKind::CloudAgent
             | SlashCommandKind::AddMcp
             | SlashCommandKind::CreateEnvironment
@@ -5062,6 +5065,48 @@ impl TuiTerminalSessionView {
                 self.show_transient_hint(VIM_MODE_PERSISTENCE_FAILED_HINT.to_owned(), ctx);
             }
         }
+        record_static_slash_command_accepted(command_name, true, ctx);
+    }
+
+    fn configure_iap(
+        &mut self,
+        command_name: &'static str,
+        argument: Option<&str>,
+        ctx: &mut ViewContext<Self>,
+    ) {
+        self.input_view.update(ctx, |input, ctx| input.clear(ctx));
+        if !ctx.has_singleton_model::<IapRoutingSettings>() {
+            self.show_error_hint(
+                "IAP routing is only available on staging builds.".to_owned(),
+                ctx,
+            );
+            return;
+        }
+        let enabled = match argument.unwrap_or("status").trim() {
+            "" | "status" => None,
+            "on" => Some(true),
+            "off" => Some(false),
+            _ => {
+                self.show_error_hint("Usage: /iap [status|on|off]".to_owned(), ctx);
+                return;
+            }
+        };
+        if let Some(enabled) = enabled {
+            let result = IapRoutingSettings::handle(ctx).update(ctx, |settings, ctx| {
+                settings.routing_enabled.set_value(enabled, ctx)
+            });
+            if let Err(error) = result {
+                log::warn!("Failed to save IAP routing preference: {error}");
+                self.show_error_hint("Could not save IAP routing preference.".to_owned(), ctx);
+                return;
+            }
+        }
+        let state = if *IapRoutingSettings::as_ref(ctx).routing_enabled {
+            "on"
+        } else {
+            "off"
+        };
+        self.show_success_hint(format!("IAP routing for staging requests is {state}."), ctx);
         record_static_slash_command_accepted(command_name, true, ctx);
     }
 
@@ -5465,7 +5510,7 @@ impl TuiTerminalSessionView {
 
         // While a `RunAgents` card (or another blocking interaction) is the
         // active front-of-queue blocker, the input box, inline menus, normal
-        // footer, and the warping/summary row are omitted; the blocker
+        // footer, and the cognixing/summary row are omitted; the blocker
         // renders its own action hints in their place. Visibility is derived
         // fresh each pass — no stored suppression flag — and the hidden
         // input model is never written to, so its draft/cursor/selection/
@@ -5483,8 +5528,8 @@ impl TuiTerminalSessionView {
             );
         }
 
-        // While the selected conversation is in progress (the GUI warping
-        // indicator's core condition), the animated warping indicator sits
+        // While the selected conversation is in progress (the GUI cognixing
+        // indicator's core condition), the animated cognixing indicator sits
         // between the transcript and the input box. Hide it while a process
         // owns input or a blocker is active: user takeover intentionally leaves
         // the conversation in progress, and blockers render their own status
@@ -5505,17 +5550,17 @@ impl TuiTerminalSessionView {
             });
         if let Some(conversation) = selected_conversation {
             if conversation.status().is_in_progress() {
-                let warping_elapsed = conversation
+                let cognixing_elapsed = conversation
                     .latest_exchange()
                     .and_then(|exchange| exchange.time_since_start());
-                if let Some(elapsed) = warping_elapsed {
+                if let Some(elapsed) = cognixing_elapsed {
                     let label = if conversation.is_summarizing() {
                         "Summarizing conversation"
                     } else {
-                        "Warping"
+                        "Cognixing"
                     };
                     content = content.child(
-                        TuiContainer::new(self.render_warping_indicator(label, elapsed, ctx))
+                        TuiContainer::new(self.render_cognixing_indicator(label, elapsed, ctx))
                             .with_padding_top(1)
                             .finish(),
                     );

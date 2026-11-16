@@ -59,7 +59,7 @@ struct TuiArgs {
     #[command(subcommand)]
     command: Option<TuiCommand>,
 
-    /// Resume an Cognix conversation by server token.
+    /// Resume an Cognix/Cognix conversation by server token.
     #[arg(long)]
     resume: Option<String>,
 
