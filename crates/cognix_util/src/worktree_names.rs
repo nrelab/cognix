@@ -173,7 +173,7 @@ const WORDS: &[&str] = &[
     "mirador",
     "nicho",
     "olla",
-    "oz",
+    "cognix",
     "petroglyph",
     "pictograph",
     "portal",
