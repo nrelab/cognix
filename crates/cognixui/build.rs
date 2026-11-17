@@ -2,7 +2,6 @@
 // _not_ within the Cognix binary (where it could cause a terminal to temporarily flash on
 // Windows).
 #![allow(clippy::disallowed_types)]
-#![allow(semicolon_in_expressions_from_macros)]
 
 use std::env;
 use std::path::PathBuf;
@@ -80,10 +79,36 @@ fn compile_metal_shaders() {
     let lib_path = out_path.join("shaders.metallib");
     let lib_path = lib_path.to_str().unwrap();
 
+    // LOCAL VERIFICATION ONLY (never commit): this machine has no Metal
+    // toolchain; an empty library satisfies `include_bytes!` for `cargo check`.
+    if env::var("COGNIX_LOCAL_SKIP_METAL").is_ok() {
+        std::fs::write(lib_path, b"").expect("write empty metallib");
+        return;
+    }
+
     println!("cargo:rerun-if-changed={header_path}");
     println!("cargo:rerun-if-changed={metal_path}");
+    println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
 
-    let mut compile_args = vec!["-sdk", "macosx", "metal", "-c", metal_path, "-o", air_path];
+    // Pin the AIR bytecode target to `MACOSX_DEPLOYMENT_TARGET`. Without an
+    // explicit `-mmacosx-version-min`, `xcrun metal` on recent Xcode toolchains
+    // emits AIR for the current SDK (e.g. `air64_v27-apple-macosx15.0.0`)
+    // regardless of the env var, and older Metal driver stacks reject the
+    // resulting `.metallib` during pipeline state creation. See #11700.
+    let min_macos_version = env::var("MACOSX_DEPLOYMENT_TARGET")
+        .expect("MACOSX_DEPLOYMENT_TARGET must be set for macOS builds");
+    let min_version_arg = format!("-mmacosx-version-min={min_macos_version}");
+
+    let mut compile_args = vec![
+        "-sdk",
+        "macosx",
+        "metal",
+        "-c",
+        metal_path,
+        "-o",
+        air_path,
+        &min_version_arg,
+    ];
     if cfg!(feature = "enable-metal-frame-capture") {
         compile_args.push("-frecord-sources");
         compile_args.push("-gline-tables-only");
@@ -133,7 +158,6 @@ fn compile_objc_lib() {
     // Referenced from https://github.com/tonymillion/Reachability
     println!("cargo:rerun-if-changed=src/platform/mac/objc/reachability.h");
     println!("cargo:rerun-if-changed=src/platform/mac/objc/reachability.m");
-    println!("cargo:rerun-if-changed=src/platform/mac/objc/alert.m");
     println!("cargo:rerun-if-changed=src/platform/mac/objc/alert.h");
     println!("cargo:rerun-if-changed=src/platform/mac/objc/fullscreen_queue.h");
     println!("cargo:rerun-if-changed=src/platform/mac/objc/fullscreen_queue.m");
@@ -158,98 +182,31 @@ fn compile_objc_lib() {
         .file("src/platform/mac/objc/window.m")
         .file("src/platform/mac/objc/fullscreen_queue.m")
         .file("src/platform/mac/objc/window_blur.m")
-        .file("src/platform/mac/objc/alert.m")
         .compile("cognix_objc");
 }
 
 /// Determine the path containing the macOS standard libraries by querying
 /// clang's library search paths.
-///
-/// The returned directory must contain a `libclang_rt.osx.a` that supports
-/// the target architecture. Xcode's copy of this archive only contains the
-/// host architecture, which breaks cross-compiling (e.g. building
-/// aarch64-apple-darwin on an Intel Mac). When that happens, fall back to the
-/// Command Line Tools' archives, which are universal.
 fn macos_link_search_path() -> Option<String> {
-    let mut candidates = Vec::new();
-
-    if let Ok(output) = Command::new("clang").arg("--print-search-dirs").output() {
-        if output.status.success() {
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            for line in stdout.lines() {
-                if line.contains("libraries: =")
-                    && let Some(path) = line.split('=').nth(1)
-                {
-                    candidates.push(format!("{path}/lib/darwin"));
-                }
-            }
-        } else {
-            println!(
-                "failed to run 'clang --print-search-dirs', continuing without a link search path"
-            );
-        }
-    }
-
-    // Add Command Line Tools clang resource directories (newest first) as
-    // fallback candidates.
-    if let Ok(entries) = std::fs::read_dir("/Library/Developer/CommandLineTools/usr/lib/clang") {
-        let mut dirs: Vec<PathBuf> = entries
-            .filter_map(|entry| entry.ok().map(|e| e.path()))
-            .filter(|path| path.is_dir())
-            .collect();
-        dirs.sort();
-        dirs.reverse();
-        candidates.extend(
-            dirs.iter()
-                .map(|dir| dir.join("lib/darwin").to_string_lossy().into_owned()),
+    let output = Command::new("clang")
+        .arg("--print-search-dirs")
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        println!(
+            "failed to run 'clang --print-search-dirs', continuing without a link search path"
         );
+        return None;
     }
 
-    let target_arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
-    let mach_arch = match target_arch.as_str() {
-        "aarch64" => "arm64",
-        other => other,
-    };
-
-    if let Some(path) = candidates
-        .iter()
-        .find(|dir| clang_rt_supports_arch(dir, mach_arch))
-    {
-        return Some(path.clone());
-    }
-
-    // Preserve the previous behavior if we can't verify architectures
-    // (e.g. `lipo` is unavailable): use clang's own search path.
-    if let Ok(output) = Command::new("clang").arg("--print-search-dirs").output()
-        && output.status.success()
-    {
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        for line in stdout.lines() {
-            if line.contains("libraries: =")
-                && let Some(path) = line.split('=').nth(1)
-            {
-                return Some(format!("{path}/lib/darwin"));
-            }
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    for line in stdout.lines() {
+        if line.contains("libraries: =") {
+            let path = line.split('=').nth(1)?;
+            return Some(format!("{path}/lib/darwin"));
         }
     }
 
     println!("failed to determine link search path, continuing without it");
     None
-}
-
-/// Check whether `libclang_rt.osx.a` in `dir` contains `mach_arch`
-/// (e.g. "arm64" or "x86_64").
-fn clang_rt_supports_arch(dir: &str, mach_arch: &str) -> bool {
-    let archive = PathBuf::from(dir).join("libclang_rt.osx.a");
-    let Ok(output) = Command::new("lipo").arg("-info").arg(&archive).output() else {
-        return false;
-    };
-    if !output.status.success() {
-        return false;
-    }
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    // Tokens are separated by whitespace, ':', and '/'.
-    stdout
-        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-        .any(|token| token == mach_arch)
 }
