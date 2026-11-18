@@ -5,8 +5,8 @@ use anyhow::{Result, anyhow};
 pub mod root_view;
 
 extern crate cognixui;
-use cognixui::{AssetProvider, platform};
 use rust_embed::RustEmbed;
+use cognixui::{AssetProvider, platform};
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "examples/assets"]
