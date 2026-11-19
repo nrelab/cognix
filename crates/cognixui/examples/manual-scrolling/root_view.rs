@@ -1,3 +1,5 @@
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognixui::color::ColorU;
 use cognixui::elements::new_scrollable::{
     AxisConfiguration, ClippedAxisConfiguration, DualAxisConfig, NewScrollableElement,
@@ -10,8 +12,6 @@ use cognixui::elements::{
 use cognixui::keymap::FixedBinding;
 use cognixui::units::Pixels;
 use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 pub fn init(ctx: &mut AppContext) {
     use cognixui::keymap::macros::*;
@@ -216,12 +216,7 @@ impl NewScrollableElement for ScrollableElement {
         }
     }
 
-    fn scroll(
-        &mut self,
-        delta: cognixui::units::Pixels,
-        axis: Axis,
-        ctx: &mut cognixui::EventContext,
-    ) {
+    fn scroll(&mut self, delta: cognixui::units::Pixels, axis: Axis, ctx: &mut cognixui::EventContext) {
         match axis {
             Axis::Horizontal => (),
             Axis::Vertical => {
