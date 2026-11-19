@@ -1,9 +1,9 @@
+use pathfinder_color::ColorU;
 use cognixui::elements::{Align, Container};
 use cognixui::presenter::ChildView;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::ui_components::slider::{Slider, SliderStateHandle};
 use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
-use pathfinder_color::ColorU;
 
 /// Renders a center-aligned slider component against a black background. When the slider is
 /// dragged, the updated value is printed to stdout.
