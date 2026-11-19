@@ -3,11 +3,6 @@
 use std::sync::Arc;
 
 use anyhow::Result;
-use cognixui_core::fonts::canvas::RasterFormat;
-use cognixui_core::fonts::{
-    FontId, GlyphId, Properties, RasterizedGlyph, Style, SubpixelAlignment, Weight,
-};
-use cognixui_core::rendering;
 use dashmap::DashMap;
 use font_kit::canvas::{AntialiasingStrategy, Canvas, RasterizationOptions};
 use font_kit::font::Font;
@@ -15,6 +10,11 @@ use font_kit::hinting::HintingOptions;
 use pathfinder_geometry::rect::RectI;
 use pathfinder_geometry::transform2d::Transform2F;
 use pathfinder_geometry::vector::{Vector2F, Vector2I, vec2i};
+use cognixui_core::fonts::canvas::RasterFormat;
+use cognixui_core::fonts::{
+    FontId, GlyphId, Properties, RasterizedGlyph, Style, SubpixelAlignment, Weight,
+};
+use cognixui_core::rendering;
 
 #[cfg(target_os = "macos")]
 use crate::platform::mac::AutoreleasePoolGuard;
