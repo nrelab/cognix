@@ -11,6 +11,7 @@
     : NSObject <NSApplicationDelegate, NSMenuDelegate, UNUserNotificationCenterDelegate>
 
 @property(strong) NSMenu *dockMenu;
+- (BOOL)setDockIconVisible:(BOOL)visible;
 
 @end
 
@@ -32,7 +33,7 @@ void cognix_app_active_window_changed(id app);
 void cognix_app_notification_clicked(id app, double date, id data);
 void cognix_app_open_urls(id app, id urls);
 void cognix_app_os_appearance_changed(id app);
-BOOL cognix_app_should_terminate_app(id app);
+BOOL cognix_app_should_terminate_app(id app, BOOL systemInitiated);
 BOOL cognix_app_should_close_window(id app, id window);
 BOOL cognix_app_are_key_bindings_disabled_for_window(id app, id window);
 BOOL cognix_app_has_binding_for_keystroke(id app, id event);
@@ -40,4 +41,4 @@ BOOL cognix_app_has_custom_action_for_keystroke(id app, id event);
 void cognix_app_disable_warning_modal(id app);
 void cognix_app_internet_reachability_changed(id app, BOOL can_reach);
 void cognix_app_process_modal_response(id app, NSUInteger modal_id, NSModalResponse response,
-                                       BOOL disable_modal);
+                                     BOOL disable_modal);
