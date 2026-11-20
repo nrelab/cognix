@@ -1,7 +1,7 @@
 use anyhow::{Result, anyhow};
 use chrono::DateTime;
 use cocoa::base::id;
-use cocoa::foundation::NSUInteger;
+use objc2_foundation::NSUInteger;
 use cognixui_core::notification::{
     NotificationResponse, NotificationSendError, RequestPermissionsOutcome,
 };
