@@ -77,7 +77,7 @@ pub fn init_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {
         }
 
         instance_lock_guard.get_or_insert_with(|| {
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
             {
                 use crate::windowing::WindowingSystem;
                 use crate::windowing::winit::app::WINDOWING_SYSTEM;
@@ -93,7 +93,9 @@ pub fn init_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {
                     || std::env::var_os("WAYLAND_DISPLAY").is_none()
                 {
                     let old_wayland_display = std::env::var_os("WAYLAND_DISPLAY");
-                    unsafe { std::env::set_var("WAYLAND_DISPLAY", "") };
+                    unsafe {
+                        std::env::set_var("WAYLAND_DISPLAY", "");
+                    }
                     let instance = create_instance();
                     match old_wayland_display {
                         Some(wayland_display) => unsafe {
@@ -127,18 +129,21 @@ pub fn init_wgpu_instance(display_handle: Box<dyn WgpuHasDisplayHandle>) {
     }
 }
 
+fn try_get_wgpu_instance() -> Option<Arc<wgpu::Instance>> {
+    WGPU_INSTANCE
+        .lock()
+        .expect("wgpu instance lock should not be poisoned")
+        .as_ref()
+        .cloned()
+}
+
 /// Helper function to get a [`wgpu::Instance`].
 ///
 /// This should always be used over [`wgpu::Instance::new`] or
 /// [`wgpu::Instance::default`] to ensure that configuration is consistent
 /// across the app.
 fn get_wgpu_instance() -> Arc<wgpu::Instance> {
-    WGPU_INSTANCE
-        .lock()
-        .expect("wgpu instance lock should not be poisoned")
-        .as_ref()
-        .expect("wgpu instance should have been initialized")
-        .clone()
+    try_get_wgpu_instance().expect("wgpu instance should have been initialized")
 }
 
 /// Returns the set of wgpu backends that we can select from.
@@ -192,7 +197,10 @@ pub async fn print_wgpu_adapters(
 /// integrated GPU.
 #[cfg(not(target_family = "wasm"))]
 pub async fn is_low_power_gpu_available() -> bool {
-    get_wgpu_instance()
+    let Some(instance) = try_get_wgpu_instance() else {
+        return false;
+    };
+    instance
         .enumerate_adapters(::wgpu::Backends::all())
         .await
         .iter()
