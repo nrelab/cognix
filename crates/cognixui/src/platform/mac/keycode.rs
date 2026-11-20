@@ -1,12 +1,11 @@
 use std::slice;
 
-use cocoa::base::{BOOL, id, nil};
-use cocoa::foundation::{NSArray, NSString, NSUInteger};
+use cocoa::base::{BOOL, id};
+use cocoa::foundation::NSUInteger;
+use objc2::rc::Retained;
+use objc2_foundation::{NSArray, NSNumber, NSString};
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::keyboard::{KeyCode, NativeKeyCode, PhysicalKey};
-use objc::{msg_send, sel, sel_impl};
-
-use super::make_nsstring;
 
 // Modifier key mask values for the Carbon API.
 pub const CMD_KEY: u16 = 256;
@@ -30,10 +29,11 @@ impl Keycode {
             #[allow(clippy::useless_conversion)]
             let key = keyCodeToChar(self.0 as u64, shift_key_pressed.into());
 
-            if key == nil {
+            if key.is_null() {
                 return None;
             }
 
+            let key = &*key.cast::<NSString>();
             let cstr = key.UTF8String() as *const u8;
             std::str::from_utf8(slice::from_raw_parts(cstr, key.len()))
                 .ok()
@@ -43,17 +43,22 @@ impl Keycode {
 
     // There could have multiple keycodes mapping to one virtual key. Return an iterator
     // to all possible values of keycode here.
-    pub fn keycodes_from_key_name(key_name: &str) -> impl Iterator<Item = Keycode> {
-        unsafe {
-            let keycodes: id = charToKeyCodes(make_nsstring(key_name));
-            let keycodes_length = keycodes.count();
+    pub fn keycodes_from_key_name(key_name: &str) -> impl Iterator<Item = Keycode> + use<> {
+        let key_name = NSString::from_str(key_name);
+        // `charToKeyCodes` borrows the string only for the duration of the call
+        // and returns an autoreleased array of NSNumber keycodes.
+        let keycodes: *const NSArray<NSNumber> =
+            unsafe { charToKeyCodes(Retained::as_ptr(&key_name) as id) }.cast();
+        let keycodes_length = if keycodes.is_null() {
+            0
+        } else {
+            unsafe { (*keycodes).count() }
+        };
 
-            (0..keycodes_length).map(move |i| {
-                let keycode: NSUInteger =
-                    msg_send![keycodes.objectAtIndex(i), unsignedIntegerValue];
-                Self(keycode as u16)
-            })
-        }
+        (0..keycodes_length).map(move |i| {
+            let keycode = unsafe { (*keycodes).objectAtIndex(i).unsignedIntegerValue() };
+            Self(keycode as u16)
+        })
     }
 }
 
@@ -87,7 +92,7 @@ pub fn modifier_code(keystroke: &Keystroke) -> u16 {
 pub(crate) fn scancode_to_physicalkey(scancode: u32) -> PhysicalKey {
     // Follows what Chromium and Firefox do:
     // https://chromium.googlesource.com/chromium/src.git/+/3e1a26c44c024d97dc9a4c09bbc6a2365398ca2c/ui/events/keycodes/dom/dom_code_data.inc
-    // https://searchfox.org/mozilla-central/rev/c597e9c789ad36af84a0370d395be066b7dc94f4/widget/NativeKeyToDOMCodeName.h
+    // https://searchfox.org/mcognixilla-central/rev/c597e9c789ad36af84a0370d395be066b7dc94f4/widget/NativeKeyToDOMCodeName.h
     //
     // See also:
     // Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/Headers/Events.h
