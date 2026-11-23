@@ -45,12 +45,12 @@ pub(super) async fn send_notification(
 }
 
 unsafe fn fetch_windows_app_id() -> Result<String, anyhow::Error> {
-    let app_id_pwstr =
-        unsafe { windows::Win32::UI::Shell::GetCurrentProcessExplicitAppUserModelID() }.map_err(
-            |win_err| {
+    unsafe {
+        let app_id_pwstr = windows::Win32::UI::Shell::GetCurrentProcessExplicitAppUserModelID()
+            .map_err(|win_err| {
                 log::warn!("error retrieving Win32 AppUserModel ID: {win_err:?}");
                 anyhow::anyhow!(win_err)
-            },
-        )?;
-    Ok(unsafe { app_id_pwstr.to_string()? })
+            })?;
+        Ok(app_id_pwstr.to_string()?)
+    }
 }

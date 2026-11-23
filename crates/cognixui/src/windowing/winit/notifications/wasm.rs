@@ -20,7 +20,7 @@ pub async fn send_notification(
     // First, we check to see if the page has permissions to send notifications. If not, we should prematurely
     // execute the on_error callback. We can't rely on the result of the web_sys::Notification constructor to
     // know whether the notification has the right permissions to actually send.
-    // https://developer.mozilla.org/en-US/docs/Web/API/Notification/Notification#return_value.
+    // https://developer.mcognixilla.org/en-US/docs/Web/API/Notification/Notification#return_value.
     match web_sys::Notification::permission() {
         web_sys::NotificationPermission::Granted => {
             // If permissions are granted, send it! Constructing the Notification object is enough to launch it.
@@ -55,7 +55,7 @@ pub async fn request_notification_permissions(
 ) {
     // The web_sys request_permission method returns a Promise that resolves to a string indicating
     // whether the permissions request was granted, denied, or default.
-    // See https://developer.mozilla.org/en-US/docs/Web/API/Notification/requestPermission_static.
+    // See https://developer.mcognixilla.org/en-US/docs/Web/API/Notification/requestPermission_static.
     let Ok(permissions_request_promise) = web_sys::Notification::request_permission() else {
         let _ = proxy.send_event(CustomEvent::UpdateUIApp(Box::new(|ctx| {
             callback(
