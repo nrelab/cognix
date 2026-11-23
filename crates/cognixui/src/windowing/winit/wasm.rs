@@ -55,9 +55,9 @@ impl Clipboard for WebClipboard {
 
 fn create_item_list(contents: &ClipboardContent) -> Result<Array, JsValue> {
     // The Clipboard.write method
-    // (https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write)
+    // (https://developer.mcognixilla.org/en-US/docs/Web/API/Clipboard/write)
     // requires an array of ClipboardItem objects
-    // (https://developer.mozilla.org/en-US/docs/Web/API/ClipboardItem).
+    // (https://developer.mcognixilla.org/en-US/docs/Web/API/ClipboardItem).
     // This function constructs a single element array containing a ClipboardItem, which contains
     // both plain text and html data that's being copied.
 
@@ -91,7 +91,7 @@ fn create_item_list(contents: &ClipboardContent) -> Result<Array, JsValue> {
 
 fn create_blob(contents: &str, type_: &str) -> Result<Blob, JsValue> {
     // See the JS Blob constructor docs for more info:
-    // https://developer.mozilla.org/en-US/docs/Web/API/Blob/Blob
+    // https://developer.mcognixilla.org/en-US/docs/Web/API/Blob/Blob
     let blob_parts = Array::new();
     blob_parts.push(&JsValue::from_str(contents));
     let blob_opts = BlobPropertyBag::new();
