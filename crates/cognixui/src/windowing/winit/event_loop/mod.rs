@@ -11,6 +11,7 @@ use futures_util::stream::AbortHandle;
 use instant::{Duration, Instant};
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
+use cognix_errors::report_error;
 #[cfg(target_family = "wasm")]
 use wasm_bindgen::JsCast;
 use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
@@ -31,9 +32,11 @@ use crate::Event::{ClearMarkedText, SetMarkedText, TypedCharacters};
 use crate::actions::StandardAction;
 use crate::r#async::Timer;
 use crate::event::ModifiersState;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 use crate::notification::RequestPermissionsOutcome;
-use crate::platform::app::{AppCallbackDispatcher, ApproveTerminateResult};
+use crate::platform::app::{
+    AppCallbackDispatcher, ApproveTerminateResult, TerminationRequestSource,
+};
 use crate::platform::{self, NotificationInfo, OperatingSystem, TerminationMode, WindowContext};
 use crate::rendering::wgpu::renderer;
 use crate::windowing::winit::app::RequestPermissionsCallback;
@@ -491,6 +494,12 @@ pub(super) struct EventLoop {
     state: State,
     proxy: EventLoopProxy<CustomEvent>,
     ime_enabled: bool,
+    /// Last IME cursor area sent to winit, keyed by the target window. On Wayland, used to skip
+    /// redundant `set_ime_cursor_area` calls (which can re-trigger IME events on some compositors,
+    /// notably KDE Plasma). The window id is part of the key so focusing another Cognix window with
+    /// the same logical rect still updates the newly focused surface. On X11 this is still recorded
+    /// but identical areas are not skipped so the position nudge can run.
+    last_ime_cursor_area: Option<(WindowId, LogicalPosition<f32>, LogicalSize<f32>)>,
     /// Whether to downrank non-NVIDIA vulkan adapters. This is set to true when we detect a DRI3
     /// error that occurs when trying to present against a non-NVIDIA Vulkan adapter when the
     /// PRIME Profile is set to "Performance" mode.  It's not fully clear why this error occurs. Our
@@ -520,6 +529,7 @@ impl EventLoop {
             state: Default::default(),
             proxy,
             ime_enabled: false,
+            last_ime_cursor_area: None,
             downrank_non_nvidia_vulkan_adapters: false,
             #[cfg(target_family = "wasm")]
             soft_keyboard_manager: None,
@@ -532,7 +542,7 @@ impl EventLoop {
 
         match evt {
             Event::NewEvents(StartCause::Init) => {
-                #[cfg(target_os = "linux")]
+                #[cfg(any(target_os = "linux", target_os = "freebsd"))]
                 {
                     let windowing_system =
                         if winit::platform::x11::ActiveEventLoopExtX11::is_x11(window_target) {
@@ -551,7 +561,7 @@ impl EventLoop {
                 }
 
                 // Start listening for various platform events.
-                #[cfg(target_os = "linux")]
+                #[cfg(any(target_os = "linux", target_os = "freebsd"))]
                 {
                     super::linux::watch_suspend_resume_changes(
                         self.proxy.clone(),
@@ -615,7 +625,7 @@ impl EventLoop {
                         self.callbacks.for_window(window).window_resized(window);
                     }
                     Err(err) => {
-                        log::error!("Failed to open window: {err:#}");
+                        report_error!(err.context("Failed to open window"));
                         // Tell the app that the window is "closing".
                         self.callbacks.window_will_close(window_id);
                     }
@@ -743,13 +753,13 @@ impl EventLoop {
                 }
             }
             Event::UserEvent(CustomEvent::AboutToSleep) => {
-                #[cfg(target_os = "linux")]
+                #[cfg(any(target_os = "linux", target_os = "freebsd"))]
                 self.prepare_for_sleep_on_linux(window_target);
 
                 self.callbacks.cpu_will_sleep();
             }
             Event::UserEvent(CustomEvent::ResumedFromSleep) => {
-                #[cfg(target_os = "linux")]
+                #[cfg(any(target_os = "linux", target_os = "freebsd"))]
                 self.resume_from_sleep_on_linux();
 
                 self.callbacks.cpu_awakened();
@@ -974,7 +984,7 @@ impl EventLoop {
 
         let window = downcast_window(window.as_ref());
 
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
         if crate::windowing::winit::linux::take_encountered_bad_match_from_dri3_fence_from_fd() {
             log::warn!(
                 "Encountered a DRI3FenceFromFd error, forcing use of the NVIDIA GPU and recreating resources..."
@@ -1287,12 +1297,28 @@ impl EventLoop {
                 }
 
                 let event_text = event.text.as_ref().map(|text| text.to_string());
-                let cognix_ui_event =
-                    convert_keyboard_input_event(event, window_state, is_synthetic)?;
-                Some(ConvertedEvent::KeyDownWithTypedCharacters {
-                    chars: event_text,
-                    event: cognix_ui_event,
-                })
+                let event_state = event.state;
+                let is_unidentified_key =
+                    matches!(event.logical_key, keyboard::Key::Unidentified(_));
+                match convert_keyboard_input_event(event, window_state, is_synthetic) {
+                    Some(cognix_ui_event) => Some(ConvertedEvent::KeyDownWithTypedCharacters {
+                        chars: event_text,
+                        event: cognix_ui_event,
+                    }),
+                    None if is_unidentified_key
+                        && !is_synthetic
+                        && event_state == ElementState::Pressed =>
+                    {
+                        // Fallback for synthetic WM_CHAR messages injected by non-IME input methods
+                        // (e.g. Unikey/EVKey on Windows for Vietnamese Telex/VNI). These input
+                        // methods hook the keyboard at a low level and inject pre-composed
+                        // characters via `SendInput` instead of going through the standard IME
+                        // pipeline. The resulting key event has
+                        // `logical_key == Key::Unidentified(...)`
+                        event_text.map(|chars| ConvertedEvent::Event(TypedCharacters { chars }))
+                    }
+                    None => None,
+                }
             }
             WindowEvent::Resized(_) => Some(ConvertedEvent::Resize),
             WindowEvent::Focused(is_focused) => {
@@ -1398,7 +1424,7 @@ impl EventLoop {
                     )
                     .await;
 
-                    #[cfg(target_os = "linux")]
+                    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
                     {
                         // On Linux, there is no concept of requesting notification permissions. This
                         // logic is hard-coded to always return an outcome of "Accepted".
@@ -1488,7 +1514,11 @@ impl EventLoop {
             return ApproveTerminateResult::Terminate;
         }
 
-        let approve_terminate_result = self.callbacks.should_terminate_app();
+        // Winit doesn't tell us why termination was requested, so assume the
+        // user asked (system-initiated shutdown detection is macOS-only for now).
+        let approve_terminate_result = self
+            .callbacks
+            .should_terminate_app(TerminationRequestSource::User);
         if let ApproveTerminateResult::Terminate = approve_terminate_result {}
         approve_terminate_result
     }
@@ -1496,14 +1526,27 @@ impl EventLoop {
     fn handle_ime_event(&mut self, winit_window_id: WinitWindowId, event: ImeEvent) {
         match event {
             winit::event::Ime::Enabled => {
+                // Only push a cursor-position update on the disabled→enabled edge. Re-emitting on
+                // every `Enabled` (which some Wayland compositors send after each
+                // `set_ime_cursor_area`) previously fed an infinite Enabled → update_ime_position →
+                // set_ime_cursor_area → Enabled loop on KDE Plasma.
+                let was_enabled = self.ime_enabled;
                 self.ime_enabled = true;
-                self.ui_app
-                    .update(|ctx| ctx.report_active_cursor_position_update());
+                log::debug!("IME enabled (was_enabled={was_enabled})");
+                if !was_enabled {
+                    self.ui_app
+                        .update(|ctx| ctx.report_active_cursor_position_update());
+                }
             }
             winit::event::Ime::Preedit(preedit_text, cursor_position) => {
                 if !self.ime_enabled {
                     return;
                 }
+
+                log::debug!(
+                    "IME preedit: text_len={} cursor={cursor_position:?}",
+                    preedit_text.len()
+                );
 
                 let Some(window_state) = self.state.windows.get_mut(&winit_window_id) else {
                     return;
@@ -1524,6 +1567,8 @@ impl EventLoop {
                 });
             }
             winit::event::Ime::Commit(chars) => {
+                log::debug!("IME commit: chars_len={}", chars.len());
+
                 let Some(window_state) = self.state.windows.get_mut(&winit_window_id) else {
                     return;
                 };
@@ -1541,7 +1586,9 @@ impl EventLoop {
                 window_callbacks.dispatch_event(TypedCharacters { chars });
             }
             winit::event::Ime::Disabled => {
+                log::debug!("IME disabled");
                 self.ime_enabled = false;
+                self.last_ime_cursor_area = None;
             }
         };
     }
@@ -1613,7 +1660,9 @@ impl EventLoop {
                     // We won't receive MouseInput::Released after drag_window.
                     match winit_window.drag_window() {
                         Ok(_) => window_state.current_mouse_button_pressed = None,
-                        Err(err) => log::error!("error dragging window: {err:?}"),
+                        Err(err) => {
+                            report_error!(anyhow::Error::new(err).context("error dragging window"))
+                        }
                     }
                 }
             }
@@ -1774,9 +1823,53 @@ impl EventLoop {
                 active_cursor_position.font_size,
                 active_cursor_position.font_size,
             );
-            // TODO(abhishek): We make sure that the position is different than last time to prevent winit from
-            // caching the old position and not properly updating on `WindowMoved` or `WindowResized` events.
-            winit_window.set_ime_position(LogicalPosition::new(position.x, position.y + 1.), size);
+
+            let is_wayland = {
+                #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+                {
+                    matches!(
+                        super::app::WINDOWING_SYSTEM.get(),
+                        Some(super::app::WindowingSystem::Wayland)
+                    )
+                }
+                #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+                {
+                    false
+                }
+            };
+
+            // Skip identical updates on Wayland only. On KDE, repeated `set_ime_cursor_area` can
+            // re-fire IME enable/preedit events and recreate a feedback loop with
+            // ActiveCursorPositionUpdated. Key by window so a focus switch to another surface with
+            // the same logical rect still sends set_ime_position to the new window. On X11, always
+            // continue so the nudge below can defeat winit's cached IME cursor area after
+            // WindowMoved/WindowResized.
+            let next_area = (active_window_id, position, size);
+            if is_wayland && self.last_ime_cursor_area == Some(next_area) {
+                return;
+            }
+            self.last_ime_cursor_area = Some(next_area);
+
+            log::debug!(
+                concat!(
+                    "Updating IME cursor area for window={:?} ",
+                    "position=({:.1}, {:.1}) size=({:.1}, {:.1}) is_wayland={}"
+                ),
+                active_window_id,
+                position.x,
+                position.y,
+                size.width,
+                size.height,
+                is_wayland
+            );
+
+            // On X11, winit can cache the previous cursor area and ignore a subsequent set with the
+            // same value after WindowMoved/Resized. Nudge once then set the real position. Do NOT
+            // do this on Wayland: the extra call has been linked to IME event storms on KDE Plasma.
+            if !is_wayland {
+                winit_window
+                    .set_ime_position(LogicalPosition::new(position.x, position.y + 1.), size);
+            }
             winit_window.set_ime_position(position, size);
         }
     }
@@ -1790,7 +1883,7 @@ impl EventLoop {
     ///
     /// To work around this, we drop all rendering resources pre-suspend, and
     /// re-create them post-resume.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     fn prepare_for_sleep_on_linux(&mut self, window_target: &ActiveEventLoop) {
         self.ui_app.update(|ctx| {
             for window_id in ctx.window_ids() {
@@ -1808,7 +1901,7 @@ impl EventLoop {
     ///
     /// See the [`Self::prepare_for_sleep_on_linux`] documentation for more
     /// details.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     fn resume_from_sleep_on_linux(&mut self) {
         self.ui_app.update(|ctx| {
             for window_id in ctx.window_ids() {
@@ -1844,7 +1937,9 @@ impl EventLoop {
         let on_input = Box::new(move |input: SoftKeyboardInput| {
             log::debug!("Soft keyboard callback received input: {:?}", input);
             if let Err(e) = proxy.send_event(CustomEvent::SoftKeyboardInput(input)) {
-                log::error!("Failed to send SoftKeyboardInput event: {:?}", e);
+                report_error!(
+                    anyhow::Error::new(e).context("Failed to send SoftKeyboardInput event")
+                );
             }
         });
 
@@ -1854,7 +1949,10 @@ impl EventLoop {
                 self.soft_keyboard_manager = Some(manager);
             }
             Err(err) => {
-                log::error!("Failed to initialize soft keyboard manager: {:?}", err);
+                report_error!(
+                    anyhow::anyhow!("{err:?}")
+                        .context("Failed to initialize soft keyboard manager")
+                );
             }
         }
     }
