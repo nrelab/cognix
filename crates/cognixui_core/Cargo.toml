@@ -8,12 +8,12 @@ license = "MIT"
 
 [features]
 traces = []
-tui = ["dep:ratatui", "dep:unicode-segmentation"]
+tui = ["dep:ratatui"]
+# Feature enabled only when app is compiled for integration tests.
+integration_tests = ["dep:minimp4", "dep:openh264"]
 # When enabled, skip eager scene building from the window-invalidation callback
 # and rely on the normal platform redraw path instead; see core/app.rs.
 defer_scene_build = []
-# Feature enabled only when app is compiled for integration tests.
-integration_tests = ["dep:minimp4", "dep:openh264"]
 # If enabled, writes named telemetry events to the info log.  Should never be
 # enabled in release builds without a PII audit of telemetry data.
 log_named_telemetry_events = []
@@ -29,7 +29,7 @@ async-channel.workspace = true
 async-executor = "1.4.1"
 async-task.workspace = true
 async-fs.workspace = true
-bounded-vec-deque = "0.1"
+bounded-vec-deque.workspace = true
 bytes.workspace = true
 cfg-if.workspace = true
 chrono = "0.4"
@@ -40,11 +40,11 @@ dirs.workspace = true
 enum-iterator.workspace = true
 float-cmp.workspace = true
 futures = "0.3"
+futures-lite.workspace = true
 futures-util = { version = "0.3", default-features = false }
 image.workspace = true
 minimp4 = { workspace = true, optional = true }
 openh264 = { workspace = true, optional = true }
-infer = "0.19.0"
 instant.workspace = true
 itertools.workspace = true
 lazy_static = "1.4.0"
@@ -81,7 +81,7 @@ titlecase = "1.0"
 tokio.workspace = true
 tracing.workspace = true
 trait-set = "0.3.0"
-unicode-segmentation = { workspace = true, optional = true }
+unicode-segmentation.workspace = true
 vec1.workspace = true
 cognix_util.workspace = true
 
@@ -95,6 +95,9 @@ simplelog.workspace = true
 # Enable the `test-util` feature for our own package when running tests.
 cognixui_core = { path = ".", features = ["test-util"] }
 
+# The TUI terminal color probe (`runtime/terminal_probe.rs`) needs
+# non-blocking, deadline-bounded reads from stdin (fcntl/poll/read): std has
+# no non-blocking stdin API and crossterm never surfaces OSC replies.
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
 
@@ -104,14 +107,26 @@ ctrlc.workspace = true
 font-kit.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread"] }
 
-[target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
+[target.'cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows"))'.dependencies]
 arboard = { workspace = true, features = ["image-data"] }
+infer = "0.19.0"
 
 [target.'cfg(target_family = "wasm")'.dependencies]
-futures-lite.workspace = true
 gloo.workspace = true
 wasm-bindgen-futures.workspace = true
 woothee = "0.13.0"
 
 [build-dependencies]
 cfg_aliases.workspace = true
+
+# The TUI integration test references tui-only API, so it must be skipped
+# entirely when the feature is off; `required-features` needs an explicit
+# target section.
+[[test]]
+name = "tui_integration"
+required-features = ["tui"]
+
+# Interactive manual smoke tests for the TUI backend; tui-only API.
+[[example]]
+name = "tui_file_viewer"
+required-features = ["tui"]

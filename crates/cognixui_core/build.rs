@@ -2,7 +2,6 @@
 // _not_ within the Cognix binary (where it could cause a terminal to temporarily flash on
 // Windows).
 #![allow(clippy::disallowed_types)]
-#![allow(semicolon_in_expressions_from_macros)]
 
 use cfg_aliases::cfg_aliases;
 
