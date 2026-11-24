@@ -6,6 +6,7 @@ use std::sync::Arc;
 use anyhow::Result;
 use futures::FutureExt;
 use thiserror::Error;
+use cognix_errors::report_error;
 
 use crate::accessibility::AccessibilityContent;
 use crate::r#async::{SpawnableOutput, SpawnedFutureHandle, SpawnedLocalStream, Timer, executor};
@@ -15,7 +16,7 @@ use crate::windowing::WindowManager;
 use crate::{
     AppContext, Effect, Entity, EntityId, GetSingletonModelHandle, ModelAsRef, ModelHandle,
     ReadModel, ReadView, RequestState, RetryOption, UpdateModel, UpdateView, View, ViewAsRef,
-    ViewContext, ViewHandle, WeakModelHandle,
+    ViewContext, ViewHandle, ViewUpdateError, WeakModelHandle,
 };
 
 /// Error returned when a model has been dropped, and so references to it are invalid.
@@ -67,8 +68,17 @@ impl<'a, T: Entity> ModelContext<'a, T> {
     pub fn subscribe_to_model<S: Entity, F>(&mut self, handle: &ModelHandle<S>, mut callback: F)
     where
         S::Event: 'static,
-        F: 'static + FnMut(&mut T, &S::Event, &mut ModelContext<T>),
+        F: 'static + FnMut(&mut T, ModelHandle<S>, &S::Event, &mut ModelContext<T>),
     {
+        // Self-subscriptions are disallowed: `emit_event` temporarily removes the subscriber model
+        // from `app.models` before invoking callbacks, so `emitter_handle.upgrade` would return
+        // `None` and silently drop the callback.
+        debug_assert_ne!(
+            handle.id(),
+            self.model_id,
+            "a model must not subscribe to its own events"
+        );
+        let emitter_handle = handle.downgrade();
         self.app
             .subscriptions
             .entry(handle.id())
@@ -76,11 +86,13 @@ impl<'a, T: Entity> ModelContext<'a, T> {
             .push(Subscription::FromModel {
                 model_id: self.model_id,
                 callback: Box::new(move |model, payload, app, model_id| {
-                    let model = model.downcast_mut().expect("downcast is type safe");
-                    let payload: &<S as Entity>::Event =
-                        payload.downcast_ref().expect("downcast is type safe");
-                    let mut ctx = ModelContext::new(app, model_id);
-                    callback(model, payload, &mut ctx);
+                    if let Some(emitter_handle) = emitter_handle.upgrade(app) {
+                        let model = model.downcast_mut().expect("downcast is type safe");
+                        let payload: &<S as Entity>::Event =
+                            payload.downcast_ref().expect("downcast is type safe");
+                        let mut ctx = ModelContext::new(app, model_id);
+                        callback(model, emitter_handle, payload, &mut ctx);
+                    }
                 }),
             });
     }
@@ -130,8 +142,9 @@ impl<'a, T: Entity> ModelContext<'a, T> {
     where
         V: View,
         V::Event: 'static,
-        F: 'static + FnMut(&mut T, &V::Event, &mut ModelContext<T>),
+        F: 'static + FnMut(&mut T, ViewHandle<V>, &V::Event, &mut ModelContext<T>),
     {
+        let emitter_handle = handle.downgrade();
         self.app
             .subscriptions
             .entry(handle.id())
@@ -139,10 +152,12 @@ impl<'a, T: Entity> ModelContext<'a, T> {
             .push(Subscription::FromModel {
                 model_id: self.model_id,
                 callback: Box::new(move |model, payload, app, model_id| {
-                    let model = model.downcast_mut().expect("downcast is type safe");
-                    let payload = payload.downcast_ref().expect("downcast is type safe");
-                    let mut ctx = ModelContext::new(app, model_id);
-                    callback(model, payload, &mut ctx);
+                    if let Some(emitter_handle) = emitter_handle.upgrade(app) {
+                        let model = model.downcast_mut().expect("downcast is type safe");
+                        let payload = payload.downcast_ref().expect("downcast is type safe");
+                        let mut ctx = ModelContext::new(app, model_id);
+                        callback(model, emitter_handle, payload, &mut ctx);
+                    }
                 }),
             });
     }
@@ -256,7 +271,7 @@ impl<'a, T: Entity> ModelContext<'a, T> {
             .set_accessibility_contents(content);
     }
 
-    // Only public in crate::core so it can be used by ui/src/core/mod_tests.rs.
+    // Only public in crate::core so it can be used by ui/src/core/mod_test.rs.
     #[cfg(test)]
     pub(in crate::core) fn spawn_local<S, F, U>(
         &mut self,
@@ -287,7 +302,7 @@ impl<'a, T: Entity> ModelContext<'a, T> {
 
         async move {
             if rx.await.is_err() {
-                log::error!("sender unexpectedly dropped before receiver");
+                report_error!("sender unexpectedly dropped before receiver");
             }
         }
     }
@@ -519,7 +534,7 @@ impl<'a, T: Entity> ModelContext<'a, T> {
         SpawnedLocalStream::new(
             async move {
                 if rx.await.is_err() {
-                    log::error!("sender unexpectedly dropped before receiver");
+                    report_error!("sender unexpectedly dropped before receiver");
                 }
             }
             .boxed_local(),
@@ -574,7 +589,7 @@ impl<M> UpdateView for ModelContext<'_, M> {
         &mut self,
         handle: &ViewHandle<T>,
         update: F,
-    ) -> Result<S, crate::ViewUpdateError>
+    ) -> Result<S, ViewUpdateError>
     where
         T: Entity,
         F: FnOnce(&mut T, &mut ViewContext<T>) -> S,
@@ -638,9 +653,11 @@ impl<M> ModelSpawner<M> {
         work: impl FnOnce(&mut M, &mut ModelContext<M>) -> R + Send + 'static,
     ) -> Result<R, ModelDropped> {
         let (tx, rx) = futures::channel::oneshot::channel();
+        let span = tracing::Span::current();
 
         self.task_sender
             .send(Box::new(move |me, ctx| {
+                let _guard = span.enter();
                 let result = work(me, ctx);
                 // If the background task has dropped the receiver, then we don't need to send
                 // the result, and there's no one to inform regardless.
