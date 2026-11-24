@@ -10,7 +10,6 @@ use std::sync::{Arc, OnceLock};
 
 use anyhow::{Result, anyhow};
 use chrono::Utc;
-use cognix_errors::report_error;
 use futures::future::join_all;
 use futures::prelude::*;
 use instant::Instant;
@@ -20,6 +19,7 @@ use parking_lot::Mutex;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
 use rustc_hash::FxHashMap;
+use cognix_errors::report_error;
 
 use super::{
     ActionCallback, BlurContext, FocusContext, GlobalActionCallback, GlobalShortcut,
@@ -72,6 +72,9 @@ lazy_static! {
     static ref LAST_USER_ACTION_UNIX_TIMESTAMP: AtomicI64 = AtomicI64::new(0);
 }
 
+#[derive(Clone)]
+pub struct App(Rc<RefCell<AppContext>>);
+
 /// A weak handle to the owning [`App`], obtained via [`AppContext::weak_app`].
 /// Upgrade it to a strong [`App`] to re-enter the shared core from a spawned
 /// task (for example, the TUI runtime's input loop) without keeping the app
@@ -85,9 +88,6 @@ impl WeakApp {
         self.0.upgrade().map(App)
     }
 }
-
-#[derive(Clone)]
-pub struct App(Rc<RefCell<AppContext>>);
 
 impl App {
     pub fn test<A: assets::AssetProvider, T: 'static, F: Future<Output = T> + 'static>(
@@ -253,7 +253,7 @@ impl App {
             let responder_chain = ctx.get_responder_chain(window_id);
             let res = ctx.dispatch_standard_action(action, window_id, &responder_chain);
             if let Err(error) = res {
-                log::error!("error dispatching standard action: {error}");
+                report_error!(error.context("error dispatching standard action"));
             }
         });
     }
@@ -433,11 +433,8 @@ impl App {
     }
 
     #[cfg(test)]
-    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> + 'static + use<> {
-        let state = self.0.borrow();
-        let future = state.finish_pending_tasks();
-        drop(state);
-        future
+    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> {
+        self.0.borrow().finish_pending_tasks()
     }
 
     pub(crate) fn as_mut(&mut self) -> AppContextRefMut<'_> {
@@ -604,7 +601,7 @@ pub struct AppContext {
     /////////////////////////
     // Fields from AppContext
     /////////////////////////
-    pub(super) models: HashMap<EntityId, Box<dyn AnyModel>>,
+    pub(super) models: EntityIdMap<Box<dyn AnyModel>>,
     /// A mapping from type ID -> handle to the single global model of that
     /// type.  The handle is a strong reference, ensuring the model will not be
     /// dropped during the lifetime of the application.
@@ -613,6 +610,9 @@ pub struct AppContext {
     /// is the fastest commonly-used hasher for this type.
     singleton_models: FxHashMap<TypeId, AnyModelHandle>,
     last_frame_position_cache: HashMap<WindowId, crate::presenter::PositionCache>,
+    /// Last cursor position observed after scene layout, used to notify platform IME code only
+    /// when layout moves the active cursor.
+    last_observed_active_cursor_positions: FxHashMap<WindowId, Option<CursorInfo>>,
     pub(super) windows: FxHashMap<WindowId, Window>,
     pub(super) ref_counts: Arc<Mutex<RefCounts>>,
     pub(super) platform_delegate: Box<dyn platform::Delegate>,
@@ -636,8 +636,8 @@ pub struct AppContext {
     keystroke_matcher: Matcher,
     next_task_id: usize,
     weak_self: rc::Weak<RefCell<Self>>,
-    pub(super) subscriptions: HashMap<EntityId, Vec<Subscription>>,
-    pub(super) observations: HashMap<EntityId, Vec<Observation>>,
+    pub(super) subscriptions: EntityIdMap<Vec<Subscription>>,
+    pub(super) observations: EntityIdMap<Vec<Observation>>,
     /// Tracks pending unsubscribes during event emission.
     /// When `emit_event` is processing callbacks, unsubscribes are deferred here to avoid
     /// O(N²) tombstone scanning. The unsubscribes are processed at the end of event emission.
@@ -715,7 +715,7 @@ pub struct AppContext {
     /// Visibility is `pub(super)` because the `view::handle` module needs to access
     /// this field for dynamic window lookup in `ViewHandle::window_id()`,
     /// `WeakViewHandle::upgrade()`, and `WeakViewHandle::window_id()`.
-    pub(super) view_to_window: HashMap<EntityId, WindowId>,
+    pub(super) view_to_window: EntityIdMap<WindowId>,
 
     /// Maps child view → parent view for views created via `add_typed_action_view_with_parent`.
     /// Unlike the presenter's layout-time parent map, this persists across renders and
@@ -724,18 +724,23 @@ pub struct AppContext {
     ///
     /// Populated by `add_typed_action_view_internal` when a parent_view_id is provided,
     /// and cleaned up in `remove_dropped_items` when views are dropped.
-    structural_child_to_parent: HashMap<EntityId, EntityId>,
+    structural_child_to_parent: EntityIdMap<EntityId>,
 
     /// Reverse of `structural_child_to_parent`: maps parent view → set of child views.
     /// Enables efficient traversal in `transfer_structural_children` without iterating
     /// all views in the source window.
-    structural_parent_to_children: HashMap<EntityId, HashSet<EntityId>>,
+    structural_parent_to_children: EntityIdMap<EntityIdSet>,
 
-    /// Backend-neutral child-view → parent-view embeddings, reported by whichever
-    /// front-end is active (GUI presenter via `report_view_embeddings`, TUI presenter
-    /// per pass). Unlike the presenter's layout-time parent map, this persists across
-    /// renders and is walked by the shared core for [`Self::view_ancestors`], the
-    /// responder chain, and focus propagation.
+    /// Backend-neutral child-view → parent-view map, per window. This is the view
+    /// hierarchy the shared core walks for [`Self::view_ancestors`], the responder
+    /// chain, and focus ancestor propagation — for any backend.
+    ///
+    /// Populated from two sources: creation-time structural parentage
+    /// ([`Self::record_view_parent`], called when a typed-action view is created
+    /// with a parent) and the active backend's render pass, which reports the
+    /// child-view embeddings it discovers while laying out a frame
+    /// ([`Self::report_view_embeddings`]). Entries are removed when views are
+    /// dropped or transferred out of the window, and when the window closes.
     view_parents: HashMap<WindowId, EntityIdMap<EntityId>>,
 
     /// When set, all focus changes to this window are suppressed.
@@ -772,12 +777,6 @@ impl AppContext {
         self.windows.contains_key(&window_id)
     }
 
-    /// Returns a weak handle to the owning [`App`], for spawned tasks that need
-    /// to re-enter the shared core later without keeping it alive.
-    pub fn weak_app(&self) -> WeakApp {
-        WeakApp(self.weak_self.clone())
-    }
-
     /// Sets or clears the window for which focus changes should be suppressed.
     /// When set, all `ctx.focus()` calls targeting this window will be ignored.
     pub fn set_suppress_focus_for_window(&mut self, window_id: Option<WindowId>) {
@@ -799,6 +798,7 @@ impl AppContext {
             windows: Default::default(),
             ref_counts: Arc::new(Mutex::new(RefCounts::default())),
             last_frame_position_cache: Default::default(),
+            last_observed_active_cursor_positions: Default::default(),
             platform_delegate,
             // AppContext fields
             actions: Default::default(),
@@ -855,10 +855,16 @@ impl AppContext {
         // Register a variety of required/core singleton models.
         ctx.add_singleton_model(|_| fonts::Cache::new(font_db));
         ctx.add_singleton_model(|_| WindowManager::new(window_manager));
+        let image_cache = ImageCache::new();
         ctx.add_singleton_model(|ctx| {
-            AssetCache::new(asset_provider, foreground, ctx.background_executor())
+            AssetCache::new(
+                asset_provider,
+                image_cache.clone(),
+                foreground,
+                ctx.background_executor(),
+            )
         });
-        ctx.add_singleton_model(|_| ImageCache::new());
+        ctx.add_singleton_model(|_| image_cache);
         ctx.add_singleton_model(|_| FallbackFontModel::new());
 
         if !is_unit_test {
@@ -889,11 +895,27 @@ impl AppContext {
         &self.background
     }
 
+    /// Returns a weak handle to the owning [`App`], for spawned tasks that need
+    /// to re-enter the shared core later without keeping it alive.
+    pub fn weak_app(&self) -> WeakApp {
+        WeakApp(self.weak_self.clone())
+    }
+
     pub fn window_bounds(&self, window_id: &WindowId) -> Option<RectF> {
         *self.window_bounds.get(window_id)?
     }
 
     pub fn update_window_bounds(&mut self, window_id: WindowId, bounds: RectF) {
+        self.window_bounds.insert(window_id, Some(bounds));
+    }
+
+    /// Moves the OS window to `bounds` and immediately updates the local cache.
+    /// Unlike `update_window_bounds` (which only updates the cache when the
+    /// platform reports a move), this also commands the platform — so
+    /// `window_bounds()` returns the new rect on the same frame, without
+    /// waiting for a move-event callback.
+    pub fn set_and_cache_window_bounds(&mut self, window_id: WindowId, bounds: RectF) {
+        self.windows().set_window_bounds(window_id, bounds);
         self.window_bounds.insert(window_id, Some(bounds));
     }
 
@@ -957,6 +979,22 @@ impl AppContext {
         self.windows().active_cursor_position_updated();
     }
 
+    /// Notifies the platform when a scene rebuild changes the active cursor position.
+    pub fn report_active_cursor_position_update_if_changed(&mut self, window_id: WindowId) {
+        let active_cursor_position = self.active_cursor_position(window_id);
+        let did_change = match self.last_observed_active_cursor_positions.get(&window_id) {
+            Some(previous_position) => previous_position != &active_cursor_position,
+            None => active_cursor_position.is_some(),
+        };
+
+        self.last_observed_active_cursor_positions
+            .insert(window_id, active_cursor_position);
+
+        if did_change && self.windows().active_window() == Some(window_id) {
+            self.report_active_cursor_position_update();
+        }
+    }
+
     pub fn rendering_config(&self) -> rendering::Config {
         self.rendering_config
     }
@@ -981,6 +1019,32 @@ impl AppContext {
         // after the window is closed (for example, if a fullscreen window is closed, a resize event
         // comes in after the window is closed.
         self.presenters.get(&window_id).cloned()
+    }
+
+    /// Drops the GUI presentation state for a closed window.
+    pub(super) fn drop_window_presentation(&mut self, window_id: WindowId) {
+        self.presenters.remove(&window_id);
+    }
+
+    /// Collects invalidations for the given window from all sources: manual
+    /// and autotracking.
+    ///
+    /// This operation is destructive: it will clear the caches for both manual
+    /// and autotracked invalidations. Drained by the GUI presenter's
+    /// `build_scene` and (with the `tui` feature) by the TUI runtime's draw
+    /// loop.
+    pub(crate) fn take_all_invalidations_for_window(
+        &mut self,
+        window_id: WindowId,
+    ) -> WindowInvalidation {
+        let mut invalidations = self
+            .window_invalidations
+            .remove(&window_id)
+            .unwrap_or_default();
+        invalidations
+            .updated
+            .extend(autotracking::take_invalidations_for_window(window_id));
+        invalidations
     }
 
     fn invalidate_all_views_for_window(&mut self, window_id: WindowId) {
@@ -1053,10 +1117,15 @@ impl AppContext {
             });
     }
 
-    /// Subscribes to a [`ViewHandle`] for changes, calling `callback` with the emitted event whenever the view is invalidated.
+    /// Subscribes to a GUI or TUI [`ViewHandle`] for emitted events.
+    ///
+    /// The [`ViewHandle`] parameter is the proof that `S` is a view: callers can
+    /// only obtain one through GUI or TUI view creation APIs. The generic bound
+    /// stays at [`Entity`] so this can accept both GUI [`View`](crate::View) and
+    /// TUI [`TuiView`](crate::TuiView) instances while still accessing `S::Event`.
     pub fn subscribe_to_view<S, F>(&mut self, handle: &ViewHandle<S>, mut callback: F)
     where
-        S: View,
+        S: Entity,
         S::Event: 'static,
         F: 'static + FnMut(ViewHandle<S>, &S::Event, &mut AppContext),
     {
@@ -1159,6 +1228,11 @@ impl AppContext {
         );
 
         self.platform_delegate.register_global_shortcut(shortcut);
+    }
+
+    /// Show or hide the Dock icon (macOS only — no-op elsewhere).
+    pub fn set_dock_icon_visible(&self, visible: bool) {
+        self.platform_delegate.set_dock_icon_visible(visible);
     }
 
     fn dispatch_draw_frame_error_callback(&mut self, window_id: WindowId) {
@@ -1305,7 +1379,10 @@ impl AppContext {
                         )
                     }
                     None => {
-                        log::error!("Could not downcast argument for action {name_clone}");
+                        report_error!(
+                            "Could not downcast argument for action",
+                            extra: { "action" => name_clone }
+                        );
                         false
                     }
                 }
@@ -1339,7 +1416,10 @@ impl AppContext {
                         false,
                         "Could not downcast argument for action {name_clone}: {location:?}"
                     );
-                    log::error!("Could not downcast argument for action {name_clone}");
+                    report_error!(
+                        "Could not downcast argument for action",
+                        extra: { "action" => name_clone }
+                    );
                 }
             },
         );
@@ -1360,7 +1440,7 @@ impl AppContext {
             .collect::<Vec<ModelHandle<M>>>()
     }
 
-    pub fn root_view<T: View>(&self, window_id: WindowId) -> Option<ViewHandle<T>> {
+    pub fn root_view<T: Entity>(&self, window_id: WindowId) -> Option<ViewHandle<T>> {
         self.windows
             .get(&window_id)
             .and_then(|window| window.root_view.as_ref())
@@ -1686,7 +1766,7 @@ impl AppContext {
     #[cfg(not(debug_assertions))]
     pub fn register_binding_validator<T: View>(
         &mut self,
-        _binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
+        binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
     ) {
     }
 
@@ -1708,7 +1788,7 @@ impl AppContext {
     #[cfg(not(debug_assertions))]
     pub fn set_default_binding_validator(
         &mut self,
-        _binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
+        binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
     ) {
     }
 
@@ -1878,7 +1958,7 @@ impl AppContext {
         match self.contexts_from_responder_chain(window_id, &responder_chain) {
             Ok(ctxs) => ctxs,
             Err(error) => {
-                log::error!("Unable to fetch Key Bindings for View: {error}");
+                log::error!("Unable to fetch Key Bindings for View: {error:#}");
                 Vec::new()
             }
         }
@@ -1925,7 +2005,7 @@ impl AppContext {
         let contexts = match self.contexts_from_responder_chain(window_id, &responder_chain) {
             Ok(ctxs) => ctxs,
             Err(error) => {
-                log::error!("Unable to fetch Key Bindings for View: {error}");
+                log::error!("Unable to fetch Key Bindings for View: {error:#}");
                 return Vec::new();
             }
         };
@@ -2009,6 +2089,14 @@ impl AppContext {
         self.keystroke_matcher.custom_action_bindings()
     }
 
+    /// Dispatches a custom action through the focused view's responder chain,
+    /// falling back to replaying the bound keystroke when key-binding dispatch
+    /// is disabled (i.e. while the user is editing their keybindings).
+    ///
+    /// Custom actions themselves are backend-neutral (the matcher/registry
+    /// machinery lives in `app.rs`); this entry point is GUI-only solely
+    /// because the keystroke-replay fallback drives the presenter-backed event
+    /// loop, which doesn't exist under the `tui` backend.
     pub fn dispatch_custom_action<Action>(&mut self, action: Action, window_id: WindowId)
     where
         Action: Into<CustomTag> + Debug + Copy,
@@ -2024,7 +2112,7 @@ impl AppContext {
             }
 
             if let Err(error) = res {
-                log::error!("error dispatching custom action: {error}");
+                report_error!(error.context("error dispatching custom action"));
             }
         } else {
             // We hit this case when the user is in the course of editing their keybindings.
@@ -2404,7 +2492,7 @@ impl AppContext {
             title,
             fullscreen_state,
             background_blur_radius_pixels,
-            background_blur_texture,
+            background_backdrop,
             anchor_new_windows_from_closed_position,
             on_gpu_driver_selected: on_gpu_driver_reported,
             window_instance,
@@ -2432,7 +2520,7 @@ impl AppContext {
             title,
             style: window_style,
             background_blur_radius_pixels,
-            background_blur_texture,
+            background_backdrop,
             gpu_power_preference: self.rendering_config.gpu_power_preference,
             backend_preference: self.rendering_config.backend_preference,
             on_gpu_device_info_reported: on_gpu_driver_reported.unwrap_or(Box::new(|_| {})),
@@ -2445,7 +2533,7 @@ impl AppContext {
                 let responder_chain = ctx.get_responder_chain(window_id);
                 let res = ctx.dispatch_standard_action(action, window_id, &responder_chain);
                 if let Err(error) = res {
-                    log::error!("error dispatching standard action: {error}");
+                    report_error!(error.context("error dispatching standard action"));
                 }
             }),
             event_callback: Box::new(move |event, ctx| {
@@ -2551,7 +2639,7 @@ impl AppContext {
                 // window fullscreen state changes, so instead we're using a
                 // resize event as a signal that the fullscreen state _may_ have
                 // changed.
-                #[cfg(any(target_os = "linux", windows))]
+                #[cfg(any(target_os = "linux", target_os = "freebsd", windows))]
                 crate::windowing::WindowManager::handle(ctx).update(ctx, |manager, ctx| {
                     manager.update_is_active_window_fullscreen(ctx);
                 });
@@ -2585,7 +2673,7 @@ impl AppContext {
 
         match window_result {
             Err(err) => {
-                log::error!("error opening window: {err}");
+                report_error!(err.context("error opening window"));
             }
             Ok(_) => {
                 self.on_window_invalidated(window_id, move |window_id, ctx| {
@@ -2595,9 +2683,21 @@ impl AppContext {
                         // of the actual work later.
                         window.request_redraw();
 
-                        // In tests, however, there's no real event loop, so we need to do the work now.
-                        // While this _shouldn't_ be necessary in integration tests, it currently is.
-                        if ctx.is_unit_test || cfg!(feature = "integration_tests") {
+                        // In tests there's typically no host event loop pumping redraws in
+                        // step with assertions, so build the scene eagerly here. This also
+                        // dispatches the synthetic MouseMoved that keeps `Hoverable` state
+                        // correct after layout changes, which hover- and focus-driven tests
+                        // depend on.
+                        //
+                        // `defer_scene_build` opts out of this: when a build drives a
+                        // continuous stream of invalidations, eager building here forms an
+                        // invalidation → build_scene → synthetic MouseMoved → invalidation
+                        // loop that pins the main thread and starves the async executor. Those
+                        // builds rely on the normal platform redraw path instead.
+                        if ctx.is_unit_test
+                            || (cfg!(feature = "integration_tests")
+                                && !cfg!(feature = "defer_scene_build"))
+                        {
                             ctx.build_scene(window_id, window.as_ctx());
                         }
                     }
@@ -2663,17 +2763,19 @@ impl AppContext {
         WindowManager::handle(self).update(self, |windowing_state, ctx| {
             windowing_state.remove_window(window_id, ctx);
         });
-        self.presenters.remove(&window_id);
+        self.drop_window_presentation(window_id);
         self.invalidation_callbacks.remove(&window_id);
         self.window_invalidations.remove(&window_id);
+        self.last_observed_active_cursor_positions
+            .remove(&window_id);
         self.view_parents.remove(&window_id);
         autotracking::close_window(window_id);
 
-        let mut subscriptions = HashMap::new();
-        let mut observations = HashMap::new();
+        let mut subscriptions = EntityIdMap::default();
+        let mut observations = EntityIdMap::default();
         // Back up view_to_window mappings so they can be restored if the window is reopened
         // via reopen_closed_window(). This preserves the view-to-window associations.
-        let mut view_to_window_backup = HashMap::new();
+        let mut view_to_window_backup = EntityIdMap::default();
         for view_id in view_ids.into_iter().flatten() {
             if let Some(subs) = self.subscriptions.remove(&view_id) {
                 subscriptions.insert(view_id, subs);
@@ -2700,7 +2802,7 @@ impl AppContext {
             self.windows.remove(&window_id),
             self.window_bounds.remove(&window_id),
         ) else {
-            log::error!("Closed a window that was missing underlying window data!");
+            report_error!("Closed a window that was missing underlying window data!");
             self.flush_effects();
             return None;
         };
@@ -2719,7 +2821,12 @@ impl AppContext {
         result
     }
 
-    pub fn reopen_closed_window(&mut self, data: ClosedWindowData) {
+    pub fn reopen_closed_window(
+        &mut self,
+        data: ClosedWindowData,
+        background_blur_radius_pixels: Option<u8>,
+        background_backdrop: platform::WindowBackdrop,
+    ) {
         let ClosedWindowData {
             window_id,
             window,
@@ -2731,7 +2838,7 @@ impl AppContext {
         } = data;
 
         let Some(bounds) = bounds else {
-            log::error!("Had no bounds for cached closed window!");
+            report_error!("Had no bounds for cached closed window!");
             return;
         };
 
@@ -2746,9 +2853,8 @@ impl AppContext {
         }
 
         let add_window_options = AddWindowOptions {
-            // TODO(vorporeal): what's the right value here?
-            background_blur_radius_pixels: None,
-            background_blur_texture: false,
+            background_blur_radius_pixels,
+            background_backdrop,
             window_bounds: WindowBounds::ExactPosition(bounds),
             // TODO(alokedesai): Determine if, and how, we want to pass the on_gpu_driver_reported
             // callback from the original window back to this window.
@@ -2878,6 +2984,8 @@ impl AppContext {
                 self.handle_window_event(event, window_id, presenter.clone());
             }
         }
+
+        self.report_active_cursor_position_update_if_changed(window_id);
 
         scene
     }
@@ -3067,14 +3175,6 @@ impl AppContext {
             return false;
         };
 
-        // Mark the view as removed from the source window's invalidation set.
-        // This tells the renderer to stop tracking this view in the source window.
-        self.window_invalidations
-            .entry(source_window_id)
-            .or_default()
-            .removed
-            .insert(view_id);
-
         let Some(target_window) = self.windows.get_mut(&target_window_id) else {
             // Target window doesn't exist - roll back by putting the view back in source window
             if let Some(source_window) = self.windows.get_mut(&source_window_id) {
@@ -3085,6 +3185,14 @@ impl AppContext {
 
         target_window.views.insert(view_id, view);
         self.view_to_window.insert(view_id, target_window_id);
+
+        // Mark the view as removed from the source window's invalidation set.
+        // This tells the renderer to stop tracking this view in the source window.
+        self.window_invalidations
+            .entry(source_window_id)
+            .or_default()
+            .removed
+            .insert(view_id);
 
         // The view's parentage in the source window no longer applies; the
         // target window's render pass will report its new embedding.
@@ -3268,7 +3376,7 @@ impl AppContext {
         target_window_id: WindowId,
         transferred: &mut Vec<EntityId>,
     ) {
-        let mut transferred_set: HashSet<EntityId> = transferred.iter().copied().collect();
+        let mut transferred_set: EntityIdSet = transferred.iter().copied().collect();
         let mut to_process: Vec<EntityId> = transferred.clone();
 
         while let Some(parent_id) = to_process.pop() {
@@ -3396,6 +3504,11 @@ impl AppContext {
         }
     }
 
+    /// Fires each invalidated window's [`Self::on_window_invalidated`] callback.
+    /// Normally run at the end of [`Self::flush_effects`], but also called
+    /// directly to imperatively trigger a redraw after work that doesn't flush
+    /// app effects (e.g. the repaint tasks in this file, and the TUI driver's
+    /// input handling).
     fn update_windows(&mut self) {
         let invalidated_window_ids = self
             .window_invalidations
@@ -3412,25 +3525,6 @@ impl AppContext {
         }
     }
 
-    /// Collects invalidations for the given window from all sources: manual
-    /// and autotracking.
-    ///
-    /// This operation is destructive: It will clear the caches for both manual and autotracked
-    /// invalidations.
-    pub(crate) fn take_all_invalidations_for_window(
-        &mut self,
-        window_id: WindowId,
-    ) -> WindowInvalidation {
-        let mut invalidations = self
-            .window_invalidations
-            .remove(&window_id)
-            .unwrap_or_default();
-        invalidations
-            .updated
-            .extend(autotracking::take_invalidations_for_window(window_id));
-        invalidations
-    }
-
     #[cfg(any(test, feature = "test-util"))]
     pub fn simulate_window_event(
         &mut self,
@@ -3443,8 +3537,8 @@ impl AppContext {
     }
 
     #[cfg(any(test, feature = "test-util"))]
-    pub fn simulate_window_closed(&mut self, window_id: WindowId) -> Option<ClosedWindowData> {
-        self.handle_window_closed(window_id)
+    pub fn simulate_window_closed(&mut self, window_id: WindowId) {
+        let _ = self.handle_window_closed(window_id);
     }
 
     fn handle_window_event(
@@ -3478,7 +3572,7 @@ impl AppContext {
                         keystroke_handled = handled;
                     }
                     Err(error) => {
-                        log::error!("error dispatching keystroke: {error}");
+                        report_error!(error.context("error dispatching keystroke"));
                     }
                 }
             }
@@ -3633,7 +3727,7 @@ impl AppContext {
                     log::warn!("Unable to load requested fallback font: {e:?}");
                 }
                 AssetState::Loading { .. } => {
-                    log::error!("Fallback font asset should not be in a loading state");
+                    report_error!("Fallback font asset should not be in a loading state");
                 }
             }
         }
@@ -3663,7 +3757,7 @@ impl AppContext {
                 return;
             }
 
-            // TODO(PLAT-747): Ideally the the font cache itself is a model and can
+            // TODO(PLAT-747): Ideally the font cache itself is a model and can
             // handle emitting these events.
             FallbackFontModel::handle(self).update(self, |model, ctx| {
                 model.loaded_fallback_font(ctx);
@@ -4435,7 +4529,7 @@ impl AppContext {
     }
 
     #[cfg(test)]
-    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> + 'static + use<> {
+    pub fn finish_pending_tasks(&self) -> impl Future<Output = ()> + use<> {
         let mut pending_tasks = self.task_callbacks.keys().cloned().collect::<HashSet<_>>();
         let task_done = self.task_done.1.clone();
 
@@ -4526,32 +4620,25 @@ impl AppContext {
     }
 }
 
-impl UpdateModel for AppContext {
-    fn update_model<T, F, S>(&mut self, handle: &ModelHandle<T>, update: F) -> S
-    where
-        T: Entity,
-        F: FnOnce(&mut T, &mut ModelContext<T>) -> S,
-    {
-        if let Some(mut model) = self.models.remove(&handle.id()) {
-            self.pending_flushes += 1;
-            let mut ctx = ModelContext::new(self, handle.id());
-            let result = update(
-                model
-                    .as_any_mut()
-                    .downcast_mut()
-                    .expect("Downcast is type safe"),
-                &mut ctx,
-            );
-            self.models.insert(handle.id(), model);
-            self.flush_effects();
-            result
-        } else {
-            panic!("Circular model update");
-        }
-    }
-}
-
 impl AppContext {
+    /// Removes the model with the given ID so that an update closure can run against it.
+    ///
+    /// This bookkeeping is not generic, so it is compiled once instead of being duplicated into
+    /// every instantiation of [`UpdateModel::update_model`].
+    fn take_model_for_update(&mut self, model_id: EntityId) -> Box<dyn AnyModel> {
+        let Some(model) = self.models.remove(&model_id) else {
+            panic!("Circular model update");
+        };
+        self.pending_flushes += 1;
+        model
+    }
+
+    /// Restores a model removed by [`Self::take_model_for_update`] and flushes pending effects.
+    fn finish_model_update(&mut self, model_id: EntityId, model: Box<dyn AnyModel>) {
+        self.models.insert(model_id, model);
+        self.flush_effects();
+    }
+
     /// Removes the view with the given ID so that an update closure can run against it.
     ///
     /// This bookkeeping is not generic, so it is compiled once instead of being duplicated into
@@ -4580,6 +4667,17 @@ impl AppContext {
     }
 }
 
+/// Downcasts a checked-out model to its concrete type.
+///
+/// This is generic over the entity type only, so the downcast and panic machinery is shared by
+/// all [`UpdateModel::update_model`] call sites for a given model type.
+fn downcast_model_mut<T: Entity>(model: &mut Box<dyn AnyModel>) -> &mut T {
+    model
+        .as_any_mut()
+        .downcast_mut()
+        .expect("Downcast is type safe")
+}
+
 /// Downcasts a checked-out view to its concrete type.
 ///
 /// This is generic over the entity type only, so the downcast and panic machinery is shared by
@@ -4588,6 +4686,20 @@ fn downcast_view_mut<T: Entity>(view: &mut StoredView) -> &mut T {
     view.as_any_mut()
         .downcast_mut()
         .expect("Downcast is type safe")
+}
+
+impl UpdateModel for AppContext {
+    fn update_model<T, F, S>(&mut self, handle: &ModelHandle<T>, update: F) -> S
+    where
+        T: Entity,
+        F: FnOnce(&mut T, &mut ModelContext<T>) -> S,
+    {
+        let mut model = self.take_model_for_update(handle.id());
+        let mut ctx = ModelContext::new(self, handle.id());
+        let result = update(downcast_model_mut(&mut model), &mut ctx);
+        self.finish_model_update(handle.id(), model);
+        result
+    }
 }
 
 impl UpdateView for AppContext {
@@ -4634,9 +4746,9 @@ impl AddSingletonModel for AppContext {
 pub struct ClosedWindowData {
     pub window_id: WindowId,
     window: Window,
-    subscriptions: HashMap<EntityId, Vec<Subscription>>,
-    observations: HashMap<EntityId, Vec<Observation>>,
-    view_to_window: HashMap<EntityId, WindowId>,
+    subscriptions: EntityIdMap<Vec<Subscription>>,
+    observations: EntityIdMap<Vec<Observation>>,
+    view_to_window: EntityIdMap<WindowId>,
     // TODO(vorporeal): why is AppContext.window_bounds holding an option?
     bounds: Option<RectF>,
     fullscreen_state: FullscreenState,
@@ -4697,16 +4809,21 @@ impl AppContext {
 
     /// Opens the given URL in the default application configured to handle the URL.
     pub fn open_url(&self, url: &str) {
+        self.try_open_url(url);
+    }
+
+    /// Opens the given URL and returns whether the platform accepted the launch request.
+    pub fn try_open_url(&self, url: &str) -> bool {
         let effective_url = (self.before_open_url_callback)(url, self);
-        self.platform_delegate.open_url(&effective_url);
+        self.platform_delegate.open_url(&effective_url)
     }
 
     pub fn system_theme(&self) -> SystemTheme {
         self.platform_delegate.system_theme()
     }
 
-    pub fn is_headless(&self) -> bool {
-        self.platform_delegate.is_headless()
+    pub fn is_gui(&self) -> bool {
+        self.platform_delegate.is_gui()
     }
 
     pub fn microphone_access_state(&self) -> MicrophoneAccessState {
@@ -4736,6 +4853,8 @@ impl AppContext {
             .unwrap_or_default()
     }
 
+    /// Renders the given GUI view to its `Box<dyn Element>`, tracking any
+    /// `Tracked` reads as rendering dependencies.
     pub fn render_view(&self, window_id: WindowId, view_id: EntityId) -> Result<Box<dyn Element>> {
         // surfacing the error of a missing window earlier
         let window = self
@@ -4760,7 +4879,7 @@ impl AppContext {
     // allow is needed because the filter half of `filter_map` is only
     // exercised when the additive `tui` feature adds the non-GUI variant.
     #[allow(clippy::unnecessary_filter_map)]
-    pub fn render_views(&self, window_id: WindowId) -> Result<HashMap<EntityId, Box<dyn Element>>> {
+    pub fn render_views(&self, window_id: WindowId) -> Result<EntityIdMap<Box<dyn Element>>> {
         self.windows
             .get(&window_id)
             .map(|w| {
@@ -4771,11 +4890,10 @@ impl AppContext {
                         #[cfg(feature = "tui")]
                         StoredView::Tui(_) => None,
                     })
-                    .collect::<HashMap<_, _>>()
+                    .collect::<EntityIdMap<_>>()
             })
             .ok_or_else(|| anyhow!("window not found"))
     }
-
     /// Returns the cached element position from the last rendered frame, if there is one.
     pub fn element_position_by_id_at_last_frame<S>(
         &self,
@@ -4883,6 +5001,17 @@ impl GetSingletonModelHandle for AppContext {
 }
 
 impl AppContext {
+    /// Returns whether a singleton model of type `T` has been registered.
+    ///
+    /// Unlike [`SingletonEntity::handle`] / [`SingletonEntity::as_ref`], this
+    /// does not panic when the singleton is absent, so callers can gracefully
+    /// skip work that depends on an optional singleton (for example, in test
+    /// harnesses that don't register it).
+    pub fn has_singleton_model<T: SingletonEntity>(&self) -> bool {
+        self.singleton_models
+            .contains_key(&std::any::TypeId::of::<T>())
+    }
+
     pub(super) fn get_singleton_model_as_ref<T: SingletonEntity>(&self) -> &T {
         match self.singleton_models.get(&std::any::TypeId::of::<T>()) {
             Some(model_handle) => model_handle
