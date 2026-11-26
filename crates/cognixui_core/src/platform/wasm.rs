@@ -13,7 +13,7 @@ struct ParsedUserAgent {
     /// For macOS, the version number is probably incorrect as it is currently
     /// capped at 10.15. See: https://bugs.webkit.org/show_bug.cgi?id=216593.
     /// It's possible to get the correct version using the Client Hints API, but
-    /// this is currently only supported by Chrome: https://developer.mozilla.org/en-US/docs/Web/API/User-Agent_Client_Hints_API.
+    /// this is currently only supported by Chrome: https://developer.mcognixilla.org/en-US/docs/Web/API/User-Agent_Client_Hints_API.
     os_version: String,
     browser: String,
     browser_version: String,
@@ -59,7 +59,7 @@ pub(super) fn current_platform() -> OperatingSystem {
         };
 
         // Try to parse the user agent to determine the OS. _heavily_ inspired by
-        // https://github.com/mozilla-services/contile/blob/61da2719fa4586fc0b15fe7f47ebbc1586f28a47/src/web/user_agent.rs#L95-L105.
+        // https://github.com/mcognixilla-services/contile/blob/61da2719fa4586fc0b15fe7f47ebbc1586f28a47/src/web/user_agent.rs#L95-L105.
         let os = parsed_user_agent.os.to_lowercase();
         match os.as_str() {
             _ if os.starts_with("windows") => OperatingSystem::Windows,
