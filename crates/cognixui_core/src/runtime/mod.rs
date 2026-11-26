@@ -3,7 +3,7 @@
 //! shared [`App`].
 //!
 //! Placement: the GUI has no in-core analog of this module — its runtime is
-//! the platform event loop in the `warpui` crate — so the TUI runtime stands
+//! the platform event loop in the `cognixui` crate — so the TUI runtime stands
 //! alone as an additive top-level module rather than a backend submodule of an
 //! existing one.
 //!
@@ -49,13 +49,13 @@ mod event_conversion;
 mod renderer;
 mod terminal_probe;
 
-use cognix_errors::report_error;
 pub use event_conversion::crossterm_event_to_tui_event;
 use event_conversion::{ClickTracker, ShiftKeyTracker, ShiftRestoration};
 pub use renderer::TuiFrameRenderer;
 pub use terminal_probe::{
     BackgroundLuminance, ProbedRgb, ProbedTerminalColors, probe_terminal_colors,
 };
+use cognix_errors::report_error;
 
 /// The host terminal the runtime draws to and reads input from. Abstracted so
 /// the draw + event loop is testable against an in-memory target.
@@ -795,7 +795,7 @@ pub fn spawn_tui_driver<T: TuiView>(
     // foreground executor through the channel, so the main thread's event loop is
     // never blocked waiting for input.
     let reader = thread::Builder::new()
-        .name("warp-tui-input".to_owned())
+        .name("cognix-tui-input".to_owned())
         .spawn(move || {
             loop {
                 match event::read() {
