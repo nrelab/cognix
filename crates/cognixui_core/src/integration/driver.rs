@@ -19,8 +19,10 @@ use std::sync::atomic::AtomicBool;
 #[cfg(not(target_family = "wasm"))]
 use std::sync::atomic::Ordering;
 
+use anyhow::Context as _;
 use futures::{Future, FutureExt};
 use instant::{Duration, Instant};
+use cognix_errors::report_error;
 
 use crate::r#async::FutureExt as _;
 #[cfg(feature = "integration_tests")]
@@ -232,6 +234,19 @@ enum StepResult {
 }
 
 impl TestDriver {
+    /// Evaluates the test's `should_run_test` predicate before booting the full
+    /// application. If it returns `false`, cleans up setup state and returns
+    /// `false`; if `true`, caches the result so the predicate is not run twice.
+    pub fn check_should_run_or_cleanup(&mut self) -> bool {
+        if (self.should_run_test)() {
+            self.should_run_test = Box::new(|| true);
+            true
+        } else {
+            self.cleanup();
+            false
+        }
+    }
+
     /// Executes the test steps, performing assertions against application state,
     /// and then cleans up test-only state as necessary.
     ///
@@ -437,11 +452,10 @@ impl TestDriver {
             let path = artifacts::get_artifacts(step_data_map)
                 .map(|artifacts| artifacts.path(&filename))
                 .unwrap_or_else(|| PathBuf::from(&filename));
-            if let Err(e) = video_recorder::save_captured_frame_as_png(&frame, &path) {
-                log::error!(
-                    "VideoRecorder: failed to save screenshot to {}: {e}",
-                    path.display()
-                );
+            if let Err(e) = video_recorder::save_captured_frame_as_png(&frame, &path)
+                .context("VideoRecorder: failed to save screenshot")
+            {
+                report_error!(e, extra: { "path" => %path.display() });
             } else {
                 log::info!("VideoRecorder: screenshot saved to {}", path.display());
             }
@@ -452,10 +466,15 @@ impl TestDriver {
     async fn finalize_recording(&self, step_data_map: &mut StepDataMap) {
         #[cfg(feature = "integration_tests")]
         {
-            if let Some(recorder) = video_recorder::get_recorder(step_data_map) {
-                recorder.stop_capture_loop();
+            let was_recording =
+                video_recorder::get_recorder(step_data_map).is_some_and(|recorder| {
+                    let active = recorder.is_recording() || recorder.frame_count() > 0;
+                    recorder.stop_capture_loop();
+                    active
+                });
+            if was_recording {
+                Timer::at(Instant::now() + std::time::Duration::from_millis(50)).await;
             }
-            Timer::at(Instant::now() + std::time::Duration::from_millis(50)).await;
         }
 
         let artifacts_dir =
@@ -470,7 +489,7 @@ impl TestDriver {
             {
                 let output = dir.join("recording.mp4");
                 if let Err(e) = recorder.finalize(&output, overlay_log.as_ref()) {
-                    log::error!("VideoRecorder: finalization failed: {e}");
+                    report_error!(e.context("VideoRecorder: finalization failed"));
                 }
             }
         }
@@ -478,9 +497,11 @@ impl TestDriver {
         if let Some(ref dir) = artifacts_dir {
             let log_output = dir.join("recording.log");
             if let Some(action_log) = action_log::get_action_log(step_data_map)
-                && let Err(e) = action_log.write_to_file(&log_output)
+                && let Err(e) = action_log
+                    .write_to_file(&log_output)
+                    .context("ActionLog: finalization failed")
             {
-                log::error!("ActionLog: finalization failed: {e}");
+                report_error!(e);
             }
         }
     }
@@ -500,14 +521,16 @@ impl TestDriver {
 
     fn export_runtime_tags(&self) {
         if let Ok(output_file) = std::env::var("RUNTIME_TAGS_OUTPUT_FILE") {
-            match serde_json::to_string_pretty(&self.persisted_data) {
-                Ok(json_content) => match std::fs::write(&output_file, json_content) {
+            match serde_json::to_string_pretty(&self.persisted_data)
+                .context("Failed to serialize runtime tags to JSON")
+            {
+                Ok(json_content) => match std::fs::write(&output_file, json_content)
+                    .context("Failed to write runtime tags to file")
+                {
                     Ok(_) => log::info!("Runtime tags exported to: {output_file}"),
-                    Err(e) => {
-                        log::error!("Failed to write runtime tags to file {output_file}: {e}")
-                    }
+                    Err(e) => report_error!(e, extra: { "file" => %output_file }),
                 },
-                Err(e) => log::error!("Failed to serialize runtime tags to JSON: {e}"),
+                Err(e) => report_error!(e),
             }
         } else {
             log::debug!(
