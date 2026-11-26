@@ -11,7 +11,7 @@
 //!   terminal.
 //! - [`event`]: the dispatch-side event types ([`TuiEventContext`],
 //!   [`TuiDispatchEventResult`], [`TuiEventDispatchResult`]) threaded through
-//!   [`TuiElement::dispatch_event`]. (The crossterm → warp event *conversion*
+//!   [`TuiElement::dispatch_event`]. (The crossterm → cognix event *conversion*
 //!   lives with the runtime, in `crate::runtime`.)
 //! - The concrete elements: [`TuiText`], [`TuiFlex`], [`TuiStack`],
 //!   [`TuiContainer`], [`TuiChildView`], and [`TuiEventHandler`].

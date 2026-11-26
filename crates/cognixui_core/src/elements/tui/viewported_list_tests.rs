@@ -408,7 +408,7 @@ fn left_up(x: u16, y: u16) -> TuiEvent {
 
 /// Dispatches a wheel event against the viewport's last layout. Positive
 /// `delta_y` scrolls toward the top; negative scrolls toward the bottom
-/// (matching the crossterm → warp wheel mapping). Returns whether the event was
+/// (matching the crossterm → cognix wheel mapping). Returns whether the event was
 /// handled.
 fn wheel(app: &App, viewport: &mut impl TuiElement, size: TuiSize, delta_y: f32) -> bool {
     wheel_with_notify_count(app, viewport, size, delta_y).0

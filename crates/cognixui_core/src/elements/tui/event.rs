@@ -6,7 +6,7 @@
 //! actions back into the shared core.
 //!
 //! This module holds the dispatch-side types that are part of the
-//! [`TuiElement`](super::TuiElement) contract; the crossterm → warp event
+//! [`TuiElement`](super::TuiElement) contract; the crossterm → cognix event
 //! conversion lives with the runtime.
 
 use std::collections::HashSet;
