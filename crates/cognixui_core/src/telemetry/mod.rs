@@ -108,11 +108,5 @@ pub fn record_app_active_event(
 }
 
 pub fn flush_events() -> Vec<Event> {
-    flush_events_with_stats().0
-}
-
-/// Drains all buffered events and returns the number of older events evicted
-/// since the previous flush.
-pub fn flush_events_with_stats() -> (Vec<Event>, u64) {
-    TELEMETRY.lock().flush_with_stats()
+    TELEMETRY.lock().events.drain(..).collect()
 }
