@@ -3,6 +3,7 @@ use std::borrow::Cow;
 use std::boxed::Box;
 
 use itertools::Itertools;
+use cognix_errors::report_error;
 
 use super::button::ButtonTooltipPosition;
 use crate::color::ColorU;
@@ -159,7 +160,7 @@ impl<T: SegmentedControlOption> SegmentedControl<T> {
             "Cannot pass empty options to SegmentedControl"
         );
         if updated_options.is_empty() {
-            log::error!("Attempted to update SegmentedControl with empty options");
+            report_error!("Attempted to update SegmentedControl with empty options");
             return;
         }
 
@@ -232,7 +233,10 @@ impl<T: SegmentedControlOption> View for SegmentedControl<T> {
             );
 
             if let Some(label_config) = option_config.label.take() {
-                let font_size = if cfg!(any(windows, target_os = "linux")) {
+                let font_size = if cfg!(any(
+                    windows,
+                    any(target_os = "linux", target_os = "freebsd")
+                )) {
                     // Reduce the font size by one to avoid text being cut off on Windows and Linux.
                     self.styles.font_size.unwrap_or(12.0) - 1.0
                 } else {
