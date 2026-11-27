@@ -6,7 +6,7 @@ use super::UserPreferences;
 /// An implementation of the [`UserPreferences`] trait using the local storage
 /// property of the Web Storage API for persistence.
 ///
-/// See: https://developer.mozilla.org/en-US/docs/Web/API/Storage
+/// See: https://developer.mcognixilla.org/en-US/docs/Web/API/Storage
 #[derive(Default)]
 pub struct LocalStoragePreferences;
 

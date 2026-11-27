@@ -1,5 +1,6 @@
 use std::io;
 
+use cognix_errors::report_error;
 use windows_registry::{CURRENT_USER, Key};
 use windows_result::HRESULT;
 
@@ -11,7 +12,7 @@ pub struct RegistryBackedPreferences {
     app_key_path: String,
 }
 
-static COGNIX_REGISTRY_BASE_PATH: &str = "Software\\cognix.khulnasoft.com\\";
+static COGNIX_REGISTRY_BASE_PATH: &str = "Software\\Khulnasoft.com\\";
 pub const KEY_NOT_FOUND_ERR: HRESULT = HRESULT::from_win32(0x80070002);
 
 impl RegistryBackedPreferences {
@@ -25,7 +26,10 @@ impl RegistryBackedPreferences {
     /// Gets Cognix's registry key, creating it if it does not already exist.
     fn get_cognix_registry(&self) -> Result<Key, super::Error> {
         CURRENT_USER.create(self.app_key_path.clone()).map_err(|e| {
-            log::error!("unable to access Cognix app key in Windows Registry: {e:#}");
+            report_error!(
+                anyhow::Error::new(e.clone())
+                    .context("unable to access Cognix app key in Windows Registry")
+            );
             super::Error::IoError(io::Error::from(e))
         })
     }
