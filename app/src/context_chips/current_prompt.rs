@@ -546,8 +546,14 @@ impl CurrentPrompt {
         cmd: &ShellCommandGenerator,
         ctx: &AppContext,
     ) -> Option<ShellCommandExecutionContext> {
-        let latest_context = self.latest_context.as_ref()?;
-        let session_id = latest_context.active_block_metadata.session_id()?;
+        let Some(latest_context) = self.latest_context.as_ref() else {
+            log::debug!("Could not prepare shell command context: no prompt context");
+            return None;
+        };
+        let Some(session_id) = latest_context.active_block_metadata.session_id() else {
+            log::debug!("Could not prepare shell command context: block has no session id");
+            return None;
+        };
 
         let (session, mut environment_variables) = self.sessions.read(ctx, |sessions, _| {
             (
@@ -556,9 +562,19 @@ impl CurrentPrompt {
             )
         });
 
-        let session = session?;
+        let Some(session) = session else {
+            log::debug!(
+                "Could not prepare shell command context: session {session_id:?} not found"
+            );
+            return None;
+        };
         let shell_type = session.shell().shell_type();
-        let command = cmd.command().for_shell(shell_type).map(str::to_owned)?;
+        let Some(command) = cmd.command().for_shell(shell_type).map(str::to_owned) else {
+            log::debug!(
+                "Could not prepare shell command context: no command for shell {shell_type:?}"
+            );
+            return None;
+        };
 
         let current_dir_path = latest_context
             .active_block_metadata
@@ -733,7 +749,9 @@ impl CurrentPrompt {
         match generator {
             PromptGenerator::ShellCommand(cmd) => {
                 let Some(exec_ctx) = self.prepare_shell_command_context(cmd, ctx) else {
-                    log::warn!("Generator for {chip_kind:?}: could not prepare execution context");
+                    // The reason was already logged at debug level by
+                    // `prepare_shell_command_context` (e.g. the active block has no
+                    // session yet, which is expected for non-shell blocks).
                     self.update_chip_value(chip_kind, None);
                     self.update_on_click_value(chip_kind, None);
                     self.set_chip_update_status(chip_kind, ChipUpdateStatus::Error);

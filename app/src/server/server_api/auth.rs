@@ -246,7 +246,7 @@ impl AuthClient for ServerApi {
         }
 
         let Some(credentials) = self.auth_state.credentials() else {
-            bail!("Attempted to retrieve access token when user is logged out");
+            bail!(NotLoggedInError);
         };
 
         match credentials {
@@ -827,6 +827,13 @@ impl From<GqlUserOutput> for UserProperties {
         }
     }
 }
+
+/// Error returned when an authenticated request is attempted while the user has no
+/// credentials (i.e. the user is logged out). This is a permanent failure for the
+/// request, so callers can use it to skip retries.
+#[derive(Error, Debug)]
+#[error("Attempted to retrieve access token when user is logged out")]
+pub struct NotLoggedInError;
 
 #[derive(Error, Debug)]
 /// Error type when retrieving a user and validating it against Firebase.

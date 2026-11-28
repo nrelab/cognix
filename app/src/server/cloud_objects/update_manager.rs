@@ -47,7 +47,8 @@ use crate::{
             SyncId, ToServerId,
         },
         retry_strategies::{
-            OUT_OF_BAND_REQUEST_RETRY_STRATEGY, PERIODIC_POLL, PERIODIC_POLL_RETRY_STRATEGY,
+            is_not_logged_in_error, OUT_OF_BAND_REQUEST_RETRY_STRATEGY, PERIODIC_POLL,
+            PERIODIC_POLL_RETRY_STRATEGY,
         },
         server_api::object::{GuestIdentifier, ObjectClient},
         sync_queue::{
@@ -646,7 +647,7 @@ impl UpdateManager {
         let object_client = self.object_client.clone();
         let cloud_model = CloudModel::as_ref(ctx);
         let versions_for_all_objects = cloud_model.get_versions_for_all_objects(ctx);
-        let spawned_handle = ctx.spawn_with_retry_on_error(
+        let spawned_handle = ctx.spawn_with_retry_on_error_when(
             move || {
                 let object_client = object_client.clone();
                 let cloned_objects_to_update = versions_for_all_objects.clone();
@@ -660,6 +661,7 @@ impl UpdateManager {
                 }
             },
             OUT_OF_BAND_REQUEST_RETRY_STRATEGY,
+            |err| !is_not_logged_in_error(err),
             |update_manager, res, ctx| {
                 update_manager.handle_fetch_changed_objects_with_request_state(
                     res, false, /* force_refresh */
@@ -706,7 +708,8 @@ impl UpdateManager {
         // If there's a force refresh for cloud objects pending, we'll execute the refresh now
         let force_refresh = cloud_model.cloud_objects_force_refresh_pending();
         // We retry a few times here in case there are any transient network errors.
-        let spawned_handle = ctx.spawn_with_retry_on_error(
+        // Auth failures (user logged out) are permanent, so we don't retry them.
+        let spawned_handle = ctx.spawn_with_retry_on_error_when(
             move || {
                 let object_client = object_client.clone();
                 let cloned_objects_to_update = versions_for_all_objects.clone();
@@ -717,6 +720,7 @@ impl UpdateManager {
                 }
             },
             PERIODIC_POLL_RETRY_STRATEGY,
+            |err| !is_not_logged_in_error(err),
             move |update_manager, res, ctx| {
                 // Only poll if `spawn_with_retry_on_error` is not going to retry again so we don't end up with multiple
                 // polls running simultaneously.
@@ -782,9 +786,16 @@ impl UpdateManager {
                 );
             }
             RequestState::RequestFailed(err) => {
-                log::warn!(
-                    "fetch_changed_objects: request failed with error {err:#}. Retries exhausted."
-                );
+                if is_not_logged_in_error(&err) {
+                    // The user is logged out, so polling can't succeed. Stop polling until
+                    // the user logs back in and `initiate_data_pollers` restarts it.
+                    self.should_poll_for_updated_objects = false;
+                    log::info!("fetch_changed_objects: user is logged out, pausing object polling");
+                } else {
+                    log::warn!(
+                        "fetch_changed_objects: request failed with error {err:#}. Retries exhausted."
+                    );
+                }
             }
         }
     }

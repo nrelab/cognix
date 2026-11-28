@@ -22,7 +22,7 @@ pub enum RepoContent<'a> {
 use cognix_util::standardized_path::StandardizedPath;
 
 use crate::{
-    entry::{Entry, FileId, IgnoredPathStrategy},
+    entry::{BuildTreeError, Entry, FileId, IgnoredPathStrategy},
     gitignores_for_directory, matches_gitignores,
     repository::Repository,
     telemetry::RepoMetadataTelemetryEvent,
@@ -587,6 +587,13 @@ impl LocalRepoMetadataModel {
             let is_ignored = Self::path_is_ignored(path_to_add, gitignores);
 
             if path_to_add.is_dir() {
+                // Symlinks to directories are not representable in the file tree;
+                // `Entry::build_tree` skips them during the initial build, so skip
+                // them here too instead of warning on every watcher event.
+                if path_to_add.is_symlink() {
+                    continue;
+                }
+
                 let mut files = Vec::new();
                 let mut gitignores = gitignores.to_owned();
                 let mut file_limit = MAX_FILES_PER_REPO;
@@ -606,7 +613,15 @@ impl LocalRepoMetadataModel {
                         });
                     }
                     Err(e) => {
-                        log::warn!("Failed to build subtree for directory {path_to_add:?}: {e:?}");
+                        if matches!(e, BuildTreeError::Symlink) {
+                            log::debug!(
+                                "Skipping subtree for unsupported path {path_to_add:?}: {e:?}"
+                            );
+                        } else {
+                            log::warn!(
+                                "Failed to build subtree for directory {path_to_add:?}: {e:?}"
+                            );
+                        }
                         mutations.push(FileTreeMutation::AddEmptyDirectory {
                             path: path_to_add.clone(),
                             is_ignored,

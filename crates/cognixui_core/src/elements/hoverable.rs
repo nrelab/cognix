@@ -73,6 +73,16 @@ pub struct MouseState {
     /// any non-synthetic event should reset this state to false.
     last_event_is_synthetic_hover: bool,
 
+    /// The last hover state that was delivered to the
+    /// [`Hoverable::on_hover`] callback.
+    ///
+    /// This can lag behind [`Self::is_hovered`] when a transition is
+    /// suppressed by the synthetic-event loop guard. The divergence is
+    /// reconciled on the next [`Event::MouseMoved`] that confirms the
+    /// current hover state, so suppressed transitions are deferred
+    /// rather than lost.
+    last_delivered_hover_state: bool,
+
     /// A timer that starts when the mouse begins hovering the element.
     ///
     /// Only [`Some`] if [`Hoverable::hover_in_delay`] is set.
@@ -130,6 +140,7 @@ impl MouseState {
         self.is_mouse_over_element = false;
         // Treat the next synthetic hover as a no-op (avoids instant re-hover during layout)
         self.last_event_is_synthetic_hover = true;
+        self.last_delivered_hover_state = false;
         // Cancel any pending hover timers
         self.hover_in_timer = None;
         self.hover_out_timer = None;
@@ -489,13 +500,17 @@ impl Hoverable {
         ctx: &mut EventContext,
         app: &AppContext,
     ) -> bool {
-        // If there's no change in hover-state, then there's
-        // no work to do.
+        // If there's no change in hover-state, then there's no new
+        // transition to handle. However, a previous transition may have
+        // been suppressed before its callback could be delivered; now
+        // that another event confirms the state is stable, reconcile
+        // and deliver any pending callback.
         //
         // Note: we intentionally compare the `hovered` property
         // and not the `is_mouse_over_element` property.
         let was_hovered = self.state().is_hovered;
         if was_hovered == is_hovered {
+            self.reconcile_pending_hover(position, ctx, app);
             return false;
         }
         self.state().is_hovered = is_hovered;
@@ -504,30 +519,93 @@ impl Hoverable {
         // is triggered by a synthetic mouse event. This is to prevent infinite loops when a child element
         // conditional on the state of the hoverable might in return trigger the state change of the hoverable.
         //
-        // TODO: we should re-consider this approach. It can lead to missed `on_hover` dispatches.
+        // Suppressed transitions are not lost: `is_hovered` has already been
+        // committed above, and the divergence between `is_hovered` and
+        // `last_delivered_hover_state` is reconciled by
+        // [`Self::reconcile_pending_hover`] on a subsequent MouseMoved event.
         let was_synthetic = mem::replace(
             &mut self.state().last_event_is_synthetic_hover,
             is_synthetic,
         );
-        if was_synthetic && is_synthetic {
-            log::warn!(
-                "Not handling MouseMoved event in Hoverable due to back-to-back synthetic events."
-            );
-            return false;
-        }
 
         // Skip synthetic hover-out events if configured to do so.
         if !is_hovered && is_synthetic && self.skip_synthetic_hover_out {
+            // This skip is intentional and permanent, so mark the state as
+            // delivered to avoid reconciling it later.
+            self.state().last_delivered_hover_state = is_hovered;
             return false;
         }
 
-        // If there's a [`Hoverable::on_hover`] callback registered, call it.
+        if was_synthetic && is_synthetic {
+            log::debug!(
+                "Deferring Hoverable on_hover callback due to back-to-back synthetic MouseMoved events."
+            );
+            // If this suppression left a callback pending, schedule a
+            // redraw so the synthetic MouseMoved dispatched after the next
+            // scene build can reconcile it. Without this, the pending
+            // transition could go undelivered indefinitely on an idle app.
+            if self.state().last_delivered_hover_state != is_hovered {
+                ctx.notify();
+            }
+            return false;
+        }
+
+        self.deliver_hover(is_hovered, position, ctx, app);
+        ctx.notify();
+        true
+    }
+
+    /// Delivers the [`Hoverable::on_hover`] callback for `is_hovered` if it
+    /// differs from the last delivered state.
+    ///
+    /// Intermediate transitions that were suppressed by the synthetic-event
+    /// guard are coalesced: only the latest hover state is delivered.
+    fn deliver_hover(
+        &mut self,
+        is_hovered: bool,
+        position: Vector2F,
+        ctx: &mut EventContext,
+        app: &AppContext,
+    ) {
+        {
+            let mut state = self.state();
+            if state.last_delivered_hover_state == is_hovered {
+                return;
+            }
+            state.last_delivered_hover_state = is_hovered;
+        }
+
         if let Some(handler) = self.hover_handler.as_mut() {
             handler(is_hovered, ctx, app, position);
         };
+    }
 
+    /// Reconciles a hover transition whose callback was suppressed by the
+    /// synthetic-event guard.
+    ///
+    /// Called when a [`Event::MouseMoved`] produces no new transition,
+    /// meaning the committed `is_hovered` state has been confirmed by
+    /// another hit-test. If the delivered state still diverges, the
+    /// pending callback is fired now.
+    fn reconcile_pending_hover(
+        &mut self,
+        position: Vector2F,
+        ctx: &mut EventContext,
+        app: &AppContext,
+    ) {
+        let (is_hovered, has_pending_transition) = {
+            let state = self.state();
+            (
+                state.is_hovered,
+                state.last_delivered_hover_state != state.is_hovered,
+            )
+        };
+        if !has_pending_transition {
+            return;
+        }
+        log::debug!("Delivering deferred Hoverable on_hover callback for is_hovered={is_hovered}.");
+        self.deliver_hover(is_hovered, position, ctx, app);
         ctx.notify();
-        true
     }
 }
 

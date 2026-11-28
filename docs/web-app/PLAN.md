@@ -1,6 +1,6 @@
 # Plan: Build `platform.khulnasoft.com` as a TypeScript web app
 
-Status: **Draft plan** · Last updated: 2026-11-17 · Owner: TBD
+Status: **In progress — Phases 0–3 done, Phase 4 partial** · Last updated: 2026-11-28 · Owner: TBD
 
 ## 1. What `platform.khulnasoft.com` actually is
 
@@ -34,10 +34,110 @@ runs inside**, plus (in later phases) the GraphQL-backed dashboard surfaces.
 > (DNS resolves via AWS, but HTTPS connections time out; `oz.cognix.khulnasoft.com` and
 > `sessions.platform.khulnasoft.com` behave the same). The plan below is derived from the
 > checked-out source contract and from the upstream web product (`app.warp.dev`,
-> which now redirects to `platform.warp.dev` and serves a React SPA with Vite-style
-> content-hashed chunks). Treat the
-> live DOM/network as unverified until someone with network access runs the REA
-> capture described in §11.
+> which serves a single 3.5 MB minified React SPA at `/static/js/index.js` —
+> analyzed 2026-11-28; see §1a). The live Cognix deployment remains unverified;
+> treat its DOM/network as unverified until someone with network access runs the
+> REA capture described in §11.
+
+## 1a. Upstream reference: `app.warp.dev` (analyzed 2026-11-28)
+
+Artifacts captured locally under `.rea-artifacts/warp-web/` (outside this repo):
+`index.html` (15 KB SPA shell) and `index.js` (3,543,905 bytes, minified).
+
+**Stack observed in the bundle:** React + Apollo Client → GraphQL at
+`POST /graphql/v2` (`credentials: "include"` + `Authorization: Bearer <Firebase
+ID token>`), Firebase Auth (Google, GitHub, email/password, WorkOS SSO
+`oidc.workos`, ChatGPT `openai`, anonymous users with link flow), RudderStack
+analytics, Sentry, Stripe billing, Tailwind/Radix-style classnames, Vite-style
+hashed chunks. REST surface at `/api/v1/*` (OAuth authorize/consent/grants,
+agent session/conversation redirects, team endpoints, networking egress-ranges).
+Local native-app bridge at `http://localhost:9277` (install detection).
+
+**Route table** (`path:` literals + route-name enum `Q`):
+
+| Route | Warp behavior | Cognix-web status |
+|---|---|---|
+| `/`, `/app` | WASM/desktop app shell | ✅ WASM-owned |
+| `/login`, `/signup`, `/login_options/:customToken?` | Firebase auth forms, `redirect_to` param, `redirect_after_login_hash:` localStorage handoff (5 min TTL) | ⚠️ `AuthGate`/`sign-in-panel` only; no dedicated routes or redirect-hash capture |
+| `/link_sso`, `/link_anonymous_user/:customToken?` | Account-linking flows | ❌ |
+| `/onboarding`, `/onboarding/thank-you` | Post-signup survey (`updateOnboardingSurveyStatus`) | ❌ (mutation exists in schema) |
+| `/logged_in/*` | Post-auth landing | ❌ |
+| `/team_invite/:emailAuthCode`, `/team/:inviteCode`, `/workspace/:inviteCode`, `/workspace_invite/:emailAuthCode`, `/join_workspace_team/:team_uid`, `/teams_discovery` | Team/workspace join flows (`joinTeamWith*` mutations) | ❌ (mutations exist in schema) |
+| `/admin/:teamUid/*`, `/admin/workspace/*` | Admin panels (members, billing, integrations, model routing) | ❌ |
+| `/upgrade/:teamUid`, `/upgrade/user/:firebaseUid`, `/upgrade_request_sent`, `/confirmation` | Stripe checkout flows | ❌ (`stripeBillingPortal`, `purchaseAddonCredits` in schema) |
+| `/settings/:sub_section` | Settings | ✅ WASM-owned |
+| `/drive`, `/drive/:objectType/:object_slug` | Drive index + object view | ✅ index host-owned; `/:type/:slug` WASM-owned |
+| `/drive` link view (`/drive/notebook/<slug>` pre-app) | `checkAndRecordObjectAccess` mutation → splash ("Open Warp") → `warp://` deep link or in-app `/drive/{type}/{uid}?focused_folder_id=` | ⚠️ partially: WASM route exists; no host-side access-check splash |
+| `/block/:uid`, `/block/embed/:uid` | Public shared terminal-block render (`GetBlock` query) | ❌ (`shareBlock`/`unshareBlock` mutations exist) |
+| `/conversation/:id` | Shared AI conversation (`CheckAndRecordConversationAccess`) | ⚠️ WASM-owned route only; no public read-only view |
+| `/session/:id` | Shared session | ⚠️ WASM-owned |
+| `/action/:action_type` | Deep-link actions | ✅ (allowlist `open-repo`, `focus_cloud_mode`) |
+| `/oz/*` | Agents surface | ❌ |
+| `/oauth/connect|confirm|callback/:slug`, `/oauth/consent`, `/oauth/account-binding`, `/oauth/connected-apps` | OAuth app flows; token scrub script in `index.html` head | ❌ |
+| `/jira/connect`, `/jira/account-binding`, `/integrations/setup` | Integration onboarding (token scrub → login/session sink) | ❌ |
+| `/device`, `/download`, `/get_warp`, `/download/r/:invite_code`, `/referral/:referral_code`, `/data_management`, `/logout`, `/canary`, `/debug/billing` | Misc | ⚠️ `/get_cognix` ✅; rest ❌ |
+
+**Drive object types** (URL segment → typename): `notebook`, `workflow`,
+`prompt`, `env-vars` (`GenericStringObject`), `folder`. Object id = last `-`
+segment of slug (matches §3.4).
+
+**Drive link flow (upstream):** `/drive/:type/:slug` first renders a splash that
+runs `checkAndRecordObjectAccess`; outcomes: not found/trashed → error page;
+folder → resolve `folderPrimaryObject` then continue; env-vars → "Open Warp"
+only; otherwise splash with `warp://drive/...` deep link and, for web-preferring
+users, in-app redirect to `/drive/{type}/{uid}?focused_folder_id={folderUid}`.
+
+**Notebook fetch caveat:** the shared notebook
+`app.warp.dev/drive/notebook/repositoryguide-up0aiYvjY3sL5gdDAy2kjN` is **not
+publicly readable** — `checkAndRecordObjectAccess` returns
+`Unauthorized: User not in context` without a Firebase session, and the GraphQL
+schema introspection is disabled. Its content cannot be pulled anonymously;
+reading it requires a Warp account with access.
+
+**Security headers (for `firebase.json` parity):** upstream sends a strict CSP
+(`default-src 'self'`, allowlisted `connect-src` incl. `wss:`, `securetoken.
+googleapis.com`, Sentry, RudderStack; `frame-ancestors 'self'`, `X-Frame-Options:
+DENY`, `Referrer-Policy: no-referrer`). Mirror the cognix equivalents when
+hardening hosting.
+
+## 1b. Backend surface available to the SPA (`cognix-server` schema)
+
+`cognix-server/contracts/graphql/schema.graphql` (federated subgraph style,
+`RootQuery`/`RootMutation`/`RootSubscription`):
+
+- **Query:** `apiKeys`, `cloudObject`, `freeAvailableModels`, `getCloudEnvironments`,
+  `getIntegrationsUsingEnvironment`, `getOAuthConnectTxStatus`, `listAIConversations`,
+  `managedSecrets`, `pricingInfo`, `rerankFragments`, `scheduledAgentHistory`,
+  `simpleIntegrations`, `suggestCloudEnvironmentImage`, `syncMerkleTree`,
+  `taskSecrets`, `updatedCloudObjects`, `user`, `userGithubInfo`,
+  `userRepoAuthStatus`, …
+- **Mutation (72+):** objects (`createNotebook`, `updateNotebook`, `createWorkflow`,
+  `updateWorkflow`, `createFolder`, `updateFolder`, `deleteObject`, `trashObject`,
+  `untrashObject`, `emptyTrash`, `moveObject`, `bulkCreateObjects`,
+  `recordObjectAction`), sharing (`addObjectGuests`, `removeObjectGuest`,
+  `updateObjectGuests`, `setObjectLinkPermissions`, `removeObjectLinkPermissions`,
+  `shareBlock`, `unshareBlock`), notebooks (`grabNotebookEditAccess`,
+  `giveUpNotebookEditAccess`, `transferNotebookOwner`, `transferWorkflowOwner`),
+  teams/workspaces (`createTeam`, `renameTeam`, `deleteTeamInvite`,
+  `joinTeamWithTeamDiscovery`, `setTeamMemberRole`, `removeUserFromTeam`,
+  `setTeamDiscoverability`, `resetInviteLinks`, `sendTeamInviteEmail`,
+  `addInviteLinkDomainRestriction`, `transferTeamOwnership`,
+  `updateWorkspaceSettings`), billing (`stripeBillingPortal`,
+  `purchaseAddonCredits`, `generateUniqueUpgradePromoCode`), AI
+  (`generateCommands`, `generateDialogue`, `generateMetadataForCommand`,
+  `generateCodeEmbeddings`, `provideNegativeFeedbackResponseForAiConversation`,
+  `deleteConversation`, `createAgentTask`, `updateAgentTask`,
+  `issueTaskIdentityToken`, `mintCustomToken`, `createAnonymousUser`), secrets
+  (`createManagedSecret`, `updateManagedSecret`, `deleteManagedSecret`), API keys
+  (`generateApiKey`, `expireApiKey`), files (`createFileArtifactUploadTarget`,
+  `confirmFileArtifactUpload`), settings (`updateUserSettings`,
+  `updateOnboardingSurveyStatus`, `sendOnboardingSurveyResponses`,
+  `sendReferralInviteEmails`).
+- **Subscription:** `cognixDriveUpdates` (already used by `drive-subscription.ts`).
+
+This is a near-superset of the upstream surface needed for Phases 4–5; prefer
+schema-driven codegen (`codegen.ts` → `src/api/generated/graphql.ts`) over
+hand-written operations.
 
 ## 2. Goal and non-goals
 
@@ -331,24 +431,70 @@ terminal in the browser; typing works; a resize works.
 `requestContext` and bearer token.
 
 ### Phase 4 — Drive and cloud-object browser (1.5–2 weeks)
-- [ ] Object list/folder tree via `cloudObject` / `updatedCloudObjects`.
-- [ ] Deep-link resolution `/drive/:type/:name-:id` → open correct object.
-- [ ] Share/guest/link permissions UI (`addObjectGuests`, `setObjectLinkPermissions`, …).
-- [ ] Real-time updates via RTC subscription (`cognixDriveUpdates` at
+- [x] Object list/folder tree via `cloudObject` / `updatedCloudObjects`.
+      (`drive-index-route.tsx` lists folders/notebooks/workflows/genericStringObjects.)
+- [x] Deep-link resolution `/drive/:type/:name-:id` → open correct object.
+      (WASM-owned via `WebIntent`; slug validated in `drive-route.tsx`.)
+- [x] Share/guest/link permissions UI (`ShareDialog` + `addObjectGuests`,
+      `setObjectLinkPermissions`, `useObjectPermissions`).
+- [x] Real-time updates via RTC subscription (`cognixDriveUpdates` at
       `wss://rtc.platform.khulnasoft.com/graphql/v2`).
-- [ ] Empty/error/loading states; optimistic updates.
+- [x] Empty/error/loading states; optimistic updates (React Query invalidation).
 
 **Exit:** Drive objects created in the desktop client appear in the web browser without reload.
+
+### Phase 4b — Public share & deep-link surfaces (upstream parity, ~1–2 weeks)
+New scope from the `app.warp.dev` analysis (§1a). These are host-owned, mostly
+read-only pages that must work **without** the WASM client booting.
+
+- [~] `/block/:uid` and `/block/embed/:uid` — public shared terminal-block view.
+      **Blocked on backend:** `shareBlock`/`unshareBlock` mutations exist but the
+      schema has no block *read* operation (`user.blocks` lists only the caller's
+      own blocks; no `GetBlock` equivalent). Needs a `cloudObject`-style read or
+      a dedicated shared-block query in `cognix-server` before the host page can
+      render content. Embed variant also needs CSP `frame-ancestors` for `/embed`.
+- [ ] `/conversation/:id` public read-only view — `cloudObject(uid)` can return
+      `AIConversation`, but conversation id ≠ object uid mapping and the
+      public-vs-auth decision are unresolved. Defer until backend confirms
+      link-sharing semantics for conversations.
+- [~] Drive link splash — signed-out visitors to `/drive/:type/:slug` now get a
+      host splash (`drive-link-splash.tsx`) with an "Open Cognix"
+      (`cognix://drive/{type}?id={uid}` + passthrough query) button and a
+      sign-in link preserving `redirect_to`. Signed-in users go straight to the
+      WASM view. **Remaining:** server-side access check
+      (`checkAndRecordObjectAccess`-equivalent doesn't exist; `cloudObject`
+      requires auth) and `focused_folder_id`→`primary_object_id` folder
+      resolution.
+- [x] Auth deep-link handoff — `/login` + `/signup` routes with `redirect_to`
+      param; `redirect_after_login_hash:` localStorage capture (5-min TTL) in
+      `src/bridge/auth-redirect.ts`; `AuthGate` bounces to `/login` and restores
+      path+hash after sign-in.
+- [x] `/logout` route — clears Firebase session, React Query cache, and stored
+      redirect hashes, then returns to `/`.
+- [x] Drive index object-type slugs — fixed `/drive/Notebook/…` →
+      `/drive/notebook/…` etc. to match `ObjectType::from_str` (was generating
+      links the Rust parser rejects).
+
+**Exit:** a shared drive/block/conversation link opened in a fresh browser shows
+a branded page and can hand off to the desktop app or the WASM view.
 
 ### Phase 5 — Account, team, billing, integrations (2 weeks)
 Scope only the surfaces the product needs; the schema exposes 72 client mutations.
 
-- [ ] Account/profile, API keys (`generateApiKey`, `expireApiKey`, `apiKeys`).
-- [ ] Teams: invite, roles, discovery, invite links, remove members.
-- [ ] Billing: `pricingInfo`, `stripeBillingPortal`, addon credits, usage.
+- [~] Account/profile, API keys (`generateApiKey`, `expireApiKey`, `apiKeys`).
+      (`account-route.tsx` covers profile, pricing info, API key list/create/expire.)
+- [ ] Teams: invite, roles, discovery, invite links, remove members — needs
+      host routes for `/team_invite`, `/team/:inviteCode`, `/workspace*` join
+      flows and an admin surface (`/admin/:teamUid/*` or equivalent).
+- [ ] Billing: `pricingInfo` ✅ (display only), `stripeBillingPortal`,
+      `purchaseAddonCredits`, usage/`GetConversationUsage`; `/upgrade` routes.
 - [ ] Managed secrets: list/create/update/delete.
-- [ ] Simple integrations + OAuth connect status.
+- [ ] Simple integrations + OAuth connect status (`simpleIntegrations`,
+      `getOAuthConnectTxStatus`); `/oauth/*` and `/integrations/setup` flows if
+      third-party OAuth is in scope.
 - [ ] Notebook/workflow view-only lists (editing can follow).
+- [ ] Onboarding: `/onboarding` survey via `updateOnboardingSurveyStatus` /
+      `sendOnboardingSurveyResponses`.
 
 **Exit:** a team admin can complete the top-5 admin tasks in the browser without the desktop app.
 
@@ -438,6 +584,14 @@ Add a Rust test that asserts the serialized event JSON, so the contract cannot d
 | Upstream web app is unverified (no live access) | Wrong UI assumptions | Run REA capture in §11 before Phase 4 |
 
 ## 11. Verification / reverse-engineering follow-up
+
+**Done 2026-11-28:** captured `app.warp.dev` (`index.html` + `index.js`, 3.5 MB
+bundle) into `.rea-artifacts/warp-web/` and extracted the route table, GraphQL
+documents (194 operations), REST endpoints, auth providers, and Drive link flow —
+recorded in §1a/§1b. Note: Drive notebook content (e.g.
+`/drive/notebook/repositoryguide-up0aiYvjY3sL5gdDAy2kjN`) is auth-gated;
+`checkAndRecordObjectAccess` returns `Unauthorized` anonymously, so object
+*bodies* still require a signed-in session to capture.
 
 When a machine with access to `platform.khulnasoft.com` is available:
 

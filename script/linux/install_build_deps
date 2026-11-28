@@ -18,6 +18,8 @@ if [[ "$(source /etc/os-release; echo $ID $ID_LIKE)" = *"debian"* ]]; then
   PACKAGES=(
     curl
     git
+    # Needed to unpack the protoc release archive below.
+    unzip
     # Install various core packages for development work on Linux.
     build-essential cmake pkg-config
     # Make it so that running `python` runs `python3`.

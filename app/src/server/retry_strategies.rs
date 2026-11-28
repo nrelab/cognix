@@ -1,6 +1,7 @@
 use cognixui::RetryOption;
 use std::time::Duration;
 
+use crate::server::server_api::auth::NotLoggedInError;
 use crate::server::server_api::presigned_upload::HttpStatusError;
 
 /// Common duration for a periodic poll. In our app, we generally have the following to update the same data:
@@ -54,4 +55,12 @@ pub(crate) fn is_transient_http_error(e: &anyhow::Error) -> bool {
         }
     }
     true
+}
+
+/// Returns true if the error chain contains a [`NotLoggedInError`], meaning the request
+/// failed because the user has no credentials. This is a permanent failure — retrying
+/// cannot succeed until the user logs in again.
+pub(crate) fn is_not_logged_in_error(e: &anyhow::Error) -> bool {
+    e.chain()
+        .any(|cause| cause.downcast_ref::<NotLoggedInError>().is_some())
 }
