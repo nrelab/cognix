@@ -8,6 +8,10 @@ use std::path::Path;
 use std::process::{Child, CommandArgs, CommandEnvs, ExitStatus, Output, Stdio};
 
 #[cfg(windows)]
+use anyhow::Context as _;
+#[cfg(windows)]
+use cognix_errors::report_error;
+#[cfg(windows)]
 use {super::windows::JobObject, std::os::windows::io::AsRawHandle};
 
 /// Wrapper around a [`std::process::Command`] that ensures any new Command is set with the windows
@@ -66,18 +70,14 @@ impl Command {
     ///     .expect("sh command failed to start");
     /// ```
     pub fn new<S: AsRef<OsStr>>(program: S) -> Command {
+        let program = crate::wsl::translate_program_for_spawn(program.as_ref());
         #[cfg_attr(not(windows), expect(unused_mut))]
         let mut inner = std::process::Command::new(program);
 
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
-            // We need to set the `CREATE_BREAKAWAY_FROM_JOB` flag to avoid assigning
-            // the process to the same Job Object as the Cognix process, otherwise the
-            // process will be killed when the Cognix process is killed.
-            let flags = windows::Win32::System::Threading::CREATE_NO_WINDOW.0
-                | windows::Win32::System::Threading::CREATE_BREAKAWAY_FROM_JOB.0;
-            inner.creation_flags(flags);
+            inner.creation_flags(super::windows::default_creation_flags());
         }
         Self {
             inner,
@@ -509,12 +509,12 @@ impl Command {
             && let Ok(child) = child.as_ref()
         {
             let proc_handle = child.as_raw_handle() as isize;
-            if let Err(e) = JobObject::new().assign_process(proc_handle).create() {
-                log::error!(
-                    "Failed to create job object for command {:?}: {:#}",
-                    self.inner.get_program(),
-                    e
-                );
+            if let Err(e) = JobObject::new()
+                .assign_process(proc_handle)
+                .create()
+                .context("Failed to create job object for command")
+            {
+                report_error!(e, extra: { "program" => ?self.inner.get_program() });
             }
         }
 
