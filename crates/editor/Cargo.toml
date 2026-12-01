@@ -1,6 +1,6 @@
 [package]
 name = "cognix_editor"
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 version = "0.1.0"
 edition = "2024"
 description = "Text editing for Cognix"
@@ -31,12 +31,13 @@ num-traits.workspace = true
 ordered-float.workspace = true
 html5ever.workspace = true
 markup5ever = "0.35.0"
+ipynb_parser.workspace = true
 markdown_parser.workspace = true
 mermaid_to_svg.workspace = true
 parking_lot.workspace = true
 rand.workspace = true
 rangemap.workspace = true
-regex-automata = "0.4.3"
+regex-automata.workspace = true
 regex-syntax = "0.8.2"
 urlocator.workspace = true
 serde.workspace = true
@@ -44,10 +45,15 @@ serde_yaml.workspace = true
 string-offset.workspace = true
 sum_tree.workspace = true
 thiserror.workspace = true
+unicode-linebreak.workspace = true
 pathfinder_color = "0.5.0"
+unicode-segmentation.workspace = true
+unicode-width.workspace = true
 vec1.workspace = true
 cognixui_core.workspace = true
+cognix_features.workspace = true
 cognix_core.workspace = true
+cognix_errors.workspace = true
 cognix_util.workspace = true
 rayon.workspace = true
 line-ending.workspace = true
@@ -66,6 +72,11 @@ criterion = { version = "0.5.1", features = ["html_reports"] }
 [[bench]]
 name = "buffer_bench"
 harness = false
+
+[[bench]]
+name = "char_cell_bench"
+harness = false
+required-features = ["test-util"]
 
 [[bench]]
 name = "text_layout_bench"
