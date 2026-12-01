@@ -2,10 +2,8 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::text::point::Point;
-use cognixui_core::{App, AppContext, ModelContext, ModelHandle, ReadModel};
 use line_ending::LineEnding;
+use markdown_parser::markdown_parser::TABLE_BLOCK_MARKDOWN_LANG;
 use markdown_parser::{
     FormattedIndentTextInline, FormattedText, FormattedTextFragment, FormattedTextLine, parse_html,
     parse_markdown,
@@ -16,6 +14,10 @@ use rand::rngs::StdRng;
 use serde_yaml::{Mapping, Value};
 use string_offset::{ByteOffset, CharOffset};
 use vec1::{Vec1, vec1};
+use cognix_util::content_version::ContentVersion;
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::text::point::Point;
+use cognixui_core::{App, AppContext, ModelContext, ModelHandle, ReadModel};
 
 use super::{BufferEvent, EditResult, ToBufferCharOffset};
 use crate::content::buffer::{
@@ -32,7 +34,7 @@ use crate::content::selection::TextStyleBias;
 use crate::content::selection_model::BufferSelectionModel;
 use crate::content::text::{
     BlockHeaderSize, BlockType, BufferBlockItem, BufferBlockStyle, CodeBlockType, IndentBehavior,
-    IndentUnit, TABLE_BLOCK_MARKDOWN_LANG, TextStyles, TextStylesWithMetadata,
+    IndentUnit, TextStyles, TextStylesWithMetadata,
 };
 use crate::content::undo::{
     NonAtomicType, ReversibleEditorActions, ReversibleSelectionState, UndoActionType, UndoArg,
@@ -1047,7 +1049,7 @@ fn test_edit_delta() {
                 }]
             );
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -1094,7 +1096,7 @@ fn test_edit_delta() {
                 }]
             );
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "tnst".to_string(),
@@ -1129,7 +1131,7 @@ fn test_edit_delta() {
                 }]
             );
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -1184,7 +1186,7 @@ fn test_edit_delta() {
                 }]
             );
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "ts\n".to_string(),
@@ -1219,7 +1221,7 @@ fn test_edit_delta() {
                 }]
             );
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "hi\n".to_string(),
@@ -1253,7 +1255,7 @@ fn test_edit_delta() {
                 }]
             );
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -1698,7 +1700,7 @@ fn test_block_style() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![
@@ -1760,7 +1762,7 @@ fn test_block_style() {
                 "<text><b_s>te<b_e><code:Shell>s<text>t<code:Shell>li<text>ne\\nsecond"
             );
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -1805,7 +1807,7 @@ fn test_block_style() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(4)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -1848,7 +1850,7 @@ fn test_block_style() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(14)..CharOffset::from(20));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "second\n".to_string(),
@@ -1882,7 +1884,7 @@ fn test_block_style() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(11)..CharOffset::from(14));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -1995,7 +1997,7 @@ fn test_style_unstyle_block_overlapping() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -2050,7 +2052,7 @@ fn test_style_unstyle_block_overlapping() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "t\n".to_string(),
@@ -2083,7 +2085,7 @@ fn test_style_unstyle_block_overlapping() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(13)..CharOffset::from(20));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -2125,7 +2127,7 @@ fn test_style_unstyle_block_overlapping() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -2167,7 +2169,7 @@ fn test_style_unstyle_block_overlapping() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(8)..CharOffset::from(13));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -2317,6 +2319,36 @@ fn test_containing_offset() {
 }
 
 #[test]
+fn test_containing_line_first_nonwhitespace_for_plain_text() {
+    App::test((), |mut app| async move {
+        let buffer = app.add_model(|_| Buffer::new(Box::new(|_, _| IndentBehavior::Ignore)));
+        let selection = app.add_model(|_| BufferSelectionModel::new(buffer.clone()));
+
+        buffer.update(&mut app, |buffer, ctx| {
+            buffer.edit_internal_first_selection(
+                CharOffset::from(1)..CharOffset::from(1),
+                "  first\n\t second\n   ",
+                Default::default(),
+                selection,
+                ctx,
+            );
+
+            assert_eq!(
+                buffer.containing_line_first_nonwhitespace(CharOffset::from(1)),
+                CharOffset::from(3)
+            );
+            assert_eq!(
+                buffer.containing_line_first_nonwhitespace(CharOffset::from(9)),
+                CharOffset::from(11)
+            );
+            assert_eq!(
+                buffer.containing_line_first_nonwhitespace(CharOffset::from(18)),
+                CharOffset::from(18)
+            );
+        });
+    });
+}
+#[test]
 fn test_delete_unpaired_block_style_marker() {
     App::test((), |mut app| async move {
         let buffer = app.add_model(|_| Buffer::new(Box::new(|_, _| IndentBehavior::Ignore)));
@@ -2358,7 +2390,7 @@ fn test_delete_unpaired_block_style_marker() {
                 .expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "tess\n".to_string(),
@@ -2395,7 +2427,7 @@ fn test_delete_unpaired_block_style_marker() {
                 .expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(4)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "sss\n".to_string(),
@@ -2434,7 +2466,7 @@ fn test_delete_unpaired_block_style_marker() {
                 .expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(9));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -2575,7 +2607,7 @@ fn test_remove_prefix_and_style() {
             assert_eq!(buffer.content.debug(), "<code:Shell><text>");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(4));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -2627,7 +2659,7 @@ fn test_remove_prefix_and_style() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(2)..CharOffset::from(9));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "abc\n".to_string(),
@@ -2711,7 +2743,7 @@ fn test_remove_prefix_and_insert_block_item() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(0)..CharOffset::from(9));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Item(BufferBlockItem::HorizontalRule),
                     StyledBufferBlock::Text(StyledTextBlock {
@@ -2755,7 +2787,7 @@ fn test_remove_prefix_and_insert_block_item() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(2)..CharOffset::from(16));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -3147,7 +3179,7 @@ fn test_inline_markdown_roundtrips() {
         "*Complicated **text*** with *nest**ing***",
         "This `is not a [link](https://example.com) due to` precedence",
         "A **`bold code span`** too",
-        "[link1](https://cognix.khulnasoft.com)[**link2**](https://example.com)",
+        "[link1](https://khulnasoft.com)[**link2**](https://example.com)",
         "Combined *~~italic and strikethrough~~*",
         "Overlapping *~~abc~~def*",
         "This is <u>underlined</u>",
@@ -3428,7 +3460,8 @@ fn test_markdown_escapes() {
 #[test]
 fn test_import_markdown() {
     App::test((), |mut app| async move {
-        let markdown_string = "test\n```cognix-runnable-command\nparagragh\n```\nSome text\nSome ***bold and italic***";
+        let markdown_string =
+            "test\n```cognix-runnable-command\nparagragh\n```\nSome text\nSome ***bold and italic***";
         let (buffer, _selection) = Buffer::mock_from_markdown(
             markdown_string,
             None,
@@ -3771,7 +3804,7 @@ fn test_unstyle_block_partial_left() {
 
             // The "Hel" runnable command and the "lo" and "World" paragraphs are re-rendered.
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -3859,7 +3892,7 @@ fn test_unstyle_block_partial_right() {
             assert_eq!(delta.old_offset, CharOffset::from(13)..CharOffset::from(19));
 
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![
@@ -3950,7 +3983,7 @@ fn test_unstyle_block_multi_line() {
 
             // Only the converted block needs to be re-rendered.
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -4036,7 +4069,7 @@ fn test_edit_to_unstyle_block_multi_line() {
 
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(20));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -4118,7 +4151,7 @@ fn test_unstyle_block_exact() {
 
             // Only the converted block needs to be re-rendered.
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "Text\n".to_string(),
@@ -4193,7 +4226,7 @@ fn test_unstyle_block_within() {
             // The new content to render is the 4 blocks created from the former 2 lines
             // of runnable commands.
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -4296,7 +4329,7 @@ fn test_unstyle_block_surrounded() {
             assert_eq!(delta.old_offset, CharOffset::from(8)..CharOffset::from(14));
             // This means we should return all blocks in the buffer.
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "Block\n".to_string(),
@@ -4349,7 +4382,7 @@ fn test_enter_at_block_start() {
             // The block after the cursor is re-rendered to splice in the new, empty list item.
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -4430,7 +4463,7 @@ fn test_enter_at_code_block_start() {
             // A new block is spliced in at the start of the buffer, but the code block doesn't change.
             assert_eq!(delta.old_offset, 0.into()..1.into());
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -4511,7 +4544,7 @@ fn test_enter_at_starting_styled_block() {
             // In this case, there's no previous block to re-render. Instead, we just have the new one.
             assert_eq!(delta.old_offset, CharOffset::zero()..CharOffset::from(1));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -4567,7 +4600,7 @@ fn test_enter_at_starting_plain_text() {
             let delta = result.delta.unwrap();
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -4728,7 +4761,7 @@ fn test_undo_enter_at_buffer_start() {
             let delta = edit_result.delta.unwrap();
             assert_eq!(delta.old_offset, CharOffset::zero()..CharOffset::from(1));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -4746,7 +4779,7 @@ fn test_undo_enter_at_buffer_start() {
             let delta = edit_result.delta.unwrap();
             assert_eq!(delta.old_offset, CharOffset::zero()..CharOffset::from(2));
             // There should be no new lines, since they were deleted.
-            assert_eq!(delta.new_lines, vec![]);
+            assert_eq!((*delta.new_lines), vec![]);
         });
     });
 }
@@ -4946,7 +4979,7 @@ fn test_insert_formatted_text_empty_buffer() {
             assert_eq!(buffer.content.debug(), "<text><code:Shell>block<text>");
             assert_eq!(delta.old_offset, CharOffset::from(0)..CharOffset::from(1));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -5009,7 +5042,7 @@ fn test_insert_code_block_in_text_lines() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "Beblockfore\n".into(),
@@ -5038,7 +5071,7 @@ fn test_insert_code_block_in_text_lines() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(13)..CharOffset::from(18));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "block\n".into(),
@@ -5071,7 +5104,7 @@ fn test_insert_code_block_in_text_lines() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(32)..CharOffset::from(32));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "block\n".into(),
@@ -5119,7 +5152,7 @@ fn test_placeholder_insertion() {
             // Inserting a placeholder should re-render the line.
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(9));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -5182,7 +5215,7 @@ fn test_placeholder_inherits_styles() {
             );
 
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -5653,7 +5686,7 @@ fn test_undo_redo_plain_text() {
                 .expect("Edit delta should exist");
             assert_eq!(buffer.content.debug(), "<text>");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(11));
-            assert_eq!(delta.new_lines, vec![]);
+            assert_eq!((*delta.new_lines), vec![]);
 
             let delta = buffer
                 .redo(selection.clone(), ctx)
@@ -5662,7 +5695,7 @@ fn test_undo_redo_plain_text() {
             assert_eq!(buffer.content.debug(), "<text>test\\n\\nline");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(1));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -5718,7 +5751,7 @@ fn test_undo_redo_plain_text() {
             assert_eq!(buffer.content.debug(), "<text>test\\n\\nline");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(7));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -5813,7 +5846,7 @@ fn test_undo_redo_block() {
             assert_eq!(buffer.content.debug(), "<text>test\\n\\nblock");
             assert_eq!(delta.old_offset, CharOffset::from(7)..CharOffset::from(13));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "block".into(),
@@ -5835,7 +5868,7 @@ fn test_undo_redo_block() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(7)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -5889,7 +5922,7 @@ fn test_undo_redo_block() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(9));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -5999,7 +6032,7 @@ fn test_undo_redo_multi_block_deletion() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6088,7 +6121,7 @@ fn test_undo_redo_multi_block_deletion() {
             );
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(9));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6185,7 +6218,7 @@ fn test_styling_mixed_block_types_exact() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(11)..CharOffset::from(17));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "second\n".to_string(),
@@ -6269,7 +6302,7 @@ fn test_styling_mixed_block_types_surrounded() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(17));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6390,7 +6423,7 @@ fn test_styling_mixed_block_types_overlapping() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(17));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6511,7 +6544,7 @@ fn test_styling_mixed_block_types_within() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(18));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6626,7 +6659,7 @@ fn test_unstyle_unordered_list_partial() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(5));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6714,7 +6747,7 @@ fn test_edit_in_header() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "limorene\n".to_string(),
@@ -6765,7 +6798,7 @@ fn test_edit_in_header() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(15));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6883,7 +6916,7 @@ fn test_insert_block_after_block_with_offset() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(1));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6937,7 +6970,7 @@ fn test_insert_block_after_block_with_offset() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(2)..CharOffset::from(3));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -6999,7 +7032,7 @@ fn test_insert_block_after_block_with_offset() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(3)..CharOffset::from(4));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -7089,7 +7122,7 @@ fn test_linebreak_in_unordered_list() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -7151,7 +7184,7 @@ fn test_linebreak_in_unordered_list() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -7231,7 +7264,7 @@ fn test_enter_in_list_at_buffer_end() {
             let delta = result.delta.expect("Edit delta should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -7419,7 +7452,7 @@ fn test_nonatomic_undo_insertion() {
 
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(10));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "test\n".to_string(),
@@ -7442,7 +7475,7 @@ fn test_nonatomic_undo_insertion() {
 
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -7531,7 +7564,7 @@ fn test_nonatomic_undo_deletion() {
 
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -7562,7 +7595,7 @@ fn test_nonatomic_undo_deletion() {
 
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "tesine\n".to_string(),
@@ -7746,7 +7779,7 @@ fn test_link_style_exact() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -7779,7 +7812,7 @@ fn test_link_style_exact() {
             let edit_result = buffer.select_and_style_link(
                 CharOffset::from(3)..CharOffset::from(7),
                 "ne\nb".to_string(),
-                "www.cognix.khulnasoft.com".to_string(),
+                "www.khulnasoft.com".to_string(),
                 selection.clone(),
                 ctx,
             );
@@ -7792,13 +7825,13 @@ fn test_link_style_exact() {
             );
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>li<a><a_www.cognix.khulnasoft.com>ne\\nb<a>lock"
+                "<text><a_www.google.com>li<a><a_www.khulnasoft.com>ne\\nb<a>lock"
             );
 
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![
@@ -7811,7 +7844,7 @@ fn test_link_style_exact() {
                             StyledBufferRun {
                                 run: "ne\n".to_string(),
                                 text_styles: TextStylesWithMetadata::default()
-                                    .link("www.cognix.khulnasoft.com".to_string()),
+                                    .link("www.khulnasoft.com".to_string()),
                                 block_style: BufferBlockStyle::PlainText
                             }
                         ],
@@ -7823,7 +7856,7 @@ fn test_link_style_exact() {
                             StyledBufferRun {
                                 run: "b".to_string(),
                                 text_styles: TextStylesWithMetadata::default()
-                                    .link("www.cognix.khulnasoft.com".to_string()),
+                                    .link("www.khulnasoft.com".to_string()),
                                 block_style: BufferBlockStyle::PlainText
                             },
                             StyledBufferRun {
@@ -7847,7 +7880,7 @@ fn test_link_style_exact() {
             buffer.redo(selection.clone(), ctx);
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>li<a><a_www.cognix.khulnasoft.com>ne\\nb<a>lock"
+                "<text><a_www.google.com>li<a><a_www.khulnasoft.com>ne\\nb<a>lock"
             );
         });
     });
@@ -7892,7 +7925,7 @@ fn test_link_style_different_tag() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -7925,7 +7958,7 @@ fn test_link_style_different_tag() {
             let edit_result = buffer.select_and_style_link(
                 CharOffset::from(3)..CharOffset::from(7),
                 "normal long text".to_string(),
-                "www.cognix.khulnasoft.com".to_string(),
+                "www.khulnasoft.com".to_string(),
                 selection.clone(),
                 ctx,
             );
@@ -7938,13 +7971,13 @@ fn test_link_style_different_tag() {
             );
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>g<a>n<a_www.cognix.khulnasoft.com>normal long text<a>ock"
+                "<text><a_www.google.com>g<a>n<a_www.khulnasoft.com>normal long text<a>ock"
             );
 
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(10));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -7961,7 +7994,7 @@ fn test_link_style_different_tag() {
                         StyledBufferRun {
                             run: "normal long text".to_string(),
                             text_styles: TextStylesWithMetadata::default()
-                                .link("www.cognix.khulnasoft.com".to_string()),
+                                .link("www.khulnasoft.com".to_string()),
                             block_style: BufferBlockStyle::PlainText
                         },
                         StyledBufferRun {
@@ -7984,7 +8017,7 @@ fn test_link_style_different_tag() {
             buffer.redo(selection.clone(), ctx);
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>g<a>n<a_www.cognix.khulnasoft.com>normal long text<a>ock"
+                "<text><a_www.google.com>g<a>n<a_www.khulnasoft.com>normal long text<a>ock"
             );
         });
     });
@@ -8021,7 +8054,7 @@ fn test_link_style_overlapping() {
             let edit_result = buffer.select_and_style_link(
                 CharOffset::from(3)..CharOffset::from(7),
                 "ne\nb".to_string(),
-                "www.cognix.khulnasoft.com".to_string(),
+                "www.khulnasoft.com".to_string(),
                 selection.clone(),
                 ctx,
             );
@@ -8034,13 +8067,13 @@ fn test_link_style_overlapping() {
             );
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>li<a><a_www.cognix.khulnasoft.com>ne\\nb<a>lock"
+                "<text><a_www.google.com>li<a><a_www.khulnasoft.com>ne\\nb<a>lock"
             );
 
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![
@@ -8053,7 +8086,7 @@ fn test_link_style_overlapping() {
                             StyledBufferRun {
                                 run: "ne\n".to_string(),
                                 text_styles: TextStylesWithMetadata::default()
-                                    .link("www.cognix.khulnasoft.com".to_string()),
+                                    .link("www.khulnasoft.com".to_string()),
                                 block_style: BufferBlockStyle::PlainText
                             }
                         ],
@@ -8065,7 +8098,7 @@ fn test_link_style_overlapping() {
                             StyledBufferRun {
                                 run: "b".to_string(),
                                 text_styles: TextStylesWithMetadata::default()
-                                    .link("www.cognix.khulnasoft.com".to_string()),
+                                    .link("www.khulnasoft.com".to_string()),
                                 block_style: BufferBlockStyle::PlainText
                             },
                             StyledBufferRun {
@@ -8089,7 +8122,7 @@ fn test_link_style_overlapping() {
             buffer.redo(selection.clone(), ctx);
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>li<a><a_www.cognix.khulnasoft.com>ne\\nb<a>lock"
+                "<text><a_www.google.com>li<a><a_www.khulnasoft.com>ne\\nb<a>lock"
             );
         });
     });
@@ -8126,7 +8159,7 @@ fn test_link_style_surrounded() {
             let edit_result = buffer.select_and_style_link(
                 CharOffset::from(3)..CharOffset::from(5),
                 "ne".to_string(),
-                "www.cognix.khulnasoft.com".to_string(),
+                "www.khulnasoft.com".to_string(),
                 selection.clone(),
                 ctx,
             );
@@ -8139,13 +8172,13 @@ fn test_link_style_surrounded() {
             );
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>li<a><a_www.cognix.khulnasoft.com>ne<a>\\nblock"
+                "<text><a_www.google.com>li<a><a_www.khulnasoft.com>ne<a>\\nblock"
             );
 
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -8157,7 +8190,7 @@ fn test_link_style_surrounded() {
                         StyledBufferRun {
                             run: "ne".to_string(),
                             text_styles: TextStylesWithMetadata::default()
-                                .link("www.cognix.khulnasoft.com".to_string()),
+                                .link("www.khulnasoft.com".to_string()),
                             block_style: BufferBlockStyle::PlainText
                         },
                         StyledBufferRun {
@@ -8180,7 +8213,7 @@ fn test_link_style_surrounded() {
             buffer.redo(selection.clone(), ctx);
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>li<a><a_www.cognix.khulnasoft.com>ne<a>\\nblock"
+                "<text><a_www.google.com>li<a><a_www.khulnasoft.com>ne<a>\\nblock"
             );
         });
     });
@@ -8236,7 +8269,7 @@ fn test_link_same_url() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -8384,7 +8417,7 @@ fn test_unstyle_link_exact() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "line\n".to_string(),
@@ -8438,13 +8471,13 @@ fn test_unstyle_link_overlapping() {
             buffer.select_and_style_link(
                 CharOffset::from(4)..CharOffset::from(7),
                 "e\nb".to_string(),
-                "www.cognix.khulnasoft.com".to_string(),
+                "www.khulnasoft.com".to_string(),
                 selection.clone(),
                 ctx,
             );
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>lin<a><a_www.cognix.khulnasoft.com>e\\nb<a>lock"
+                "<text><a_www.google.com>lin<a><a_www.khulnasoft.com>e\\nb<a>lock"
             );
 
             let prev_selection = buffer.to_rendered_selection_set(selection.clone(), ctx);
@@ -8463,13 +8496,13 @@ fn test_unstyle_link_overlapping() {
             );
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>l<a>ine<a_www.cognix.khulnasoft.com>\\nb<a>lock"
+                "<text><a_www.google.com>l<a>ine<a_www.khulnasoft.com>\\nb<a>lock"
             );
 
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![
@@ -8487,7 +8520,7 @@ fn test_unstyle_link_overlapping() {
                             StyledBufferRun {
                                 run: "\n".to_string(),
                                 text_styles: TextStylesWithMetadata::default()
-                                    .link("www.cognix.khulnasoft.com".to_string()),
+                                    .link("www.khulnasoft.com".to_string()),
                                 block_style: BufferBlockStyle::PlainText
                             },
                         ],
@@ -8499,7 +8532,7 @@ fn test_unstyle_link_overlapping() {
                             StyledBufferRun {
                                 run: "b".to_string(),
                                 text_styles: TextStylesWithMetadata::default()
-                                    .link("www.cognix.khulnasoft.com".to_string()),
+                                    .link("www.khulnasoft.com".to_string()),
                                 block_style: BufferBlockStyle::PlainText
                             },
                             StyledBufferRun {
@@ -8517,13 +8550,13 @@ fn test_unstyle_link_overlapping() {
             buffer.undo(selection.clone(), ctx);
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>lin<a><a_www.cognix.khulnasoft.com>e\\nb<a>lock"
+                "<text><a_www.google.com>lin<a><a_www.khulnasoft.com>e\\nb<a>lock"
             );
 
             buffer.redo(selection.clone(), ctx);
             assert_eq!(
                 buffer.content.debug(),
-                "<text><a_www.google.com>l<a>ine<a_www.cognix.khulnasoft.com>\\nb<a>lock"
+                "<text><a_www.google.com>l<a>ine<a_www.khulnasoft.com>\\nb<a>lock"
             );
         });
     });
@@ -9060,7 +9093,7 @@ fn test_list_tab_behavior() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(11)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -9109,7 +9142,7 @@ fn test_list_tab_behavior() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(11)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -9212,7 +9245,7 @@ fn test_ordered_list_tab_behavior() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(11)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -9314,7 +9347,7 @@ fn test_task_list_tab_behavior() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(11)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "\n".to_string(),
@@ -9477,7 +9510,7 @@ fn test_code_block_text_styling() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(7));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -9536,7 +9569,7 @@ fn test_code_block_text_styling() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(13)..CharOffset::from(16));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "end".to_string(),
@@ -9618,7 +9651,7 @@ fn test_code_block_styling_over_styled_text() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![
@@ -9831,7 +9864,7 @@ fn test_invalidate_content() {
                 CharOffset::from(1)..CharOffset::from(5)
             );
             assert_eq!(
-                edit_delta.new_lines,
+                (*edit_delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -10265,7 +10298,7 @@ fn test_insert_block_item_in_plain_text() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -10318,7 +10351,7 @@ fn test_insert_block_item_in_plain_text() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(11)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -10419,7 +10452,7 @@ fn test_styling_over_block_item() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(11));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![
@@ -10696,7 +10729,7 @@ fn test_backspace_on_block_item() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(7));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "Test\n".to_string(),
@@ -10913,7 +10946,7 @@ fn test_enter_on_text_before_block_item() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(6));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -11156,7 +11189,7 @@ fn test_color_code_block() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -11201,7 +11234,7 @@ fn test_color_code_block() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(17)..CharOffset::from(23));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![
                         StyledBufferRun {
@@ -11236,7 +11269,7 @@ fn test_color_code_block() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(6)..CharOffset::from(12));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "Block\n".to_string(),
@@ -11654,7 +11687,7 @@ fn test_insert_embedding() {
             let delta = edit_result.delta.expect("Should exist");
             assert_eq!(delta.old_offset, CharOffset::from(1)..CharOffset::from(8));
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -12197,7 +12230,7 @@ fn test_deleting_range_with_trailing_block_marker() {
             let delta = edit_result.delta.unwrap();
             assert_eq!(delta.old_offset, 1.into()..6.into());
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Text(StyledTextBlock {
                     block: vec![StyledBufferRun {
                         run: "C".to_string(),
@@ -12254,7 +12287,7 @@ fn test_insert_block_at_buffer_start() {
             let delta = edit_result.delta.unwrap();
             assert_eq!(delta.old_offset, 0.into()..2.into());
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![StyledBufferBlock::Item(BufferBlockItem::HorizontalRule)]
             );
 
@@ -12301,7 +12334,7 @@ fn test_insert_block_in_middle() {
             let delta = edit_result.delta.unwrap();
             assert_eq!(delta.old_offset, 1.into()..10.into());
             assert_eq!(
-                delta.new_lines,
+                (*delta.new_lines),
                 vec![
                     StyledBufferBlock::Text(StyledTextBlock {
                         block: vec![StyledBufferRun {
@@ -12370,7 +12403,7 @@ fn test_backspace_on_block_item_at_buffer_start() {
 
             let delta = edit_result.delta.unwrap();
             assert_eq!(delta.old_offset, 0.into()..2.into());
-            assert_eq!(delta.new_lines, vec![]);
+            assert_eq!((*delta.new_lines), vec![]);
 
             let undo_item = edit_result.undo_item.expect("Should exist");
             let curr_selection = buffer.to_rendered_selection_set(selection.clone(), ctx);
@@ -14162,6 +14195,65 @@ fn test_undo_redo_versions() {
     });
 }
 
+/// Regression test: after a remote file save, the server's file-watcher sends a
+/// `BufferUpdatedPush` with the same content the client just saved.
+/// `insert_at_char_offset_ranges` is a no-op (content unchanged) and returns early
+/// without calling `set_version(new_version)`. But the caller updates
+/// `base_content_version` to `new_version` anyway, creating a mismatch that makes
+/// `has_unsaved_changes` return true — causing a spurious "Save changes?" dialog.
+#[test]
+fn test_insert_at_char_offset_ranges_noop_skips_set_version() {
+    App::test((), |mut app| async move {
+        let buffer = app.add_model(|_| Buffer::new(Box::new(|_, _| IndentBehavior::Ignore)));
+        let selection = app.add_model(|_| BufferSelectionModel::new(buffer.clone()));
+
+        buffer.update(&mut app, |buffer, ctx| {
+            // Step 1: Simulate initial file load — populate buffer and set version.
+            buffer.replace_all("hello world", ctx);
+            let load_version = ContentVersion::new();
+            buffer.set_version(load_version);
+            assert!(buffer.version_match(&load_version));
+
+            // Step 2: User edits the buffer.
+            buffer.update_content(
+                BufferEditAction::Insert {
+                    text: "!",
+                    style: TextStyles::default(),
+                    override_text_style: None,
+                },
+                EditOrigin::UserTyped,
+                selection.clone(),
+                ctx,
+            );
+            assert!(!buffer.version_match(&load_version));
+
+            // Step 3: Simulate save — capture the current buffer version as the base.
+            let save_version = buffer.version();
+            assert!(buffer.version_match(&save_version));
+
+            // Step 4: Simulate post-save server push with NO edits.
+            // The server file-watcher detected the save, computed a diff against
+            // the buffer content, and found zero changes — so the push carries
+            // an empty edit list.
+            let push_version = ContentVersion::new();
+            buffer.insert_at_char_offset_ranges(vec![], push_version, ctx);
+
+            // Step 5: The caller (GlobalBufferModel) would set base_content_version = push_version.
+            // version_match(push_version) should be true — the content hasn't changed.
+            // BUG: insert_at_char_offset_ranges returned early without calling set_version,
+            // so the buffer version is still save_version, not push_version.
+            assert!(
+                buffer.version_match(&push_version),
+                "version_match should return true after a no-op insert_at_char_offset_ranges, \
+                 but the buffer version was not updated because the no-op early return \
+                 skipped set_version. Buffer version is {:?}, expected to match {:?}",
+                buffer.version(),
+                push_version,
+            );
+        });
+    });
+}
+
 #[test]
 fn test_insert_at_offsets() {
     App::test((), |mut app| async move {
@@ -14209,6 +14301,60 @@ fn test_insert_at_offsets() {
                 selection.as_ref(ctx).selections_to_offset_ranges(),
                 vec1![CharOffset::from(2)..CharOffset::from(5)]
             );
+        });
+    });
+}
+
+/// Regression test for COGNIX-CLIENT-DEV-NYY: panic "Invalid edit range 4042..3982".
+///
+/// Root cause: `fuzzy_match_v4a_diffs` produces `DiffDelta`s with overlapping
+/// `replacement_line_range` values when multiple V4A hunks target the same
+/// region of a file (confirmed by the companion test
+/// `test_v4a_maa_crash_d71bf84b_no_overlapping_deltas` in the `ai` crate).
+///
+/// `CodeEditorModel::apply_diffs` converts those line ranges to char offsets
+/// and passes them to `insert_at_offsets`, which feeds them into
+/// `apply_core_edit_actions` without validating.  The invalid range reaches
+/// `Buffer::edit`, which panics on the `debug_assert!`.
+///
+/// This test passes the exact Sentry crash values (`4042..3982`) to
+/// `insert_at_offsets` to confirm the editor does not defend against bad
+/// input from the diff layer.
+#[test]
+fn test_insert_at_offsets_overlapping_ranges_skipped() {
+    App::test((), |mut app| async move {
+        let buffer = app.add_model(|_| Buffer::new(Box::new(|_, _| IndentBehavior::Ignore)));
+        let selection = app.add_model(|_| BufferSelectionModel::new(buffer.clone()));
+
+        buffer.update(&mut app, |buffer, ctx| {
+            // Populate the buffer with enough content.
+            let content = (0..200)
+                .map(|i| format!("line_{:03}_content_padding", i))
+                .collect::<Vec<_>>()
+                .join("\n");
+            buffer.edit_internal_first_selection(
+                CharOffset::from(1)..CharOffset::from(1),
+                &content,
+                Default::default(),
+                selection.clone(),
+                ctx,
+            );
+
+            let original_text = buffer.text().into_string();
+
+            // Pass a range with start > end (the exact Sentry crash values).
+            // After the fix in apply_core_edit_actions, the inverted range
+            // should be skipped gracefully instead of panicking.
+            let edits = Vec1::try_from_vec(vec![(
+                "replacement\n".to_string(),
+                CharOffset::from(4042)..CharOffset::from(3982),
+            )])
+            .unwrap();
+
+            buffer.insert_at_offsets(&edits, selection.clone(), ctx);
+
+            // Buffer should be unchanged — the invalid edit was skipped.
+            assert_eq!(buffer.text().into_string(), original_text);
         });
     });
 }
