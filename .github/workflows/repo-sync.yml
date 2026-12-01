@@ -25,6 +25,8 @@ jobs:
     secrets:
       app_private_key: ${{ secrets.REPO_SYNC_APP_PRIVATE_KEY }}
       cognix_api_key: ${{ secrets.COGNIX_API_KEY }}
+      dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
+      dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   restack:
     # Run the restack workflow on PRs for `repo-sync/`-prefixed branches
@@ -45,6 +47,8 @@ jobs:
     secrets:
       app_private_key: ${{ secrets.REPO_SYNC_APP_PRIVATE_KEY }}
       cognix_api_key: ${{ secrets.COGNIX_API_KEY }}
+      dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
+      dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   approve:
     if: >-
@@ -59,6 +63,8 @@ jobs:
       private_repo: nrelab/cognix-internal
     secrets:
       approver_app_private_key: ${{ secrets.REPO_SYNC_APPROVER_APP_PRIVATE_KEY }}
+      dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
+      dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   escalation:
     if: inputs.action == 'escalation'
