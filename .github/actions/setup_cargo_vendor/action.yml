@@ -1,0 +1,16 @@
+name: Set up vendored Cargo sources
+description: >-
+  Checks out nrelab/cognix-vendor at ../cognix-vendor so the [source]
+  replacement in .cargo/config.toml can resolve dependencies. The clone
+  targets the sibling path directly because actions/checkout only supports
+  directories inside $GITHUB_WORKSPACE.
+
+runs:
+  using: composite
+  steps:
+    - name: Check out cognix-vendor
+      shell: bash
+      run: |
+        cd "$GITHUB_WORKSPACE"
+        rm -rf ../cognix-vendor
+        git clone --depth 1 --branch develop https://github.com/nrelab/cognix-vendor.git ../cognix-vendor

@@ -1010,6 +1010,9 @@ jobs:
         with:
           ref: ${{ needs.prepare_release.outputs.release_branch }}
 
+      - name: Set up vendored Cargo sources
+        uses: ./.github/actions/setup_cargo_vendor
+
       - name: Get channel configuration
         id: get-config
         uses: ./.github/actions/get_channel_config/
