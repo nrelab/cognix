@@ -1,0 +1,73 @@
+name: Vendor snapshot
+
+# Verifies that the cognix-vendor snapshot (vendor/ tree + metadata/ in
+# nrelab/cognix-vendor) still matches this repo's Cargo resolution and
+# passes integrity and license/source policy checks. Runs when dependency
+# manifests or the lockfile change.
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'app/Cargo.toml'
+      - 'crates/**/Cargo.toml'
+      - '.cargo/config.toml'
+      - 'deny.toml'
+      - 'about.toml'
+  push:
+    branches: [master]
+    paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'app/Cargo.toml'
+      - 'crates/**/Cargo.toml'
+      - '.cargo/config.toml'
+      - 'deny.toml'
+      - 'about.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vendor-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out cognix
+        uses: actions/checkout@v4
+        with:
+          path: repos/cognix
+
+      - name: Check out cognix-vendor
+        uses: actions/checkout@v4
+        with:
+          repository: nrelab/cognix-vendor
+          ref: develop
+          path: repos/cognix-vendor
+          # Cross-repo checkout requires a token with read access to
+          # nrelab/cognix-vendor (COGNIX_REPO_TOKEN secret).
+          token: ${{ secrets.COGNIX_REPO_TOKEN || github.token }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: repos/cognix-vendor -> target
+
+      - name: Build cognix-vendor CLI
+        working-directory: repos/cognix-vendor
+        run: cargo build --release -p cognix-vendor-cli
+
+      - name: Verify vendor tree integrity
+        working-directory: repos/cognix-vendor
+        run: ./target/release/cognix-vendor verify --offline
+
+      - name: Check snapshot freshness
+        working-directory: repos/cognix-vendor
+        run: ./target/release/cognix-vendor status --offline
+
+      - name: Check license policy
+        working-directory: repos/cognix-vendor
+        run: ./target/release/cognix-vendor licenses --offline
