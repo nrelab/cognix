@@ -1,12 +1,12 @@
 use std::ops::Range;
 
-use cognix_core::ui::theme::Fill;
-use cognixui_core::r#async::SpawnedFutureHandle;
-use cognixui_core::{Entity, ModelContext, ModelHandle};
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use pathfinder_color::ColorU;
 use string_offset::CharOffset;
+use cognix_core::ui::theme::Fill;
+use cognixui_core::r#async::SpawnedFutureHandle;
+use cognixui_core::{Entity, ModelContext, ModelHandle};
 
 use crate::content::anchor::Anchor;
 use crate::content::buffer::{Buffer, BufferEvent};
@@ -264,7 +264,12 @@ impl Searcher {
         self.buffer.as_ref(ctx).prepare_search(&config)
     }
 
-    fn handle_buffer_event(&mut self, event: &BufferEvent, ctx: &mut ModelContext<Self>) {
+    fn handle_buffer_event(
+        &mut self,
+        _: ModelHandle<Buffer>,
+        event: &BufferEvent,
+        ctx: &mut ModelContext<Self>,
+    ) {
         if let BufferEvent::ContentChanged { .. } = event {
             self.run_search(ctx);
         }
