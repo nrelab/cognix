@@ -4,19 +4,20 @@ use std::ops::Range;
 use std::{io, iter};
 
 use anyhow::{Context, Result};
-use cognixui_core::elements::{ListIndentLevel, ListNumbering};
-use cognixui_core::text::point::Point;
-use cognixui_core::{AppContext, ModelContext, ModelHandle};
 use html5ever::serialize::{Serialize, Serializer, TraversalScope};
 use html5ever::{QualName, serialize};
 use itertools::Itertools;
+use markdown_parser::markdown_parser::TABLE_BLOCK_MARKDOWN_LANG;
 use markdown_parser::{
-    CodeBlockText, FormattedIndentTextInline, FormattedTableAlignment, FormattedTaskList,
-    FormattedText, FormattedTextFragment, FormattedTextHeader, FormattedTextInline,
-    FormattedTextLine, OrderedFormattedIndentTextInline,
+    CodeBlockText, FormattedIndentTextInline, FormattedTable, FormattedTableAlignment,
+    FormattedTaskList, FormattedText, FormattedTextFragment, FormattedTextHeader,
+    FormattedTextInline, FormattedTextLine, OrderedFormattedIndentTextInline,
 };
 use markup5ever::ns;
 use string_offset::CharOffset;
+use cognixui_core::elements::{ListIndentLevel, ListNumbering};
+use cognixui_core::text::point::Point;
+use cognixui_core::{AppContext, ModelContext, ModelHandle};
 
 use super::buffer::{
     ActionWithSelectionDelta, Buffer, EditOrigin, EditResult, StyledBufferBlock,
@@ -24,8 +25,7 @@ use super::buffer::{
 };
 use super::core::{CoreEditorAction, CoreEditorActionType};
 use super::text::{
-    BlockHeaderSize, BlockType, BufferBlockItem, BufferBlockStyle, FormattedTable,
-    TABLE_BLOCK_MARKDOWN_LANG, TextStylesWithMetadata,
+    BlockHeaderSize, BlockType, BufferBlockItem, BufferBlockStyle, TextStylesWithMetadata,
 };
 use crate::content::anchor::AnchorSide;
 use crate::content::selection_model::BufferSelectionModel;

@@ -4,14 +4,6 @@ use std::mem;
 use std::ops::Range;
 use std::sync::Arc;
 
-use cognix_core::platform::SessionPlatform;
-use cognix_core::safe_error;
-use cognix_util::content_version::ContentVersion;
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::fonts::Weight;
-use cognixui_core::text::point::Point;
-use cognixui_core::text::{TextBuffer, char_slice};
-use cognixui_core::{AppContext, Entity, EntityId, ModelContext, ModelHandle};
 use enum_iterator::all;
 use itertools::{Either, Itertools};
 use line_ending::LineEnding;
@@ -28,6 +20,14 @@ use serde_yaml::Mapping;
 use string_offset::{ByteOffset, CharOffset};
 use sum_tree::{SeekBias, SumTree};
 use vec1::{Vec1, vec1};
+use cognix_core::platform::SessionPlatform;
+use cognix_core::safe_error;
+use cognix_util::content_version::ContentVersion;
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::fonts::Weight;
+use cognixui_core::text::point::Point;
+use cognixui_core::text::{TextBuffer, char_slice};
+use cognixui_core::{AppContext, Entity, EntityId, ModelContext, ModelHandle};
 
 use super::anchor::{Anchor, AnchorSide, Anchors};
 use super::cursor::BufferCursor;
@@ -62,6 +62,7 @@ use crate::render::model::{
 pub enum ContentFormat {
     Markdown,
     PlainText,
+    Ipynb,
 }
 
 /// Configuration struct that holds all the fields needed to reset the entire editor.
@@ -88,6 +89,15 @@ impl<'a> InitialBufferState<'a> {
         Self {
             text,
             format: ContentFormat::Markdown,
+            version: ContentVersion::new(),
+        }
+    }
+
+    /// Create a new InitialBufferState with Jupyter notebook (`.ipynb`) format
+    pub fn ipynb(text: &'a str) -> Self {
+        Self {
+            text,
+            format: ContentFormat::Ipynb,
             version: ContentVersion::new(),
         }
     }
@@ -535,6 +545,10 @@ impl BufferSnapshot {
     pub fn bytes(&self) -> Bytes<'_> {
         Bytes::from_sum_tree(&self.content, ByteOffset::from(0), self.byte_len)
     }
+
+    pub fn byte_len(&self) -> usize {
+        self.byte_len.as_usize()
+    }
 }
 
 /// Model for storing the content of an editor.
@@ -833,7 +847,7 @@ impl Buffer {
         selection_model: ModelHandle<BufferSelectionModel>,
         ctx: &mut ModelContext<Self>,
     ) -> Self {
-        let parse_fn = if cognix_core::features::FeatureFlag::MarkdownTables.is_enabled() {
+        let parse_fn = if cognix_features::FeatureFlag::MarkdownTables.is_enabled() {
             parse_markdown_with_gfm_tables
         } else {
             parse_markdown
@@ -857,6 +871,31 @@ impl Buffer {
             selection_model,
             ctx,
         )
+    }
+
+    /// Construct a [`Buffer`] from the JSON contents of a `.ipynb` (Jupyter)
+    /// notebook, converting it directly into formatted text.
+    ///
+    /// Returns an [`ipynb_parser::IpynbError`] if the input is not a parseable
+    /// nbformat v4 notebook, so callers can decide how to present invalid
+    /// notebooks (e.g. routing to a raw text editor) rather than rendering a
+    /// blank or misleading view.
+    pub(crate) fn from_ipynb(
+        ipynb: &str,
+        embedded_item_conversion: Option<EmbeddedItemConversion>,
+        tab_indentation: TabIndentation,
+        selection_model: ModelHandle<BufferSelectionModel>,
+        ctx: &mut ModelContext<Self>,
+    ) -> Result<Self, ipynb_parser::IpynbError> {
+        let gfm_tables = cognix_features::FeatureFlag::MarkdownTables.is_enabled();
+        let formatted_text = ipynb_parser::ipynb_to_formatted_text(ipynb, gfm_tables)?;
+        Ok(Self::from_formatted_text(
+            formatted_text,
+            embedded_item_conversion,
+            tab_indentation,
+            selection_model,
+            ctx,
+        ))
     }
 
     fn replace(
@@ -908,6 +947,28 @@ impl Buffer {
                 selection_model.clone(),
                 ctx,
             ),
+            ContentFormat::Ipynb => match Buffer::from_ipynb(
+                state.text,
+                callback,
+                indentation,
+                selection_model.clone(),
+                ctx,
+            ) {
+                Ok(buffer) => buffer,
+                Err(e) => {
+                    safe_error! {
+                        safe: ("Failed to render Jupyter notebook; showing raw contents"),
+                        full: ("Failed to render Jupyter notebook: {e}")
+                    }
+                    Buffer::from_formatted_text(
+                        ipynb_parser::raw_fallback_formatted_text(state.text),
+                        callback,
+                        Box::new(|_, _| IndentBehavior::Ignore),
+                        selection_model.clone(),
+                        ctx,
+                    )
+                }
+            },
         };
 
         // Infer line ending from the new content and restore session_platform.
@@ -938,10 +999,10 @@ impl Buffer {
                     new_end_point,
                 }],
                 old_offset,
-                new_lines: self.styled_blocks_in_range(
+                new_lines: Arc::new(self.styled_blocks_in_range(
                     CharOffset::from(1)..self.max_charoffset(),
                     StyledBlockBoundaryBehavior::Exclusive,
-                ),
+                )),
             }),
             anchor_updates,
         }
@@ -1168,7 +1229,7 @@ impl Buffer {
         if line_text.trim().is_empty() {
             line_start
         } else {
-            self.indented_line_start(offset).unwrap_or(line_start)
+            LineIndentation::from_line_start(self, line_start).first_character()
         }
     }
 
@@ -2543,7 +2604,9 @@ impl Buffer {
                 new_end_point: full_points.end,
             }],
             old_offset: range.clone(),
-            new_lines: self.styled_blocks_in_range(range, StyledBlockBoundaryBehavior::Exclusive),
+            new_lines: Arc::new(
+                self.styled_blocks_in_range(range, StyledBlockBoundaryBehavior::Exclusive),
+            ),
         }
     }
 
@@ -4490,6 +4553,9 @@ impl Buffer {
         ctx: &mut ModelContext<Self>,
     ) {
         if edits.is_empty() {
+            // TODO: This is temporary. We will add support to properly maintain the undo stack after incremental updates.
+            self.reset_undo_stack();
+            self.set_version(new_version);
             return;
         }
 
@@ -4805,8 +4871,9 @@ impl Buffer {
                 // the offset we take as the parameter is right before the block item
                 // marker.
                 old_offset: old_range.clone(),
-                new_lines: self
-                    .styled_blocks_in_range(old_range, StyledBlockBoundaryBehavior::Exclusive),
+                new_lines: Arc::new(
+                    self.styled_blocks_in_range(old_range, StyledBlockBoundaryBehavior::Exclusive),
+                ),
             }),
             ..Default::default()
         }
@@ -4943,8 +5010,9 @@ impl Buffer {
                     new_end_point,
                 }],
                 old_offset: old_range.clone(),
-                new_lines: self
-                    .styled_blocks_in_range(old_range, StyledBlockBoundaryBehavior::Exclusive),
+                new_lines: Arc::new(
+                    self.styled_blocks_in_range(old_range, StyledBlockBoundaryBehavior::Exclusive),
+                ),
             }),
             anchor_updates: vec![],
         }
@@ -5025,8 +5093,9 @@ impl Buffer {
                     new_end_point,
                 }],
                 old_offset: old_range,
-                new_lines: self
-                    .styled_blocks_in_range(new_range, StyledBlockBoundaryBehavior::Exclusive),
+                new_lines: Arc::new(
+                    self.styled_blocks_in_range(new_range, StyledBlockBoundaryBehavior::Exclusive),
+                ),
             }),
             anchor_updates: vec![anchor_update],
         }
@@ -5144,10 +5213,10 @@ impl Buffer {
             delta: Some(EditDelta {
                 precise_deltas,
                 old_offset: undo_item.replacement_range.old_range,
-                new_lines: self.styled_blocks_in_range(
+                new_lines: Arc::new(self.styled_blocks_in_range(
                     undo_item.replacement_range.new_range,
                     StyledBlockBoundaryBehavior::Exclusive,
-                ),
+                )),
             }),
             anchor_updates,
         }
@@ -5193,10 +5262,10 @@ impl Buffer {
             delta: Some(EditDelta {
                 precise_deltas,
                 old_offset: undo_item.replacement_range.old_range,
-                new_lines: self.styled_blocks_in_range(
+                new_lines: Arc::new(self.styled_blocks_in_range(
                     undo_item.replacement_range.new_range,
                     StyledBlockBoundaryBehavior::Exclusive,
-                ),
+                )),
             }),
             anchor_updates,
         }
