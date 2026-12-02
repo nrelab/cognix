@@ -1,3 +1,4 @@
+use pathfinder_color::ColorU;
 use cognixui_core::elements::{
     Align, Border, ConstrainedBox, Container, CornerRadius, Hoverable, Icon, ListIndentLevel,
     MouseStateHandle, Radius, Rect,
@@ -5,7 +6,6 @@ use cognixui_core::elements::{
 use cognixui_core::geometry::vector::vec2f;
 use cognixui_core::platform::Cursor;
 use cognixui_core::{AppContext, Element, SizeConstraint, WeakViewHandle};
-use pathfinder_color::ColorU;
 
 use super::paint::RenderContext;
 use super::placeholder::{self, BlockPlaceholder};
