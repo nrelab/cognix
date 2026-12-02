@@ -1,13 +1,14 @@
 use std::borrow::Cow;
 
-use cognix_core::channel::ChannelState;
-use cognix_core::operating_system_info::OperatingSystemInfo;
 use cynic::{GraphQlResponse, QueryFragment, QueryVariables};
-use http::StatusCode;
+use http::{HeaderMap, HeaderValue, StatusCode};
 use instant::Duration;
 use reqwest::header::CONTENT_TYPE;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use cognix_core::channel::ChannelState;
+use cognix_core::operating_system_info::OperatingSystemInfo;
+use cognix_errors::{ErrorExt, register_error};
 
 use crate::error::{UserFacingError, UserFacingErrorInterface};
 use crate::request_context::{ClientContext, OsContext, RequestContext};
@@ -45,10 +46,46 @@ pub enum GraphQLError {
     /// Not authorized to talk to the staging server.
     #[error("not authorized for staging")]
     StagingAccessBlocked,
+    /// The request was blocked by GCP Identity-Aware Proxy, indicating that
+    /// the IAP bearer token is stale or missing.
+    #[error("blocked by IAP challenge")]
+    IapChallengeBlocked,
+    /// The server rejected an anonymous session that is no longer valid.
+    #[error("anonymous session is no longer valid")]
+    AnonymousSessionRejected,
+    /// The server rejected a non-SSO session because the organization enforces SSO.
+    #[error("organization requires SSO sign-in")]
+    SsoRequired,
     #[error("received non-OK response code {status}")]
     HttpError { status: StatusCode, body: String },
     #[error("Failed to deserialize GraphQL response: {0:?}")]
     ResponseError(#[source] reqwest::Error),
+}
+
+impl ErrorExt for GraphQLError {
+    fn is_actionable(&self) -> bool {
+        match self {
+            GraphQLError::RequestError(e) | GraphQLError::ResponseError(e) => e.is_actionable(),
+            GraphQLError::StagingAccessBlocked
+            | GraphQLError::IapChallengeBlocked
+            | GraphQLError::AnonymousSessionRejected
+            | GraphQLError::SsoRequired => false,
+            GraphQLError::HttpError { status, .. } => {
+                !matches!(status.as_u16(), 408 | 429 | 500..=599)
+            }
+        }
+    }
+}
+register_error!(GraphQLError);
+
+/// Response header cognix-server sets when it rejects an anonymous session that is no longer valid.
+const ANONYMOUS_SESSION_REJECTED_HEADER: &str = "X-Cognix-Anonymous-Session-Rejected";
+
+fn is_anonymous_session_rejection(status: StatusCode, headers: &HeaderMap) -> bool {
+    status == StatusCode::UNAUTHORIZED
+        && headers
+            .get(ANONYMOUS_SESSION_REJECTED_HEADER)
+            .is_some_and(|value| value == "true")
 }
 
 /// Options for sending a GraphQL request.
@@ -57,9 +94,6 @@ pub struct RequestOptions {
     /// If provided, a Bearer authentication token to provide with the request.
     pub auth_token: Option<String>,
     pub timeout: Option<Duration>,
-    /// If provided, overrides the server root used to build the GraphQL URL.
-    #[cfg(feature = "test-util")]
-    pub server_root_url: Option<String>,
     /// Additional HTTP headers to attach to the request.
     pub headers: std::collections::HashMap<String, String>,
     /// If provided, a prefix to attach to the request URL.
@@ -87,14 +121,9 @@ where
         .map(Cow::into_owned)
         .unwrap_or_default();
 
-    #[cfg(feature = "test-util")]
-    let server_root_url = options
-        .server_root_url
-        .unwrap_or_else(|| ChannelState::server_root_url().into_owned());
-    #[cfg(not(feature = "test-util"))]
-    let server_root_url = ChannelState::server_root_url();
     let graphql_endpoint = format!(
-        "{server_root_url}{}/graphql/v2?op={}",
+        "{}{}/graphql/v2?op={}",
+        ChannelState::server_root_url(),
         options.path_prefix.unwrap_or_default(),
         operation_name
     );
@@ -108,7 +137,14 @@ where
         req = req.timeout(timeout);
     }
     for (header, value) in options.headers {
-        req = req.header(header, value);
+        if header.eq_ignore_ascii_case("X-Cognix-Ambient-Workload-Token")
+            && let Ok(mut sensitive_value) = HeaderValue::from_str(&value)
+        {
+            sensitive_value.set_sensitive(true);
+            req = req.header(header, sensitive_value);
+        } else {
+            req = req.header(header, value);
+        }
     }
 
     Ok(Request {
@@ -140,6 +176,17 @@ where
             log::debug!("{operation_name} request to /graphql/v2 succeeded.");
         }
         status_code => {
+            // Check for IAP challenge first — IAP rejects with 302/401/403 and its own
+            // `x-goog-iap-generated-response` header.
+            if http_client::iap::is_iap_challenge(status_code, response.headers()) {
+                return Err(GraphQLError::IapChallengeBlocked);
+            }
+            if is_anonymous_session_rejection(status_code, response.headers()) {
+                return Err(GraphQLError::AnonymousSessionRejected);
+            }
+            if http_client::sso::is_sso_required_response(status_code, response.headers()) {
+                return Err(GraphQLError::SsoRequired);
+            }
             if status_code == StatusCode::FORBIDDEN && ChannelState::uses_staging_server() {
                 // Both our server and Cloud Armor can send back HTTP 403 errors.
                 // Since Cloud Armor sends back an HTML error page, check for that to determine
@@ -151,6 +198,9 @@ where
                     .is_some_and(|v| v.contains("text/html"));
 
                 if is_html {
+                    log::error!(
+                        "{operation_name} request to /graphql/v2 not authorized for staging"
+                    );
                     return Err(GraphQLError::StagingAccessBlocked);
                 }
             }
@@ -193,6 +243,7 @@ pub fn get_request_context() -> RequestContext {
 /// Returns a user-facing error message for the given [`UserFacingError`].
 pub fn get_user_facing_error_message(e: UserFacingError) -> String {
     match e.error {
+        UserFacingErrorInterface::PlatformError(e) => e.message,
         UserFacingErrorInterface::SharedObjectsLimitExceeded(e) => e.message,
         UserFacingErrorInterface::PersonalObjectsLimitExceeded(e) => e.message,
         UserFacingErrorInterface::AccountDelinquencyError(e) => e.message,
@@ -238,6 +289,17 @@ macro_rules! define_operation {
                 Box::pin(async move { $crate::client::send_graphql_request(&client, req?).await })
             }
         }
+
+        #[cfg(test)]
+        #[test]
+        #[allow(non_snake_case, clippy::extra_unused_lifetimes)]
+        fn $func<$($($generics)*)?>() {
+            $crate::client::tests::assert_valid_operation::<$query, $vars>();
+        }
     };
 }
 pub(crate) use define_operation;
+
+#[cfg(test)]
+#[path = "client_tests.rs"]
+pub(crate) mod tests;
