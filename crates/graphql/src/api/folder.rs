@@ -1,6 +1,7 @@
+use cognix_graphql_schema::schema;
+
 use crate::object::{CloudObject, ObjectMetadata};
 use crate::object_permissions::ObjectPermissions;
-use crate::schema;
 
 #[derive(cynic::QueryFragment, Debug, Clone)]
 pub struct Folder {
