@@ -1,4 +1,4 @@
-use crate::schema;
+use cognix_graphql_schema::schema;
 
 #[derive(cynic::InputObject, Debug)]
 pub struct RequestContext {
