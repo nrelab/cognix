@@ -1,6 +1,6 @@
 //! Consistent bounds definitions for rich-text blocks.
 //!
-//! The terminology is loosely based on the [alternative CSS box model](https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/The_box_model#parts_of_a_box).
+//! The terminology is loosely based on the [alternative CSS box model](https://developer.mcognixilla.org/en-US/docs/Learn/CSS/Building_blocks/The_box_model#parts_of_a_box).
 //!
 //! * The **content box** is the rectangle containing a block's content, without any margins or
 //!   padding.

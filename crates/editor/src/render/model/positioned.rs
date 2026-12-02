@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
+use string_offset::CharOffset;
+use sum_tree::{Cursor, Dimension};
 use cognixui_core::geometry::vector::Vector2F;
 use cognixui_core::text_layout::Line;
 use cognixui_core::units::{IntoPixels, Pixels};
-use string_offset::CharOffset;
-use sum_tree::{Cursor, Dimension};
 
 use super::{
     BlockItem, BlockSpacing, HorizontalRuleConfig, ImageBlockConfig, LaidOutEmbeddedItem,

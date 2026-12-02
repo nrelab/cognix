@@ -3,15 +3,15 @@
 use std::mem;
 use std::sync::Arc;
 
+use ordered_float::OrderedFloat;
+use parking_lot::Once;
+use vec1::{Vec1, vec1};
 use cognixui_core::color::ColorU;
 use cognixui_core::elements::{Border, Fill, ListIndentLevel};
 use cognixui_core::fonts::{FamilyId, Weight};
 use cognixui_core::geometry::vector::vec2f;
 use cognixui_core::text_layout::{CaretPosition, Glyph, Line, Run, TextFrame};
 use cognixui_core::units::{IntoPixels, Pixels};
-use ordered_float::OrderedFloat;
-use parking_lot::Once;
-use vec1::{Vec1, vec1};
 
 use super::{
     BlockItem, BrokenLinkStyle, CheckBoxStyle, DEFAULT_BLOCK_SPACINGS, HorizontalRuleStyle,
@@ -313,9 +313,9 @@ pub fn init_logging() {
     // If multiple tests run in the same process, we should still only set up logging once.
     static INIT: Once = Once::new();
     INIT.call_once(|| {
-        env_logger::builder()
+        let _ = env_logger::builder()
             .parse_filters("cognix_editor=trace")
             .is_test(true)
-            .init();
+            .try_init();
     });
 }
