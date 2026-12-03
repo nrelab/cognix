@@ -1,6 +1,7 @@
+use cognix_graphql_schema::schema;
+
 use crate::request_context::RequestContext;
 use crate::scalars::Time;
-use crate::schema;
 
 /*
 query GetBlocksForUser($requestContext: RequestContext!) {

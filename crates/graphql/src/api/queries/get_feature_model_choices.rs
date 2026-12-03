@@ -1,5 +1,6 @@
+use cognix_graphql_schema::schema;
+
 use crate::request_context::RequestContext;
-use crate::schema;
 
 #[derive(cynic::QueryVariables, Debug)]
 pub struct GetFeatureModelChoicesVariables {
@@ -70,7 +71,9 @@ pub enum DisableReason {
 #[derive(cynic::Enum, Clone, Debug)]
 pub enum LlmModelHost {
     AwsBedrock,
+    CustomEndpoint,
     DirectApi,
+    GeminiEnterprise,
     #[cynic(fallback)]
     Other(String),
 }
@@ -79,6 +82,14 @@ pub enum LlmModelHost {
 pub struct RoutingHostConfig {
     pub enabled: bool,
     pub model_routing_host: LlmModelHost,
+}
+
+#[derive(cynic::QueryFragment, Debug)]
+pub struct LlmContextWindow {
+    pub is_configurable: bool,
+    pub min: crate::scalars::Uint32,
+    pub max: crate::scalars::Uint32,
+    pub default: crate::scalars::Uint32,
 }
 
 #[derive(cynic::QueryFragment, Debug)]
@@ -95,6 +106,7 @@ pub struct LlmInfo {
     pub provider: LlmProvider,
     pub host_configs: Vec<RoutingHostConfig>,
     pub pricing: LlmPricing,
+    pub context_window: LlmContextWindow,
 }
 
 #[derive(cynic::QueryFragment, Debug)]
