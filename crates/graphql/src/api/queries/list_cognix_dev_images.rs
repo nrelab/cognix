@@ -1,5 +1,6 @@
+use cognix_graphql_schema::schema;
+
 use crate::error::UserFacingError;
-use crate::schema;
 
 #[derive(cynic::QueryVariables, Debug)]
 pub struct ListCognixDevImagesVariables {}

@@ -1,7 +1,8 @@
+use cognix_graphql_schema::schema;
+
 use crate::api::queries::get_feature_model_choices::FeatureModelChoice;
 use crate::request_context::RequestContext;
 use crate::response_context::ResponseContext;
-use crate::schema;
 
 #[derive(cynic::QueryVariables, Debug)]
 pub struct FreeAvailableModelsVariables {

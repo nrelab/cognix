@@ -1,6 +1,7 @@
+use cognix_graphql_schema::schema;
+
 use crate::error::UserFacingError;
 use crate::request_context::RequestContext;
-use crate::schema;
 
 /// A GraphQL query to fetch secrets for a specific task.
 ///
@@ -27,6 +28,7 @@ pub struct TaskSecretsVariables {
 pub struct TaskSecretsInput {
     pub task_id: cynic::Id,
     pub workload_token: String,
+    pub include_gateway: Option<bool>,
 }
 
 #[derive(cynic::InlineFragments, Debug)]
@@ -40,6 +42,7 @@ pub enum TaskSecretsResult {
 #[derive(cynic::QueryFragment, Debug)]
 pub struct TaskSecretsOutput {
     pub secrets: Vec<TaskSecretEntry>,
+    pub gateway: Option<TaskGatewayConfiguration>,
 }
 
 #[derive(cynic::QueryFragment, Debug)]
@@ -54,6 +57,8 @@ pub enum ManagedSecretValue {
     ManagedSecretAnthropicApiKeyValue(ManagedSecretAnthropicApiKeyValue),
     ManagedSecretAnthropicBedrockAccessKeyValue(ManagedSecretAnthropicBedrockAccessKeyValue),
     ManagedSecretAnthropicBedrockApiKeyValue(ManagedSecretAnthropicBedrockApiKeyValue),
+    ManagedSecretOpenAiApiKeyValue(ManagedSecretOpenAiApiKeyValue),
+    ManagedSecretLlmProviderApiKeyValue(ManagedSecretLlmProviderApiKeyValue),
     #[cynic(fallback)]
     Unknown,
 }
@@ -81,4 +86,55 @@ pub struct ManagedSecretAnthropicBedrockAccessKeyValue {
 pub struct ManagedSecretAnthropicBedrockApiKeyValue {
     pub aws_bearer_token_bedrock: String,
     pub aws_region: String,
+}
+
+#[derive(cynic::QueryFragment, Debug)]
+pub struct ManagedSecretOpenAiApiKeyValue {
+    pub api_key: String,
+    /// Optional base URL for regional endpoints.
+    pub base_url: Option<String>,
+}
+
+#[derive(cynic::QueryFragment)]
+pub struct ManagedSecretLlmProviderApiKeyValue {
+    pub provider_id: String,
+    pub api_key: String,
+    pub base_url: Option<String>,
+}
+
+impl std::fmt::Debug for ManagedSecretLlmProviderApiKeyValue {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ManagedSecretLlmProviderApiKeyValue")
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(cynic::QueryFragment)]
+pub struct TaskGatewayConfiguration {
+    pub reasoning_effort: Option<String>,
+    pub version: i32,
+    pub model_id: String,
+    pub protocol: String,
+    pub base_url: String,
+    pub model: String,
+    pub credential: TaskGatewayCredential,
+    pub model_configuration: Option<TaskGatewayModelConfiguration>,
+}
+impl std::fmt::Debug for TaskGatewayConfiguration {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("TaskGatewayConfiguration([redacted])")
+    }
+}
+#[derive(cynic::QueryFragment)]
+pub struct TaskGatewayCredential {
+    #[cynic(rename = "type")]
+    pub credential_type: String,
+    pub api_key: String,
+}
+
+#[derive(cynic::QueryFragment)]
+pub struct TaskGatewayModelConfiguration {
+    pub context_window: i32,
+    pub max_output_tokens: i32,
+    pub vision: bool,
 }
