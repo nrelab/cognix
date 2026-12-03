@@ -1,0 +1,57 @@
+{
+  "data": {
+    "prewarmedSandboxConfig": {
+      "__typename": "PrewarmedSandboxConfiguration",
+      "sandboxId": "11111111-2222-3333-4444-555555555555",
+      "preparationKind": "AGENT",
+      "runnerPreparationContractVersion": null,
+      "fingerprint": "abc123",
+      "githubCredentialMode": "LEGACY",
+      "spec": {
+        "harness": "cognix",
+        "repositories": [
+          {
+            "forge": "GITHUB",
+            "owner": "nrelab",
+            "name": "cognix",
+            "ref": { "type": "BRANCH", "value": "main" },
+            "cloneFrom": { "codeForge": "GITHUB", "owner": "nrelab", "repo": "cognix-fork" },
+            "preserveOrigin": true
+          }
+        ],
+        "deferredRepositories": [
+          { "codeForge": "GITHUB", "owner": "nrelab", "repo": "cognix-server" }
+        ],
+        "setupCommands": ["./script/bootstrap"],
+        "mcpServersJson": "{\"linear\":{\"cognix_id\":\"7f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a6b\"}}",
+        "skills": ["nrelab/cognix:review"],
+        "factorySkillDirs": [".agents/skills"],
+        "computerUseEnabled": true,
+        "providers": {
+          "gcp": {
+            "projectNumber": "123456789",
+            "poolId": "cognix-pool",
+            "providerId": "cognix-provider",
+            "serviceAccountEmail": "agent@example.iam.gserviceaccount.com"
+          },
+          "aws": { "roleArn": "arn:aws:iam::123456789012:role/CognixAgent" }
+        }
+      },
+      "environmentVariables": [{ "name": "COGNIX_FACTORY_REPO_DIR", "value": "factory" }],
+      "gitCredentials": [
+        { "host": "github.com", "username": "x-access-token", "token": "ghs_secret", "email": null, "expiresAt": null, "repositoryScope": null }
+      ],
+      "managedSecrets": [
+        {
+          "name": "API_TOKEN",
+          "value": { "__typename": "ManagedSecretRawValue", "value": "value" }
+        },
+        {
+          "name": "CLAUDE_AUTH",
+          "value": { "__typename": "ManagedSecretAnthropicApiKeyValue", "apiKey": "sk-ant-key" }
+        }
+      ],
+      "expiresAt": "2026-01-01T00:00:00Z"
+    }
+  }
+}
