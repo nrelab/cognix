@@ -90,11 +90,11 @@ deltae = "0.3.1"
 derivative.workspace = true
 dhat = { version = "0.3.2", optional = true }
 diesel.workspace = true
-difflib = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "0b36fcebb940766ea1bb7287e5d6eb15a0625f0b" }
+difflib = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536" }
 directories.workspace = true
 dirs.workspace = true
 dunce.workspace = true
-email_address = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "0b36fcebb940766ea1bb7287e5d6eb15a0625f0b" }
+email_address = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536" }
 embed_plist = "1.2"
 enclose = "1.1.8"
 enum-iterator.workspace = true

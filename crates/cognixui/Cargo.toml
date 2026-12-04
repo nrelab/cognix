@@ -88,7 +88,7 @@ font-kit.workspace = true
 bimap = "0.6.2"
 bytemuck.workspace = true
 command.workspace = true
-cosmic-text = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "0b36fcebb940766ea1bb7287e5d6eb15a0625f0b" }
+cosmic-text = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536" }
 derivative.workspace = true
 fontdb = "0.23.0"
 memmap2 = "0.9.3"
@@ -143,7 +143,7 @@ zbus.workspace = true
 virtual-fs.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
-dwrote = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "0b36fcebb940766ea1bb7287e5d6eb15a0625f0b", default-features = false }
+dwrote = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536", default-features = false }
 winreg.workspace = true
 windows = { workspace = true, features = [
     "Win32_Graphics_Dwm",

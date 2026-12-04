@@ -3491,7 +3491,7 @@ dependencies = [
 [[package]]
 name = "cognix_multi_agent_api"
 version = "0.0.0"
-source = "git+https://github.com/nrelab/cognix-proto-apis.git?rev=3090d3128d487a24616476e00e427f819eb412f9#3090d3128d487a24616476e00e427f819eb412f9"
+source = "git+https://github.com/nrelab/cognix-proto-apis.git?rev=f0015da6ee212055042f3372d53ab9771e84de35#f0015da6ee212055042f3372d53ab9771e84de35"
 dependencies = [
  "prost 0.14.3",
  "prost-reflect",
@@ -3902,7 +3902,7 @@ dependencies = [
 [[package]]
 name = "command-corrections"
 version = "0.0.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "difflib",
  "itertools 0.10.5",
@@ -4173,7 +4173,7 @@ dependencies = [
 [[package]]
 name = "cosmic-text"
 version = "0.12.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "bitflags 2.9.4",
  "fontdb",
@@ -4596,7 +4596,7 @@ dependencies = [
 [[package]]
 name = "dagre_rust"
 version = "0.0.5"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "graphlib_rust",
  "ordered_hashmap",
@@ -4981,7 +4981,7 @@ dependencies = [
 [[package]]
 name = "difflib"
 version = "0.4.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "rustc-hash 1.1.0",
 ]
@@ -5148,7 +5148,7 @@ checksum = "117240f60069e65410b3ae1bb213295bd828f707b5bec6596a1afc8793ce0cbc"
 [[package]]
 name = "dpi"
 version = "0.1.1"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 
 [[package]]
 name = "dsl_auto_type"
@@ -5173,7 +5173,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 [[package]]
 name = "dwrote"
 version = "0.11.5"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "lazy_static",
  "libc",
@@ -5240,7 +5240,7 @@ dependencies = [
 [[package]]
 name = "email_address"
 version = "0.2.3"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "serde",
 ]
@@ -5604,7 +5604,7 @@ dependencies = [
 [[package]]
 name = "file-id"
 version = "0.2.2"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "windows-sys 0.59.0",
 ]
@@ -5740,7 +5740,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 [[package]]
 name = "font-kit"
 version = "0.12.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "bitflags 2.9.4",
  "byteorder",
@@ -8733,7 +8733,7 @@ dependencies = [
 [[package]]
 name = "mermaid_to_svg"
 version = "0.1.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "dagre_rust",
  "graphlib_rust",
@@ -9227,7 +9227,7 @@ checksum = "0676bb32a98c1a483ce53e500a81ad9c3d5b3f7c920c28c24e9cb0980d0b5bc8"
 [[package]]
 name = "notify"
 version = "8.0.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "bitflags 2.9.4",
  "filetime",
@@ -9245,7 +9245,7 @@ dependencies = [
 [[package]]
 name = "notify-debouncer-full"
 version = "0.5.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "file-id",
  "log",
@@ -9271,7 +9271,7 @@ dependencies = [
 [[package]]
 name = "notify-types"
 version = "2.0.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 
 [[package]]
 name = "ntapi"
@@ -9459,7 +9459,7 @@ dependencies = [
 [[package]]
 name = "objc"
 version = "0.2.7"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "malloc_buf",
 ]
@@ -10262,7 +10262,7 @@ dependencies = [
 [[package]]
 name = "pathfinder_simd"
 version = "0.5.4"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "rustc_version",
 ]
@@ -11741,7 +11741,7 @@ dependencies = [
 [[package]]
 name = "rmcp"
 version = "0.10.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -11769,7 +11769,7 @@ dependencies = [
 [[package]]
 name = "rmcp-macros"
 version = "0.10.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "darling 0.21.3",
  "proc-macro2",
@@ -13866,7 +13866,7 @@ dependencies = [
 [[package]]
 name = "tikv-jemalloc-sys"
 version = "0.6.1+5.3.0-1-g0d7a26e9b6faa4ea33601ee605b5d86b68ff7790"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "cc",
  "libc",
@@ -13875,7 +13875,7 @@ dependencies = [
 [[package]]
 name = "tikv-jemallocator"
 version = "0.6.1"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "libc",
  "tikv-jemalloc-sys",
@@ -13941,7 +13941,7 @@ dependencies = [
 [[package]]
 name = "tink-core"
 version = "0.3.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "digest",
  "hkdf",
@@ -13970,7 +13970,7 @@ dependencies = [
 [[package]]
 name = "tink-hybrid"
 version = "0.3.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "p256",
  "tink-aead",
@@ -14010,7 +14010,7 @@ dependencies = [
 [[package]]
 name = "tink-proto"
 version = "0.3.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "base64 0.22.1",
  "prost 0.14.3",
@@ -14672,7 +14672,7 @@ dependencies = [
 [[package]]
 name = "uneval"
 version = "0.2.3"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "serde",
  "thiserror 1.0.63",
@@ -14926,7 +14926,7 @@ checksum = "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
 [[package]]
 name = "utf8parse"
 version = "0.2.1"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 
 [[package]]
 name = "utf8parse"
@@ -15105,7 +15105,7 @@ dependencies = [
 [[package]]
 name = "vte"
 version = "0.13.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "utf8parse 0.2.1",
  "vte_generate_state_changes",
@@ -15114,7 +15114,7 @@ dependencies = [
 [[package]]
 name = "vte_generate_state_changes"
 version = "0.1.1"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -15148,7 +15148,7 @@ dependencies = [
 [[package]]
 name = "warp-workflows"
 version = "0.1.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "anyhow",
  "convert_case 0.4.0",
@@ -15162,7 +15162,7 @@ dependencies = [
 [[package]]
 name = "warp-workflows-types"
 version = "0.1.0"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "serde",
 ]
@@ -16176,7 +16176,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.1"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "ahash 0.8.11",
  "android-activity",
@@ -16477,7 +16477,7 @@ checksum = "7a5a4b21e1a62b67a2970e6831bc091d7b87e119e7f9791aef9702e3bef04448"
 [[package]]
 name = "yaml-rust"
 version = "0.4.5"
-source = "git+https://github.com/nrelab/cognix-vendor.git?rev=0b36fcebb940766ea1bb7287e5d6eb15a0625f0b#0b36fcebb940766ea1bb7287e5d6eb15a0625f0b"
+source = "git+https://github.com/nrelab/cognix-vendor.git?rev=a631bd1526947172296a3d1ea989d936b376e536#a631bd1526947172296a3d1ea989d936b376e536"
 dependencies = [
  "linked-hash-map",
 ]
