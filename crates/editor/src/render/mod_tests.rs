@@ -1,7 +1,7 @@
 //! End-to-end editor tests.
 
 use cognix_core::features::FeatureFlag;
-use cognixui::{App, ModelHandle, ReadModel};
+use cognixui_core::{App, ModelHandle, ReadModel};
 
 use crate::content::{
     buffer::{

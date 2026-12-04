@@ -33,7 +33,7 @@ vte.workspace = true
 cognix_completer.workspace = true
 cognix_core.workspace = true
 cognix_util.workspace = true
-cognixui.workspace = true
+cognixui_core.workspace = true
 
 [dev-dependencies]
 unicode-segmentation = "1.11.0"

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use async_process::{Child, ChildStdin, ChildStdout, Stdio};
 use async_trait::async_trait;
-use cognixui::r#async::{
+use cognixui_core::r#async::{
     executor::{Background, BackgroundTask},
     Timer,
 };

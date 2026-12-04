@@ -6,9 +6,9 @@ use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::{
     appearance::Appearance, color::coloru_with_opacity, theme::color::internal_colors, Icon,
 };
-use cognixui::prelude::{MainAxisAlignment, MainAxisSize, Vector2F};
-use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
-use cognixui::{
+use cognixui_core::prelude::{MainAxisAlignment, MainAxisSize, Vector2F};
+use cognixui_core::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use cognixui_core::{
     elements::{
         Align, ClippedScrollStateHandle, ConstrainedBox, Container, CrossAxisAlignment, Flex,
         MouseStateHandle, ParentElement, Shrinkable,

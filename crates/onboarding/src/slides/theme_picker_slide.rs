@@ -7,7 +7,7 @@ use crate::OnboardingIntention;
 use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, theme::CognixTheme};
-use cognixui::{
+use cognixui_core::{
     elements::{
         Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
         CrossAxisAlignment, Empty, Flex, FormattedTextElement, Hoverable, MainAxisAlignment,

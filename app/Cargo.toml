@@ -223,6 +223,7 @@ cognix_js = { workspace = true, optional = true }
 cognix_server_client.workspace = true
 cognix_util.workspace = true
 cognixui = { workspace = true, features = ["schema_gen", "settings_value"] }
+cognixui_core.workspace = true
 voice_input = { workspace = true, optional = true }
 cognixui_extras = { workspace = true, features = ["default", "user_preferences-toml"] }
 syntax_tree.workspace = true
@@ -401,6 +402,7 @@ cognix_editor = { workspace = true, features = ["test-util"] }
 cognix_server_client = { workspace = true, features = ["test-util"] }
 cognix_terminal = { workspace = true, features = ["test-util"] }
 cognixui = { workspace = true, features = ["test-util"] }
+cognixui_core = { workspace = true, features = ["test-util"] }
 cognixui_extras = { workspace = true, features = ["test-util"] }
 cognix_files = { workspace = true, features = ["test-util"] }
 repo_metadata = { workspace = true, features = ["test-util"] }

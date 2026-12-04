@@ -18,7 +18,7 @@ cfg_if::cfg_if! {
         use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
         use cognix_core::features::FeatureFlag;
         use watcher::{BulkFilesystemWatcher, BulkFilesystemWatcherEvent};
-        use cognixui::r#async::Timer;
+        use cognixui_core::r#async::Timer;
         use cognix_core::{send_telemetry_from_ctx, report_if_error};
         use crate::telemetry::AITelemetryEvent;
         use instant::Instant;
@@ -27,7 +27,7 @@ cfg_if::cfg_if! {
     }
 }
 use cognix_core::safe_anyhow;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use cognixui_core::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::{
     codebase_index::{CodebaseIndexEvent, RetrievalID, SyncProgress},

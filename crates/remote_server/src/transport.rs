@@ -15,7 +15,7 @@ use std::future::Future;
 use std::path::PathBuf;
 
 use async_channel::Receiver;
-use cognixui::r#async::executor;
+use cognixui_core::r#async::executor;
 
 use crate::client::{ClientEvent, RemoteServerClient};
 use crate::setup::RemotePlatform;

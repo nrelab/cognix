@@ -428,8 +428,16 @@ fn app_id_from_bundle() -> Option<AppId> {
             base::{id, nil},
             foundation::NSBundle,
         };
-        use cognixui::platform::mac::utils::nsstring_as_str;
         use objc::{msg_send, sel, sel_impl};
+        use std::os::raw::c_char;
+        use std::slice;
+
+        unsafe fn nsstring_as_str<'a>(nsstring: id) -> Result<&'a str, std::str::Utf8Error> {
+            const UTF8_ENCODING: usize = 4;
+            let cstr: *const c_char = msg_send![nsstring, UTF8String];
+            let len: usize = msg_send![nsstring, lengthOfBytesUsingEncoding: UTF8_ENCODING];
+            std::str::from_utf8(slice::from_raw_parts(cstr as *const u8, len))
+        }
 
         let bundle = id::mainBundle();
         if bundle != nil {

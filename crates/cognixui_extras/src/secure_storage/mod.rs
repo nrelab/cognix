@@ -27,7 +27,7 @@ use windows_only::*;
 /// app context, enabling usage such as:
 ///
 /// ```
-/// use cognixui::{App, SingletonEntity};
+/// use cognixui_core::{App, SingletonEntity};
 /// use cognixui_extras::secure_storage;
 ///
 /// App::test((), |mut app| async move {
@@ -51,12 +51,12 @@ pub type Model = Box<dyn SecureStorage>;
 /// is recommended that this be a unique identifier for the application; one
 /// common scheme is reverse-DNS notation (e.g.: "dev.cognix.Cognix").
 #[cfg(not(target_os = "windows"))]
-pub fn register(service_name: &str, ctx: &mut cognixui::AppContext) {
+pub fn register(service_name: &str, ctx: &mut cognixui_core::AppContext) {
     ctx.add_singleton_model(|_| -> Model { Box::new(imp::SecureStorage::new(service_name)) });
 }
 
 /// Registers a no-op Secure Storage provider with the application.
-pub fn register_noop(service_name: &str, ctx: &mut cognixui::AppContext) {
+pub fn register_noop(service_name: &str, ctx: &mut cognixui_core::AppContext) {
     ctx.add_singleton_model(|_| -> Model { Box::new(noop::SecureStorage::new(service_name)) });
 }
 
@@ -64,7 +64,7 @@ pub fn register_noop(service_name: &str, ctx: &mut cognixui::AppContext) {
 pub fn register_with_fallback(
     service_name: &str,
     fallback_dir: std::path::PathBuf,
-    ctx: &mut cognixui::AppContext,
+    ctx: &mut cognixui_core::AppContext,
 ) {
     ctx.add_singleton_model(|_| -> Model {
         Box::new(imp::SecureStorage::new_with_fallback(
@@ -80,7 +80,7 @@ pub fn register_with_fallback(
 pub fn register_with_dir(
     service_name: &str,
     storage_dir: std::path::PathBuf,
-    ctx: &mut cognixui::AppContext,
+    ctx: &mut cognixui_core::AppContext,
 ) {
     ctx.add_singleton_model(|_| -> Model {
         Box::new(imp::SecureStorage::new_with_path(service_name, storage_dir))
@@ -101,11 +101,11 @@ pub trait SecureStorage {
     fn remove_value(&self, key: &str) -> Result<(), Error>;
 }
 
-impl cognixui::Entity for Model {
+impl cognixui_core::Entity for Model {
     type Event = ();
 }
 
-impl cognixui::SingletonEntity for Model {}
+impl cognixui_core::SingletonEntity for Model {}
 
 /// Enumerates the various errors that can occur when interacting with secure
 /// storage.
@@ -154,7 +154,7 @@ impl From<FromUtf8Error> for Error {
 /// An extension trait to make secure storage easier to use.
 ///
 /// ```
-/// use cognixui::{App, SingletonEntity};
+/// use cognixui_core::{App, SingletonEntity};
 /// use cognixui_extras::secure_storage;
 ///
 /// App::test((), |mut app| async move {
@@ -175,9 +175,9 @@ pub trait AppContextExt {
     fn secure_storage(&self) -> &dyn SecureStorage;
 }
 
-impl AppContextExt for cognixui::AppContext {
+impl AppContextExt for cognixui_core::AppContext {
     fn secure_storage(&self) -> &dyn SecureStorage {
-        use cognixui::SingletonEntity;
+        use cognixui_core::SingletonEntity;
 
         <Model as SingletonEntity>::as_ref(self).as_ref()
     }

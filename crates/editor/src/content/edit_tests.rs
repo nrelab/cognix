@@ -14,7 +14,7 @@ use crate::{
     },
 };
 use cognix_core::features::FeatureFlag;
-use cognixui::{
+use cognixui_core::{
     App, SingletonEntity,
     assets::asset_cache::{AssetCache, AssetSource, AssetState},
     fonts::{Properties, Style, Weight},

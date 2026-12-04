@@ -1,4 +1,4 @@
-use cognixui::App;
+use cognixui_core::App;
 
 use crate::parser::{ParsedArgument, ParsedArgumentResult, ParsedArgumentsIterator};
 

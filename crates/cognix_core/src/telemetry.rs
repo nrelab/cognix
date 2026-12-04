@@ -1,6 +1,6 @@
 use std::{fmt, marker::PhantomData};
 
-use cognixui::{AppContext, Entity, SingletonEntity};
+use cognixui_core::{AppContext, Entity, SingletonEntity};
 use serde_json::Value;
 use strum::IntoEnumIterator;
 
@@ -153,13 +153,13 @@ macro_rules! send_telemetry_from_ctx {
         let event = $event;
         if event.enablement_state().is_enabled() {
             let auth_state =
-                <$crate::telemetry::TelemetryContextModel as cognixui::SingletonEntity>::handle(
+                <$crate::telemetry::TelemetryContextModel as cognixui_core::SingletonEntity>::handle(
                     $ctx,
                 )
                 .as_ref($ctx);
             let user_id = auth_state.user_id($ctx);
             let anonymous_id = auth_state.anonymous_id($ctx);
-            cognixui::record_telemetry_from_ctx!(
+            cognixui_core::record_telemetry_from_ctx!(
                 user_id,
                 anonymous_id,
                 event.name().into(),
@@ -182,13 +182,13 @@ macro_rules! send_telemetry_from_app_ctx {
         let event = $event;
         if event.enablement_state().is_enabled() {
             let auth_state =
-                <$crate::telemetry::TelemetryContextModel as cognixui::SingletonEntity>::handle(
+                <$crate::telemetry::TelemetryContextModel as cognixui_core::SingletonEntity>::handle(
                     $app_ctx,
                 )
                 .as_ref($app_ctx);
             let user_id = auth_state.user_id($app_ctx.as_ref());
             let anonymous_id = auth_state.anonymous_id($app_ctx.as_ref());
-            cognixui::record_telemetry_on_executor!(
+            cognixui_core::record_telemetry_on_executor!(
                 user_id,
                 anonymous_id,
                 event.name().into(),

@@ -1,4 +1,4 @@
-use cognixui::color::ColorU;
+use cognixui_core::color::ColorU;
 
 use super::{blend::Blend, coloru_with_opacity, Rgb};
 

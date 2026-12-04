@@ -10,7 +10,7 @@ use std::path::Path;
 
 use cognix_core::HostId;
 use cognix_util::standardized_path::StandardizedPath;
-use cognixui::{AppContext, ModelContext, ModelHandle, SingletonEntity};
+use cognixui_core::{AppContext, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::file_tree_store::FileTreeState;
 use crate::file_tree_update::RepoMetadataUpdate;
@@ -356,7 +356,7 @@ impl RepoMetadataModel {
     }
 }
 
-impl cognixui::Entity for RepoMetadataModel {
+impl cognixui_core::Entity for RepoMetadataModel {
     type Event = RepoMetadataEvent;
 }
 

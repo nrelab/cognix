@@ -4,30 +4,30 @@ use std::rc::Rc;
 use super::color::{blend::Blend, contrast::MinimumAllowedContrast, ContrastingColor};
 use super::theme::color::internal_colors::{self, text_main};
 use super::theme::{CognixTheme, Fill};
-use cognixui::color::ColorU;
-use cognixui::elements::{
+use cognixui_core::color::ColorU;
+use cognixui_core::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable,
     OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Stack, Text,
 };
-use cognixui::fonts::{Properties, Weight};
-use cognixui::geometry::vector::{vec2f, Vector2F};
-use cognixui::platform::Cursor;
-use cognixui::ui_components::components::UiComponent;
-use cognixui::ui_components::keyboard_shortcut::KeyboardShortcut;
-use cognixui::ui_components::link::{LinkStyles, OnClickFn};
-use cognixui::ui_components::list::{List, ListStyle};
-use cognixui::ui_components::radio_buttons::{
+use cognixui_core::fonts::{Properties, Weight};
+use cognixui_core::geometry::vector::{vec2f, Vector2F};
+use cognixui_core::platform::Cursor;
+use cognixui_core::ui_components::components::UiComponent;
+use cognixui_core::ui_components::keyboard_shortcut::KeyboardShortcut;
+use cognixui_core::ui_components::link::{LinkStyles, OnClickFn};
+use cognixui_core::ui_components::list::{List, ListStyle};
+use cognixui_core::ui_components::radio_buttons::{
     RadioButtonItem, RadioButtonLayout, RadioButtonStateHandle, RadioButtons,
 };
-use cognixui::ui_components::slider::{Slider, SliderStateHandle};
-use cognixui::ui_components::switch::{Switch, SwitchStateHandle, TRACK_COLOR};
-use cognixui::ui_components::text::WrappableText;
-use cognixui::ui_components::toggle_menu::{
+use cognixui_core::ui_components::slider::{Slider, SliderStateHandle};
+use cognixui_core::ui_components::switch::{Switch, SwitchStateHandle, TRACK_COLOR};
+use cognixui_core::ui_components::text::WrappableText;
+use cognixui_core::ui_components::toggle_menu::{
     ToggleMenu, ToggleMenuCallback, ToggleMenuItem, ToggleMenuStateHandle,
 };
-use cognixui::ui_components::tool_tip::{Tooltip, TooltipWithSublabel};
-use cognixui::View;
-use cognixui::{
+use cognixui_core::ui_components::tool_tip::{Tooltip, TooltipWithSublabel};
+use cognixui_core::View;
+use cognixui_core::{
     elements::{Icon, MouseStateHandle},
     fonts::FamilyId,
     keymap::Keystroke,
@@ -211,7 +211,7 @@ impl UiBuilder {
                     self.cognix_theme.outline(),
                     self.cognix_theme
                         .main_text_color(self.cognix_theme.background()),
-                )
+                );
             }
             ButtonVariant::Warn => (Fill::warn(), self.cognix_theme.foreground().with_opacity(0)),
             ButtonVariant::Error => (

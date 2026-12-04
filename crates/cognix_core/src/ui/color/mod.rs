@@ -1,4 +1,4 @@
-use cognixui::color::ColorU;
+use cognixui_core::color::ColorU;
 
 use self::contrast::{high_enough_contrast, pick_constrasting_color, MinimumAllowedContrast};
 

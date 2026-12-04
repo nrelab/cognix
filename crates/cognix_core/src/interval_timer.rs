@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use cognixui::{Entity, SingletonEntity};
+use cognixui_core::{Entity, SingletonEntity};
 use instant::Instant;
 use serde::{Deserialize, Serialize};
 

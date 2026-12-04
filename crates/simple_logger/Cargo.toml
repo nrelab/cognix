@@ -15,4 +15,4 @@ futures = { workspace = true }
 log = { workspace = true }
 thiserror.workspace = true
 cognix_core = { workspace = true }
-cognixui.workspace = true
+cognixui_core.workspace = true

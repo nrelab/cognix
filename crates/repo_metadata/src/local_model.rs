@@ -10,7 +10,7 @@ use std::{
 };
 
 use cognix_core::{safe_warn, send_telemetry_from_ctx};
-use cognixui::ModelHandle;
+use cognixui_core::ModelHandle;
 
 /// Represents either a file or directory in a repository.
 #[derive(Debug, Clone)]
@@ -34,7 +34,7 @@ cfg_if::cfg_if! {
         use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
         use crate::repositories::{DetectedRepositories, DetectedRepositoriesEvent};
         use watcher::{BulkFilesystemWatcher, BulkFilesystemWatcherEvent};
-        use cognixui::SingletonEntity as _;
+        use cognixui_core::SingletonEntity as _;
 
         /// Duration between filesystem watch events in seconds
         const FILESYSTEM_WATCHER_DEBOUNCE_SECS: u64 = 1;
@@ -49,7 +49,7 @@ use crate::file_tree_update::{
     flatten_entry_metadata, DirectoryNodeMetadata, FileNodeMetadata, FileTreeEntryUpdate,
     RepoMetadataUpdate, RepoNodeMetadata,
 };
-use cognixui::ModelContext;
+use cognixui_core::ModelContext;
 use ignore::gitignore::Gitignore;
 
 /// Maximum depth to traverse when building file trees
@@ -994,7 +994,7 @@ impl LocalRepoMetadataModel {
     }
 }
 
-impl cognixui::Entity for LocalRepoMetadataModel {
+impl cognixui_core::Entity for LocalRepoMetadataModel {
     type Event = RepositoryMetadataEvent;
 }
 

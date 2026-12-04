@@ -14,7 +14,7 @@ use std::{
 };
 
 use chrono::Utc;
-use cognixui::r#async::{executor::Background, Timer};
+use cognixui_core::r#async::{executor::Background, Timer};
 use log::LevelFilter;
 use lsp::{
     spawn_lsp_service, supported_servers::LSPServerType, LspServerConfig, LspService,
@@ -43,7 +43,7 @@ fn find_workspace_root() -> anyhow::Result<PathBuf> {
             None => {
                 return Err(anyhow::anyhow!(
                     "Could not find workspace root with Cargo.toml"
-                ))
+                ));
             }
         }
     }
@@ -114,7 +114,7 @@ fn main() -> anyhow::Result<()> {
         }
     });
 
-    cognixui::r#async::block_on(task)?;
+    cognixui_core::r#async::block_on(task)?;
     Ok(())
 }
 

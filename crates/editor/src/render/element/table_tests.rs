@@ -1,4 +1,4 @@
-use cognixui::{
+use cognixui_core::{
     elements::{Axis, scroll_delta_for_pointer_movement},
     fonts::FamilyId,
     geometry::{rect::RectF, vector::vec2f},
@@ -214,7 +214,7 @@ fn cells_in_range_entire_table() {
 }
 
 fn single_line_cell_layout(char_count: usize, line_height: f32, line_width: f32) -> CellLayout {
-    use cognixui::text_layout::CaretPosition;
+    use cognixui_core::text_layout::CaretPosition;
     let mut carets = Vec::with_capacity(char_count);
     let char_width = if char_count > 0 {
         line_width / char_count as f32

@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use cognixui::{
+use cognixui_core::{
     geometry::vector::Vector2F,
     text_layout::Line,
     units::{IntoPixels, Pixels},

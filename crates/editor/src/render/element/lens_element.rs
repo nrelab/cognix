@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use cognixui::{
+use cognixui_core::{
     AfterLayoutContext, AppContext, Element, EventContext, LayoutContext, ModelHandle,
     PaintContext, SizeConstraint, WeakViewHandle,
     elements::Point,

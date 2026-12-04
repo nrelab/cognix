@@ -6,8 +6,8 @@ use crate::visuals::{intention_terminal_visual, intention_visual};
 use crate::OnboardingIntention;
 use cognix_core::features::FeatureFlag;
 use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors};
-use cognixui::prelude::Align;
-use cognixui::{
+use cognixui_core::prelude::Align;
+use cognixui_core::{
     elements::{
         ClippedScrollStateHandle, Container, CrossAxisAlignment, Flex, FormattedTextElement,
         MainAxisSize, MouseStateHandle, ParentElement,
@@ -546,24 +546,60 @@ impl CustomizeUISlide {
                     let chip = hovered_chip.unwrap_or(default_chip);
                     if is_agent {
                         match (chip, vertical) {
-                            (ToolsPanelSubSetting::ConversationHistory, true) => "async/png/onboarding/agent_intention/customize_conversation_vertical.png",
-                            (ToolsPanelSubSetting::ConversationHistory, false) => "async/png/onboarding/agent_intention/customize_conversation_horizontal.png",
-                            (ToolsPanelSubSetting::ProjectExplorer, true) => "async/png/onboarding/agent_intention/customize_fileexplorer_vertical.png",
-                            (ToolsPanelSubSetting::ProjectExplorer, false) => "async/png/onboarding/agent_intention/customize_fileexplorer_horizontal.png",
-                            (ToolsPanelSubSetting::GlobalSearch, true) => "async/png/onboarding/agent_intention/customize_filesearch_vertical.png",
-                            (ToolsPanelSubSetting::GlobalSearch, false) => "async/png/onboarding/agent_intention/customize_filesearch_horizontal.png",
-                            (ToolsPanelSubSetting::CognixDrive, true) => "async/png/onboarding/agent_intention/customize_cognixdrive_vertical.png",
-                            (ToolsPanelSubSetting::CognixDrive, false) => "async/png/onboarding/agent_intention/customize_cognixdrive_horizontal.png",
+                            (ToolsPanelSubSetting::ConversationHistory, true) => {
+                                "async/png/onboarding/agent_intention/customize_conversation_vertical.png"
+                            }
+                            (ToolsPanelSubSetting::ConversationHistory, false) => {
+                                "async/png/onboarding/agent_intention/customize_conversation_horizontal.png"
+                            }
+                            (ToolsPanelSubSetting::ProjectExplorer, true) => {
+                                "async/png/onboarding/agent_intention/customize_fileexplorer_vertical.png"
+                            }
+                            (ToolsPanelSubSetting::ProjectExplorer, false) => {
+                                "async/png/onboarding/agent_intention/customize_fileexplorer_horizontal.png"
+                            }
+                            (ToolsPanelSubSetting::GlobalSearch, true) => {
+                                "async/png/onboarding/agent_intention/customize_filesearch_vertical.png"
+                            }
+                            (ToolsPanelSubSetting::GlobalSearch, false) => {
+                                "async/png/onboarding/agent_intention/customize_filesearch_horizontal.png"
+                            }
+                            (ToolsPanelSubSetting::CognixDrive, true) => {
+                                "async/png/onboarding/agent_intention/customize_cognixdrive_vertical.png"
+                            }
+                            (ToolsPanelSubSetting::CognixDrive, false) => {
+                                "async/png/onboarding/agent_intention/customize_cognixdrive_horizontal.png"
+                            }
                         }
                     } else {
                         // Terminal: no conversation chip; ConversationHistory falls through to file explorer.
                         match (chip, vertical) {
-                            (ToolsPanelSubSetting::ConversationHistory | ToolsPanelSubSetting::ProjectExplorer, true) => "async/png/onboarding/terminal_intention/terminal_customize_fileexplorer_vertical.png",
-                            (ToolsPanelSubSetting::ConversationHistory | ToolsPanelSubSetting::ProjectExplorer, false) => "async/png/onboarding/terminal_intention/terminal_customize_fileexplorer_horizontal.png",
-                            (ToolsPanelSubSetting::GlobalSearch, true) => "async/png/onboarding/terminal_intention/terminal_customize_filesearch_vertical.png",
-                            (ToolsPanelSubSetting::GlobalSearch, false) => "async/png/onboarding/terminal_intention/terminal_customize_filesearch_horizontal.png",
-                            (ToolsPanelSubSetting::CognixDrive, true) => "async/png/onboarding/terminal_intention/terminal_customize_cognixdrive_vertical.png",
-                            (ToolsPanelSubSetting::CognixDrive, false) => "async/png/onboarding/terminal_intention/terminal_customize_cognixdrive_horizontal.png",
+                            (
+                                ToolsPanelSubSetting::ConversationHistory
+                                | ToolsPanelSubSetting::ProjectExplorer,
+                                true,
+                            ) => {
+                                "async/png/onboarding/terminal_intention/terminal_customize_fileexplorer_vertical.png"
+                            }
+                            (
+                                ToolsPanelSubSetting::ConversationHistory
+                                | ToolsPanelSubSetting::ProjectExplorer,
+                                false,
+                            ) => {
+                                "async/png/onboarding/terminal_intention/terminal_customize_fileexplorer_horizontal.png"
+                            }
+                            (ToolsPanelSubSetting::GlobalSearch, true) => {
+                                "async/png/onboarding/terminal_intention/terminal_customize_filesearch_vertical.png"
+                            }
+                            (ToolsPanelSubSetting::GlobalSearch, false) => {
+                                "async/png/onboarding/terminal_intention/terminal_customize_filesearch_horizontal.png"
+                            }
+                            (ToolsPanelSubSetting::CognixDrive, true) => {
+                                "async/png/onboarding/terminal_intention/terminal_customize_cognixdrive_vertical.png"
+                            }
+                            (ToolsPanelSubSetting::CognixDrive, false) => {
+                                "async/png/onboarding/terminal_intention/terminal_customize_cognixdrive_horizontal.png"
+                            }
                         }
                     }
                 }
@@ -571,10 +607,18 @@ impl CustomizeUISlide {
             Some(SettingCard::CodeReview) => {
                 if is_agent {
                     match (ui.show_code_review_button, vertical) {
-                        (true, true) => "async/png/onboarding/agent_intention/customize_codereview_enabled_vertical.png",
-                        (true, false) => "async/png/onboarding/agent_intention/customize_codereview_enabled_horizontal.png",
-                        (false, true) => "async/png/onboarding/agent_intention/customize_codereview_disabled_vertical.png",
-                        (false, false) => "async/png/onboarding/agent_intention/customize_codereview_disabled_horizontal.png",
+                        (true, true) => {
+                            "async/png/onboarding/agent_intention/customize_codereview_enabled_vertical.png"
+                        }
+                        (true, false) => {
+                            "async/png/onboarding/agent_intention/customize_codereview_enabled_horizontal.png"
+                        }
+                        (false, true) => {
+                            "async/png/onboarding/agent_intention/customize_codereview_disabled_vertical.png"
+                        }
+                        (false, false) => {
+                            "async/png/onboarding/agent_intention/customize_codereview_disabled_horizontal.png"
+                        }
                     }
                 } else if ui.show_code_review_button {
                     "async/png/onboarding/terminal_intention/terminal_codereview_enabled.png"

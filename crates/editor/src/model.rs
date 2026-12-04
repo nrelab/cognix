@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use cognixui::{
+use cognixui_core::{
     AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, clipboard::ClipboardContent,
 };
 use itertools::{Either, Itertools};
@@ -21,7 +21,7 @@ use crate::{
     render::model::RenderState,
     selection::{SelectionMode, SelectionModel, TextDirection, TextUnit},
 };
-use cognixui::elements::ListIndentLevel;
+use cognixui_core::elements::ListIndentLevel;
 use string_offset::{ByteOffset, CharOffset};
 
 /// A wrapper for a buffer that provides access to its internal update_content method.

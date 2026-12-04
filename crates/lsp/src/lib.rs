@@ -53,8 +53,8 @@ impl std::fmt::Display for LspServerLogLevel {
 }
 
 use anyhow::Result;
-use cognixui::r#async::executor::Background;
-use cognixui::AppContext;
+use cognixui_core::r#async::executor::Background;
+use cognixui_core::AppContext;
 #[cfg(not(target_arch = "wasm32"))]
 use simple_logger::SimpleLogger;
 use std::sync::Arc;

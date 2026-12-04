@@ -1,6 +1,6 @@
 pub use cognix_features::*;
 
-use cognixui::platform::menu::{CustomMenuItem, MenuItem, MenuItemPropertyChanges};
+use cognixui_core::platform::menu::{CustomMenuItem, MenuItem, MenuItemPropertyChanges};
 fn feature_flag_menu_item(flag: FeatureFlag) -> MenuItem {
     MenuItem::Custom(CustomMenuItem::new(
         &format!("{flag:?}"),

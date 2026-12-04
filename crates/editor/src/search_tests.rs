@@ -1,4 +1,4 @@
-use cognixui::{App, ModelHandle};
+use cognixui_core::{App, ModelHandle};
 
 use crate::content::{
     buffer::{AutoScrollBehavior, Buffer, BufferEditAction, BufferSelectAction, EditOrigin},

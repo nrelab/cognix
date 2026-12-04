@@ -1,4 +1,4 @@
-use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use cognixui_core::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
 use std::path::PathBuf;
 use std::time::Duration;

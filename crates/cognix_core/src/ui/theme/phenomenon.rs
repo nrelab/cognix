@@ -1,4 +1,4 @@
-use cognixui::color::ColorU;
+use cognixui_core::color::ColorU;
 
 use crate::ui::color::blend::Blend;
 

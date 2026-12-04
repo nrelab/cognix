@@ -5,7 +5,7 @@ mod mouse;
 mod screenshot;
 
 use async_trait::async_trait;
-use cognixui::r#async::Timer;
+use cognixui_core::r#async::Timer;
 use pathfinder_geometry::vector::Vector2I;
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{self, ConnectionExt as _};

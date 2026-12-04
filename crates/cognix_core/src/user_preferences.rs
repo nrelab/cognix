@@ -6,11 +6,11 @@
 
 use std::ops::Deref;
 
-use cognixui::SingletonEntity;
+use cognixui_core::SingletonEntity;
 use cognixui_extras::user_preferences::UserPreferences;
 use settings::PrivatePreferences;
 
-/// An extension trait on [`cognixui::AppContext`] for accessing private user
+/// An extension trait on [`cognixui_core::AppContext`] for accessing private user
 /// preferences.
 ///
 /// Private settings are always stored in the platform-native store (e.g.
@@ -24,7 +24,7 @@ pub trait GetUserPreferences {
     fn private_user_preferences(&self) -> &dyn UserPreferences;
 }
 
-impl GetUserPreferences for cognixui::AppContext {
+impl GetUserPreferences for cognixui_core::AppContext {
     fn private_user_preferences(&self) -> &dyn UserPreferences {
         <PrivatePreferences as SingletonEntity>::as_ref(self).deref()
     }

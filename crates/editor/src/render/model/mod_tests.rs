@@ -1,5 +1,5 @@
-use cognixui::assets::asset_cache::AssetSource;
-use cognixui::{
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::{
     color::ColorU,
     fonts::FamilyId,
     geometry::{rect::RectF, vector::vec2f},
@@ -32,7 +32,7 @@ use crate::{
         test_utils::{TEST_STYLES, laid_out_paragraph, mock_paragraph},
     },
 };
-use cognixui::elements::ListIndentLevel;
+use cognixui_core::elements::ListIndentLevel;
 use markdown_parser::{FormattedTextStyles, Hyperlink};
 use string_offset::CharOffset;
 
@@ -1158,17 +1158,17 @@ fn make_test_cell_layout() -> CellLayout {
         line_char_ranges: vec![CharOffset::from(0)..CharOffset::from(3)],
         line_widths: vec![30.0],
         line_caret_positions: vec![vec![
-            cognixui::text_layout::CaretPosition {
+            cognixui_core::text_layout::CaretPosition {
                 position_in_line: 0.0,
                 start_offset: 0,
                 last_offset: 0,
             },
-            cognixui::text_layout::CaretPosition {
+            cognixui_core::text_layout::CaretPosition {
                 position_in_line: 10.0,
                 start_offset: 1,
                 last_offset: 1,
             },
-            cognixui::text_layout::CaretPosition {
+            cognixui_core::text_layout::CaretPosition {
                 position_in_line: 20.0,
                 start_offset: 2,
                 last_offset: 2,

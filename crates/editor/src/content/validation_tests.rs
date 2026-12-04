@@ -4,7 +4,7 @@ use crate::content::{
         BlockHeaderSize, BufferBlockItem, BufferBlockStyle, BufferText, BufferTextStyle, MarkerDir,
     },
 };
-use cognixui::elements::ListIndentLevel;
+use cognixui_core::elements::ListIndentLevel;
 use sum_tree::SumTree;
 
 #[test]

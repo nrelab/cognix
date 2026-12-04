@@ -6,7 +6,7 @@ use crate::content::{
     selection_model::BufferSelectionModel,
     text::{BlockType, BufferBlockStyle, IndentBehavior, TextStyles},
 };
-use cognixui::App;
+use cognixui_core::App;
 use string_offset::CharOffset;
 
 #[test]

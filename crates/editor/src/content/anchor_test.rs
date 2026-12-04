@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 
-use cognixui::App;
+use cognixui_core::App;
 use sum_tree::SumTree;
 
 use super::{AnchorSide, Anchors};

@@ -4,10 +4,10 @@ use crate::render::model::{
 };
 use arrayvec::ArrayString;
 use cognix_core::features::FeatureFlag;
-use cognixui::elements::ListIndentLevel;
-use cognixui::text::BlockHeaderSize as HeaderSize;
-use cognixui::text::point::Point;
-use cognixui::{
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::text::BlockHeaderSize as HeaderSize;
+use cognixui_core::text::point::Point;
+use cognixui_core::{
     AppContext,
     fonts::{Properties, Style, Weight},
 };

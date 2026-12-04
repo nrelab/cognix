@@ -26,8 +26,10 @@ use async_channel::Sender;
 use cognix_util::content_version::ContentVersion;
 use cognix_util::file::FileSaveError;
 use cognix_util::file::{FileId, FileLoadError};
-use cognixui::ModelHandle;
-use cognixui::{r#async::SpawnedFutureHandle, AppContext, Entity, ModelContext, SingletonEntity};
+use cognixui_core::ModelHandle;
+use cognixui_core::{
+    r#async::SpawnedFutureHandle, AppContext, Entity, ModelContext, SingletonEntity,
+};
 use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
 use repo_metadata::{
     repositories::DetectedRepositories,

@@ -32,7 +32,7 @@ strum = { workspace = true }
 strum_macros = { workspace = true }
 cognix_core = { workspace = true }
 cognix_util.workspace = true
-cognixui.workspace = true
+cognixui_core.workspace = true
 instant.workspace = true
 http_client = { workspace = true }
 cfg-if.workspace = true

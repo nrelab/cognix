@@ -6,7 +6,7 @@ use std::{
     pin::Pin,
 };
 
-use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
+use cognixui_core::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
 #[cfg(feature = "local_fs")]
 use futures::{future::OptionFuture, FutureExt as _};
 
@@ -420,10 +420,10 @@ impl DirectoryWatcher {
                         let is_commit = is_commit_related_git_file(path);
                         let is_lock = is_index_lock_file(path);
                         log::debug!(
-                                "[GIT_EVENT_ROUTING] dispatched path={} commit_updated={is_commit} index_lock={is_lock} to {} repo(s)",
-                                path.display(),
-                                affected.len()
-                            );
+                            "[GIT_EVENT_ROUTING] dispatched path={} commit_updated={is_commit} index_lock={is_lock} to {} repo(s)",
+                            path.display(),
+                            affected.len()
+                        );
                     }
                     continue;
                 }

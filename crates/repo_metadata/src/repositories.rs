@@ -3,14 +3,14 @@ use std::{collections::HashSet, future::Future, path::PathBuf};
 
 use cognix_util::standardized_path::StandardizedPath;
 #[cfg(test)]
-use cognixui::r#async::FutureId;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle};
+use cognixui_core::r#async::FutureId;
+use cognixui_core::{AppContext, Entity, ModelContext, ModelHandle};
 #[cfg(test)]
 use virtual_fs::{Stub, VirtualFS};
 
 use crate::DirectoryWatcher;
 use crate::Repository;
-use cognixui::SingletonEntity;
+use cognixui_core::SingletonEntity;
 use futures::future::{ready, Either};
 
 /// Indicates why a repository detection event was emitted.

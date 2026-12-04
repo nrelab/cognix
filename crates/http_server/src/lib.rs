@@ -1,6 +1,6 @@
 use std::net::SocketAddr;
 
-use cognixui::{Entity, ModelContext, SingletonEntity};
+use cognixui_core::{Entity, ModelContext, SingletonEntity};
 use tower_http::trace::TraceLayer;
 
 // Spells "Cognix" - should hopefully not conflict with other ports.

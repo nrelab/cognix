@@ -1,4 +1,4 @@
-use cognixui::{Entity, ModelContext, SingletonEntity};
+use cognixui_core::{Entity, ModelContext, SingletonEntity};
 use std::sync::OnceLock;
 
 // Global execution mode, for logic that runs outside the UI framework.

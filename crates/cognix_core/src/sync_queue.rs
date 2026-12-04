@@ -1,5 +1,5 @@
 use async_broadcast::{InactiveReceiver, Sender as BroadcastSender};
-use cognixui::r#async::executor::Background;
+use cognixui_core::r#async::executor::Background;
 use futures::channel::mpsc::{self, Receiver as MpscReceiver, Sender as MpscSender};
 use futures::channel::oneshot::{self, Receiver, Sender};
 use futures::future::{AbortHandle, Abortable};
@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use anyhow::Result;
-use cognixui::{r#async::Timer, Entity, RetryOption, SingletonEntity};
+use cognixui_core::{r#async::Timer, Entity, RetryOption, SingletonEntity};
 
 const DEFAULT_BUFFER_SIZE: usize = 1024;
 const DEFAULT_SYNC_RETRY_STRATEGY: RetryOption = RetryOption::exponential(

@@ -1,12 +1,12 @@
 use std::{collections::HashSet, ops::Range};
 
-use cognixui::elements::SmartSelectFn;
+use cognixui_core::elements::SmartSelectFn;
 use lazy_static::lazy_static;
 use regex::Regex;
 use settings::{macros::define_settings_group, Setting, SupportedPlatforms, SyncToCloud};
 use string_offset::ByteOffset;
 
-use cognixui::text::{
+use cognixui_core::text::{
     word_boundaries::WordBoundariesPolicy,
     words::{is_default_word_boundary, DEFAULT_WORD_BOUNDARY_CHARS},
 };

@@ -1,5 +1,5 @@
 use cognix_core::telemetry::{TelemetryContextModel, TelemetryContextProvider};
-use cognixui::{AppContext, ModelContext};
+use cognixui_core::{AppContext, ModelContext};
 
 /// A mock telemetry context provider for the onboarding binary that logs events
 /// instead of sending them to a server.

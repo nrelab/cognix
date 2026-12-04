@@ -1,4 +1,4 @@
-use cognixui::event::ModifiersState;
+use cognixui_core::event::ModifiersState;
 
 use super::indexing::Point;
 

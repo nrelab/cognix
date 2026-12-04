@@ -13,7 +13,7 @@ use crate::transport::Connection;
 use crate::transport::RemoteTransport;
 use crate::HostId;
 use cognix_core::SessionId;
-use cognixui::{Entity, ModelContext, ModelSpawner, SingletonEntity};
+use cognixui_core::{Entity, ModelContext, ModelSpawner, SingletonEntity};
 use repo_metadata::RepoMetadataUpdate;
 use serde::Serialize;
 

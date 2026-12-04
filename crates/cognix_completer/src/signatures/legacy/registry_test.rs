@@ -193,7 +193,7 @@ fn test_alias_expansion_path_skips_flag_with_value_before_subcommand() {
     let ctx = FakeCompletionContext::new(registry).with_case_sensitivity();
 
     let result =
-        cognixui::r#async::block_on(ctx.command_registry().signature_with_alias_expansion(
+        cognixui_core::r#async::block_on(ctx.command_registry().signature_with_alias_expansion(
             &["kubectl", "-n", "default", "get"],
             true,
             &ctx,
@@ -216,7 +216,7 @@ fn test_alias_expansion_path_skips_multiple_flags_before_subcommand() {
     let ctx = FakeCompletionContext::new(registry).with_case_sensitivity();
 
     let result =
-        cognixui::r#async::block_on(ctx.command_registry().signature_with_alias_expansion(
+        cognixui_core::r#async::block_on(ctx.command_registry().signature_with_alias_expansion(
             &[
                 "kubectl",
                 "--context",

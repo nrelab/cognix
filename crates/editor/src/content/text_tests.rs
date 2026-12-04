@@ -1,4 +1,4 @@
-use cognixui::fonts::Weight;
+use cognixui_core::fonts::Weight;
 use markdown_parser::CodeBlockText;
 
 use cognix_core::features::FeatureFlag;

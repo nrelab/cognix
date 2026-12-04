@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use cognixui::text::TextBuffer;
+use cognixui_core::text::TextBuffer;
 use string_offset::CharOffset;
 
 use crate::{find_next_paragraph_end, find_previous_paragraph_start};

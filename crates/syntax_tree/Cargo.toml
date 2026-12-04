@@ -9,7 +9,7 @@ license.workspace = true
 [dependencies]
 rangemap.workspace = true
 arborium.workspace = true
-cognixui.workspace = true
+cognixui_core.workspace = true
 cognix_editor.workspace = true
 languages.workspace = true
 futures.workspace = true

@@ -1,10 +1,10 @@
 use anyhow::Result;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::{AnsiColor, AnsiColors, CognixTheme, Details, Fill, TerminalColors};
-use cognixui::fonts::{Cache, FamilyId, Weight};
-use cognixui::platform;
-use cognixui::prelude::CrossAxisAlignment;
-use cognixui::{
+use cognixui_core::fonts::{Cache, FamilyId, Weight};
+use cognixui_core::platform;
+use cognixui_core::prelude::CrossAxisAlignment;
+use cognixui_core::{
     elements::{
         ChildAnchor, ChildView, ConstrainedBox, Container, Flex, MainAxisAlignment, MainAxisSize,
         OffsetPositioning, ParentElement, PositionedElementAnchor, PositionedElementOffsetBounds,
@@ -177,8 +177,11 @@ fn main() -> Result<()> {
         log_destination: None,
     })?;
 
-    let app_builder =
-        platform::AppBuilder::new(platform::AppCallbacks::default(), Box::new(ASSETS), None);
+    let app_builder = cognixui::platform::AppBuilder::new(
+        platform::AppCallbacks::default(),
+        Box::new(ASSETS),
+        None,
+    );
     let _ = app_builder.run(move |ctx| {
         // Register Appearance singleton so views can access Appearance::handle(ctx).
         ctx.add_singleton_model(|ctx| build_appearance(adeberry(), ctx));

@@ -1,7 +1,7 @@
 use std::sync::LazyLock;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
+use cognixui_core::{
     elements::{MouseStateHandle, Rect},
     prelude::{stack::*, *},
 };

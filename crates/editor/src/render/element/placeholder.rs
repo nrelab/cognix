@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use cognixui::{
+use cognixui_core::{
     AppContext, LayoutContext,
     geometry::vector::{Vector2F, vec2f},
     text_layout::Line,

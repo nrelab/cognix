@@ -8,7 +8,7 @@ use std::{
 
 use anyhow::{Result, anyhow};
 use cognix_core::{features::FeatureFlag, ui::theme::Fill as ThemeFill};
-use cognixui::{
+use cognixui_core::{
     AppContext,
     assets::asset_cache::AssetSource,
     fonts::Weight,
@@ -38,7 +38,7 @@ use crate::{
         },
     },
 };
-use cognixui::text::char_slice;
+use cognixui_core::text::char_slice;
 use string_offset::{ByteOffset, CharOffset};
 
 use super::{

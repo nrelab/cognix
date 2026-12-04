@@ -11,9 +11,9 @@ use crate::telemetry::OnboardingEvent;
 use ai::LLMId;
 use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
-use cognixui::assets::asset_cache::AssetSource;
-use cognixui::image_cache::ImageType;
-use cognixui::windowing::{
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::image_cache::ImageType;
+use cognixui_core::windowing::{
     state::{ApplicationStage, StateEvent},
     WindowManager,
 };
@@ -23,8 +23,8 @@ use std::time::Duration;
 const APP_BECAME_ACTIVE_DEBOUNCE: Duration = Duration::from_secs(15);
 
 use cognix_core::ui::{appearance::Appearance, theme::CognixTheme};
-use cognixui::elements::Rect;
-use cognixui::{
+use cognixui_core::elements::Rect;
+use cognixui_core::{
     elements::{
         CacheOption, ChildAnchor, Container, Empty, Image, OffsetPositioning, ParentAnchor,
         ParentElement, ParentOffsetBounds, Shrinkable, Stack,
@@ -339,7 +339,7 @@ impl AgentOnboardingView {
     /// Eagerly loads all onboarding slide images into the asset cache
     /// so they display instantly when the user navigates between slides.
     fn preload_onboarding_images(ctx: &mut ViewContext<Self>) {
-        let asset_cache = cognixui::assets::asset_cache::AssetCache::as_ref(ctx);
+        let asset_cache = cognixui_core::assets::asset_cache::AssetCache::as_ref(ctx);
         // Preload the shared background image used on all right panels.
         asset_cache.load_asset::<ImageType>(AssetSource::Bundled {
             path: crate::slides::layout::ONBOARDING_BG_PATH,

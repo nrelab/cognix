@@ -5,7 +5,7 @@ use cognix_core::ui::{
     color::{coloru_with_opacity, contrast::relative_luminance},
     theme::{phenomenon::PhenomenonStyle, Fill},
 };
-use cognixui::{
+use cognixui_core::{
     elements::{
         Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DropShadow, Flex,
         MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Rect,

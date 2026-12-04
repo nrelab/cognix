@@ -76,7 +76,7 @@ fn test_offset_map_placeholders() {
 fn test_end_to_end() {
     // Group imports here so they don't cause "unused import" warnings on other targets.
 
-    use cognixui::{
+    use cognixui_core::{
         App, color::ColorU, elements::Fill, fonts::Cache as FontCache, text_layout::LayoutCache,
     };
 

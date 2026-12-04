@@ -8,7 +8,7 @@ use crate::content::{
     selection_model::BufferSelectionModel,
     text::IndentBehavior,
 };
-use cognixui::{
+use cognixui_core::{
     App,
     text::{TextBuffer, point::Point, word_boundaries::WordBoundariesPolicy},
 };

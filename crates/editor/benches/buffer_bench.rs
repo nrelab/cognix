@@ -3,7 +3,7 @@ use std::fs;
 use cognix_editor::content::{
     buffer::Buffer, selection_model::BufferSelectionModel, text::IndentBehavior,
 };
-use cognixui::{App, ModelHandle};
+use cognixui_core::{App, ModelHandle};
 use criterion::{Criterion, criterion_group, criterion_main};
 use rand::{SeedableRng, rngs::StdRng};
 

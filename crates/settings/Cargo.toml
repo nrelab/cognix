@@ -15,7 +15,7 @@ serde.workspace = true
 serde_json.workspace = true
 settings_value = { workspace = true, features = ["derive"] }
 cognix_features.workspace = true
-cognixui = { workspace = true, features = ["settings_value"] }
+cognixui_core = { workspace = true, features = ["settings_value"] }
 cognixui_extras = { workspace = true, features = ["default"] }
 
 [dev-dependencies]

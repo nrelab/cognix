@@ -1,4 +1,4 @@
-use cognixui::{
+use cognixui_core::{
     fonts::{FamilyId, Weight},
     Entity, ModelContext, SingletonEntity,
 };
@@ -101,7 +101,7 @@ impl Appearance {
 
     #[cfg(feature = "test-util")]
     pub fn mock() -> Self {
-        use cognixui::color::ColorU;
+        use cognixui_core::color::ColorU;
 
         use crate::ui::theme::{mock_terminal_colors, Details, Fill};
 

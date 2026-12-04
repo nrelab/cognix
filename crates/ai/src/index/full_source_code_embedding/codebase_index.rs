@@ -2,7 +2,7 @@ use anyhow::anyhow;
 use async_channel;
 use chrono::{DateTime, Utc};
 use cognix_core::safe_error;
-use cognixui::{Entity, ModelContext, ModelHandle};
+use cognixui_core::{Entity, ModelContext, ModelHandle};
 use futures::stream::AbortHandle;
 use ignore::gitignore::Gitignore;
 #[cfg(feature = "local_fs")]
@@ -48,8 +48,8 @@ cfg_if::cfg_if! {
         };
         use cognix_core::send_telemetry_from_ctx;
         use cognix_core::interval_timer::IntervalTimer;
-        use cognixui::r#async::Timer;
-        use cognixui::SingletonEntity;
+        use cognixui_core::r#async::Timer;
+        use cognixui_core::SingletonEntity;
         use cognix_core::sync_queue::SyncQueue;
         use sha2::Digest;
     }

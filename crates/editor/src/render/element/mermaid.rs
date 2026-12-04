@@ -1,4 +1,4 @@
-use cognixui::{
+use cognixui_core::{
     AppContext, Element, SizeConstraint,
     elements::{Align, CacheOption, CornerRadius, Image, Radius, Text},
     geometry::vector::vec2f,
@@ -33,7 +33,12 @@ impl RenderableBlock for RenderableMermaidDiagram {
         &self.viewport_item
     }
 
-    fn layout(&mut self, model: &RenderState, ctx: &mut cognixui::LayoutContext, app: &AppContext) {
+    fn layout(
+        &mut self,
+        model: &RenderState,
+        ctx: &mut cognixui_core::LayoutContext,
+        app: &AppContext,
+    ) {
         let content = model.content();
         let (asset_source, config) = extract_block!(
             self.viewport_item,
@@ -111,7 +116,11 @@ impl RenderableBlock for RenderableMermaidDiagram {
         }
     }
 
-    fn after_layout(&mut self, ctx: &mut cognixui::AfterLayoutContext, app: &cognixui::AppContext) {
+    fn after_layout(
+        &mut self,
+        ctx: &mut cognixui_core::AfterLayoutContext,
+        app: &cognixui_core::AppContext,
+    ) {
         if let Some(ref mut image_element) = self.image_element {
             image_element.after_layout(ctx, app);
         }

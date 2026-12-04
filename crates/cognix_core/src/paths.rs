@@ -297,7 +297,7 @@ pub fn app_group_container_path() -> Option<PathBuf> {
 
 /// Returns the path to resources included in the Cognix distribution.
 ///
-/// Unlike [`cognixui::AssetProvider`] assets, which are generally embedded in the binary, these are
+/// Unlike [`cognixui_core::AssetProvider`] assets, which are generally embedded in the binary, these are
 /// stored on the filesystem alongside the rest of Cognix.
 ///
 /// ## macOS

@@ -4,7 +4,7 @@ use crate::OnboardingEvent;
 use super::OnboardingSlide;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors, Icon};
-use cognixui::{
+use cognixui_core::{
     elements::{
         shimmering_text::{ShimmerConfig, ShimmeringTextElement, ShimmeringTextStateHandle},
         Align, ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex,

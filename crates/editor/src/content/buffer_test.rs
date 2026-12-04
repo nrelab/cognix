@@ -2,7 +2,7 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use cognixui::{App, AppContext, ModelContext, ModelHandle, ReadModel};
+use cognixui_core::{App, AppContext, ModelContext, ModelHandle, ReadModel};
 use line_ending::LineEnding;
 use markdown_parser::{
     FormattedIndentTextInline, FormattedText, FormattedTextFragment, FormattedTextLine, parse_html,
@@ -37,8 +37,8 @@ use crate::render::model::{
     EmbeddedItem, EmbeddedItemHTMLRepresentation, EmbeddedItemRichFormat, LaidOutEmbeddedItem,
     RenderedSelectionSet,
 };
-use cognixui::elements::ListIndentLevel;
-use cognixui::text::point::Point;
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::text::point::Point;
 use string_offset::ByteOffset;
 use string_offset::CharOffset;
 

@@ -11,7 +11,7 @@ use cognix_core::ui::{
     appearance::Appearance,
     theme::{color::internal_colors, Fill},
 };
-use cognixui::{
+use cognixui_core::{
     elements::{
         AnchorPair, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
         CornerRadius, CrossAxisAlignment, Dismiss, Empty, Flex, FormattedTextElement, Hoverable,
@@ -152,7 +152,7 @@ pub enum AgentSlideEvent {
 }
 
 pub struct AgentSlide {
-    onboarding_state: cognixui::ModelHandle<OnboardingStateModel>,
+    onboarding_state: cognixui_core::ModelHandle<OnboardingStateModel>,
 
     /// Mouse state handles for each model row.
     model_mouse_states: Vec<MouseStateHandle>,
@@ -201,7 +201,7 @@ fn sorted_models(models: &[OnboardingModelInfo]) -> Vec<OnboardingModelInfo> {
 
 impl AgentSlide {
     pub(crate) fn new(
-        onboarding_state: cognixui::ModelHandle<OnboardingStateModel>,
+        onboarding_state: cognixui_core::ModelHandle<OnboardingStateModel>,
         ctx: &mut ViewContext<Self>,
     ) -> Self {
         let model_count = onboarding_state.as_ref(ctx).models().len();
@@ -234,7 +234,7 @@ impl AgentSlide {
                         me.show_plan_activated_toast = true;
                         // Auto-dismiss after the configured duration.
                         let _ = ctx.spawn(
-                            cognixui::r#async::Timer::after(PLAN_ACTIVATED_TOAST_DURATION),
+                            cognixui_core::r#async::Timer::after(PLAN_ACTIVATED_TOAST_DURATION),
                             |me: &mut Self, _, ctx| {
                                 if me.show_plan_activated_toast {
                                     me.show_plan_activated_toast = false;
@@ -1362,7 +1362,7 @@ impl View for AgentSlide {
         let mut stack = Stack::new();
         stack.add_child(slide);
         stack.add_child(
-            cognixui::elements::Align::new(bottom_overlay)
+            cognixui_core::elements::Align::new(bottom_overlay)
                 .bottom_center()
                 .finish(),
         );

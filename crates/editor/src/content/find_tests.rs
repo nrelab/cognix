@@ -1,6 +1,6 @@
 use std::{iter, pin::pin, sync::Once};
 
-use cognixui::App;
+use cognixui_core::App;
 use futures_lite::future;
 use itertools::Itertools;
 use rangemap::RangeSet;

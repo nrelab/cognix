@@ -4,6 +4,6 @@ mod view;
 pub use model::{FinalState, OnboardingQuery};
 pub use view::{OnboardingCalloutView, OnboardingCalloutViewEvent, OnboardingKeybindings};
 
-pub fn init(app: &mut cognixui::AppContext) {
+pub fn init(app: &mut cognixui_core::AppContext) {
     view::init(app);
 }

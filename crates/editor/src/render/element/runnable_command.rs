@@ -1,4 +1,4 @@
-use cognixui::{
+use cognixui_core::{
     AppContext, Element, SizeConstraint,
     elements::{Border, CornerRadius, Empty, Radius},
     geometry::vector::vec2f,
@@ -51,7 +51,7 @@ impl RenderableBlock for RenderableRunnableCommand {
     fn layout(
         &mut self,
         _model: &RenderState,
-        ctx: &mut cognixui::LayoutContext,
+        ctx: &mut cognixui_core::LayoutContext,
         app: &AppContext,
     ) {
         self.footer.layout(
@@ -94,7 +94,7 @@ impl RenderableBlock for RenderableRunnableCommand {
         // `RichTextElement::content_z_index` for context.
         ctx.paint
             .scene
-            .start_layer(cognixui::ClipBounds::ActiveLayer);
+            .start_layer(cognixui_core::ClipBounds::ActiveLayer);
 
         // Position the block footer right below the content area, flush with its right-hand edge.
         // This gives the footer some padding relative to the visible area with a background.
@@ -109,15 +109,19 @@ impl RenderableBlock for RenderableRunnableCommand {
         ctx.paint.scene.stop_layer();
     }
 
-    fn after_layout(&mut self, ctx: &mut cognixui::AfterLayoutContext, app: &cognixui::AppContext) {
+    fn after_layout(
+        &mut self,
+        ctx: &mut cognixui_core::AfterLayoutContext,
+        app: &cognixui_core::AppContext,
+    ) {
         self.footer.after_layout(ctx, app);
     }
 
     fn dispatch_event(
         &mut self,
         _model: &crate::render::model::RenderState,
-        event: &cognixui::event::DispatchedEvent,
-        ctx: &mut cognixui::EventContext,
+        event: &cognixui_core::event::DispatchedEvent,
+        ctx: &mut cognixui_core::EventContext,
         app: &AppContext,
     ) -> bool {
         self.footer.dispatch_event(event, ctx, app)

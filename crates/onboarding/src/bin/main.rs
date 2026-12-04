@@ -5,9 +5,9 @@ use anyhow::Result;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::{AnsiColor, AnsiColors, Details, Fill, Image, TerminalColors};
 use cognix_core::ui::{appearance::Appearance, theme::CognixTheme};
-use cognixui::assets::asset_cache::AssetSource;
-use cognixui::platform;
-use cognixui::{
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::platform;
+use cognixui_core::{
     elements::{
         Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize, ParentElement,
     },
@@ -46,8 +46,11 @@ fn main() -> Result<()> {
         log_destination: None,
     })?;
 
-    let app_builder =
-        platform::AppBuilder::new(platform::AppCallbacks::default(), Box::new(ASSETS), None);
+    let app_builder = cognixui::platform::AppBuilder::new(
+        platform::AppCallbacks::default(),
+        Box::new(ASSETS),
+        None,
+    );
     let _ = app_builder.run(move |ctx| {
         // Register Appearance singleton so views can access Appearance::handle(ctx).
         ctx.add_singleton_model(|ctx| build_appearance(phenomenon(), ctx));
@@ -266,7 +269,7 @@ impl View for OnboardingMainView {
         }
     }
 
-    fn on_focus(&mut self, focus_ctx: &cognixui::FocusContext, ctx: &mut ViewContext<Self>) {
+    fn on_focus(&mut self, focus_ctx: &cognixui_core::FocusContext, ctx: &mut ViewContext<Self>) {
         if let OnboardingMainState::Onboarding(view) = &self.state {
             if focus_ctx.is_self_focused() {
                 ctx.focus(view);

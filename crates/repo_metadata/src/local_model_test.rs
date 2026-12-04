@@ -12,8 +12,8 @@ mod tests {
     use crate::repositories::DetectedRepositories;
     use crate::watcher::DirectoryWatcher;
     use cognix_util::standardized_path::StandardizedPath;
-    use cognixui::r#async::FutureExt as _;
-    use cognixui::App;
+    use cognixui_core::r#async::FutureExt as _;
+    use cognixui_core::App;
     use futures::channel::oneshot;
     use futures::executor::block_on;
     use ignore::gitignore::Gitignore;

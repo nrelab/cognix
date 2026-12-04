@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use cognix_core::HostId;
-use cognixui::ModelContext;
+use cognixui_core::ModelContext;
 
 use crate::file_tree_store::{FileTreeEntry, FileTreeState};
 use crate::file_tree_update::RepoMetadataUpdate;
@@ -203,7 +203,7 @@ impl RemoteRepoMetadataModel {
     }
 }
 
-impl cognixui::Entity for RemoteRepoMetadataModel {
+impl cognixui_core::Entity for RemoteRepoMetadataModel {
     type Event = RemoteRepositoryMetadataEvent;
 }
 

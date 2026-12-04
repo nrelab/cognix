@@ -1,5 +1,5 @@
 use async_channel::{unbounded, Receiver};
-use cognixui::{r#async::block_on, App, ModelHandle};
+use cognixui_core::{r#async::block_on, App, ModelHandle};
 
 // lib_tests.rs
 use super::*;

@@ -30,8 +30,8 @@ use anyhow::{Error, Result};
 #[cfg(not(target_arch = "wasm32"))]
 use cognix_core::features::FeatureFlag;
 #[cfg(not(target_arch = "wasm32"))]
-use cognixui::SingletonEntity;
-use cognixui::{r#async::executor::Background, Entity, ModelContext};
+use cognixui_core::SingletonEntity;
+use cognixui_core::{r#async::executor::Background, Entity, ModelContext};
 use jsonrpc::ServerNotificationEvent;
 #[cfg(not(target_arch = "wasm32"))]
 use simple_logger::manager::LogManager;

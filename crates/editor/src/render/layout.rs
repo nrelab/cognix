@@ -6,15 +6,15 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use crate::content::text::{BufferBlockStyle, TextStylesWithMetadata};
-use cognixui::fonts::TextLayoutSystem;
+use cognixui_core::fonts::TextLayoutSystem;
 #[cfg(test)]
-use cognixui::fonts::{Style, Weight};
-use cognixui::text_layout::{
+use cognixui_core::fonts::{Style, Weight};
+use cognixui_core::text_layout::{
     ClipConfig, LayoutCache, Line, StyleAndFont, TextAlignment, TextBorder, TextStyle,
 };
-use cognixui::units::{IntoPixels, Pixels};
-use cognixui::{AppContext, LayoutContext};
-use cognixui::{color::ColorU, text_layout::TextFrame};
+use cognixui_core::units::{IntoPixels, Pixels};
+use cognixui_core::{AppContext, LayoutContext};
+use cognixui_core::{color::ColorU, text_layout::TextFrame};
 
 use super::model::{BlockSpacing, ParagraphStyles, RenderState, RichTextStyles};
 

@@ -1,6 +1,6 @@
 use chrono::Utc;
 #[cfg(feature = "local_fs")]
-use cognixui::ModelHandle;
+use cognixui_core::ModelHandle;
 #[cfg(feature = "local_fs")]
 use repo_metadata::Repository;
 use std::{
@@ -14,7 +14,7 @@ cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {
         use super::Error as CodebaseIndexError;
         use std::sync::Arc;
-        use cognixui::ModelContext;
+        use cognixui_core::ModelContext;
         use anyhow::Context;
         use cognix_core::safe_info;
         use super::{store_client::StoreClient, CodebaseIndex, EmbeddingConfig};

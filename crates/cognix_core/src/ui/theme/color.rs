@@ -15,7 +15,7 @@ use crate::ui::color::{
     contrast::{pick_best_foreground_color, MinimumAllowedContrast},
     Opacity,
 };
-use cognixui::color::ColorU;
+use cognixui_core::color::ColorU;
 use getset::Getters;
 use serde::{Deserialize, Serialize};
 
@@ -421,7 +421,7 @@ impl CognixTheme {
 /// Internal color system tokens, defined in "Colors" [Figma project](https://www.figma.com/design/dnvTdLbfFaosFSP00F30S0/Colors).
 /// Should not be used directly outside of reusable components. Use color methods on `CognixTheme` instead.
 pub mod internal_colors {
-    use cognixui::color::ColorU;
+    use cognixui_core::color::ColorU;
 
     use super::{CognixTheme, Fill};
     use crate::ui::color::blend::Blend;

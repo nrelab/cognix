@@ -1,5 +1,5 @@
 use cognix_core::safe_info;
-use cognixui::{keymap::Keystroke, Entity, ModelContext, ModelHandle, ViewContext};
+use cognixui_core::{keymap::Keystroke, Entity, ModelContext, ModelHandle, ViewContext};
 
 use crate::register::{valid_register_name, BLACK_HOLE_REGISTER};
 
@@ -774,7 +774,7 @@ impl VimFSA {
             "backspace" => match self.mode {
                 VimMode::Insert => self.handle_insert_mode_backspace().into(),
                 VimMode::Visual(_) | VimMode::Normal => {
-                    return self.typed_character(BACKSPACE_CHAR)
+                    return self.typed_character(BACKSPACE_CHAR);
                 }
                 VimMode::Replace => self.change_mode(VimMode::Normal.into()).into(),
             },
@@ -1744,7 +1744,7 @@ pub struct VimState<'a> {
     pub showcmd: &'a str,
 }
 
-/// This struct is a wrapper around the VimFSA that turns it into a cognixui::Entity. We want to keep
+/// This struct is a wrapper around the VimFSA that turns it into a cognixui_core::Entity. We want to keep
 /// the VimFSA independent of our UI framework, so anything involving cognixui should live here
 /// instead.
 #[derive(Default)]

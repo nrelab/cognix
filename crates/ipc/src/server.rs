@@ -2,7 +2,7 @@ use std::{collections::HashMap, sync::Arc};
 
 use async_channel::{Receiver, Sender};
 use async_trait::async_trait;
-use cognixui::r#async::executor::{Background, BackgroundTask};
+use cognixui_core::r#async::executor::{Background, BackgroundTask};
 use futures::{io::BufReader, AsyncRead, AsyncWrite};
 
 use crate::{

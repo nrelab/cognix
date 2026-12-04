@@ -4,7 +4,7 @@ use cognix_core::ui::{
     icons::Icon,
     theme::{color::internal_colors, Fill},
 };
-use cognixui::{
+use cognixui_core::{
     elements::{
         Align, Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
         Flex, Hoverable, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
