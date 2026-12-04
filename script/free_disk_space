@@ -1,0 +1,252 @@
+#!/usr/bin/env bash
+#
+# Frees disk space by removing pre-cached toolchains and other reclaimable
+# data — similar to the GitHub Actions tool-cache cleanup (which removes
+# Node, Go, Python, Ruby, etc. from a runner's environment).
+#
+# Works on GitHub-hosted runners, devcontainers, and regular dev machines.
+#
+# Usage:
+#   ./script/free_disk_space [--dry-run] [--report] [--aggressive]
+#
+#   --dry-run     Preview what would be removed without deleting anything.
+#   --report      Only show the largest disk consumers; delete nothing.
+#   --aggressive  Also remove devcontainer language runtimes under
+#                 /usr/local (python, rubies, go, php, sdkman candidates).
+#                 These are real toolchains — only use if you can reinstall
+#                 them afterwards.
+#
+# Sections can be skipped individually by setting the corresponding env var:
+#   SKIP_TOOLCACHE=1    Don't remove the hosted toolcache
+#   SKIP_DOCKER=1       Don't prune Docker
+#   SKIP_APT=1          Don't clean apt caches
+#   SKIP_JOURNAL=1      Don't vacuum systemd journal logs
+#   SKIP_CARGO=1        Don't clean Cargo caches
+#   SKIP_LANG_CACHES=1  Don't clean npm/pip/yarn/pnpm/gradle/maven/go caches
+#   SKIP_CONDA=1        Don't run conda clean
+#   SKIP_VSCODE_CACHE=1 Don't clean VS Code server/extension caches
+#   SKIP_TRASH=1        Don't empty the trash
+#   SKIP_RUNTIMES=1     Don't remove devcontainer runtimes (also needs --aggressive)
+#
+# By default the script only removes data it considers safe to regenerate
+# (toolcache, docker images, package caches, IDE caches, old logs).
+
+set -euo pipefail
+
+DRY_RUN=false
+REPORT_ONLY=false
+AGGRESSIVE=false
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=true ;;
+    --report) REPORT_ONLY=true ;;
+    --aggressive) AGGRESSIVE=true ;;
+    -h|--help)
+      sed -n '2,32p' "$0"
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $arg" >&2
+      exit 1
+      ;;
+  esac
+done
+
+run() {
+  if [[ "$DRY_RUN" == "true" || "$REPORT_ONLY" == "true" ]]; then
+    echo "[dry-run] $*"
+  else
+    "$@"
+  fi
+}
+
+# sudo wrapper that tolerates missing privileges in dry-run/report modes.
+sudo_run() {
+  if [[ "$DRY_RUN" == "true" || "$REPORT_ONLY" == "true" ]]; then
+    echo "[dry-run] sudo $*"
+  else
+    sudo "$@" || echo "Warning: 'sudo $1' failed; skipping."
+  fi
+}
+
+# cargo may exist at ~/.cargo/bin/cargo without being on PATH.
+CARGO_BIN="$(command -v cargo || true)"
+if [[ -z "$CARGO_BIN" && -x "$HOME/.cargo/bin/cargo" ]]; then
+  CARGO_BIN="$HOME/.cargo/bin/cargo"
+fi
+
+usage() {
+  df -h / | awk -v label="$1" 'NR==2 {print label ": " $3 " used / " $2 " total (" $5 " used)"}'
+}
+
+report() {
+  echo "== Top-level consumers =="
+  du -xsh /usr /opt /home /var /vscode /workspaces /go /tmp 2>/dev/null \
+    | sort -rh | head -10 || true
+  echo
+  echo "== Largest home-directory items =="
+  du -xsh "$HOME"/.[!.]* "$HOME"/* 2>/dev/null | sort -rh | head -10 || true
+}
+
+if [[ "$REPORT_ONLY" == "true" ]]; then
+  report
+  exit 0
+fi
+
+usage "Disk usage before"
+
+# ---------------------------------------------------------------------------
+# Hosted toolcache (GitHub Actions runners, devcontainers)
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_TOOLCACHE:-0}" != "1" ]]; then
+  for dir in /opt/hostedtoolcache "$HOME/.cache/toolcache"; do
+    if [[ -d "$dir" ]]; then
+      echo "Removing toolcache: $dir"
+      run rm -rf "$dir"
+    fi
+  done
+fi
+
+# ---------------------------------------------------------------------------
+# Devcontainer language runtimes (the real "toolcache" on dev VMs).
+# These are live toolchains — require --aggressive.
+# ---------------------------------------------------------------------------
+if [[ "$AGGRESSIVE" == "true" && "${SKIP_RUNTIMES:-0}" != "1" ]]; then
+  echo "Removing devcontainer runtimes under /usr/local (requires --aggressive)..."
+  for dir in /usr/local/python /usr/local/rubies /usr/local/go /usr/local/php \
+             /usr/local/sdkman/candidates; do
+    if [[ -d "$dir" ]]; then
+      echo "  $dir"
+      run rm -rf "$dir"
+    fi
+  done
+fi
+
+# ---------------------------------------------------------------------------
+# Docker
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_DOCKER:-0}" != "1" ]] && command -v docker >/dev/null 2>&1; then
+  echo "Pruning Docker (images, containers, volumes, build cache)..."
+  if [[ "$DRY_RUN" == "true" || "$REPORT_ONLY" == "true" ]]; then
+    echo "[dry-run] docker system prune -af --volumes"
+  else
+    docker system prune -af --volumes || echo "Warning: docker prune failed; skipping."
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# VS Code server caches (re-downloaded automatically on next connect)
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_VSCODE_CACHE:-0}" != "1" ]]; then
+  for dir in /vscode/serverCache /vscode/extensionsCache \
+             "$HOME/.vscode-server/data/CachedExtensionVSIXs"; do
+    if [[ -d "$dir" ]]; then
+      echo "Removing VS Code cache: $dir"
+      run rm -rf "$dir"
+    fi
+  done
+fi
+
+# ---------------------------------------------------------------------------
+# System package caches
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_APT:-0}" != "1" ]] && command -v apt-get >/dev/null 2>&1; then
+  echo "Cleaning apt caches..."
+  sudo_run apt-get clean
+  sudo_run apt-get autoremove -y
+fi
+
+if [[ "${SKIP_JOURNAL:-0}" != "1" ]] && command -v journalctl >/dev/null 2>&1; then
+  echo "Vacuuming systemd journal logs..."
+  sudo_run journalctl --vacuum-size=100M
+fi
+
+# ---------------------------------------------------------------------------
+# conda package cache
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_CONDA:-0}" != "1" ]] && command -v conda >/dev/null 2>&1; then
+  echo "Cleaning conda package cache..."
+  if [[ "$DRY_RUN" == "true" || "$REPORT_ONLY" == "true" ]]; then
+    echo "[dry-run] conda clean --all -y"
+  else
+    conda clean --all -y || echo "Warning: conda clean failed; skipping."
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# Cargo caches (deps only — keeps target/ so rebuilds stay fast)
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_CARGO:-0}" != "1" && -n "$CARGO_BIN" ]]; then
+  echo "Cleaning Cargo caches..."
+  if "$CARGO_BIN" cache --version >/dev/null 2>&1; then
+    if [[ "$DRY_RUN" == "true" || "$REPORT_ONLY" == "true" ]]; then
+      echo "[dry-run] cargo cache --autoclean"
+    else
+      "$CARGO_BIN" cache --autoclean || true
+    fi
+  else
+    for dir in "$HOME/.cargo/registry/cache" "$HOME/.cargo/git/db" \
+               "$HOME/.rustup/downloads"; do
+      if [[ -d "$dir" ]]; then
+        run rm -rf "$dir"
+      fi
+    done
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# Language/tool caches (npm, pip, yarn, pnpm, gradle, maven, go build cache)
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_LANG_CACHES:-0}" != "1" ]]; then
+  echo "Cleaning language caches..."
+  declare -a LANG_CACHE_DIRS=(
+    "$HOME/.npm/_cacache"
+    "$HOME/.cache/pip"
+    "$HOME/.cache/yarn"
+    "$HOME/.local/share/pnpm/store"
+    "$HOME/.gradle/caches"
+    "$HOME/.m2/repository"
+  )
+  for dir in "${LANG_CACHE_DIRS[@]}"; do
+    if [[ -d "$dir" ]]; then
+      run rm -rf "$dir"
+    fi
+  done
+  # `go clean -cache` drops the build cache (mod cache kept — it's needed
+  # to rebuild without re-downloading).
+  if command -v go >/dev/null 2>&1; then
+    if [[ "$DRY_RUN" == "true" || "$REPORT_ONLY" == "true" ]]; then
+      echo "[dry-run] go clean -cache"
+    else
+      go clean -cache || true
+    fi
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# Trash and core dumps
+# ---------------------------------------------------------------------------
+if [[ "${SKIP_TRASH:-0}" != "1" ]]; then
+  for dir in "$HOME/.local/share/Trash" /var/crash; do
+    if [[ -d "$dir" ]]; then
+      echo "Emptying: $dir"
+      if [[ "$dir" == /var/* ]]; then
+        sudo_run rm -rf "$dir"/*
+      else
+        run rm -rf "$dir"/*
+      fi
+    fi
+  done
+fi
+
+# Remove stale temp files older than 7 days.
+echo "Removing temp files older than 7 days..."
+run find /tmp -mindepth 1 -mtime +7 -delete 2>/dev/null || true
+
+usage "Disk usage after"
+
+if [[ "$DRY_RUN" == "true" ]]; then
+  echo "Dry run complete; no changes were made."
+else
+  echo "Done. Disk space freed."
+fi
