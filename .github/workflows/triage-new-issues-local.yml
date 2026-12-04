@@ -50,7 +50,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: nrelab/oz-for-oss/.github/workflows/triage-new-issues.yml@main
+    uses: nrelab/cognix-for-oss/.github/workflows/triage-new-issues.yml@main
     with:
       issue_number: ${{ github.event.issue.number || github.event.inputs.issue_number || '' }}
       lookback_minutes: ${{ github.event.inputs.lookback_minutes || '60' }}

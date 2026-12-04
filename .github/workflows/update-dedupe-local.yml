@@ -14,7 +14,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: nrelab/oz-for-oss/.github/workflows/update-dedupe.yml@main
+    uses: nrelab/cognix-for-oss/.github/workflows/update-dedupe.yml@main
     with:
       lookback_days: ${{ github.event.inputs.lookback_days || '7' }}
     secrets:

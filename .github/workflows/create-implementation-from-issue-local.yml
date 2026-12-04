@@ -25,7 +25,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: nrelab/oz-for-oss/.github/workflows/create-implementation-from-issue.yml@main
+    uses: nrelab/cognix-for-oss/.github/workflows/create-implementation-from-issue.yml@main
     with:
       issue_number: ${{ github.event.inputs.issue_number || '' }}
     secrets:

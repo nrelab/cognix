@@ -128,7 +128,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
-    uses: nrelab/oz-for-oss/.github/workflows/review-pull-request.yml@main
+    uses: nrelab/cognix-for-oss/.github/workflows/review-pull-request.yml@main
     with:
       pr_number: ${{ needs.resolve.outputs.pr_number }}
       trigger_source: ${{ needs.resolve.outputs.trigger_source }}
