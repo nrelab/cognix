@@ -303,7 +303,7 @@ vec1 = { version = "1.8.0", features = ["serde"] }
 version-compare = "0.1"
 vte = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536", default-features = false }
 walkdir = "2"
-cognix-workflows = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536", package = "warp-workflows" }
+cognix-workflows = { git = "https://github.com/warpdotdev/workflows", rev = "793a98ddda6ef19682aed66364faebd2829f0e01", package="warp-workflows" }
 cognix_multi_agent_api = { git = "https://github.com/nrelab/cognix-proto-apis.git", package = "cognix_multi_agent_api", rev = "f0015da6ee212055042f3372d53ab9771e84de35" }
 wasm-bindgen = "0.2.89"
 wasm-bindgen-futures = "0.4.42"
