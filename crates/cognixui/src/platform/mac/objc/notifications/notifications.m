@@ -38,7 +38,7 @@ void requestNotificationPermissions(void *on_completion_callback) {
     requestNotificationPermissionsWithCompletionHandler(^(NSUInteger outcome_type, id outcome_msg) {
       dispatch_async(dispatch_get_main_queue(), ^{
         cognix_on_request_notification_permissions_completed(outcome_type, outcome_msg,
-                                                           on_completion_callback);
+                                                             on_completion_callback);
       });
     });
 }

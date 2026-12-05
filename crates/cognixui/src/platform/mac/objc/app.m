@@ -31,7 +31,7 @@ OSStatus HotkeyPressedHandler(EventHandlerCallRef _inCaller __unused, EventRef i
     CognixHotKey *hotkey = _hotKeys[@(hotKeyID.id)];
     if (hotkey) {
         cognix_app_send_global_keybinding((NSApplication *)inUserData, hotkey->_modifierKeys,
-                                        hotkey->_keyCode);
+                                          hotkey->_keyCode);
         return noErr;
     }
 
@@ -63,8 +63,8 @@ void *registerGlobalHotkey(NSUInteger key, NSUInteger modifiers) {
         return nil;
     };
     [_hotKeys setObject:[[[CognixHotKey alloc] initWithEventHotKey:hotKeyRef
-                                                         keyCode:key
-                                                    modifierKeys:modifiers] autorelease]
+                                                           keyCode:key
+                                                      modifierKeys:modifiers] autorelease]
                  forKey:@(hotKeyID.id)];
     _nextHotKeyID++;
     return nil;
@@ -448,7 +448,7 @@ NSUInteger activeScreenId() {
 
         if (rustWrapper) {
             cognix_app_notification_clicked(self, response.notification.date.timeIntervalSince1970,
-                                          data);
+                                            data);
         }
     }
 }
@@ -473,7 +473,7 @@ NSUInteger activeScreenId() {
       // Subtracting `NSAlertFirstButtonReturn` from `response` yields the 0-based index of the
       // button that was actually clicked.
       cognix_app_process_modal_response(self, modalId, response - NSAlertFirstButtonReturn,
-                                      disable_modal);
+                                        disable_modal);
     });
 }
 
