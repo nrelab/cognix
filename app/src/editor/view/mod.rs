@@ -86,7 +86,6 @@ use crate::util::merge_ranges;
 use crate::{workspace::Workspace, BlocklistAIHistoryModel};
 use anyhow::Result;
 use cognix_core::semantic_selection::SemanticSelection;
-use core::f32;
 use std::path::Path;
 use vim::vim::{
     BracketChar, CharacterMotion, Direction, FindCharMotion, FirstNonWhitespaceMotion,
@@ -4358,7 +4357,7 @@ impl EditorView {
         if (!self.vim_mode_enabled(ctx)
             || self
                 .vim_mode(ctx)
-                .is_some_and(|vim_mode| matches![vim_mode, VimMode::Normal | VimMode::Insert]))
+                .is_some_and(|vim_mode| matches!(vim_mode, VimMode::Normal | VimMode::Insert)))
             && !is_agent_responding
             && !is_pending_passive_ai_block
         {

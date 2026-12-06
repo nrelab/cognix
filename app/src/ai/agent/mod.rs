@@ -962,7 +962,6 @@ impl<'a> std::fmt::Display for MarkdownActionResult<'a> {
                 RequestCommandOutputResult::Completed {
                     command,
                     output,
-                    exit_code: _,
                     ..
                 } => {
                     write!(
