@@ -84,6 +84,7 @@ pub fn convert_conversation_data_to_ai_conversation(
             parent_conversation_id: None,
             run_id: None,
             autoexecute_override: None,
+            waiting_for_events: false,
         },
         RestorationMode::Continue => AgentConversationData {
             server_conversation_token: Some(
@@ -102,6 +103,7 @@ pub fn convert_conversation_data_to_ai_conversation(
             // dispatch time; adding it here would avoid a round-trip to StreamInit.
             run_id: None,
             autoexecute_override: None,
+            waiting_for_events: false,
         },
     };
 
@@ -1545,6 +1547,14 @@ pub(crate) fn convert_tool_call_result_to_input(
             log::warn!("No result present for tool call ID: {tool_call_id}");
             None
         }
+        // QUALITY-780 §8.3: the `WaitForEvents` tool-call result is
+        // consumed by the wait-state transition in
+        // `BlocklistAIHistoryModel::apply_client_actions` and does not
+        // surface as a restorable exchange input. The agent's next turn
+        // sees the empty result through the normal message stream rather
+        // than via a synthesised `AIAgentInput::ActionResult`, so the
+        // restore path can safely skip it.
+        Some(ToolCallResultType::WaitForEvents(_)) => None,
     }
 }
 
@@ -1674,6 +1684,18 @@ fn create_cancelled_result_for_tool_call(
         }
         // These tools are deprecated.
         ToolType::SuggestCreatePlan(_) | ToolType::SuggestPlan(_) => return None,
+        // QUALITY-780 §8.3: a cancelled `WaitForEvents` tool call does
+        // not surface as a restorable `AIAgentInput::ActionResult`. The
+        // resume signal is the *next* `ToolCallResult` (a generic
+        // `Cancel` for inbound supersede or a `WaitForEvents` for the
+        // watchdog timeout) referencing the same `tool_call_id`; the
+        // wait-state transition lives entirely on
+        // `BlocklistAIHistoryModel`, not on the exchange input stream.
+        // Returning `None` here keeps the restored transcript symmetric
+        // with the server-handled `Server` variant just above.
+        ToolType::WaitForEvents(_) => {
+            return None;
+        }
     };
 
     Some(AIAgentInput::ActionResult {

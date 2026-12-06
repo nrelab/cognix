@@ -120,6 +120,7 @@ fn test_from_task_includes_linked_directory_when_run_id_matches() {
             "root-task",
             directory,
             AgentConversationData {
+                waiting_for_events: false,
                 server_conversation_token: None,
                 conversation_usage_metadata: None,
                 reverted_action_ids: None,
@@ -234,6 +235,7 @@ fn test_from_task_includes_linked_directory_when_server_token_matches() {
             "root-task",
             directory,
             AgentConversationData {
+                waiting_for_events: false,
                 server_conversation_token: Some(server_token.to_string()),
                 conversation_usage_metadata: None,
                 reverted_action_ids: None,

@@ -319,6 +319,10 @@ impl From<&AIAgentActionType> for PersistedAIAgentActionType {
             },
             AIAgentActionType::StartAgent { .. } => Self::NotPersisted,
             AIAgentActionType::SendMessageToAgent { .. } => Self::NotPersisted,
+            // The wait is dropped on restart; the unresolved tool call
+            // stays in the transcript as an orphan until the next
+            // outbound request triggers the server's supersede.
+            AIAgentActionType::WaitForEvents { .. } => Self::NotPersisted,
         }
     }
 }

@@ -3491,7 +3491,7 @@ dependencies = [
 [[package]]
 name = "cognix_multi_agent_api"
 version = "0.0.0"
-source = "git+https://github.com/nrelab/cognix-proto-apis.git?rev=f0015da6ee212055042f3372d53ab9771e84de35#f0015da6ee212055042f3372d53ab9771e84de35"
+source = "git+https://github.com/nrelab/cognix-proto-apis.git?rev=6f31c65e021b92cfbd4d9763a4745c5f9b715649#6f31c65e021b92cfbd4d9763a4745c5f9b715649"
 dependencies = [
  "prost 0.14.3",
  "prost-reflect",
