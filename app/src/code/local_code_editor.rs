@@ -1072,7 +1072,7 @@ impl LocalCodeEditorView {
                         }
 
                         // Sort edits by start position in reverse order to avoid offset shifting issues
-                        edits.sort_by(|a, b| b.1.start.cmp(&a.1.start));
+                        edits.sort_by_key(|a| std::cmp::Reverse(a.1.start));
 
                         if let Ok(edits) = Vec1::try_from_vec(edits) {
                             editor.apply_edits(edits, ctx);

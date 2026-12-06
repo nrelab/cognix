@@ -398,13 +398,8 @@ impl CognixifySettings {
 
         // While in-band generators are our best option for cognixifying ssh sessions from powershell, hard-code
         // the cognixify subshell banner to show up.
-        if matches!(shell_family, ShellFamily::PowerShell)
+        matches!(shell_family, ShellFamily::PowerShell)
             && parse_interactive_ssh_command(command).is_some()
-        {
-            return true;
-        }
-
-        false
     }
 
     /// This function determines if we should ask the user whether they want to bootstrap an ssh session.
