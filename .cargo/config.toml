@@ -29,10 +29,10 @@ git = "https://github.com/nrelab/cmdforge.git"
 replace-with = "vendored-sources"
 rev = "b5011c627260fb571ee0a9638aed0cbc8e7bfbf9"
 
-[source."git+https://github.com/nrelab/cognix-proto-apis.git?rev=f0015da6ee212055042f3372d53ab9771e84de35"]
+[source."git+https://github.com/nrelab/cognix-proto-apis.git?rev=6f31c65e021b92cfbd4d9763a4745c5f9b715649"]
 git = "https://github.com/nrelab/cognix-proto-apis.git"
 replace-with = "vendored-sources"
-rev = "f0015da6ee212055042f3372d53ab9771e84de35"
+rev = "6f31c65e021b92cfbd4d9763a4745c5f9b715649"
 
 [source."git+https://github.com/nrelab/cognix-session.git?rev=a274f71f7a8afc87ccd38f6f803f2d29b694f004"]
 git = "https://github.com/nrelab/cognix-session.git"

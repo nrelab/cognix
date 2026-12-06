@@ -229,7 +229,7 @@ impl View for AgentViewEntryBlock {
 
         let status_icon = conversation.status().render_icon(appearance);
         let status_icon_bg = match conversation.status() {
-            ConversationStatus::InProgress => {
+            ConversationStatus::InProgress | ConversationStatus::WaitingForEvents => {
                 with_opacity(appearance.theme().ansi_fg_magenta(), 25)
             }
             ConversationStatus::Success => with_opacity(appearance.theme().ansi_fg_green(), 25),

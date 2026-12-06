@@ -978,6 +978,7 @@ impl TerminalView {
         let conversation_id = AIConversationId::new();
 
         let conversation_data = AgentConversationData {
+            waiting_for_events: false,
             server_conversation_token: None,
             conversation_usage_metadata: None,
             reverted_action_ids: None,
