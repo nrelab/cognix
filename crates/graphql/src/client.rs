@@ -96,7 +96,7 @@ where
     let graphql_endpoint = format!(
         "{server_root_url}{}/graphql/v2?op={}",
         options.path_prefix.unwrap_or_default(),
-        &operation_name
+        operation_name
     );
 
     let mut req = client.post(&graphql_endpoint).json(&operation);

@@ -17,7 +17,6 @@ use pathfinder_geometry::vector::{vec2f, Vector2F};
 use anyhow::Result;
 use cognix_completer::completer::Description;
 use cognixui::text::point::Point;
-use core::f32;
 use instant::Instant;
 use rayon::prelude::*;
 use std::borrow::Cow;
