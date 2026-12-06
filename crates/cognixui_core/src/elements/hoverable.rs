@@ -735,19 +735,19 @@ impl Element for Hoverable {
 
                 // The double-clicked handler takes precendence. However, we should still fall back to the single-click handler
                 // on a double-click if there's no double-click handler set.
-                if matches!(click_count, Some(2)) && self.double_click_handler.is_some() {
-                    let handler = self
-                        .double_click_handler
-                        .as_mut()
-                        .expect("handler should exist");
-                    handler(ctx, app, *position);
-                    ctx.notify();
-                    return true;
-                } else if click_count.is_some() && self.click_handler.is_some() {
-                    let handler = self.click_handler.as_mut().expect("handler should exist");
-                    handler(ctx, app, *position);
-                    ctx.notify();
-                    return true;
+                if matches!(click_count, Some(2)) {
+                    if let Some(handler) = self.double_click_handler.as_mut() {
+                        handler(ctx, app, *position);
+                        ctx.notify();
+                        return true;
+                    }
+                }
+                if click_count.is_some() {
+                    if let Some(handler) = self.click_handler.as_mut() {
+                        handler(ctx, app, *position);
+                        ctx.notify();
+                        return true;
+                    }
                 }
             }
             Event::MouseMoved {
@@ -759,10 +759,8 @@ impl Element for Hoverable {
                     return true;
                 }
             }
-            Event::LeftMouseDragged { .. } => {
-                if self.suppress_drag && self.state().is_clicked() {
-                    return true;
-                }
+            Event::LeftMouseDragged { .. } if self.suppress_drag && self.state().is_clicked() => {
+                return true;
             }
             _ => {}
         }
