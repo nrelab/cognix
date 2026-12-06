@@ -12,7 +12,7 @@ use cognix::{
         terminal::wait_until_bootstrapped_single_pane_for_tab, view_getters::workspace_view,
     },
 };
-use cognixui::{async_assert, integration::TestStep};
+use cognixui_core::{async_assert, integration::TestStep};
 use std::time::Duration;
 
 use super::{new_builder, Builder};

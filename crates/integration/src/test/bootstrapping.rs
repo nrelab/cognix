@@ -22,7 +22,7 @@ use cognix::{
     terminal::shell::{self, ShellType},
     workspace::Workspace,
 };
-use cognixui::{
+use cognixui_core::{
     async_assert, async_assert_eq, clipboard::ClipboardContent, integration::TestStep, ViewHandle,
 };
 use settings::Setting as _;

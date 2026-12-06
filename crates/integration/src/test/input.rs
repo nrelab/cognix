@@ -18,7 +18,7 @@ use cognix::{
         view_getters::{single_input_view_for_tab, single_terminal_view_for_tab},
     },
 };
-use cognixui::{async_assert_eq, integration::TestStep, Event};
+use cognixui_core::{async_assert_eq, integration::TestStep, Event};
 
 use crate::Builder;
 

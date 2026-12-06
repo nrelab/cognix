@@ -22,7 +22,7 @@ use cognix::{
     },
     workspace::Workspace,
 };
-use cognixui::{
+use cognixui_core::{
     async_assert_eq,
     integration::{AssertionOutcome, TestStep},
     SingletonEntity, ViewHandle,

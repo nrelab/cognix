@@ -17,7 +17,7 @@ use cognix::{
     settings_view::{PrivacyPageAction, SettingsAction},
     terminal::model::{index::Point, terminal_model::WithinModel},
 };
-use cognixui::{async_assert, integration::TestStep};
+use cognixui_core::{async_assert, integration::TestStep};
 
 use crate::util::skip_if_powershell_core_2303;
 
