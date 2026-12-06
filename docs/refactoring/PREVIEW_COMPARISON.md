@@ -15,7 +15,7 @@ cells below explicitly state that behavior was not observed.
   `0.2025.06.20.22.47.03`.
 - Bundle identifier: `dev.cognix.Cognix-Preview`; executable: `preview`.
 - Mach-O is universal: x86_64 and arm64; executable size is 360,472,896 bytes.
-- Bundle signature verifies. Developer ID is Denver Technologies, Inc.
+- Bundle signature verifies. Developer ID is KhulnaSoft, Ltd.
   (`2BBY89MBSN`), timestamp 24 Jun 2025; Gatekeeper reports accepted,
   notarized Developer ID.
 - The executable links AppKit, Foundation, Metal/MetalKit, AVFoundation,

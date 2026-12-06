@@ -6,9 +6,9 @@ ARG USERNAME=build
 ARG USER_UID=1001
 ARG USER_GID=$USER_UID
 
-# Set the packager name in makepkg.conf (so it doesn't say "Unknown Packager")
+# Set the packager name in makepkg.conf (so it doesn doesn't say "Unknown Packager")
 # when someone queries package info for our packages.
-RUN echo 'PACKAGER="Cognix Linux Maintainers <linux-maintainers@cognix.khulnasoft.com>"' >> /etc/makepkg.conf
+RUN echo 'PACKAGER="KhulnaSoft Linux Maintainers <linux-maintainers@khulnasoft.com>"' >> /etc/makepkg.conf
 
 # Fetch package lists and install sudo, git, and protobuf (git is needed by
 # cargo to resolve git dependencies during license generation, and protobuf
