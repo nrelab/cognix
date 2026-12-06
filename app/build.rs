@@ -225,12 +225,19 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
 }
 
 fn get_build_profile_name() -> String {
-    // The profile name is always the 3rd last part of the path (with 1 based indexing).
-    // e.g. /code/core/target/cli/build/my-build-info-9f91ba6f99d7a061/out
-    env::var("OUT_DIR")
-        .expect("OUT_DIR must be set")
-        .split(std::path::MAIN_SEPARATOR)
-        .nth_back(3)
+    // Walk up from OUT_DIR to the `build` directory; the profile name is the
+    // path component directly above it.
+    // e.g. /code/core/target/<profile>/build/my-build-info-9f91ba6f99d7a061/out
+    let out_dir = env::var("OUT_DIR").expect("OUT_DIR must be set");
+    let path = Path::new(&out_dir);
+    let build_dir = path
+        .ancestors()
+        .find(|ancestor| ancestor.file_name().is_some_and(|name| name == "build"))
+        .expect("could not find build directory in OUT_DIR");
+    build_dir
+        .parent()
+        .and_then(|profile_dir| profile_dir.file_name())
+        .and_then(|name| name.to_str())
         .expect("could not get profile name")
         .to_string()
 }

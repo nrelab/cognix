@@ -83,7 +83,6 @@ computer_use.workspace = true
 crc.workspace = true
 content_inspector = "0.2.4"
 concat-idents.workspace = true
-csv = "1.3.1"
 cynic.workspace = true
 dashmap.workspace = true
 deltae = "0.3.1"
@@ -95,7 +94,6 @@ directories.workspace = true
 dirs.workspace = true
 dunce.workspace = true
 email_address = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536" }
-embed_plist = "1.2"
 enclose = "1.1.8"
 enum-iterator.workspace = true
 event-listener = "5.4.0"
@@ -123,7 +121,7 @@ lsp-types = "0.97.0"
 indexmap = { version = "2.0.2", features = ["serde"] }
 input_classifier.workspace = true
 instant.workspace = true
-ipc.workspace = true
+ipc = { workspace = true, optional = true }
 itertools.workspace = true
 kmeans_colors = { version = "0.5", default-features = false, features = [
     "palette_color",
@@ -255,6 +253,8 @@ cognix_managed_secrets.workspace = true
 block.workspace = true
 cocoa.workspace = true
 core-foundation.workspace = true
+csv = "1.3.1"
+embed_plist = "1.2"
 mach2 = "0.5"
 objc.workspace = true
 objc2-foundation = { workspace = true, features = ["NSBundle"] }
@@ -360,6 +360,7 @@ zbus.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
 bytemuck.workspace = true
+ipc.workspace = true
 windows = { workspace = true, features = [
     "Wdk_Foundation",
     "Wdk_Storage_FileSystem",
@@ -414,9 +415,7 @@ tokio = { workspace = true, features = ["rt-multi-thread", "macros", "process", 
 anyhow = "1.0"
 cc = "1.0"
 cfg_aliases.workspace = true
-prost-build.workspace = true
 sha2.workspace = true
-tempfile.workspace = true
 walkdir = "2.3.2"
 cognix_util.workspace = true
 
@@ -732,7 +731,7 @@ read_image_files = []
 # This feature enables plugin support in Cognix. Note that its typically checked
 # directly, rather than via the `FeatureFlag` enum, because its value is
 # required early in the app lifecycle prior to `FeatureFlag` initialization.
-plugin_host = ["dep:rquickjs", "dep:cognix_js", "cognix_cli/plugin_host"]
+plugin_host = ["dep:ipc", "dep:rquickjs", "dep:cognix_js", "cognix_cli/plugin_host"]
 # Enable this feature to automatically perform CPU profiling via pprof.  The
 # generated profile will be written to profile.pb in the current directory.
 # NOTE: This may slow down program execution.

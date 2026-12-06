@@ -12,7 +12,11 @@ path = "src/bin/main.rs"
 required-features = ["bin"]
 
 [features]
-bin = ["cognixui_core/log_named_telemetry_events"]
+bin = [
+    "dep:cognixui",
+    "dep:cognix_logging",
+    "cognixui_core/log_named_telemetry_events",
+]
 
 [dependencies]
 ai.workspace = true
@@ -30,6 +34,10 @@ strum.workspace = true
 strum_macros.workspace = true
 uuid.workspace = true
 cognix_core = { workspace = true }
-cognixui.workspace = true
+cognixui = { workspace = true, optional = true }
 cognixui_core.workspace = true
+cognix_logging = { workspace = true, optional = true }
+
+[dev-dependencies]
+cognixui.workspace = true
 cognix_logging.workspace = true
