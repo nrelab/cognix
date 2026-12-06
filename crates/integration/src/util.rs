@@ -21,7 +21,7 @@ use cognix::{
     },
     terminal::shell::ShellType,
 };
-use cognixui::{App, WindowId};
+use cognixui_core::{App, WindowId};
 
 use cognix::terminal::shell;
 

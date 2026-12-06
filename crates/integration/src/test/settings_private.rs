@@ -13,7 +13,7 @@ use cognix::{
     },
     settings::{CodeSettings, DebugSettings, FontSettings},
 };
-use cognixui::{async_assert, async_assert_eq, integration::TestStep, SingletonEntity};
+use cognixui_core::{async_assert, async_assert_eq, integration::TestStep, SingletonEntity};
 use settings::Setting as _;
 
 use super::{new_builder, Builder};

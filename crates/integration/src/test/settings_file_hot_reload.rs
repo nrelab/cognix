@@ -12,7 +12,7 @@ use cognix::{
     },
     settings::FontSettings,
 };
-use cognixui::{async_assert_eq, integration::TestStep, SingletonEntity};
+use cognixui_core::{async_assert_eq, integration::TestStep, SingletonEntity};
 use settings::Setting as _;
 use std::time::Duration;
 

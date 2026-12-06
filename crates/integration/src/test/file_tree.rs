@@ -10,7 +10,7 @@ use cognix::{
     },
     workspace::WorkspaceAction,
 };
-use cognixui::{async_assert, async_assert_eq, integration::TestStep, App};
+use cognixui_core::{async_assert, async_assert_eq, integration::TestStep, App};
 
 use crate::util::write_all_rc_files_for_test;
 
