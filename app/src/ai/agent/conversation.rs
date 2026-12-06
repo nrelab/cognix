@@ -2027,7 +2027,7 @@ impl AIConversation {
             for input in &exchange.input {
                 println!("\nInput:\n\n{input}\n");
             }
-            println!("Output:\n{}\n", &exchange.output_status);
+            println!("Output:\n{}\n", exchange.output_status);
         }
         Ok(exchange)
     }
