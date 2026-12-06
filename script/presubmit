@@ -18,6 +18,10 @@ fi
 
 echo "Cargo fmt succeeded..."
 
+echo "Checking for inline Rust test modules..."
+./script/check_no_inline_test_modules
+echo "Inline Rust test module check succeeded..."
+
 echo "Running clippy..."
 # Exclude cognix_completer because we run clippy on it with default features (rather than all features) below.
 cargo clippy --workspace --exclude cognix_completer --all-targets --all-features --tests -- -D warnings
