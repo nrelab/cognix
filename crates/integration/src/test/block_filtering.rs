@@ -27,7 +27,7 @@ use cognix::terminal::model::index::Point;
 use cognix::terminal::model::terminal_model::{BlockIndex, WithinBlock, WithinModel};
 use cognix::terminal::shell::ShellType;
 use cognix::terminal::GridType;
-use cognixui::{async_assert, async_assert_eq};
+use cognixui_core::{async_assert, async_assert_eq};
 
 use crate::Builder;
 

@@ -20,7 +20,7 @@ use cognix::{
     },
     workflows::CategoriesView,
 };
-use cognixui::{async_assert_eq, integration::TestStep, ViewHandle};
+use cognixui_core::{async_assert_eq, integration::TestStep, ViewHandle};
 use std::time::Duration;
 
 use crate::Builder;

@@ -18,7 +18,7 @@ use cognix::{
     settings::PaneSettings,
     workspace::NEW_TAB_BUTTON_POSITION_ID,
 };
-use cognixui::{async_assert, integration::TestStep, SingletonEntity};
+use cognixui_core::{async_assert, integration::TestStep, SingletonEntity};
 use settings::Setting as _;
 
 use crate::{util::skip_if_powershell_core_2303, Builder};

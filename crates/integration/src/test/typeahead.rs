@@ -15,7 +15,7 @@ use cognix::{
         shell::{Shell, ShellType},
     },
 };
-use cognixui::{
+use cognixui_core::{
     async_assert, async_assert_eq,
     integration::{AssertionCallback, AssertionOutcome, TestStep},
 };
