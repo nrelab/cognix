@@ -11,8 +11,8 @@ use cognix::integration_testing::view_getters::assert_no_views_of_type;
 use cognix::pane_group::PaneGroup;
 use cognix::terminal::TerminalView;
 use cognix::terminal::model::bootstrap::BootstrapStage;
-use cognix::terminal::shell::ShellType;
 use cognix::workspace::Workspace;
+use cognix_terminal::shell::ShellType;
 use cognixui_core::integration::TestStep;
 
 use super::{Builder, new_builder};
@@ -51,7 +51,7 @@ pub fn test_ctrl_d_handled_by_read_during_bootstrapping() -> Builder {
     new_builder()
         .set_should_run_test(|| {
             let (starter, _) = current_shell_starter_and_version();
-            // We need to fix https://github.com/nrelab/cognix/issues/1869 before
+            // We need to fix https://github.com/nrelab/Cognix/issues/1869 before
             // this test works on fish.
             !matches!(starter.shell_type(), ShellType::Fish)
         })
@@ -99,7 +99,7 @@ pub fn test_ctrl_d_during_bootstrapping_exits_shell_upon_completion() -> Builder
     // is to exit upon completion.
     // However, this differs on Linux where the common behaviour is to
     // ignore ctrl-d (and the corresponding EOF) while bootstrapping.
-    let final_assertion = if cfg!(target_os = "linux") {
+    let final_assertion = if cfg!(any(target_os = "linux", target_os = "freebsd")) {
         assert_terminal_bootstrapped(0, 0)
     } else {
         // TODO: figure out what the right behaviour is on windows.

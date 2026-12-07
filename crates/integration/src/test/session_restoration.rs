@@ -1,4 +1,5 @@
-use cognix::features::FeatureFlag;
+use cloud_object_models::Preference;
+use settings::{RespectUserSyncSetting, SyncToCloud};
 use cognix::integration_testing::notebook::{
     assert_cloud_preference_exists, assert_notebook_contents, assert_notebook_metadata_revision,
 };
@@ -10,17 +11,16 @@ use cognix::integration_testing::terminal::wait_until_bootstrapped_single_pane_f
 use cognix::integration_testing::view_getters::single_terminal_view_for_tab;
 use cognix::integration_testing::workflow::assert_workflow_metadata_revision;
 use cognix::integration_testing::{self};
-use cognix::settings::Preference;
 use cognix::settings_view::{SettingsSection, SettingsView};
 use cognix::sqlite_testing::set_user_and_hostname_for_blocks;
-use cognix::terminal::model::session::get_local_hostname;
-use cognix::terminal::model::terminal_model::BlockIndex;
-use cognix::terminal::shell::ShellType;
 use cognix::terminal::{History, ShellHost, TerminalView};
 use cognix::workspace::Workspace;
+use cognix_features::FeatureFlag;
+use cognix_terminal::model::BlockIndex;
+use cognix_terminal::model::session::get_local_hostname;
+use cognix_terminal::shell::ShellType;
 use cognixui_core::integration::{AssertionOutcome, TestStep};
 use cognixui_core::{SingletonEntity, ViewHandle, async_assert_eq};
-use settings::{RespectUserSyncSetting, SyncToCloud};
 
 use super::{Builder, TEST_ONLY_ASSETS, new_builder};
 use crate::util::{get_local_user, tab_title_in_home_dir};
@@ -32,7 +32,9 @@ pub fn test_session_restoration() -> Builder {
                 TEST_ONLY_ASSETS,
                 // Three tabs is a snapshot with three tabs that have the cwd None.
                 "three_tabs.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -86,7 +88,9 @@ pub fn test_restored_blocks_on_different_hosts() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "restored_blocks.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
 
             let local_user = get_local_user();
@@ -181,7 +185,9 @@ pub fn test_restore_snapshot_with_deleted_cwd() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "deleted_cwd.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -212,7 +218,7 @@ pub fn test_restore_snapshot_with_deleted_cwd() -> Builder {
 
 // Note: this test is brittle b/c it depends on sqlite having accurate paths to
 // the bash and zsh executables in the test runner. If we have a mechanism for it,
-// it would be nice to be able to modify the sqlite template to incldue the proper
+// it would be nice to be able to modify the sqlite template to include the proper
 // paths, rather than having to hardcode them in advance.
 pub fn test_session_restoration_with_multiple_shells() -> Builder {
     FeatureFlag::ShellSelector.set_enabled(true);
@@ -221,7 +227,9 @@ pub fn test_session_restoration_with_multiple_shells() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "test_restoring_tabs_with_different_shells.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -267,7 +275,9 @@ pub fn test_restore_snapshot_with_background_output() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "restored_background_blocks.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -331,7 +341,9 @@ pub fn test_restore_snapshot_with_notebooks() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "restored_notebooks.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(
@@ -363,7 +375,9 @@ pub fn test_restore_snapshot_with_workflows() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "restored_workflows.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             )
         })
         .with_step(
@@ -382,7 +396,9 @@ pub fn test_restore_snapshot_with_test_json_object() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "test_json_object.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(
@@ -412,7 +428,9 @@ pub fn test_restore_snapshot_with_common_shareable_metadata_ids() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "test_duplicate_shareable_ids.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(TestStep::new("Verify revision of workflow").add_assertion(
@@ -437,7 +455,9 @@ pub fn test_restore_snapshot_with_markdown_file() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "file_notebook.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
@@ -477,7 +497,9 @@ pub fn test_restore_snapshot_with_code_file() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "restored_code.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
@@ -514,7 +536,9 @@ pub fn test_restore_snapshot_with_settings_page() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 "restored_settings.sqlite",
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
         })
         .with_step(wait_until_bootstrapped_single_pane_for_tab(0))
@@ -522,7 +546,6 @@ pub fn test_restore_snapshot_with_settings_page() -> Builder {
             TestStep::new("Verify settings pane restoration")
                 .add_assertion(assert_pane_title(0, 1, "Settings"))
                 .add_assertion(move |app, window_id| {
-                    // Verify the settings view exists and is on the Referrals page.
                     let settings_views: Vec<ViewHandle<SettingsView>> = app
                         .views_of_type(window_id)
                         .expect("Settings view must exist");
@@ -530,10 +553,7 @@ pub fn test_restore_snapshot_with_settings_page() -> Builder {
 
                     let settings_view = settings_views.first().expect("Settings view must exist");
                     settings_view.read(app, |view, _| {
-                        async_assert_eq!(
-                            view.current_settings_section(),
-                            SettingsSection::Referrals
-                        )
+                        async_assert_eq!(view.current_settings_section(), SettingsSection::Account)
                     })
                 }),
         )

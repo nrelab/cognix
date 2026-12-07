@@ -1,12 +1,12 @@
 use std::time::Duration;
 
-use cognix::features::FeatureFlag;
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::terminal::{
     assert_long_running_block_executing_for_single_terminal_in_tab,
     wait_until_bootstrapped_single_pane_for_tab,
 };
 use cognix::integration_testing::view_getters::single_terminal_view_for_tab;
+use cognix_features::FeatureFlag;
 use cognixui_core::event::{KeyEventDetails, KeyState};
 use cognixui_core::integration::TestStep;
 use cognixui_core::keymap::Keystroke;
@@ -48,10 +48,8 @@ fn wait_for_protocol_enabled() -> TestStep {
 fn assert_output_contains(
     expected: &'static str,
     description: &'static str,
-) -> impl FnMut(
-    &mut cognixui_core::App,
-    cognixui_core::WindowId,
-) -> cognixui_core::integration::AssertionOutcome {
+) -> impl FnMut(&mut cognixui_core::App, cognixui_core::WindowId) -> cognixui_core::integration::AssertionOutcome
+{
     move |app, window_id| {
         let terminal_view = single_terminal_view_for_tab(app, window_id, 0);
         terminal_view.read(app, |view, _ctx| {

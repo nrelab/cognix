@@ -1,4 +1,3 @@
-use cognix::integration_testing::agent_mode::AgentViewState;
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::terminal::util::current_shell_starter_and_version;
 use cognix::integration_testing::terminal::{
@@ -7,8 +6,9 @@ use cognix::integration_testing::terminal::{
     assert_no_visible_background_blocks, wait_until_bootstrapped_single_pane_for_tab,
 };
 use cognix::integration_testing::view_getters::single_terminal_view_for_tab;
-use cognix::terminal::model::terminal_model::BlockIndex;
-use cognix::terminal::shell::{Shell, ShellType};
+use cognix::terminal::model::block::TranscriptScope;
+use cognix_terminal::model::BlockIndex;
+use cognix_terminal::shell::{Shell, ShellType};
 use cognixui_core::integration::{AssertionCallback, AssertionOutcome, TestStep};
 use cognixui_core::{async_assert, async_assert_eq};
 
@@ -157,7 +157,7 @@ pub fn test_input_reporting_posix_shells() -> Builder {
                             .block_at(start_index + BlockIndex::from(4))
                             .expect("Block should exist");
                         if next_block.is_background() {
-                            async_assert!(next_block.is_empty(&AgentViewState::Inactive))
+                            async_assert!(next_block.is_empty(&TranscriptScope::Terminal))
                         } else {
                             async_assert_eq!(next_block.index(), blocks.active_block_index())
                         }
@@ -205,10 +205,10 @@ pub fn test_background_output() -> Builder {
     use std::io::Write;
     use std::os::unix::prelude::OpenOptionsExt;
 
+    use regex::Regex;
     use cognix::integration_testing::block::assert_background_output;
     use cognix::integration_testing::terminal::execute_command_for_single_terminal_in_tab;
     use cognix::integration_testing::terminal::util::ExpectedExitStatus;
-    use regex::Regex;
 
     let (starter, _) = current_shell_starter_and_version();
     let (spawn_command, kill_command) = match starter.shell_type() {

@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 
+use settings::Setting as _;
 use cognix::integration_testing::command_search::{
-    assert_command_search_is_open, assert_history_filter_is_active,
+    assert_command_search_has_results, assert_command_search_is_open,
+    assert_history_filter_is_active,
 };
 use cognix::integration_testing::input::assert_workflow_info_box_is_open;
 use cognix::integration_testing::step::new_step_with_default_assertions;
@@ -13,10 +15,9 @@ use cognix::integration_testing::{self};
 use cognix::search::command_search::settings::ShowGlobalWorkflowsInUniversalSearch;
 use cognix::sqlite_testing::set_user_and_hostname_for_commands;
 use cognix::terminal::input::Input;
-use cognix::terminal::model::session::get_local_hostname;
-use cognix::terminal::shell::ShellType;
+use cognix_terminal::model::session::get_local_hostname;
+use cognix_terminal::shell::ShellType;
 use cognixui_core::{ViewHandle, async_assert};
-use settings::Setting as _;
 
 use super::{TEST_ONLY_ASSETS, new_builder};
 use crate::Builder;
@@ -125,7 +126,9 @@ pub fn test_up_arrow_history_enters_shift_tab_for_workflow() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 FAKE_HISTORY_SQLITE_FILE,
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
 
             let local_user = get_local_user();
@@ -204,7 +207,9 @@ pub fn test_command_search_loads_history() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 FAKE_HISTORY_SQLITE_FILE,
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
 
             let local_user = get_local_user();
@@ -239,6 +244,12 @@ pub fn test_command_search_loads_history() -> Builder {
                 ),
         )
         .with_step(
+            new_step_with_default_assertions("Wait for history results").add_named_assertion(
+                "Command search has history results",
+                assert_command_search_has_results(),
+            ),
+        )
+        .with_step(
             new_step_with_default_assertions("Loads history from sqlite")
                 .with_keystrokes(&["up", "up", "enter"])
                 .add_named_assertion(
@@ -255,7 +266,9 @@ pub fn test_command_search_loads_history_from_nondefault_histfile_path() -> Buil
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 FAKE_HISTORY_SQLITE_FILE,
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
 
             let local_user = get_local_user();
@@ -287,6 +300,12 @@ pub fn test_command_search_loads_history_from_nondefault_histfile_path() -> Buil
                 ),
         )
         .with_step(
+            new_step_with_default_assertions("Wait for history results").add_named_assertion(
+                "Command search has history results",
+                assert_command_search_has_results(),
+            ),
+        )
+        .with_step(
             new_step_with_default_assertions("Loads history from sqlite")
                 .with_keystrokes(&["up", "up", "enter"])
                 .add_named_assertion(
@@ -309,7 +328,9 @@ pub fn test_histfile_left_joined_with_persisted_history() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 FAKE_HISTORY_SQLITE_FILE,
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
 
             let local_user = get_local_user();
@@ -344,6 +365,12 @@ pub fn test_histfile_left_joined_with_persisted_history() -> Builder {
                 ),
         )
         .with_step(
+            new_step_with_default_assertions("Wait for history results").add_named_assertion(
+                "Command search has history results",
+                assert_command_search_has_results(),
+            ),
+        )
+        .with_step(
             new_step_with_default_assertions("Loads history from sqlite")
                 .with_keystrokes(&["up", "enter"])
                 .add_named_assertion(
@@ -359,7 +386,9 @@ pub fn test_history_command_is_linked_to_local_workflow() -> Builder {
             integration_testing::create_file_from_assets(
                 TEST_ONLY_ASSETS,
                 FAKE_HISTORY_SQLITE_FILE,
-                &integration_testing::persistence::database_file_path(),
+                &integration_testing::persistence::database_file_path_for_scope(
+                    &integration_testing::persistence::PersistenceScope::App,
+                ),
             );
 
             let local_user = get_local_user();
@@ -396,6 +425,12 @@ pub fn test_history_command_is_linked_to_local_workflow() -> Builder {
                     "History filter is active",
                     assert_history_filter_is_active(),
                 ),
+        )
+        .with_step(
+            new_step_with_default_assertions("Wait for history results").add_named_assertion(
+                "Command search has history results",
+                assert_command_search_has_results(),
+            ),
         )
         .with_step(
             new_step_with_default_assertions("Loads history from sqlite")

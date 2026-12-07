@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use settings::Setting as _;
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::subshell::util::ssh_command;
 use cognix::integration_testing::subshell::{
@@ -12,12 +13,11 @@ use cognix::integration_testing::terminal::wait_until_bootstrapped_single_pane_f
 use cognix::integration_testing::view_getters::single_input_view_for_tab;
 use cognix::root_view::SubshellCommandArg;
 use cognix::terminal::cognixify::settings::AddedSubshellCommands;
-use cognix::terminal::shell::ShellType;
+use cognix_terminal::shell::ShellType;
 use cognixui_core::integration::{AssertionOutcome, TestStep};
 use cognixui_core::windowing::WindowManager;
 use cognixui_core::windowing::state::ApplicationStage;
 use cognixui_core::{UpdateModel, async_assert};
-use settings::Setting as _;
 
 use super::{Builder, new_builder};
 use crate::util::skip_if_powershell_core_2303;

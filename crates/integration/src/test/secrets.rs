@@ -12,8 +12,8 @@ use cognix::integration_testing::terminal::{
 };
 use cognix::integration_testing::view_getters::single_terminal_view;
 use cognix::settings_view::{PrivacyPageAction, SettingsAction};
-use cognix::terminal::model::index::Point;
 use cognix::terminal::model::terminal_model::WithinModel;
+use cognix_terminal::model::index::Point;
 use cognixui_core::async_assert;
 use cognixui_core::integration::TestStep;
 
