@@ -55,6 +55,10 @@ The **virtual workspace root manifest** has no `[package]`; resolving `--bin gen
 
 **Fix applied:** `prepare_bundled_resources` now accepts `[channel] [cargo_profile] [features] [target]`; the schema command uses `--manifest-path app/Cargo.toml`, `--bin generate_settings_schema`, and passes `--profile`, `--target`, `--features` through. `script/macos/bundle` and `script/linux/bundle` pass `"$FEATURES" "$DEFAULT_TARGET"`/`"$FEATURES"`; `script/windows/bundle.ps1` + `prepare_bundled_resources.ps1` gained `-Features`/`-Target`. The schema generator now shares the exact unit graph of the bundle build → deps are reused, only the tiny bin + lib metadata compile.
 
+### B1b — Schema generator pays a full-app ThinLTO link (remaining cost after P0-1)
+
+`app/src/bin/generate_settings_schema.rs` deliberately links the entire `cognix` lib (`ensure_settings_linked()` black-boxes `cognix::settings::RESTORE_SESSION` so `inventory::submit!` registrations across the app are included). Verified 2025-12-08: after deps are reused, the schema **bin's own rustc/link step took ~30 min** under `release-lto-debug_assertions` — essentially a second app-binary LTO link per package run. Options (P2, not implemented): move schema-relevant `inventory` submissions into a smaller crate the bin can link cheaply, or accept the cost since dep reuse already removed the dominant ~92 min. Note the link cost exists for EVERY channel bin anyway; schema adds one extra link per `make package`.
+
 ### B2 — `debug = true` in release profiles → full DWARF for ~1497 crates
 
 `release` (and therefore `release-lto*`) sets `debug = true`, i.e. `debuginfo = 2` for **every** dependency. This inflates compile time, LLVM bitcode size, ThinLTO input, link time, and final binary (390 MB `dev` binary vs. a stripped/limited-debuginfo build that would be far smaller). Crash symbolication presumably relies on the `.dSYM` produced during bundling.
@@ -83,9 +87,10 @@ Homebrew Rust shadows the pinned toolchain (see Environment). Any CI/dev machine
 - Heavy ML/NLP stack (`candle`, `candle-onnx`, `tokenizers`) is pulled via `nld_onnx_model` → `nld_improvements`. **Resolved (P2-3):** `nld_improvements` is *not* in `default` features; `script/macos/bundle` adds it for `ARTIFACT == app` (all GUI bundles incl. stable), while CLI/`standalone` artifacts exclude it. Gating is already correct — candle deps are intentionally in GUI app bundles. No change recommended unless product decides stable shouldn't ship NLD improvements.
 - `cargo tree -d`/feature-edge analysis pending a lock-free window; the audit period overlapped heavy builds.
 
-## Environment Blocker (current)
+## Environment Notes (resolved)
 
-Uncommitted local changes bumped `zip` 2.1→9 in `crates/cognix_logging` and `crates/node_runtime` (+ Cargo.lock to zip 9.9.0), but `../cognix-vendor/vendor` only contains zip 2.4.2/7.2.0. **All cargo commands currently fail at resolution** ("failed to select a version for `zip = ^9`"). Fix: run `cognix-vendor sync` in `../cognix-vendor` (requires network — `cargo metadata` was observed stalled on crates.io connections). Until then, no build/benchmark verification is possible.
+- **Zip bump reverted:** a transient `zip` 2→9 bump broke vendored resolution; commit `5d8b1aa` reverted to `zip = "2.1"` matching the vendor snapshot. `cargo metadata --locked` resolves cleanly again.
+- **Vendor-sync network stall (workaround found):** `cognix-vendor` runs cargo with cwd = `cognix-vendor/`, so `cognix/.cargo/config.toml` is NOT loaded → no source replacement AND no `git-fetch-with-cli`; cargo's libgit2 stalls on github fetches (>10 min at 0% CPU). Workaround that worked: `CARGO_NET_GIT_FETCH_WITH_CLI=true CARGO_HTTP_MULTIPLEXING=false` plus `GIT_CONFIG_*` `url.<local-path>.insteadOf` rewrites pointing nrelab git deps at the sibling local clones (with `uploadpack.allowAnySHA1InWant=true` set in those clones). **Recommendation:** document this or have cognix-vendor pass `--config net.git-fetch-with-cli=true`.
 
 ## What's NOT the bottleneck (checked)
 
