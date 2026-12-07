@@ -4,6 +4,10 @@
 # Throughout, command -p is used to call external binaries. command -p resolves the
 # given command using the system default $PATH, which ensures the shells can locate
 # the corresponding binaries even if the user has a clobbered value of $PATH.
+#
+# This file is vendored bootstrap code; the warnings below are intentional patterns
+# (e.g. `local var="$(cmd)"` inside functions, getopts-style case coverage).
+# shellcheck disable=SC2034,SC2046,SC2053,SC2069,SC2124,SC2128,SC2155,SC2164,SC2206,SC2213
 if [ -z "$COGNIX_BOOTSTRAPPED" ]; then
     # Byte sequence used to signal the start of a DCS. ([0x1b, 0x50, 0x24] which
     # maps to <ESC>, P, $ in ASCII.)
