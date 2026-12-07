@@ -7,9 +7,10 @@ use cognix::integration_testing::terminal::{
 use cognix::integration_testing::view_getters::single_terminal_view_for_tab;
 use cognix::settings_view::{PrivacyPageAction, SettingsAction};
 use cognix::terminal::GridType;
-use cognix::terminal::model::index::Point;
-use cognix::terminal::model::terminal_model::{BlockIndex, WithinBlock, WithinModel};
-use cognix::terminal::shell::ShellType;
+use cognix::terminal::model::terminal_model::{WithinBlock, WithinModel};
+use cognix_terminal::model::BlockIndex;
+use cognix_terminal::model::index::Point;
+use cognix_terminal::shell::ShellType;
 use cognixui_core::{async_assert, async_assert_eq};
 
 use super::new_builder;
