@@ -1,5 +1,4 @@
 use anyhow::{Result, ensure};
-use cognix_completer::ParsedTokensSnapshot;
 use itertools::Itertools as _;
 use ort::execution_providers::CPUExecutionProvider;
 use ort::session::Session;
@@ -7,8 +6,10 @@ use ort::tensor::ArrayExtensions as _;
 use ort::value::Value;
 use parking_lot::Mutex;
 use tokenizers::Tokenizer;
+use cognix_completer::ParsedTokensSnapshot;
 
 use super::{ClassificationResult, Model};
+use crate::InputClassifierDecisionSource;
 
 pub struct InferenceRunner {
     session: Mutex<Session>,
@@ -84,6 +85,7 @@ impl super::InferenceRunner for InferenceRunner {
         Ok(ClassificationResult {
             p_ai: probabilities[0],
             p_shell: probabilities[1],
+            source: InputClassifierDecisionSource::InputClassifier,
         })
     }
 }
