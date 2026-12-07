@@ -3,11 +3,12 @@ use std::collections::HashMap;
 use anyhow::{Context as _, Result, ensure};
 use candle_core::{IndexOp as _, Tensor};
 use candle_onnx::onnx::ModelProto;
-use cognix_completer::ParsedTokensSnapshot;
 use prost::Message as _;
 use tokenizers::Tokenizer;
+use cognix_completer::ParsedTokensSnapshot;
 
 use super::{ClassificationResult, Model};
+use crate::InputClassifierDecisionSource;
 
 pub struct InferenceRunner {
     model: ModelProto,
@@ -94,6 +95,7 @@ impl super::InferenceRunner for InferenceRunner {
         Ok(ClassificationResult {
             p_ai: probabilities[0],
             p_shell: probabilities[1],
+            source: InputClassifierDecisionSource::InputClassifier,
         })
     }
 }
