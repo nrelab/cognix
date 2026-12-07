@@ -695,4 +695,3 @@ pub enum MCPServerUpdate {
         json_template: JsonTemplate,
     },
 }
-
