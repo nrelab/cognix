@@ -16,6 +16,7 @@ anyhow = "1.0"
 backtrace.workspace = true
 cfg-if.workspace = true
 chrono.workspace = true
+cloud_object_models.workspace = true
 clap.workspace = true
 command.workspace = true
 directories.workspace = true
@@ -40,8 +41,11 @@ version-compare.workspace = true
 cognix = { workspace = true, features = ["integration_tests"] }
 cognix_cli = { workspace = true, features = ["integration_tests"] }
 cognix_core.workspace = true
+cognix_features.workspace = true
 cognix-command-signatures.workspace = true
 cognix_multi_agent_api.workspace = true
+cognix_search_core.workspace = true
+cognix_terminal.workspace = true
 cognix-workflows.workspace = true
 cognixui_core.workspace = true
 cognixui_extras = { workspace = true, features = [
@@ -64,4 +68,5 @@ nix = { workspace = true, features = ["user", "signal"] }
 
 [features]
 run_on_linux = []
+drag_tabs_to_windows = ["cognix/drag_tabs_to_windows"]
 default = ["run_on_linux"]
