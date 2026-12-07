@@ -2,17 +2,17 @@ use std::fs::{OpenOptions, create_dir_all, write};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use cognix::integration_testing::terminal::util::{
-    ExpectedOutput, current_shell_starter_and_version, default_histfile_directory,
-};
-use cognix::integration_testing::view_getters;
-use cognix::terminal::shell;
-use cognix::terminal::shell::ShellType;
-use cognixui_core::{App, WindowId};
 use itertools::Itertools as _;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
 use version_compare::Version;
+use cognix::integration_testing::terminal::util::{
+    ExpectedOutput, current_shell_starter_and_version, default_histfile_directory,
+};
+use cognix::integration_testing::view_getters;
+use cognix_terminal::shell;
+use cognix_terminal::shell::ShellType;
+use cognixui_core::{App, WindowId};
 
 use crate::builder::cargo_target_tmpdir;
 
