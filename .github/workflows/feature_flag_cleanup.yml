@@ -13,7 +13,7 @@ permissions:
 jobs:
   analyze:
     name: Analyze feature flags
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: namespace-profile-cognix
     permissions:
       contents: read
       pull-requests: read
@@ -150,7 +150,7 @@ jobs:
     name: Run cleanup agent
     needs: analyze
     if: ${{ needs.analyze.outputs.flag_name && needs.analyze.outputs.flag_name != 'null' }}
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: namespace-profile-cognix
     permissions:
       contents: read
     steps:
@@ -206,7 +206,7 @@ jobs:
     name: Create cleanup PR
     needs: [analyze, cleanup]
     if: ${{ needs.analyze.outputs.flag_name && needs.analyze.outputs.flag_name != 'null' }}
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: namespace-profile-cognix
     permissions:
       contents: write
       pull-requests: write

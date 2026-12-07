@@ -108,7 +108,7 @@ jobs:
           # repository, so the tag embeds the repository name to keep repositories isolated.
           # Tags may only contain [a-z0-9.-].
           # https://namespace.so/docs/solutions/github-actions/caching#custom-cache-identity
-          PROFILE='namespace-profile-mac-ci'
+          PROFILE='namespace-profile-cognix'
           TAG_PREFIX="$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9.\n' '-')-mac"
           for JOB in tests lints release-check; do
             echo "$JOB=[\"$PROFILE;overrides.cache-tag=$TAG_PREFIX-$JOB\"]" >> $GITHUB_OUTPUT
