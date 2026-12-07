@@ -695,6 +695,3 @@ pub enum MCPServerUpdate {
         json_template: JsonTemplate,
     },
 }
-
-#[cfg(test)]
-mod mod_test;

@@ -507,7 +507,7 @@ jobs:
 
   release_linux_x86:
     name: Build Release (Linux x86_64)
-    runs-on: namespace-profile-ubuntu-20-04
+    runs-on: namespace-profile-cognix
     needs: prepare_release
     if: ${{ inputs.build_linux != false }}
     timeout-minutes: 60
@@ -661,7 +661,7 @@ jobs:
 
   release_linux_cli_x86:
     name: Build Release (Linux CLI x86_64)
-    runs-on: namespace-profile-ubuntu-20-04
+    runs-on: namespace-profile-cognix
     needs: prepare_release
     if: ${{ inputs.build_linux != false }}
     timeout-minutes: 60
@@ -831,7 +831,7 @@ jobs:
 
   build_linux_arm_binaries:
     name: Build Release (Linux ARM)
-    runs-on: namespace-profile-ubuntu-20-04-arm
+    runs-on: namespace-profile-cognix
     needs: prepare_release
     if: ${{ inputs.build_linux != false }}
     timeout-minutes: 60
@@ -924,7 +924,7 @@ jobs:
 
   build_linux_cli_arm_binaries:
     name: Build Release (Linux CLI ARM)
-    runs-on: namespace-profile-ubuntu-20-04-arm
+    runs-on: namespace-profile-cognix
     needs: prepare_release
     if: ${{ inputs.build_linux != false }}
     timeout-minutes: 60
@@ -1000,7 +1000,7 @@ jobs:
   # because the steps here were hard to get running on the self-hosted runners.
   release_linux_arm:
     name: Bundle Release (Linux ARM)
-    runs-on: namespace-profile-ubuntu-20-04
+    runs-on: namespace-profile-cognix
     needs: [ prepare_release, build_linux_arm_binaries, build_linux_cli_arm_binaries ]
     if: ${{ inputs.build_linux != false }}
     timeout-minutes: 60
@@ -1260,7 +1260,7 @@ jobs:
 
   release_web:
     name: Build Release (Web)
-    runs-on: namespace-profile-ubuntu-22-04
+    runs-on: namespace-profile-cognix
     needs: prepare_release
     if: ${{ inputs.build_web != false }}
     timeout-minutes: 60
