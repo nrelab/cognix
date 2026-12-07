@@ -3,7 +3,9 @@ use std::sync::Arc;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle};
 
 use super::{Session, SessionType, Sessions};
-use crate::ai_assistant::execution_context::CognixAiExecutionContext;
+use crate::ai_assistant::execution_context::{
+    execution_context_for_session, CognixAiExecutionContext,
+};
 use crate::terminal::model::session::SessionsEvent;
 use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::shell::ShellType;
@@ -84,7 +86,7 @@ impl ActiveSession {
     pub fn ai_execution_environment(&self, app: &AppContext) -> Option<CognixAiExecutionContext> {
         self.session(app)
             .as_ref()
-            .map(CognixAiExecutionContext::new)
+            .map(execution_context_for_session)
     }
 }
 

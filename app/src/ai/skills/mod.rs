@@ -8,10 +8,7 @@ cfg_if::cfg_if! {
     }
 }
 
-pub use ai::skills::SkillReference;
-
-mod listed_skill;
-pub use listed_skill::SkillDescriptor;
+pub use ai::skills::{SkillDescriptor, SkillReference};
 
 mod skill_utils;
 pub use skill_utils::{

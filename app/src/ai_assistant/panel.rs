@@ -24,7 +24,7 @@ use cognixui::{
 };
 use pathfinder_geometry::vector::{vec2f, Vector2F};
 
-use super::execution_context::CognixAiExecutionContext;
+use super::execution_context::execution_context_for_session;
 use super::requests::{Event as RequestsEvent, RequestStatus, Requests};
 use super::transcript::{Transcript, TranscriptEvent};
 use super::utils::{render_prepared_response_button, render_request_limit_info, TranscriptPart};
@@ -263,7 +263,7 @@ impl AIAssistantPanelView {
             .as_ref(ctx)
             .session(window_id)
             .as_ref()
-            .map(CognixAiExecutionContext::new);
+            .map(execution_context_for_session);
         self.requests_model.update(ctx, |requests, _| {
             requests.update_ai_execution_context(ai_execution_context);
         });

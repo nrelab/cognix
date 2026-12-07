@@ -9,7 +9,8 @@ mod ambient_agent;
 mod execution_context;
 
 pub use agent::{
-    AIAgentActionId, AIConversationId, EntrypointType, PassiveSuggestionTriggerType, TaskId,
+    AIAgentActionId, AIConversationId, EntrypointType, OnboardingChipType,
+    PassiveSuggestionTriggerType, TaskId,
 };
 pub use ambient_agent::{AmbientAgentTaskId, ParseAmbientAgentTaskIdError};
 pub use execution_context::{CognixAiExecutionContext, CognixAiOsContext};
