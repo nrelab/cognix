@@ -54,10 +54,10 @@ git = "https://github.com/warpdotdev/uneval"
 replace-with = "vendored-sources"
 rev = "df4d9fad372aedc447e6f93ca0f930fabaf9dd1a"
 
-[source."git+https://github.com/warpdotdev/workflows?rev=793a98ddda6ef19682aed66364faebd2829f0e01"]
-git = "https://github.com/warpdotdev/workflows"
-replace-with = "vendored-sources"
-rev = "793a98ddda6ef19682aed66364faebd2829f0e01"
+# NOTE: warpdotdev/workflows is intentionally NOT source-replaced. Its
+# warp-workflows build script reads `../specs` relative to the crate root,
+# which only exists in the upstream git checkout layout, not in the flat
+# vendor directory. It must keep resolving as a git dependency.
 
 [source.vendored-sources]
 directory = "../cognix-vendor/vendor"

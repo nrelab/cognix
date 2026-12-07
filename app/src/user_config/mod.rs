@@ -398,5 +398,5 @@ impl Entity for CognixConfig {
 impl SingletonEntity for CognixConfig {}
 
 #[cfg(test)]
-#[path = "mod_test.rs"]
+#[path = "mod_tests.rs"]
 mod tests;

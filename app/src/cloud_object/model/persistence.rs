@@ -109,7 +109,7 @@ enum FolderOpenState {
 /// Persistence model for [CloudObject] information. In an ideal world, this singleton model
 /// is a 1:1 mapping for what we persisting in sqlite, and on the server. Any logic beyond a basic update
 /// or query to data in [CloudModel] should instead be stored in [CloudViewModel] and tested in
-/// model_test.rs.
+/// model_tests.rs.
 pub struct CloudModel {
     objects_by_id: HashMap<ObjectUid, Box<dyn CloudObject>>,
     model_event_sender: Option<SyncSender<ModelEvent>>,
@@ -1826,5 +1826,5 @@ impl Entity for CloudModel {
 impl SingletonEntity for CloudModel {}
 
 #[cfg(test)]
-#[path = "model_test.rs"]
+#[path = "model_tests.rs"]
 mod tests;

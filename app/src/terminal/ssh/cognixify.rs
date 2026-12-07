@@ -188,5 +188,5 @@ pub fn cognixify_ssh_session_command(
     }
 }
 #[cfg(test)]
-#[path = "cognixify_test.rs"]
+#[path = "cognixify_tests.rs"]
 mod tests;
