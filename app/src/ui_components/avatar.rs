@@ -1,16 +1,13 @@
-use cognixui::{
-    elements::{
-        self, Align, Border, CacheOption, ConstrainedBox, Container, Element, Image, ParentElement,
-        Text,
-    },
-    ui_components::components::{UiComponent, UiComponentStyles},
+use cognix_core::ui::external_product_icon::ExternalProductIcon;
+use cognix_core::ui::icons::Icon;
+use cognixui::elements::{
+    self, Align, Border, CacheOption, ChildAnchor, ConstrainedBox, Container, Element, Image,
+    OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Stack, Text,
 };
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use pathfinder_geometry::vector::vec2f;
 
 use super::red_notification_dot::RedNotificationDot;
-use cognix_core::ui::{external_product_icon::ExternalProductIcon, icons::Icon};
-
-use cognixui::elements::{ChildAnchor, OffsetPositioning, ParentAnchor, ParentOffsetBounds, Stack};
-use pathfinder_geometry::vector::vec2f;
 
 pub enum AvatarContent {
     /// Rendered as capital initial of the given display name.

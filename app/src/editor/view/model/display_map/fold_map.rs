@@ -1,17 +1,17 @@
+use std::cmp::{self, Ordering};
+use std::iter::Take;
+use std::ops::Range;
+
+use anyhow::{anyhow, Result};
+use cognixui::text_layout::TextStyle;
+use cognixui::{AppContext, ModelHandle};
+use string_offset::CharOffset;
+use sum_tree::{self, Cursor, Dimension, SeekBias, SumTree};
+
 use super::super::buffer::{AnchorRangeExt, TextSummary};
 use super::buffer::StylizedChar;
 use super::{buffer, Anchor, Buffer, DisplayPoint, Edit, Point, ToCharOffset};
 use crate::util::extensions::SliceExt as _;
-use anyhow::{anyhow, Result};
-use cognixui::text_layout::TextStyle;
-use cognixui::{AppContext, ModelHandle};
-use std::{
-    cmp::{self, Ordering},
-    iter::Take,
-    ops::Range,
-};
-use string_offset::CharOffset;
-use sum_tree::{self, Cursor, Dimension, SeekBias, SumTree};
 
 pub struct FoldMap {
     buffer: ModelHandle<Buffer>,

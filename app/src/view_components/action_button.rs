@@ -1,33 +1,33 @@
-use cognix_core::ui::{
-    appearance::Appearance,
-    color::{coloru_with_opacity, contrast::MinimumAllowedContrast, ContrastingColor},
-    theme::{color::internal_colors, AnsiColorIdentifier, Fill},
+use std::borrow::Cow;
+use std::sync::Arc;
+
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
+use cognix_core::ui::color::{coloru_with_opacity, ContrastingColor};
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
+use cognixui::elements::{
+    Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
+    Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, Padding,
+    ParentAnchor, ParentElement as _, ParentOffsetBounds, Radius, Stack, Text,
+    DEFAULT_UI_LINE_HEIGHT_RATIO,
 };
-use cognixui::{elements::MainAxisAlignment, Gradient};
-use cognixui::{elements::MainAxisSize, text_layout::ClipConfig};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::keymap::Keystroke;
+use cognixui::platform::Cursor;
+use cognixui::text_layout::ClipConfig;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        Border, ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
-        Hoverable, MouseStateHandle, OffsetPositioning, Padding, ParentAnchor, ParentElement as _,
-        ParentOffsetBounds, Radius, Stack, Text, DEFAULT_UI_LINE_HEIGHT_RATIO,
-    },
-    fonts::{Properties, Weight},
-    keymap::Keystroke,
-    platform::Cursor,
-    ui_components::components::{Coords, UiComponent, UiComponentStyles},
-    AppContext, BlurContext, Element, Entity, EventContext, FocusContext, SingletonEntity as _,
-    TypedActionView, View, ViewContext,
+    AppContext, BlurContext, Element, Entity, EventContext, FocusContext, Gradient,
+    SingletonEntity as _, TypedActionView, View, ViewContext,
 };
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::{vec2f, Vector2F};
-use std::{borrow::Cow, sync::Arc};
 
-use crate::{
-    settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier},
-    terminal::input::{MenuPositioning, MenuPositioningProvider},
-    ui_components::icons::Icon,
-    util::bindings::keybinding_name_to_keystroke,
-};
+use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
+use crate::terminal::input::{MenuPositioning, MenuPositioningProvider};
+use crate::ui_components::icons::Icon;
+use crate::util::bindings::keybinding_name_to_keystroke;
 
 /// Maximum width of a tooltip before it soft-wraps.
 const TOOLTIP_MAX_WIDTH: f32 = 300.;

@@ -1,14 +1,11 @@
 use std::collections::HashMap;
-
 use std::ops::Deref;
 
 use anyhow::{Result, anyhow};
 use cognixui_core::{AppContext, Entity, ModelContext, SingletonEntity};
 use cognixui_extras::user_preferences::UserPreferences;
 
-use super::PrivatePreferences;
-
-use super::{RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
+use super::{PrivatePreferences, RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
 
 type UpdateFn = Box<dyn FnMut(String, bool, &mut AppContext) -> Result<()>>;
 

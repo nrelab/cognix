@@ -1,24 +1,25 @@
-use super::{
-    settings_page::{
-        render_body_item, AdditionalInfo, MatchData, PageType, SettingsPageMeta,
-        SettingsPageViewHandle, SettingsWidget,
-    },
-    LocalOnlyIconState, SettingsSection, ToggleState,
+use cognix_core::features::FeatureFlag;
+use cognix_core::report_if_error;
+use cognix_core::settings::ToggleableSetting as _;
+use cognixui::elements::{
+    Container, Element, Flex, MouseStateHandle, ParentElement, Shrinkable, Text,
 };
-use crate::{
-    appearance::Appearance, auth::AuthStateProvider, drive::settings::CognixDriveSettings,
-};
-use cognix_core::{features::FeatureFlag, report_if_error, settings::ToggleableSetting as _};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
-    elements::{Container, Element, Flex, MouseStateHandle, ParentElement, Shrinkable, Text},
-    fonts::Weight,
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-        switch::SwitchStateHandle,
-    },
     AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+
+use super::settings_page::{
+    render_body_item, AdditionalInfo, MatchData, PageType, SettingsPageMeta,
+    SettingsPageViewHandle, SettingsWidget,
+};
+use super::{LocalOnlyIconState, SettingsSection, ToggleState};
+use crate::appearance::Appearance;
+use crate::auth::AuthStateProvider;
+use crate::drive::settings::CognixDriveSettings;
 
 #[derive(Debug, Clone)]
 pub enum CognixDriveSettingsPageAction {

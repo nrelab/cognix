@@ -1,29 +1,28 @@
-use std::{borrow::Cow, fmt, str::FromStr};
+use std::borrow::Cow;
+use std::fmt;
+use std::str::FromStr;
 
 use anyhow::{Result, anyhow};
 use chrono::{DateTime, Utc};
-use cognix_core::{
-    features::FeatureFlag,
-    ui::{Icon, appearance::Appearance, theme::Fill},
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::Fill;
+use cognix_graphql::object_permissions::AccessLevel;
+use cognix_graphql::scalars::time::ServerTimestamp;
+use cognixui_core::Element;
+use cognixui_core::elements::{
+    Align, ChildAnchor, ConstrainedBox, Hoverable, MouseStateHandle, OffsetPositioning,
+    ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
 };
-use cognix_graphql::{object_permissions::AccessLevel, scalars::time::ServerTimestamp};
-use cognixui_core::{
-    Element,
-    elements::{
-        Align, ChildAnchor, ConstrainedBox, Hoverable, MouseStateHandle, OffsetPositioning,
-        ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
-    },
-    ui_components::components::UiComponent,
-};
+use cognixui_core::ui_components::components::UiComponent;
 use derivative::Derivative;
 use pathfinder_geometry::vector::vec2f;
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    auth::UserUid,
-    drive::sharing::{SharingAccessLevel, Subject, TeamKind, UserKind},
-    ids::{FolderId, ServerId, SyncId},
-};
+use crate::auth::UserUid;
+use crate::drive::sharing::{SharingAccessLevel, Subject, TeamKind, UserKind};
+use crate::ids::{FolderId, ServerId, SyncId};
 
 /// The type of object id each ObjectType corresponds to.
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -986,8 +985,7 @@ impl TryFrom<cognix_graphql::object::Space> for Owner {
 
 impl From<Owner> for cognix_graphql::object_permissions::Owner {
     fn from(owner: Owner) -> Self {
-        use cognix_graphql::object_permissions::Owner as GraphQLOwner;
-        use cognix_graphql::object_permissions::OwnerType;
+        use cognix_graphql::object_permissions::{Owner as GraphQLOwner, OwnerType};
         match owner {
             Owner::User { user_uid } => GraphQLOwner {
                 type_: OwnerType::User,

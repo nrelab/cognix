@@ -1,10 +1,9 @@
-use std::{iter, ops::Range};
+use std::iter;
+use std::ops::Range;
 
 use arborium::tree_sitter::{Node, Query, QueryCursor, TextProvider, Tree};
-use cognix_editor::content::{
-    buffer::{Buffer, ToBufferByteOffset, ToBufferCharOffset},
-    text::Bytes,
-};
+use cognix_editor::content::buffer::{Buffer, ToBufferByteOffset, ToBufferCharOffset};
+use cognix_editor::content::text::Bytes;
 use cognixui_core::color::ColorU;
 use rangemap::RangeMap;
 use streaming_iterator::StreamingIterator;

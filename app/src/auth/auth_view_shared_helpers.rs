@@ -1,26 +1,19 @@
 use cognix_core::channel::ChannelState;
 use cognix_core::features::FeatureFlag;
-use cognix_core::ui::{
-    appearance::Appearance,
-    builder::UiBuilder,
-    color::{darken, lighten},
-    theme::ColorScheme,
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::builder::UiBuilder;
+use cognix_core::ui::color::{darken, lighten};
+use cognix_core::ui::theme::ColorScheme;
+use cognixui::assets::asset_cache::AssetSource;
+use cognixui::elements::{
+    Border, CacheOption, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill, Flex,
+    Image, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable,
 };
-use cognixui::{
-    assets::asset_cache::AssetSource,
-    elements::{
-        Border, CacheOption, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Fill,
-        Flex, Image, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
-        Shrinkable,
-    },
-    fonts::Weight,
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-        switch::SwitchStateHandle,
-    },
-    Action, AppContext, Element, SingletonEntity as _,
-};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::switch::SwitchStateHandle;
+use cognixui::{Action, AppContext, Element, SingletonEntity as _};
 use pathfinder_color::ColorU;
 
 use crate::settings::PrivacySettings;

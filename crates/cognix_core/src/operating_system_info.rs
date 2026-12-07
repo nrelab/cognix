@@ -1,7 +1,5 @@
 //! Module containing operating system information such as the name, category, and version.
 
-use serde::Serialize;
-use serde_with::SerializeDisplay;
 use std::fmt::{Display, Formatter};
 use std::sync::OnceLock;
 
@@ -9,6 +7,8 @@ use std::sync::OnceLock;
 use cognixui_core::platform::wasm;
 #[cfg(target_family = "wasm")]
 use cognixui_core::platform::OperatingSystem;
+use serde::Serialize;
+use serde_with::SerializeDisplay;
 
 static OS_INFO: OnceLock<Result<OperatingSystemInfo, OperatingSystemInfoError>> = OnceLock::new();
 

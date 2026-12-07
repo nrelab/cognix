@@ -1,16 +1,20 @@
-use anyhow::{anyhow, Result};
-#[cfg(feature = "local_tty")]
-use futures::future::{BoxFuture, FutureExt};
-use std::{collections::HashMap, path::PathBuf, process::Stdio};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::process::Stdio;
 
-#[cfg(feature = "local_tty")]
-use super::model::session::LocalCommandExecutor;
-use super::{local_tty::shell::ShellStarter, shell::ShellType};
-use crate::terminal::available_shells::AvailableShells;
-use crate::terminal::local_tty::shell::ShellStarterSourceOrWslName;
+use anyhow::{anyhow, Result};
 use cognixui::{Entity, ModelContext, SingletonEntity};
 #[cfg(feature = "local_tty")]
 use command::r#async::Command;
+#[cfg(feature = "local_tty")]
+use futures::future::{BoxFuture, FutureExt};
+
+use super::local_tty::shell::ShellStarter;
+#[cfg(feature = "local_tty")]
+use super::model::session::LocalCommandExecutor;
+use super::shell::ShellType;
+use crate::terminal::available_shells::AvailableShells;
+use crate::terminal::local_tty::shell::ShellStarterSourceOrWslName;
 
 #[derive(Debug)]
 pub enum LocalShellState {

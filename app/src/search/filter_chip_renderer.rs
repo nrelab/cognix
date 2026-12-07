@@ -1,5 +1,3 @@
-use crate::appearance::Appearance;
-use crate::search::QueryFilter;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
     ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable, Icon,
@@ -7,6 +5,9 @@ use cognixui::elements::{
 };
 use cognixui::platform::Cursor;
 use cognixui::{Element, EventContext};
+
+use crate::appearance::Appearance;
+use crate::search::QueryFilter;
 
 /// Trait to render a filter chip.
 pub trait FilterChipRenderer {

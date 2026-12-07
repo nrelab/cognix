@@ -1,12 +1,12 @@
-use crate::server::datetime_ext::DateTimeExt;
 use anyhow::{anyhow, Result};
 use chrono::{DateTime, FixedOffset};
-use cognix_graphql::{queries::get_user::FirebaseProfile, scalars::time::ServerTimestamp};
+use cognix_graphql::queries::get_user::FirebaseProfile;
+use cognix_graphql::scalars::time::ServerTimestamp;
+pub use cognix_server_client::auth::{TEST_USER_EMAIL, TEST_USER_UID};
 use serde::{Deserialize, Serialize};
 
 use super::UserUid;
-
-pub use cognix_server_client::auth::{TEST_USER_EMAIL, TEST_USER_UID};
+use crate::server::datetime_ext::DateTimeExt;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub enum AnonymousUserType {

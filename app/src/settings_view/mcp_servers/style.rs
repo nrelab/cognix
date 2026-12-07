@@ -1,8 +1,6 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    fonts::Weight,
-    ui_components::components::{Coords, UiComponentStyles},
-};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::components::{Coords, UiComponentStyles};
 
 pub const ICON_MARGIN: f32 = 8.;
 pub const HEADER_FONT_SIZE: f32 = 18.;

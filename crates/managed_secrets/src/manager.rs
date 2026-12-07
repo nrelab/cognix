@@ -1,21 +1,21 @@
-use std::{collections::HashMap, future::Future, sync::Arc, time::Duration};
-
-use vec1::vec1;
+use std::collections::HashMap;
+use std::future::Future;
+use std::sync::Arc;
+use std::time::Duration;
 
 use cognix_core::features::FeatureFlag;
 use cognix_graphql::managed_secrets::ManagedSecret;
-use cognixui_core::{Entity, SingletonEntity};
-
-use crate::{
-    ManagedSecretValue,
-    client::{
-        IdentityTokenOptions, ManagedSecretConfigs, ManagedSecretsClient, SecretOwner,
-        TaskIdentityToken,
-    },
-    envelope::UploadKey,
-    gcp::{self, GcpWorkloadIdentityFederationError, GcpWorkloadIdentityFederationToken},
-};
 use cognix_graphql::queries::task_secrets::ManagedSecretValue as GqlManagedSecretValue;
+use cognixui_core::{Entity, SingletonEntity};
+use vec1::vec1;
+
+use crate::ManagedSecretValue;
+use crate::client::{
+    IdentityTokenOptions, ManagedSecretConfigs, ManagedSecretsClient, SecretOwner,
+    TaskIdentityToken,
+};
+use crate::envelope::UploadKey;
+use crate::gcp::{self, GcpWorkloadIdentityFederationError, GcpWorkloadIdentityFederationToken};
 
 /// Singleton model for working with Cognix-managed secrets.
 pub struct ManagedSecretManager {

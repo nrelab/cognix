@@ -8,10 +8,8 @@ use cognix_terminal::shell::ShellType;
 use cognixui::ViewContext;
 use instant::Duration;
 
+use super::{release_assets_directory_url, DownloadReady, ReadyForRelaunch};
 use crate::workspace::Workspace;
-
-use super::release_assets_directory_url;
-use super::{DownloadReady, ReadyForRelaunch};
 
 lazy_static::lazy_static! {
     /// Stores the path to the current executable.
@@ -161,17 +159,14 @@ mod appimage {
 }
 
 mod package_manager {
-    use cognixui::{
-        elements::{Container, FormattedTextElement, HighlightedHyperlink},
-        Element, SingletonEntity as _,
-    };
+    use cognixui::elements::{Container, FormattedTextElement, HighlightedHyperlink};
+    use cognixui::{Element, SingletonEntity as _};
     use markdown_parser::{
         FormattedText, FormattedTextFragment, FormattedTextHeader, FormattedTextLine,
     };
 
-    use crate::appearance::Appearance;
-
     use super::*;
+    use crate::appearance::Appearance;
 
     pub struct AutoupdateContextBlock {
         package_manager: PackageManager,

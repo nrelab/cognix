@@ -1,9 +1,10 @@
 use chrono::{DateTime, Utc};
+use cognix_cli::agent::OutputFormat;
 use cognix_cli::schedule::{
     CreateScheduleArgs, DeleteScheduleArgs, GetScheduleArgs, PauseScheduleArgs, ScheduleCommand,
     ScheduleSubcommand, UnpauseScheduleArgs, UpdateScheduleArgs,
 };
-use cognix_cli::{agent::OutputFormat, GlobalOptions};
+use cognix_cli::GlobalOptions;
 use cognix_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, SingletonEntity};
@@ -11,6 +12,8 @@ use comfy_table::Cell;
 use futures::future;
 use serde::Serialize;
 
+use super::common::{EnvironmentChoice, ResolveConfigurationError};
+use super::output::{self, TableFormat};
 use crate::ai::ambient_agents::scheduled::{
     CloudScheduledAmbientAgent, ScheduledAgentManager, ScheduledAmbientAgent, UpdateScheduleParams,
 };
@@ -18,9 +21,6 @@ use crate::ai::ambient_agents::AgentConfigSnapshot;
 use crate::cloud_object::CloudObject;
 use crate::server::ids::{ServerId, SyncId};
 use crate::util::time_format::format_approx_duration_from_now_utc;
-
-use super::common::{EnvironmentChoice, ResolveConfigurationError};
-use super::output::{self, TableFormat};
 
 /// Run a scheduled agent command.
 pub fn run(

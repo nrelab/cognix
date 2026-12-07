@@ -1,10 +1,11 @@
+use cognixui::integration::{AssertionOutcome, TestStep};
+use cognixui::{App, WindowId};
+
 use crate::integration_testing::command_palette::assertions::{
     assert_command_palette_has_results, assert_command_palette_is_closed,
     assert_command_palette_is_open,
 };
 use crate::util::bindings::cmd_or_ctrl_shift;
-use cognixui::integration::{AssertionOutcome, TestStep};
-use cognixui::{App, WindowId};
 
 /// Extension trait for `Vec<TestStep>` that allows chaining assertions onto the last step.
 pub trait TestStepsExt {

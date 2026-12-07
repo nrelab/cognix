@@ -1,29 +1,25 @@
-use anyhow::Context;
 use std::sync::Arc;
+
+use anyhow::Context;
+use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
 use url::Url;
 
-use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
-
-use crate::{
-    app_state::{LeafContents, NotebookPaneSnapshot},
-    cloud_object::Space,
-    drive::{items::CognixDriveItemId, CloudObjectTypeAndId, OpenCognixDriveObjectSettings},
-    notebooks::{
-        link::{LinkEvent, NotebookLinks},
-        manager::{NotebookManager, NotebookSource},
-        notebook::{NotebookEvent, NotebookView},
-    },
-    server::ids::SyncId,
-    workflows::{WorkflowSelectionSource, WorkflowSource, WorkflowType},
-    workspaces::user_workspaces::UserWorkspaces,
-};
-
+use super::super::{DefaultSessionModeBehavior, Direction};
+use super::view::PaneView;
 use super::{
-    super::{DefaultSessionModeBehavior, Direction},
-    view::PaneView,
     DetachType, PaneConfiguration, PaneContent, PaneGroup, PaneId, ShareableLink,
     ShareableLinkError,
 };
+use crate::app_state::{LeafContents, NotebookPaneSnapshot};
+use crate::cloud_object::Space;
+use crate::drive::items::CognixDriveItemId;
+use crate::drive::{CloudObjectTypeAndId, OpenCognixDriveObjectSettings};
+use crate::notebooks::link::{LinkEvent, NotebookLinks};
+use crate::notebooks::manager::{NotebookManager, NotebookSource};
+use crate::notebooks::notebook::{NotebookEvent, NotebookView};
+use crate::server::ids::SyncId;
+use crate::workflows::{WorkflowSelectionSource, WorkflowSource, WorkflowType};
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 pub struct NotebookPane {
     view: ViewHandle<PaneView<NotebookView>>,

@@ -1,21 +1,21 @@
 use cognix_editor::editor::NavigationKey;
+use cognixui::elements::{
+    ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisAlignment,
+    MainAxisSize, MouseStateHandle, ParentElement, Radius, Wrap, WrapFill,
+};
+use cognixui::fonts::FamilyId;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisAlignment,
-        MainAxisSize, MouseStateHandle, ParentElement, Radius, Wrap, WrapFill,
-    },
-    fonts::FamilyId,
-    ui_components::components::{UiComponent, UiComponentStyles},
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
 use pathfinder_color::ColorU;
 
-use crate::{
-    appearance::Appearance,
-    editor::{EditorView, Event, SingleLineEditorOptions, TextOptions},
+use crate::appearance::Appearance;
+use crate::editor::{
+    EditorView, Event, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions, TextOptions,
 };
-use crate::{editor::PropagateAndNoOpNavigationKeys, themes::theme::Fill};
+use crate::themes::theme::Fill;
 
 pub struct WordBlockEditorView {
     editor_view: ViewHandle<EditorView>,

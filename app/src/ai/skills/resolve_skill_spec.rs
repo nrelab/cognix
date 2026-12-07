@@ -17,8 +17,7 @@ use ai::skills::{
     home_skills_path, parse_skill, ParsedSkill, SkillProvider, SKILL_PROVIDER_DEFINITIONS,
 };
 use cognix_cli::skill::SkillSpec;
-use cognixui::AppContext;
-use cognixui::SingletonEntity as _;
+use cognixui::{AppContext, SingletonEntity as _};
 use command::blocking::Command;
 use command::r#async::Command as AsyncCommand;
 

@@ -3,10 +3,11 @@
 //! Currently there is no way to share a session from wasm.
 #![cfg_attr(target_family = "wasm", allow(dead_code))]
 
-use crate::auth::{AuthStateProvider, UserUid};
-use crate::editor::ReplicaId;
-use crate::terminal::shared_session::network::heartbeat::{Event as HeartbeatEvent, Heartbeat};
-use crate::terminal::shared_session::{connect_endpoint, max_session_size};
+use std::collections::HashMap;
+use std::pin::pin;
+use std::sync::Arc;
+use std::time::Duration;
+
 use async_channel::Receiver;
 use byte_unit::{Byte, UnitType};
 use cognix_core::features::FeatureFlag;
@@ -21,35 +22,18 @@ use cognix_session::common::{
     WriteToPtyRequestId,
 };
 use cognix_session::sharer::{
-    AddGuestsResponse, DownstreamMessage, FailedToAddGuestsReason, LinkAccessLevelUpdateResponse,
-    ReconnectPayload, ReconnectToken, RemoveGuestResponse, RoleUpdateReason,
-    SessionTerminatedReason, TeamAccessLevelUpdateResponse, UpdatePendingUserRoleResponse,
-    UpstreamMessage,
+    AddGuestsResponse, DownstreamMessage, FailedToAddGuestsReason, FailedToInitializeSessionReason,
+    LinkAccessLevelUpdateResponse, ReconnectPayload, ReconnectToken, RemoveGuestResponse,
+    RoleUpdateReason, SessionEndedReason, SessionTerminatedReason, TeamAccessLevelUpdateResponse,
+    UpdatePendingUserRoleResponse, UpstreamMessage,
 };
-use cognix_session::sharer::{FailedToInitializeSessionReason, SessionEndedReason};
+use cognixui::r#async::Timer;
+use cognixui::{Entity, ModelContext, ModelHandle, RequestState, RetryOption, SingletonEntity};
 use futures_util::stream::AbortHandle;
 use futures_util::{SinkExt, StreamExt};
 use instant::Instant;
 use parking_lot::FairMutex;
-use std::collections::HashMap;
-
-use std::pin::pin;
-use std::sync::Arc;
-use std::time::Duration;
-
-use cognixui::r#async::Timer;
-use cognixui::{Entity, ModelContext, ModelHandle, RequestState, RetryOption, SingletonEntity};
 use websocket::{Message, Sink, Stream, WebSocket, WebsocketMessage as _};
-
-use crate::editor::CrdtOperation;
-use crate::server::server_api::ServerApiProvider;
-use crate::terminal::model::block::BlockId;
-use crate::terminal::shared_session::{
-    EventNumber, SharedSessionScrollbackType, SELECTION_THROTTLE_PERIOD,
-};
-use crate::terminal::TerminalModel;
-use crate::throttle::throttle;
-
 #[cfg(not(any(test, feature = "integration_tests")))]
 use {
     crate::{report_error, server::telemetry::telemetry_context},
@@ -57,6 +41,18 @@ use {
     cognix_session::sharer::SessionSourceType,
     cognix_session::sharer::{InitPayload, Lifetime},
 };
+
+use crate::auth::{AuthStateProvider, UserUid};
+use crate::editor::{CrdtOperation, ReplicaId};
+use crate::server::server_api::ServerApiProvider;
+use crate::terminal::model::block::BlockId;
+use crate::terminal::shared_session::network::heartbeat::{Event as HeartbeatEvent, Heartbeat};
+use crate::terminal::shared_session::{
+    connect_endpoint, max_session_size, EventNumber, SharedSessionScrollbackType,
+    SELECTION_THROTTLE_PERIOD,
+};
+use crate::terminal::TerminalModel;
+use crate::throttle::throttle;
 
 /// The amount of time we will wait to batch consecutive PTY read events before sending an event to the server
 const PTY_READS_BATCH_THRESHOLD: Duration = Duration::from_millis(50);

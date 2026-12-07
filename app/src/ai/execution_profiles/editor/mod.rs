@@ -1,46 +1,43 @@
+use std::path::{Path, PathBuf};
+
+use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::elements::{
+    Align, Border, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
+    Container, CrossAxisAlignment, Expanded, Flex, Highlight, MouseStateHandle, ParentElement,
+    PartialClickableElement, ScrollbarWidth, Text,
+};
+use cognixui::fonts::Properties;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::switch::SwitchStateHandle;
+use cognixui::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
+use itertools::Itertools;
+use regex::Regex;
+
 use crate::ai::blocklist::BlocklistAIPermissions;
 use crate::ai::execution_profiles::model_menu_items::available_model_menu_items;
-use crate::ai::execution_profiles::{
-    profiles::{AIExecutionProfilesModel, AIExecutionProfilesModelEvent, ClientProfileId},
-    AIExecutionProfile, ActionPermission, WriteToPtyPermission,
+use crate::ai::execution_profiles::profiles::{
+    AIExecutionProfilesModel, AIExecutionProfilesModelEvent, ClientProfileId,
 };
+use crate::ai::execution_profiles::{AIExecutionProfile, ActionPermission, WriteToPtyPermission};
 use crate::ai::llms::{DisableReason, LLMId, LLMInfo, LLMPreferences, LLMPreferencesEvent};
 use crate::ai::paths::host_native_absolute_path;
-use crate::editor::InteractionState;
-use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions};
+use crate::editor::{EditorView, Event as EditorEvent, InteractionState, SingleLineEditorOptions};
 use crate::pane_group::focus_state::PaneFocusHandle;
+use crate::pane_group::pane::view;
+use crate::pane_group::{BackingView, PaneConfiguration, PaneEvent};
 use crate::settings::{AISettings, AgentModeCommandExecutionPredicate};
 use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{ActionButton, DangerSecondaryTheme};
 use crate::view_components::{
-    action_button::{ActionButton, DangerSecondaryTheme},
     Dropdown, DropdownItem, FilterableDropdown, SubmittableTextInput, SubmittableTextInputEvent,
 };
 use crate::workspace::WorkspaceAction;
 use crate::workspaces::user_workspaces::UserWorkspacesEvent;
-use crate::TemplatableMCPServerManager;
-use crate::UserWorkspaces;
-use crate::{
-    pane_group::{pane::view, BackingView, PaneConfiguration, PaneEvent},
-    Appearance,
-};
-use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
-use cognix_core::ui::theme::color::internal_colors;
-use cognixui::fonts::Properties;
-use cognixui::platform::Cursor;
-use cognixui::ui_components::switch::SwitchStateHandle;
-use itertools::Itertools;
-use regex::Regex;
-
-use cognixui::{
-    elements::{
-        Align, Border, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
-        Container, CrossAxisAlignment, Expanded, Flex, Highlight, MouseStateHandle, ParentElement,
-        PartialClickableElement, ScrollbarWidth, Text,
-    },
-    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
-    ViewHandle,
-};
-use std::path::{Path, PathBuf};
+use crate::{Appearance, TemplatableMCPServerManager, UserWorkspaces};
 
 const MODEL_MENU_WIDTH: f32 = 250.;
 

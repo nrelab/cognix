@@ -1,42 +1,34 @@
-use crate::ai::blocklist::ai_brand_color;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
+    FormattedTextElement, Hoverable, MainAxisAlignment, MainAxisSize, MouseStateHandle,
+    ParentElement, Radius, Text, Wrap,
+};
+use cognixui::keymap::Keystroke;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    WeakViewHandle,
+};
+use lazy_static::lazy_static;
+use markdown_parser::weight::CustomWeight;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+
 use crate::ai::blocklist::{
-    BlocklistAIActionEvent, BlocklistAIActionModel, BlocklistAIHistoryEvent,
+    ai_brand_color, BlocklistAIActionEvent, BlocklistAIActionModel, BlocklistAIHistoryEvent,
     BlocklistAIHistoryModel,
 };
 use crate::terminal::event::BlockType;
 use crate::terminal::model::session::SessionId;
 use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::shell::ShellType;
-use crate::terminal::History;
-use crate::terminal::TerminalView;
+use crate::terminal::{History, TerminalView};
 use crate::ui_components::icons as UIIcon;
 use crate::user_config::themes_dir;
-use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
-use cognixui::elements::CornerRadius;
-use cognixui::elements::CrossAxisAlignment;
-use cognixui::elements::FormattedTextElement;
-use cognixui::elements::Radius;
-use cognixui::keymap::Keystroke;
-use cognixui::ui_components::components::UiComponent;
-use cognixui::ui_components::components::UiComponentStyles;
-use cognixui::TypedActionView;
-use cognixui::WeakViewHandle;
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, Flex, Hoverable, MainAxisAlignment, MainAxisSize,
-        MouseStateHandle, ParentElement, Text, Wrap,
-    },
-    platform::Cursor,
-    AppContext, Element, Entity, ModelHandle, SingletonEntity, View, ViewContext,
-};
-use lazy_static::lazy_static;
-use markdown_parser::weight::CustomWeight;
-use markdown_parser::FormattedText;
-use markdown_parser::FormattedTextFragment;
-use markdown_parser::FormattedTextLine;
-use regex::Regex;
-use serde::{Deserialize, Serialize};
 
 const ONBOARDING_BOX_WIDTH: f32 = 210.;
 const ONBOARDING_BOX_HEIGHT: f32 = 140.;

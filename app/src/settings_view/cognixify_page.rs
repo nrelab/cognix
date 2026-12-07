@@ -3,15 +3,14 @@ use std::collections::HashMap;
 use std::fmt::Display;
 
 use cognix_core::features::FeatureFlag;
-use cognixui::elements::{FormattedTextElement, HighlightedHyperlink};
+use cognixui::elements::{
+    Container, Flex, FormattedTextElement, HighlightedHyperlink, MouseStateHandle, ParentElement,
+};
 use cognixui::keymap::ContextPredicate;
+use cognixui::presenter::ChildView;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
-    elements::{Container, Flex, MouseStateHandle, ParentElement},
-    presenter::ChildView,
-    ui_components::{
-        components::{Coords, UiComponent, UiComponentStyles},
-        switch::SwitchStateHandle,
-    },
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
@@ -20,33 +19,23 @@ use regex::Regex;
 use settings::{Setting, ToggleableSetting};
 use strum::IntoEnumIterator;
 
-use crate::terminal::cognixify::settings::{
-    CognixifySettingsChangedEvent, EnableSshCognixification, SshExtensionInstallMode,
-    UseSshTmuxWrapper,
-};
-use crate::ui_components::blended_colors;
-use crate::{
-    appearance::Appearance,
-    report_if_error, send_telemetry_from_ctx,
-    server::telemetry::TelemetryEvent,
-    terminal::cognixify::settings::CognixifySettings,
-    view_components::{SubmittableTextInput, SubmittableTextInputEvent},
-};
-
 use super::settings_page::{
-    render_body_item, render_dropdown_item, render_page_title, AdditionalInfo, Category,
-    LocalOnlyIconState, MatchData, PageType, SettingsPageEvent, SettingsWidget, ToggleState,
+    add_setting, render_alternating_color_list, render_body_item, render_dropdown_item,
+    render_page_title, AdditionalInfo, Category, LocalOnlyIconState, MatchData, PageType,
+    SettingsPageEvent, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget, ToggleState,
     HEADER_FONT_SIZE, HEADER_PADDING,
 };
-use super::SettingsSection;
-use super::{
-    flags,
-    settings_page::{
-        add_setting, render_alternating_color_list, SettingsPageMeta, SettingsPageViewHandle,
-    },
-    SettingsAction, ToggleSettingActionPair,
+use super::{flags, SettingsAction, SettingsSection, ToggleSettingActionPair};
+use crate::appearance::Appearance;
+use crate::server::telemetry::TelemetryEvent;
+use crate::terminal::cognixify::settings::{
+    CognixifySettings, CognixifySettingsChangedEvent, EnableSshCognixification,
+    SshExtensionInstallMode, UseSshTmuxWrapper,
 };
+use crate::ui_components::blended_colors;
 use crate::view_components::dropdown::{Dropdown, DropdownItem};
+use crate::view_components::{SubmittableTextInput, SubmittableTextInputEvent};
+use crate::{report_if_error, send_telemetry_from_ctx};
 
 pub fn init_actions_from_parent_view<T: Action + Clone>(
     app: &mut AppContext,

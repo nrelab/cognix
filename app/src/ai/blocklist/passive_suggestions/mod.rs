@@ -3,7 +3,6 @@ mod maa;
 mod static_prompt_suggestions;
 
 use cognixui::ModelHandle;
-
 pub use legacy::{
     PassiveSuggestionsEvent as LegacyPassiveSuggestionsEvent,
     PassiveSuggestionsModel as LegacyPassiveSuggestionsModel,

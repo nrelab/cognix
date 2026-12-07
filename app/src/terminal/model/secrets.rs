@@ -1,7 +1,9 @@
 #![allow(dead_code)]
 
-use crate::ai::blocklist::TextLocation;
-use crate::terminal::model::index::Point;
+use std::collections::HashMap;
+use std::ops::{Not, RangeInclusive};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use anyhow::anyhow;
 use cognixui::elements::SecretRange;
 use cognixui::EntityId;
@@ -9,14 +11,13 @@ use itertools::Itertools;
 use lazy_static::lazy_static;
 use parking_lot::RwLock;
 use rangemap::{RangeInclusiveMap, StepLite};
-use std::collections::HashMap;
-use std::ops::{Not, RangeInclusive};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::grid::grid_handler::GridHandler;
 use super::grid::{Dimensions as _, RespectDisplayedOutput};
 use super::terminal_model::RangeInModel;
+use crate::ai::blocklist::TextLocation;
 use crate::terminal::model::find::RegexDFAs;
+use crate::terminal::model::index::Point;
 
 /// Tracks counts to infer which regex patterns correspond to which secret levels
 #[derive(Debug, Clone)]

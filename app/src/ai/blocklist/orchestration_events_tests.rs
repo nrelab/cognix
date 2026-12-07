@@ -1,7 +1,9 @@
 #![allow(deprecated)]
-use super::*;
-use cognix_multi_agent_api as api;
 use std::collections::HashSet;
+
+use cognix_multi_agent_api as api;
+
+use super::*;
 // Helper for constructing lifecycle pending events with minimal boilerplate.
 // Tests use this to focus on queue/coalescing behavior rather than payload setup.
 

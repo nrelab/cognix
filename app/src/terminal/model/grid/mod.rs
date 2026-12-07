@@ -10,7 +10,6 @@ pub(super) mod grapheme_cursor;
 mod tests;
 
 pub use cognix_terminal::model::grid::row;
-
 pub use displayed_output::RespectDisplayedOutput;
 pub use grid_storage::*;
 pub(super) use indexing::ConvertToAbsolute;

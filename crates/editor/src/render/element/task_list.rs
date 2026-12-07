@@ -1,26 +1,20 @@
-use crate::{
-    content::text::BufferBlockStyle,
-    editor::EditorView,
-    extract_block,
-    render::model::{BlockItem, RenderState, RichTextStyles, bounds, viewport::ViewportItem},
+use cognixui_core::elements::{
+    Align, Border, ConstrainedBox, Container, CornerRadius, Hoverable, Icon, ListIndentLevel,
+    MouseStateHandle, Radius, Rect,
 };
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::{
-    AppContext, Element, SizeConstraint, WeakViewHandle,
-    elements::{
-        Align, Border, ConstrainedBox, Container, CornerRadius, Hoverable, Icon, MouseStateHandle,
-        Radius, Rect,
-    },
-    geometry::vector::vec2f,
-    platform::Cursor,
-};
+use cognixui_core::geometry::vector::vec2f;
+use cognixui_core::platform::Cursor;
+use cognixui_core::{AppContext, Element, SizeConstraint, WeakViewHandle};
 use pathfinder_color::ColorU;
 
-use super::{
-    RenderableBlock, RichTextAction,
-    paint::RenderContext,
-    placeholder::{self, BlockPlaceholder},
-};
+use super::paint::RenderContext;
+use super::placeholder::{self, BlockPlaceholder};
+use super::{RenderableBlock, RichTextAction};
+use crate::content::text::BufferBlockStyle;
+use crate::editor::EditorView;
+use crate::extract_block;
+use crate::render::model::viewport::ViewportItem;
+use crate::render::model::{BlockItem, RenderState, RichTextStyles, bounds};
 
 // Minimum size constraint for the checkbox point. If the size is smaller than the constraint,
 // the svg won't render.

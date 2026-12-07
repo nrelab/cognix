@@ -1,3 +1,30 @@
+use std::cell::Cell;
+
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::Icon;
+use cognixui::actions::StandardAction;
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::{
+    Align, Border, CacheOption, ChildAnchor, ClippedScrollStateHandle, ConstrainedBox, Container,
+    CornerRadius, CrossAxisAlignment, Dismiss, Fill, Flex, FormattedTextElement,
+    HighlightedHyperlink, Image, MainAxisAlignment, MainAxisSize, MouseStateHandle,
+    OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Shrinkable, Stack,
+};
+use cognixui::fonts::Weight;
+use cognixui::keymap::{FixedBinding, Keystroke};
+use cognixui::text_layout::TextAlignment;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateModel, View,
+    ViewContext, ViewHandle,
+};
+use onboarding::slides::{layout, slide_content};
+use onboarding::{OnboardingIntention, AI_FEATURES, COGNIX_DRIVE_FEATURES};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use ui_components::{button, Component as _, Options as _};
+
 use crate::appearance::Appearance;
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::auth_view_modal::AuthRedirectPayload;
@@ -11,34 +38,6 @@ use crate::settings::PrivacySettings;
 use crate::themes::theme::Fill as ThemeFill;
 use crate::util::bindings::CustomAction;
 use crate::{send_telemetry_from_ctx, send_telemetry_sync_from_ctx};
-
-use cognix_core::features::FeatureFlag;
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::Icon;
-use cognixui::clipboard::ClipboardContent;
-use cognixui::elements::{
-    Align, Border, CacheOption, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
-    CrossAxisAlignment, Dismiss, Fill, Flex, FormattedTextElement, HighlightedHyperlink, Image,
-    MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentElement, Radius,
-    Shrinkable, Stack,
-};
-use cognixui::fonts::Weight;
-use cognixui::keymap::{FixedBinding, Keystroke};
-use cognixui::text_layout::TextAlignment;
-use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::{
-    actions::StandardAction, AppContext, Element, Entity, FocusContext, SingletonEntity,
-    TypedActionView, UpdateModel, View, ViewContext, ViewHandle,
-};
-use onboarding::slides::{layout, slide_content};
-use onboarding::{OnboardingIntention, AI_FEATURES, COGNIX_DRIVE_FEATURES};
-use pathfinder_color::ColorU;
-use ui_components::{button, Component as _, Options as _};
-
-use std::cell::Cell;
-
-use cognixui::elements::{ChildAnchor, ParentAnchor, ParentOffsetBounds};
-use pathfinder_geometry::vector::vec2f;
 
 const TOS_URL: &str = "https://www.cognix.khulnasoft.com/terms-of-service";
 

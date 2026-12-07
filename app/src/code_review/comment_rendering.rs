@@ -7,6 +7,21 @@ use std::path::Path;
 use std::rc::Rc;
 
 use chrono::{Duration, Local};
+use cognix_core::ui::theme::color::internal_colors::{neutral_1, neutral_2, text_sub};
+use cognix_core::ui::theme::Fill;
+use cognix_editor::content::buffer::InitialBufferState;
+use cognix_editor::render::element::VerticalExpansionBehavior;
+use cognixui::elements::new_scrollable::ScrollableAppearance;
+use cognixui::elements::{
+    Border, ChildView, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, ScrollbarWidth,
+    Shrinkable, Text,
+};
+use cognixui::platform::Cursor;
+use cognixui::text_layout::ClipConfig;
+use cognixui::units::Pixels;
+use cognixui::{AppContext, Element, EventContext, SingletonEntity, View, ViewContext, ViewHandle};
+use pathfinder_color::ColorU;
 
 use crate::appearance::Appearance;
 use crate::code::editor::comment_editor::create_readonly_comment_markdown_editor;
@@ -17,21 +32,6 @@ use crate::code_review::comments::{
 use crate::editor::InteractionState;
 use crate::notebooks::editor::view::RichTextEditorView;
 use crate::util::time_format::human_readable_approx_duration;
-use cognix_core::ui::theme::color::internal_colors::{neutral_1, neutral_2, text_sub};
-use cognix_core::ui::theme::Fill;
-use cognix_editor::content::buffer::InitialBufferState;
-use cognix_editor::render::element::VerticalExpansionBehavior;
-use cognixui::elements::new_scrollable::ScrollableAppearance;
-use cognixui::elements::ScrollbarWidth;
-use cognixui::elements::{
-    Border, ChildView, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable,
-    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
-};
-use cognixui::platform::Cursor;
-use cognixui::text_layout::ClipConfig;
-use cognixui::units::Pixels;
-use cognixui::{AppContext, Element, EventContext, SingletonEntity, View, ViewContext, ViewHandle};
-use pathfinder_color::ColorU;
 
 /// Configuration for making the comment header clickable.
 pub(crate) struct HeaderClickHandler {

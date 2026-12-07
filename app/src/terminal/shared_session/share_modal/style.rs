@@ -1,8 +1,6 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    fonts::Weight,
-    ui_components::components::{Coords, UiComponentStyles},
-};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::components::{Coords, UiComponentStyles};
 
 pub const MODAL_WIDTH: f32 = 460.;
 pub const MODAL_HEIGHT: f32 = 300.;

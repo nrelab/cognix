@@ -11,7 +11,8 @@ use cognix_cli::harness_support::{
 };
 use cognix_cli::GlobalOptions;
 use cognix_core::features::FeatureFlag;
-use cognixui::{platform::TerminationMode, AppContext, ModelHandle, SingletonEntity};
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, ModelHandle, SingletonEntity};
 
 use super::common::set_ambient_task_context_from_run_id;
 use crate::ai::ambient_agents::AmbientAgentTaskId;

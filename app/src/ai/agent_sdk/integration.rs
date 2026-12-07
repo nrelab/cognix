@@ -1,18 +1,17 @@
-use crate::server::server_api::ServerApiProvider;
-use cognix_cli::{
-    integration::{CreateIntegrationArgs, IntegrationCommand, UpdateIntegrationArgs},
-    provider::ProviderType,
-    GlobalOptions,
-};
+use cognix_cli::integration::{CreateIntegrationArgs, IntegrationCommand, UpdateIntegrationArgs};
+use cognix_cli::provider::ProviderType;
+use cognix_cli::GlobalOptions;
 use cognix_graphql::mutations::create_simple_integration::CreateSimpleIntegrationOutput;
 use cognix_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
 use cognix_graphql::queries::get_simple_integrations::SimpleIntegrationsOutput;
-use cognixui::{platform::TerminationMode, AppContext, ModelContext, SingletonEntity};
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 use futures::future;
 
 use super::common::{EnvironmentChoice, ResolveConfigurationError};
 use super::integration_output;
 use super::oauth_flow::poll_oauth_until_terminal;
+use crate::server::server_api::ServerApiProvider;
 
 pub fn run(
     ctx: &mut AppContext,

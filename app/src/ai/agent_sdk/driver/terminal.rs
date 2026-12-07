@@ -1,13 +1,11 @@
-use std::{
-    collections::HashMap,
-    ffi::OsString,
-    future::Future,
-    path::PathBuf,
-    pin::Pin,
-    sync::Arc,
-    task::{Context, Poll},
-    time::Duration,
-};
+use std::collections::HashMap;
+use std::ffi::OsString;
+use std::future::Future;
+use std::path::PathBuf;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::task::{Context, Poll};
+use std::time::Duration;
 
 use cognix_cli::share::{ShareAccessLevel, ShareRequest, ShareSubject};
 use cognix_completer::completer::CommandOutput;
@@ -16,32 +14,23 @@ use cognix_core::features::FeatureFlag;
 use cognix_session::common::{Role, SessionId};
 use cognix_session::sharer::SessionSourceType;
 use cognix_util::path::ShellFamily;
-use cognixui::{
-    r#async::FutureExt, AppContext, Entity, ModelContext, ModelHandle, SingletonEntity as _,
-    ViewHandle,
-};
+use cognixui::r#async::FutureExt;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity as _, ViewHandle};
 use futures::channel::oneshot;
 
-use crate::terminal::model::session::ExecuteCommandOptions;
-
-use crate::{
-    ai::ambient_agents::AmbientAgentTaskId,
-    pane_group::NewTerminalOptions,
-    root_view::{open_new_with_workspace_source, NewWorkspaceSource},
-    terminal::{
-        model::block::{BlockId, SerializedBlock},
-        shared_session::{self, IsSharedSessionCreator},
-        shell::ShellType,
-        view::ConversationRestorationInNewPaneType,
-        TerminalView,
-    },
-    util::sync::Condition,
-    workspaces::user_workspaces::UserWorkspaces,
-};
-
-use crate::ai::attachment_utils::attachments_download_dir;
-
 use super::AgentDriverError;
+use crate::ai::ambient_agents::AmbientAgentTaskId;
+use crate::ai::attachment_utils::attachments_download_dir;
+use crate::pane_group::NewTerminalOptions;
+use crate::root_view::{open_new_with_workspace_source, NewWorkspaceSource};
+use crate::terminal::model::block::{BlockId, SerializedBlock};
+use crate::terminal::model::session::ExecuteCommandOptions;
+use crate::terminal::shared_session::{self, IsSharedSessionCreator};
+use crate::terminal::shell::ShellType;
+use crate::terminal::view::ConversationRestorationInNewPaneType;
+use crate::terminal::TerminalView;
+use crate::util::sync::Condition;
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 /// Describes why an agent's session-sharing request failed.
 #[derive(Debug, thiserror::Error)]

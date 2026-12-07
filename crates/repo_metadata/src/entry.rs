@@ -1,10 +1,11 @@
 #![cfg_attr(not(feature = "local_fs"), allow(dead_code))]
 
-use cognix_util::standardized_path::StandardizedPath;
-use ignore::gitignore::Gitignore;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
+
+use cognix_util::standardized_path::StandardizedPath;
+use ignore::gitignore::Gitignore;
 use thiserror::Error;
 
 /// Maximum file size allowed for treesitter parsing (3MB).

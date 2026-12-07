@@ -1,3 +1,30 @@
+use std::collections::HashSet;
+use std::ops::Range;
+#[cfg(not(target_family = "wasm"))]
+use std::path::Path;
+use std::time::Duration;
+
+use async_channel::Sender;
+use cognix_core::features::FeatureFlag;
+use cognixui::elements::{
+    AnchorPair, Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment,
+    Dismiss, Empty, Fill, Flex, Hoverable, Icon, MouseStateHandle, OffsetPositioning, OffsetType,
+    ParentElement, PositionedElementOffsetBounds, PositioningAxis, Radius, SavePosition,
+    ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Shrinkable, Stack, Text,
+    UniformList, UniformListState, XAxisAnchor, YAxisAnchor,
+};
+use cognixui::platform::Cursor;
+use cognixui::windowing::WindowManager;
+use cognixui::{
+    AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle, WeakViewHandle,
+};
+use itertools::Itertools;
+#[cfg(not(target_family = "wasm"))]
+use repo_metadata::repositories::DetectedRepositories;
+use settings::Setting as _;
+
+use super::styles;
 use crate::appearance::Appearance;
 use crate::debounce::debounce;
 use crate::drive::settings::CognixDriveSettings;
@@ -16,8 +43,7 @@ use crate::search::ai_context_menu::diffset::data_source::DiffSetDataSource;
 use crate::search::ai_context_menu::files::data_source::{
     file_data_source_for_current_repo, file_data_source_for_pwd,
 };
-use crate::search::ai_context_menu::mixer::AIContextMenuMixer;
-use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
+use crate::search::ai_context_menu::mixer::{AIContextMenuMixer, AIContextMenuSearchableAction};
 #[cfg(not(target_family = "wasm"))]
 use crate::search::ai_context_menu::notebooks::data_source::NotebookDataSource;
 #[cfg(not(target_family = "wasm"))]
@@ -26,55 +52,14 @@ use crate::search::ai_context_menu::rules::data_source::RulesDataSource;
 use crate::search::ai_context_menu::skills::data_source::SkillsDataSource;
 #[cfg(not(target_family = "wasm"))]
 use crate::search::ai_context_menu::workflows::data_source::WorkflowDataSource;
-use crate::search::data_source::QueryResult;
-use crate::search::data_source::{Query, QueryFilter};
+use crate::search::data_source::{Query, QueryFilter, QueryResult};
 #[cfg(not(target_family = "wasm"))]
 use crate::search::mixer::AddAsyncSourceOptions;
 use crate::search::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
 use crate::search::search_bar::{SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering};
 use crate::settings::InputSettings;
-use async_channel::Sender;
-use cognix_core::features::FeatureFlag;
-use cognixui::elements::ConstrainedBox;
-use cognixui::elements::CrossAxisAlignment;
-use cognixui::elements::Empty;
-use cognixui::elements::Fill;
-use cognixui::elements::Hoverable;
-use cognixui::elements::MouseStateHandle;
-use cognixui::elements::ScrollStateHandle;
-use cognixui::elements::Scrollable;
-use cognixui::elements::ScrollableElement;
-use cognixui::elements::ScrollbarWidth;
-use cognixui::elements::UniformList;
-use cognixui::elements::UniformListState;
-use cognixui::elements::{
-    AnchorPair, Border, ChildView, Container, CornerRadius, Dismiss, Flex, Icon, OffsetPositioning,
-    OffsetType, ParentElement, PositionedElementOffsetBounds, PositioningAxis, Radius,
-    SavePosition, Shrinkable, Stack, Text, XAxisAnchor, YAxisAnchor,
-};
-use itertools::Itertools;
-use settings::Setting as _;
-use std::collections::HashSet;
-use std::ops::Range;
-use std::time::Duration;
-
-use cognixui::platform::Cursor;
-use cognixui::windowing::WindowManager;
-use cognixui::SingletonEntity;
-use cognixui::View;
-use cognixui::{
-    AppContext, Element, Entity, ModelHandle, TypedActionView, ViewContext, ViewHandle,
-    WeakViewHandle,
-};
-
 #[cfg(not(target_family = "wasm"))]
 use crate::workspace::ActiveSession;
-#[cfg(not(target_family = "wasm"))]
-use repo_metadata::repositories::DetectedRepositories;
-#[cfg(not(target_family = "wasm"))]
-use std::path::Path;
-
-use super::styles;
 
 const CORNER_RADIUS: f32 = 8.0;
 const DEFAULT_PALETTE_WIDTH: f32 = 320.0;

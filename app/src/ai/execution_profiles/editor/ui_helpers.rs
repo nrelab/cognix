@@ -1,30 +1,23 @@
-use crate::ai::execution_profiles::{AIExecutionProfile, ActionPermission};
-use crate::editor::EditorView;
-use crate::settings::AISettings;
-use crate::ui_components::icons::Icon;
-use crate::view_components::FilterableDropdown;
-use crate::view_components::{Dropdown, SubmittableTextInput};
-use crate::Appearance;
-use crate::TemplatableMCPServerManager;
 use cognix_core::features::FeatureFlag;
-use cognixui::elements::Hoverable;
-use cognixui::elements::MouseStateHandle;
 use cognixui::elements::{
-    ChildAnchor, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment,
-    MainAxisSize, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Shrinkable,
-    Stack, Text,
+    ChildAnchor, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor,
+    ParentElement, ParentOffsetBounds, Shrinkable, Stack, Text,
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::UiComponent;
-use cognixui::AppContext;
-use cognixui::{Element, SingletonEntity, ViewHandle};
+use cognixui::{AppContext, Element, SingletonEntity, ViewHandle};
 use pathfinder_geometry::vector::vec2f;
 use uuid::Uuid;
 
-use super::ExecutionProfileEditorView;
-use super::ExecutionProfileEditorViewAction;
-
+use super::{ExecutionProfileEditorView, ExecutionProfileEditorViewAction};
+use crate::ai::execution_profiles::{AIExecutionProfile, ActionPermission};
+use crate::editor::EditorView;
+use crate::settings::AISettings;
 use crate::settings_view::{render_input_list, render_separator, InputListItem};
+use crate::ui_components::icons::Icon;
+use crate::view_components::{Dropdown, FilterableDropdown, SubmittableTextInput};
+use crate::{Appearance, TemplatableMCPServerManager};
 
 pub const WORKSPACE_OVERRIDE_TOOLTIP_MESSAGE: &str =
     "This option is enforced by your organization's settings and cannot be customized.";

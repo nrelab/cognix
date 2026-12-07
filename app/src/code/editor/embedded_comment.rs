@@ -7,17 +7,17 @@ use cognix_editor::content::markdown::MarkdownStyle;
 use cognix_editor::editor::EmbeddedItemModel;
 use cognix_editor::render::element::{RenderContext, RenderableBlock};
 use cognix_editor::render::layout::TextLayout;
-use pathfinder_geometry::vector::{vec2f, Vector2F};
-use serde_yaml::Mapping;
-use uuid::Uuid;
-
+use cognix_editor::render::model::viewport::ViewportItem;
 use cognix_editor::render::model::{
-    viewport::ViewportItem, BlockSpacing, EmbeddedItem, EmbeddedItemHTMLRepresentation,
-    EmbeddedItemRichFormat, LaidOutEmbeddedItem, RenderState,
+    BlockSpacing, EmbeddedItem, EmbeddedItemHTMLRepresentation, EmbeddedItemRichFormat,
+    LaidOutEmbeddedItem, RenderState,
 };
 use cognixui::event::DispatchedEvent;
 use cognixui::units::Pixels;
 use cognixui::{AppContext, EntityId, EventContext, LayoutContext, ViewHandle, WindowId};
+use pathfinder_geometry::vector::{vec2f, Vector2F};
+use serde_yaml::Mapping;
+use uuid::Uuid;
 
 use crate::code::editor::comment_editor::CommentEditor;
 use crate::code_review::comments::CommentId;

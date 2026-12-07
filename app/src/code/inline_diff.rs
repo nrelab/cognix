@@ -1,7 +1,5 @@
 use std::rc::Rc;
 
-#[cfg(not(target_family = "wasm"))]
-use crate::ai::blocklist::inline_action::code_diff_view::DiffSessionType;
 use ai::diff_validation::DiffType;
 #[cfg(not(target_family = "wasm"))]
 use cognix_files::{FileModel, FileModelEvent};
@@ -14,12 +12,13 @@ use cognixui::elements::ChildView;
 use cognixui::SingletonEntity;
 use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
 
-use super::diff_viewer::DiffViewer;
-use super::diff_viewer::DisplayMode;
+use super::diff_viewer::{DiffViewer, DisplayMode};
 use super::editor::scroll::{ScrollPosition, ScrollTrigger};
 use super::editor::view::{CodeEditorEvent, CodeEditorView};
 use super::editor::NavBarBehavior;
 use super::DiffResult;
+#[cfg(not(target_family = "wasm"))]
+use crate::ai::blocklist::inline_action::code_diff_view::DiffSessionType;
 use crate::editor::InteractionState;
 
 pub enum InlineDiffViewEvent {

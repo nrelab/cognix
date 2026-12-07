@@ -2,29 +2,23 @@ use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
 use cognix_terminal::model::BlockId;
+use cognixui::prelude::{Container, Empty, MouseStateHandle};
+use cognixui::scene::{CornerRadius, Radius};
 use cognixui::{
-    prelude::{Container, Empty, MouseStateHandle},
-    scene::{CornerRadius, Radius},
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
 use parking_lot::FairMutex;
 
-use crate::{
-    ai::{
-        agent::icons::{failed_icon, yellow_running_icon},
-        blocklist::inline_action::{
-            inline_action_header::{ExpandedConfig, HeaderConfig, InteractionMode},
-            inline_action_icons::green_check_icon,
-            requested_command::VIEWING_COMMAND_DETAIL_MESSAGE,
-        },
-    },
-    terminal::{
-        event::BlockCompletedEvent,
-        model_events::{ModelEvent, ModelEventDispatcher},
-        view::ambient_agent::{AmbientAgentViewModel, AmbientAgentViewModelEvent},
-        TerminalModel,
-    },
+use crate::ai::agent::icons::{failed_icon, yellow_running_icon};
+use crate::ai::blocklist::inline_action::inline_action_header::{
+    ExpandedConfig, HeaderConfig, InteractionMode,
 };
+use crate::ai::blocklist::inline_action::inline_action_icons::green_check_icon;
+use crate::ai::blocklist::inline_action::requested_command::VIEWING_COMMAND_DETAIL_MESSAGE;
+use crate::terminal::event::BlockCompletedEvent;
+use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
+use crate::terminal::view::ambient_agent::{AmbientAgentViewModel, AmbientAgentViewModelEvent};
+use crate::terminal::TerminalModel;
 
 enum Status {
     Running,

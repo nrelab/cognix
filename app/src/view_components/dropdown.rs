@@ -1,27 +1,23 @@
 use std::fmt::Debug;
 
+use cognixui::elements::{
+    Border, ChildAnchor, ChildView, ConstrainedBox, Container, Element, Icon, MainAxisAlignment,
+    MainAxisSize, MouseStateHandle, OffsetPositioning, ParentElement, PositionedElementAnchor,
+    PositionedElementOffsetBounds, SavePosition, Stack,
+};
+use cognixui::fonts::FamilyId;
+use cognixui::geometry::vector::vec2f;
+use cognixui::scene::DropShadow;
+use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        Border, ChildAnchor, ChildView, ConstrainedBox, Container, Element, Icon,
-        MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning, ParentElement,
-        PositionedElementAnchor, PositionedElementOffsetBounds, SavePosition, Stack,
-    },
-    fonts::FamilyId,
-    geometry::vector::vec2f,
-    scene::DropShadow,
-    ui_components::{
-        button::{ButtonVariant, TextAndIcon, TextAndIconAlignment},
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
     Action, AppContext, BlurContext, Entity, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
 use pathfinder_color::ColorU;
 
-use crate::{
-    appearance::Appearance,
-    menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields, MenuVariant},
-};
+use crate::appearance::Appearance;
+use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields, MenuVariant};
 
 pub const TOP_MENU_BAR_HEIGHT: f32 = 30.;
 pub const TOP_MENU_BAR_MAX_WIDTH: f32 = 190.;

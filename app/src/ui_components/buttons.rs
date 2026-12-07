@@ -1,12 +1,11 @@
+use cognixui::elements::{CornerRadius, MouseStateHandle, Radius};
+use cognixui::ui_components::button::Button;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+
 use super::icons::{Icon, ICON_DIMENSIONS};
 use super::{blended_colors, BORDER_RADIUS};
 use crate::appearance::Appearance;
-use crate::themes::theme::CognixTheme;
-use crate::themes::theme::Fill;
-use cognixui::elements::Radius;
-use cognixui::elements::{CornerRadius, MouseStateHandle};
-use cognixui::ui_components::button::Button;
-use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use crate::themes::theme::{CognixTheme, Fill};
 
 const ICON_BUTTON_PADDING: f32 = 4.;
 

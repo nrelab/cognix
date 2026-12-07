@@ -1,24 +1,18 @@
+use cognix_core::ui::appearance::Appearance;
+use cognixui::elements::{ChildView, Container, Fill};
+use cognixui::ui_components::components::{Coords, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
 use pathfinder_color::ColorU;
 
-use cognix_core::ui::appearance::Appearance;
-use cognixui::elements::Container;
-use cognixui::elements::Fill;
-use cognixui::FocusContext;
-use cognixui::SingletonEntity;
-use cognixui::TypedActionView;
-
+use super::auth_manager::{AuthManager, AuthManagerEvent};
+use super::auth_override_warning_body::AuthOverrideWarningBodyEvent;
 use crate::auth::auth_override_warning_body::AuthOverrideWarningBody;
 use crate::auth::auth_view_modal::AuthRedirectPayload;
 use crate::modal::Modal;
 use crate::root_view::unthemed_window_border;
-
-use cognixui::elements::ChildView;
-use cognixui::ui_components::components::{Coords, UiComponentStyles};
-use cognixui::{AppContext, Element, Entity, View, ViewContext, ViewHandle};
-
-use super::auth_manager::AuthManager;
-use super::auth_manager::AuthManagerEvent;
-use super::auth_override_warning_body::AuthOverrideWarningBodyEvent;
 
 pub struct AuthOverrideWarningModal {
     auth_override_warning_modal: ViewHandle<Modal<AuthOverrideWarningBody>>,

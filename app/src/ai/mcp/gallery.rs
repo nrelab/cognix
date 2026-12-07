@@ -1,13 +1,14 @@
 use std::collections::HashMap;
 
+use chrono::DateTime;
+use cognixui::{Entity, ModelContext, SingletonEntity};
+use uuid::Uuid;
+
 use crate::ai::mcp::templatable::{
     GalleryData, JsonTemplate, TemplatableMCPServer, TemplateVariable,
 };
 use crate::server::cloud_objects::update_manager::{UpdateManager, UpdateManagerEvent};
 use crate::server::datetime_ext::DateTimeExt;
-use chrono::DateTime;
-use cognixui::{Entity, ModelContext, SingletonEntity};
-use uuid::Uuid;
 
 #[derive(Clone, Debug)]
 pub struct GalleryMCPServer {

@@ -1,28 +1,25 @@
+use std::path::Path;
+
+use cognix_core::features::FeatureFlag;
+use cognixui_core::assets::asset_cache::{AssetCache, AssetSource, AssetState};
+use cognixui_core::fonts::{Properties, Style, Weight};
+use cognixui_core::image_cache::ImageType;
+use cognixui_core::text_layout::{LayoutCache, StyleAndFont, TextStyle};
+use cognixui_core::{App, SingletonEntity};
+use string_offset::CharOffset;
+
 use super::{
     BlockLocation, LayOutArgs, layout_mermaid_diagram_block, layout_table_block, layout_text_block,
 };
-use crate::{
-    content::{
-        buffer::{StyledBufferRun, StyledTextBlock},
-        edit::{ParsedUrl, highlight_urls, resolve_asset_source_relative_to_directory},
-        mermaid_diagram::{mermaid_asset_source, mermaid_diagram_layout},
-        text::{BufferBlockStyle, CodeBlockType, TextStylesWithMetadata},
-    },
-    render::{
-        layout::{TextLayout, add_link_to_style_and_font, markdown_inline_to_text_and_style_runs},
-        model::{BlockItem, test_utils::TEST_STYLES},
-    },
+use crate::content::buffer::{StyledBufferRun, StyledTextBlock};
+use crate::content::edit::{ParsedUrl, highlight_urls, resolve_asset_source_relative_to_directory};
+use crate::content::mermaid_diagram::{mermaid_asset_source, mermaid_diagram_layout};
+use crate::content::text::{BufferBlockStyle, CodeBlockType, TextStylesWithMetadata};
+use crate::render::layout::{
+    TextLayout, add_link_to_style_and_font, markdown_inline_to_text_and_style_runs,
 };
-use cognix_core::features::FeatureFlag;
-use cognixui_core::{
-    App, SingletonEntity,
-    assets::asset_cache::{AssetCache, AssetSource, AssetState},
-    fonts::{Properties, Style, Weight},
-    image_cache::ImageType,
-    text_layout::{LayoutCache, StyleAndFont, TextStyle},
-};
-use std::path::Path;
-use string_offset::CharOffset;
+use crate::render::model::BlockItem;
+use crate::render::model::test_utils::TEST_STYLES;
 
 #[test]
 fn test_highlight_urls() {

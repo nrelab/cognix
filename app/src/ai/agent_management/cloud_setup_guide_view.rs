@@ -1,3 +1,27 @@
+use std::collections::HashMap;
+
+use cognix_completer::signatures::CommandRegistry;
+use cognix_completer::util::parse_current_commands_and_tokens;
+use cognix_completer::ParsedTokensSnapshot;
+use cognix_core::report_error;
+use cognix_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable};
+use cognixui::elements::{
+    Align, Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Element, Empty, Expanded, Flex, Highlight, HighlightedRange,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::prelude::ChildView;
+use cognixui::text_layout::TextStyle;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+use serde::Serialize;
+use string_offset::CharCounter;
+
 use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, SetupGuideStep};
 use crate::ai::blocklist::code_block::{
     render_code_block_plain, CodeBlockOptions, CodeSnippetButtonHandles,
@@ -8,26 +32,6 @@ use crate::send_telemetry_from_ctx;
 use crate::view_components::action_button::{ActionButton, SecondaryTheme};
 use crate::workflows::workflow::{Argument, ArgumentType, Workflow};
 use crate::workflows::WorkflowType;
-use cognix_completer::signatures::CommandRegistry;
-use cognix_completer::{util::parse_current_commands_and_tokens, ParsedTokensSnapshot};
-use cognix_core::report_error;
-use cognix_core::ui::theme::{AnsiColorIdentifier, AnsiColors};
-use cognixui::clipboard::ClipboardContent;
-use cognixui::elements::{
-    new_scrollable::{ClippedAxisConfiguration, DualAxisConfig, NewScrollable},
-    Align, Border, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
-    CrossAxisAlignment, Element, Empty, Expanded, Flex, Highlight, HighlightedRange,
-    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius, Text,
-};
-use cognixui::fonts::{Properties, Weight};
-use cognixui::prelude::ChildView;
-use cognixui::text_layout::TextStyle;
-use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::ViewHandle;
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
-use serde::Serialize;
-use std::collections::HashMap;
-use string_offset::CharCounter;
 
 const DOCS_URL: &str = "https://docs.cognix.khulnasoft.com/agent-platform/cloud-agents/overview";
 const ENV_DOCS_URL: &str =

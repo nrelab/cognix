@@ -1,10 +1,9 @@
 use std::sync::LazyLock;
 
 use cognix_core::ui::appearance::Appearance;
-use cognixui_core::{
-    elements::{MouseStateHandle, Rect},
-    prelude::{stack::*, *},
-};
+use cognixui_core::elements::{MouseStateHandle, Rect};
+use cognixui_core::prelude::stack::*;
+use cognixui_core::prelude::*;
 
 use crate::{Component, MouseEventHandler, Renderable};
 

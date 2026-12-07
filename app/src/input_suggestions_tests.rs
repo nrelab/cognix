@@ -1,19 +1,20 @@
-use chrono::Local;
-use cognix_core::ui::appearance::Appearance;
-use cognixui::{platform::WindowStyle, App};
 use std::collections::HashSet;
 
-use crate::ai::blocklist::AIQueryHistory;
-use crate::input_suggestions::{filter_tab_suggestions, HistoryOrder};
-use crate::terminal::model::session::SessionId;
-use crate::terminal::HistoryEntry;
+use chrono::Local;
 use cognix_completer::completer::{
     EngineFileType, Match, MatchStrategy, MatchedSuggestion, Priority, Suggestion,
     SuggestionResults, SuggestionType, TopLevelCommandCaseSensitivity,
 };
 use cognix_completer::meta::Span;
+use cognix_core::ui::appearance::Appearance;
+use cognixui::platform::WindowStyle;
+use cognixui::App;
 
 use super::{HistoryInputSuggestion, InputSuggestions, TabCompletionsPreselectOption};
+use crate::ai::blocklist::AIQueryHistory;
+use crate::input_suggestions::{filter_tab_suggestions, HistoryOrder};
+use crate::terminal::model::session::SessionId;
+use crate::terminal::HistoryEntry;
 
 fn prefix_matched_suggestion(name: &str) -> MatchedSuggestion {
     let suggestion = Suggestion::with_same_display_and_replacement(

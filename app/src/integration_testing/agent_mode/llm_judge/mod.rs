@@ -1,9 +1,8 @@
 pub mod llm_generate;
 
 use anyhow::Result;
-use cognix_multi_agent_api::{
-    apply_file_diffs_result::success::UpdatedFileContent, message, Message,
-};
+use cognix_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
+use cognix_multi_agent_api::{message, Message};
 use llm_generate::LLMGenerateRequest;
 use reqwest::blocking::Client;
 use serde::Deserialize;

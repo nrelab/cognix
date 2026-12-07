@@ -1,18 +1,17 @@
 use cognix_core::ui::appearance::Appearance;
+use cognixui::elements::{
+    Border, Container, CornerRadius, DispatchEventResult, EventHandler, Flex, MainAxisAlignment,
+    MouseStateHandle, ParentElement as _, Radius, Text,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::platform::Cursor;
 use cognixui::{
-    elements::{
-        Border, Container, CornerRadius, DispatchEventResult, EventHandler, Flex,
-        MainAxisAlignment, MouseStateHandle, ParentElement as _, Radius, Text,
-    },
-    fonts::{Properties, Weight},
-    platform::Cursor,
     AppContext, BlurContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
 
-use crate::editor::EditorView;
-
 use super::EnvironmentsPageAction;
+use crate::editor::EditorView;
 
 pub struct NewEnvironmentButtonView {
     trigger_mouse_state: MouseStateHandle,

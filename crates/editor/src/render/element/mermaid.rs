@@ -1,18 +1,12 @@
-use cognixui_core::{
-    AppContext, Element, SizeConstraint,
-    elements::{Align, CacheOption, CornerRadius, Image, Radius, Text},
-    geometry::vector::vec2f,
-};
-
-use crate::{
-    extract_block,
-    render::{
-        element::paint::CursorData,
-        model::{BlockItem, RenderState, viewport::ViewportItem},
-    },
-};
+use cognixui_core::elements::{Align, CacheOption, CornerRadius, Image, Radius, Text};
+use cognixui_core::geometry::vector::vec2f;
+use cognixui_core::{AppContext, Element, SizeConstraint};
 
 use super::{CursorDisplayType, RenderContext, RenderableBlock};
+use crate::extract_block;
+use crate::render::element::paint::CursorData;
+use crate::render::model::viewport::ViewportItem;
+use crate::render::model::{BlockItem, RenderState};
 
 pub struct RenderableMermaidDiagram {
     viewport_item: ViewportItem,

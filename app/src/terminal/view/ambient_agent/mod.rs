@@ -13,6 +13,8 @@ mod view_impl;
 
 pub use block::*;
 use cognix_core::features::FeatureFlag;
+use cognixui::geometry::vector::Vector2F;
+use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewHandle, WindowId};
 pub use first_time_setup::{FirstTimeCloudAgentSetupView, FirstTimeCloudAgentSetupViewEvent};
 pub use footer::{render_error_footer, render_loading_footer};
 pub use harness_selector::{HarnessSelector, HarnessSelectorAction, HarnessSelectorEvent};
@@ -29,11 +31,7 @@ pub use tips::{get_cloud_mode_tips, CloudModeTip};
 use crate::ai::blocklist::agent_view::{AgentViewController, AgentViewState};
 use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::pane_group::TerminalViewResources;
-use crate::terminal::shared_session;
-use crate::terminal::TerminalManager;
-use crate::terminal::TerminalView;
-use cognixui::geometry::vector::Vector2F;
-use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewHandle, WindowId};
+use crate::terminal::{shared_session, TerminalManager, TerminalView};
 
 /// Creates a cloud mode terminal view and manager for ambient agent sessions.
 ///

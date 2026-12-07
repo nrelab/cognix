@@ -1,11 +1,9 @@
-use crate::appearance::{Appearance, AppearanceManager};
-use crate::editor::{EditorView, Event as EditorEvent};
-use crate::themes::theme::{InMemoryThemeOptions, ThemeKind};
-use crate::user_config;
+use std::default::Default;
+use std::fmt;
+use std::path::PathBuf;
 #[cfg(feature = "local_fs")]
-use crate::{
-    send_telemetry_from_ctx, server::telemetry::TelemetryEvent, themes::theme::CustomTheme,
-};
+use std::{fs::copy, io::Write};
+
 #[cfg(feature = "local_fs")]
 use cognix_core::ui::theme::CognixTheme;
 use cognixui::elements::{
@@ -14,21 +12,24 @@ use cognixui::elements::{
     ParentElement, Radius, Rect, SavePosition, Shrinkable, Text,
 };
 use cognixui::fonts::Weight;
+use cognixui::platform::Cursor;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::text_input::TextInput;
-use cognixui::ViewHandle;
 use cognixui::{
-    platform::Cursor, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
-    ViewContext,
+    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
-use std::default::Default;
-use std::fmt;
-use std::path::PathBuf;
+
+use crate::appearance::{Appearance, AppearanceManager};
+use crate::editor::{EditorView, Event as EditorEvent};
+use crate::themes::theme::{InMemoryThemeOptions, ThemeKind};
+use crate::user_config;
 #[cfg(feature = "local_fs")]
-use std::{fs::copy, io::Write};
+use crate::{
+    send_telemetry_from_ctx, server::telemetry::TelemetryEvent, themes::theme::CustomTheme,
+};
 
 const BUTTON_PADDING: f32 = 12.;
 const BUTTON_FONT_SIZE: f32 = 14.;

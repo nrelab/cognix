@@ -1,11 +1,9 @@
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, FormattedTextElement,
-        HighlightedHyperlink, Icon, MouseStateHandle, ParentElement, Shrinkable,
-    },
-    ui_components::components::UiComponent,
-    Action, AppContext, Element, SingletonEntity,
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, FormattedTextElement,
+    HighlightedHyperlink, Icon, MouseStateHandle, ParentElement, Shrinkable,
 };
+use cognixui::ui_components::components::UiComponent;
+use cognixui::{Action, AppContext, Element, SingletonEntity};
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use crate::appearance::Appearance;

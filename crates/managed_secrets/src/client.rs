@@ -1,15 +1,12 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use async_trait::async_trait;
-
 use anyhow::Result;
+use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use vec1::Vec1;
-
 use cognix_graphql::managed_secrets::{ManagedSecret, ManagedSecretConfig, ManagedSecretType};
-
 pub use cognix_graphql::queries::task_secrets::ManagedSecretValue;
+use vec1::Vec1;
 
 /// An OIDC identity token issued for a task workload.
 #[derive(Debug, Clone)]

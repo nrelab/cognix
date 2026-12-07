@@ -1,7 +1,6 @@
 use cognix_core::define_settings_group;
-use settings::{RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
-
 use serde::{Deserialize, Serialize};
+use settings::{RespectUserSyncSetting, SupportedPlatforms, SyncToCloud};
 
 #[derive(
     Debug,

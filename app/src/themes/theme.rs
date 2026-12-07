@@ -1,24 +1,22 @@
-use super::default_themes::*;
-use anyhow::Result;
-use cognix_core::ui::color::pick_foreground_color;
-use cognixui::assets::asset_cache::AssetSource;
-use cognixui::{
-    color::ColorU,
-    elements::{
-        Align, Border, ConstrainedBox, Container, Element, Empty, Flex, ParentElement, Rect,
-        Shrinkable, Stack, Text,
-    },
-    fonts::FamilyId,
-};
-use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::iter::FromIterator;
 use std::path::PathBuf;
 
-use super::theme_creator::{pick_accent_color_from_options, top_colors_for_image};
-
+use anyhow::Result;
 pub use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::color::pick_foreground_color;
 pub use cognix_core::ui::theme::*;
+use cognixui::assets::asset_cache::AssetSource;
+use cognixui::color::ColorU;
+use cognixui::elements::{
+    Align, Border, ConstrainedBox, Container, Element, Empty, Flex, ParentElement, Rect,
+    Shrinkable, Stack, Text,
+};
+use cognixui::fonts::FamilyId;
+use serde::{Deserialize, Serialize};
+
+use super::default_themes::*;
+use super::theme_creator::{pick_accent_color_from_options, top_colors_for_image};
 
 const THUMBNAIL_MARGIN: f32 = 10.;
 

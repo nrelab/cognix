@@ -1,6 +1,3 @@
-use crate::view_components::action_button::{
-    ActionButtonTheme, DisabledSecondaryTheme, SecondaryTheme,
-};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::MinimumAllowedContrast;
 use cognix_core::ui::color::ContrastingColor;
@@ -8,6 +5,10 @@ use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::Icon;
 use cognixui::elements::MouseState;
+
+use crate::view_components::action_button::{
+    ActionButtonTheme, DisabledSecondaryTheme, SecondaryTheme,
+};
 
 /// A button rendered within the gutter of the editor.
 pub(super) trait GutterButton {

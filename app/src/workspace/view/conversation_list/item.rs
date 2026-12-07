@@ -1,15 +1,3 @@
-use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
-use crate::ai::active_agent_views_model::ConversationOrTaskId;
-use crate::ai::agent_conversations_model::ConversationOrTask;
-use crate::ai::conversation_status_ui::{render_status_element, STATUS_ELEMENT_PADDING};
-use crate::appearance::Appearance;
-use crate::drive::sharing::dialog::SharingDialog;
-use crate::menu::Menu;
-use crate::ui_components::icons::Icon;
-use crate::ui_components::menu_button::{icon_button_with_context_menu, MenuDirection};
-use crate::util::time_format::format_approx_duration_from_now_utc;
-use crate::util::truncation::truncate_from_end;
-use crate::workspace::view::conversation_list::view::ConversationListViewAction;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_util::path::user_friendly_path;
@@ -26,6 +14,18 @@ use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, SingletonEntity, ViewHandle};
 use pathfinder_geometry::vector::vec2f;
+
+use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};
+use crate::ai::agent_conversations_model::ConversationOrTask;
+use crate::ai::conversation_status_ui::{render_status_element, STATUS_ELEMENT_PADDING};
+use crate::appearance::Appearance;
+use crate::drive::sharing::dialog::SharingDialog;
+use crate::menu::Menu;
+use crate::ui_components::icons::Icon;
+use crate::ui_components::menu_button::{icon_button_with_context_menu, MenuDirection};
+use crate::util::time_format::format_approx_duration_from_now_utc;
+use crate::util::truncation::truncate_from_end;
+use crate::workspace::view::conversation_list::view::ConversationListViewAction;
 
 /// Maximum length for tooltip text before truncation
 const MAX_TOOLTIP_LENGTH: usize = 80;

@@ -1,30 +1,29 @@
-use super::app::create_native_platform_modal;
-use super::keycode::{modifier_code, Keycode};
-use super::utils::nsstring_as_str;
-use super::{app, make_nsstring, Clipboard, Window};
+use std::ffi::c_void;
+use std::path::Path;
+use std::sync::Arc;
+
 use anyhow::Result;
-use cocoa::base::{BOOL, NO, YES};
+use cocoa::appkit::{NSApp, NSRequestUserAttentionType};
+use cocoa::base::{id, nil, BOOL, NO, YES};
 use cocoa::foundation::NSUInteger;
-use cocoa::{
-    appkit::{NSApp, NSRequestUserAttentionType},
-    base::{id, nil},
-};
+use cognixui_core::accessibility::AccessibilityContent;
 use cognixui_core::clipboard::InMemoryClipboard;
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::modals::{AlertDialog, ModalId};
-use cognixui_core::notification::{NotificationSendError, RequestPermissionsOutcome};
+use cognixui_core::notification::{
+    NotificationSendError, RequestPermissionsOutcome, UserNotification,
+};
 use cognixui_core::platform::{
     Cursor, FilePickerCallback, FilePickerConfiguration, MicrophoneAccessState,
     SendNotificationErrorCallback, TerminationMode,
 };
-use cognixui_core::ApplicationBundleInfo;
-use cognixui_core::{
-    accessibility::AccessibilityContent, notification::UserNotification, platform, WindowId,
-};
+use cognixui_core::{platform, ApplicationBundleInfo, WindowId};
 use objc::{class, msg_send, sel, sel_impl};
-use std::ffi::c_void;
-use std::path::Path;
-use std::sync::Arc;
+
+use super::app::create_native_platform_modal;
+use super::keycode::{modifier_code, Keycode};
+use super::utils::nsstring_as_str;
+use super::{app, make_nsstring, Clipboard, Window};
 
 // Functions implemented in objC files.
 extern "C" {

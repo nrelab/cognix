@@ -1,22 +1,16 @@
 use std::collections::{HashMap, HashSet};
 
 use anyhow::Error;
-use cognix_core::{
-    define_settings_group,
-    settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud},
-};
+use cognix_core::define_settings_group;
+use cognix_core::settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 use cognixui::{AppContext, ModelContext, SingletonEntity};
 use serde::{Deserialize, Serialize};
 use settings_value::SettingsValue;
 
-use crate::{
-    cloud_object::{
-        model::persistence::{CloudModel, CloudModelEvent},
-        CloudObject as _,
-    },
-    drive::CloudObjectTypeAndId,
-    server::ids::SyncId,
-};
+use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};
+use crate::cloud_object::CloudObject as _;
+use crate::drive::CloudObjectTypeAndId;
+use crate::server::ids::SyncId;
 
 define_settings_group!(WorkflowAliases, settings: [
     aliases: Aliases {

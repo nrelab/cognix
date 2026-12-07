@@ -1,19 +1,19 @@
 use std::collections::VecDeque;
 use std::mem;
 
+use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
 use pathfinder_color::ColorU;
 use string_offset::CharOffset;
-
-use crate::safe_debug;
-use crate::terminal::view::CONTROL_MASTER_ERROR_REGEX;
-use crate::terminal::{event::Event as TerminalEvent, event_listener::ChannelEventListener};
 
 use super::ansi;
 use super::block::Block;
 use super::blocks::BlockList;
 use super::selection::ScrollDelta;
 use super::session::SessionInfo;
-use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
+use crate::safe_debug;
+use crate::terminal::event::Event as TerminalEvent;
+use crate::terminal::event_listener::ChannelEventListener;
+use crate::terminal::view::CONTROL_MASTER_ERROR_REGEX;
 
 #[cfg(test)]
 #[path = "early_output_tests.rs"]

@@ -1,45 +1,34 @@
-use crate::appearance::Appearance;
-use crate::root_view::unthemed_window_border;
+use std::collections::HashMap;
 
-use crate::server::server_api::auth::UserAuthenticationError;
-use crate::util::bindings::CustomAction;
 use anyhow::{anyhow, Result};
 use cognix_core::errors::ErrorExt;
 use cognix_core::features::FeatureFlag;
-use cognixui::elements::ChildAnchor;
-use cognixui::elements::Container;
-use cognixui::elements::Fill;
-use cognixui::elements::HighlightedHyperlink;
-use cognixui::elements::MouseStateHandle;
-use cognixui::elements::OffsetPositioning;
-use cognixui::elements::ParentAnchor;
-use cognixui::elements::ParentElement;
-use cognixui::elements::ParentOffsetBounds;
-use cognixui::elements::Stack;
+use cognixui::actions::StandardAction;
+use cognixui::elements::{
+    ChildAnchor, ChildView, Container, Fill, HighlightedHyperlink, MouseStateHandle,
+    OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
+};
 use cognixui::keymap::FixedBinding;
-use cognixui::AppContext;
-use cognixui::FocusContext;
-use cognixui::SingletonEntity;
-use cognixui::TypedActionView;
+use cognixui::ui_components::components::{Coords, UiComponentStyles};
+use cognixui::{
+    AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
 use url::Url;
 
-use crate::auth::auth_view_body::AuthViewBody;
-use crate::modal::Modal;
-use cognixui::elements::ChildView;
-use cognixui::ui_components::components::{Coords, UiComponentStyles};
-use cognixui::{Element, Entity, View, ViewContext, ViewHandle};
-use std::collections::HashMap;
-
-use super::auth_manager::AuthManager;
-use super::auth_manager::AuthManagerEvent;
-use super::auth_view_body::AuthStep;
-use super::auth_view_body::AuthViewBodyEvent;
+use super::auth_manager::{AuthManager, AuthManagerEvent};
+use super::auth_view_body::{AuthStep, AuthViewBodyEvent};
 use super::credentials::RefreshToken;
 use super::login_failure_notification::{self, LoginFailureReason};
 use super::UserUid;
-use cognixui::actions::StandardAction;
+use crate::appearance::Appearance;
+use crate::auth::auth_view_body::AuthViewBody;
+use crate::modal::Modal;
+use crate::root_view::unthemed_window_border;
+use crate::server::server_api::auth::UserAuthenticationError;
+use crate::util::bindings::CustomAction;
 
 pub fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

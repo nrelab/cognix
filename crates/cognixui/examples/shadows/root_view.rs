@@ -1,13 +1,10 @@
-use cognixui::elements::{
-    Align, ConstrainedBox, Container, CornerRadius, DropShadow, Radius, Shrinkable,
-};
-use cognixui::{
-    elements::{Flex, ParentElement, Rect},
-    AppContext, Element, Entity, TypedActionView, View,
-};
-use pathfinder_geometry::vector::vec2f;
-
 use cognixui::color::ColorU;
+use cognixui::elements::{
+    Align, ConstrainedBox, Container, CornerRadius, DropShadow, Flex, ParentElement, Radius, Rect,
+    Shrinkable,
+};
+use cognixui::{AppContext, Element, Entity, TypedActionView, View};
+use pathfinder_geometry::vector::vec2f;
 
 pub struct RootView;
 

@@ -3,10 +3,8 @@ use std::fmt::{Display, Formatter};
 use cognixui::ModelContext;
 use enum_iterator::{all, Sequence};
 use serde::{Deserialize, Serialize};
-use settings::{
-    macros::define_settings_group, RespectUserSyncSetting, Setting as _, SupportedPlatforms,
-    SyncToCloud,
-};
+use settings::macros::define_settings_group;
+use settings::{RespectUserSyncSetting, Setting as _, SupportedPlatforms, SyncToCloud};
 
 #[derive(
     Clone,

@@ -1,15 +1,11 @@
 mod params;
 pub mod themes;
 
-use cognix_core::ui::{
-    appearance::Appearance,
-    color::{ContrastingColor as _, contrast::MinimumAllowedContrast},
-};
-use cognixui_core::{
-    elements::{MouseState, MouseStateHandle},
-    prelude::*,
-};
-
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::ContrastingColor as _;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
+use cognixui_core::elements::{MouseState, MouseStateHandle};
+use cognixui_core::prelude::*;
 pub use params::*;
 pub use themes::Theme;
 

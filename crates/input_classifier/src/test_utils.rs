@@ -1,9 +1,8 @@
-use std::{collections::HashSet, sync::Arc};
+use std::collections::HashSet;
+use std::sync::Arc;
 
-use cognix_completer::{
-    completer::{GeneratorContext, PathCompletionContext},
-    signatures::CommandRegistry,
-};
+use cognix_completer::completer::{GeneratorContext, PathCompletionContext};
+use cognix_completer::signatures::CommandRegistry;
 use smol_str::SmolStr;
 
 /// An implementation of `CompletionContext` for testing purposes.

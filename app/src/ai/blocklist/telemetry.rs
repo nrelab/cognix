@@ -1,8 +1,9 @@
-use crate::ai::agent::conversation::AIConversationId;
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use serde::Serialize;
 use serde_json::{json, Value};
 use strum_macros::{EnumDiscriminants, EnumIter};
+
+use crate::ai::agent::conversation::AIConversationId;
 
 #[derive(Debug, EnumDiscriminants)]
 #[strum_discriminants(derive(EnumIter))]

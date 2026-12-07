@@ -1,30 +1,24 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Expanded, Flex,
-        Hoverable, MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
-    },
-    fonts::{Properties, Weight::Bold},
-    platform::Cursor,
-    text_layout::ClipConfig,
-    AppContext, Element, EventContext, SingletonEntity,
+use cognixui::elements::{
+    ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Empty, Expanded, Flex, Hoverable,
+    MainAxisSize, MouseStateHandle, ParentElement, Radius, Shrinkable, Text,
 };
+use cognixui::fonts::Properties;
+use cognixui::fonts::Weight::Bold;
+use cognixui::platform::Cursor;
+use cognixui::text_layout::ClipConfig;
+use cognixui::{AppContext, Element, EventContext, SingletonEntity};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
 
-use crate::{
-    ai::{
-        agent::{
-            api::ServerConversationToken,
-            conversation::{AIConversation, AIConversationId},
-        },
-        agent_conversations_model::AgentConversationsModel,
-        blocklist::BlocklistAIHistoryModel,
-    },
-    ui_components::{blended_colors, icons::Icon},
-    workspace::{RestoreConversationLayout, WorkspaceAction},
-};
+use crate::ai::agent::api::ServerConversationToken;
+use crate::ai::agent::conversation::{AIConversation, AIConversationId};
+use crate::ai::agent_conversations_model::AgentConversationsModel;
+use crate::ai::blocklist::BlocklistAIHistoryModel;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
+use crate::workspace::{RestoreConversationLayout, WorkspaceAction};
 
 pub(crate) fn conversation_id_for_agent_id(
     agent_id: &str,

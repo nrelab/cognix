@@ -1,58 +1,47 @@
-use crate::features::FeatureFlag;
-use crate::report_if_error;
-use crate::settings::{CognixPromptSeparator, InputSettings};
-use crate::terminal::event::{BlockType, UserBlockCompleted};
-use crate::terminal::model::session::{ExecuteCommandOptions, Session, SessionsEvent};
-use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
-use crate::{
-    debounce::debounce,
-    editor::EditorView,
-    menu::{MenuItem, MenuItemFields},
-    terminal::{
-        model::{
-            block::{Block, BlockMetadata},
-            session::Sessions,
-        },
-        session_settings::{
-            GithubPrPromptChipDefaultValidation, SessionSettings, SessionSettingsChangedEvent,
-            ToolbarChipSelection,
-        },
-        view::{ContextMenuAction, PromptPart, PromptPosition, TerminalAction},
-    },
-};
-use cognix_completer::completer::{CommandExitStatus, CommandOutput};
-use cognix_core::user_preferences::GetUserPreferences;
-use futures::{pin_mut, FutureExt as _};
-use itertools::Itertools;
-use settings::Setting as _;
-
-use super::ChipResult;
-use super::{
-    chips_to_string,
-    context_chip::{
-        ChipAvailability, ChipDisabledReason, ChipFingerprintInput, ChipRuntimeCapabilities,
-        ContextChip, Environment, ExternalCommandsAvailability, GeneratorContext, PromptGenerator,
-        RefreshConfig, ShellCommandGenerator,
-    },
-    logging::{ChipCommandLogEntry, PromptChipExecutionPhase, PromptChipLogger},
-    prompt::Prompt,
-    ChipValue, ContextChipKind,
-};
-#[cfg(feature = "local_fs")]
-use crate::code_review::git_status_update::{GitRepoStatusEvent, GitRepoStatusModel};
-#[cfg(feature = "local_fs")]
-use crate::context_chips::display_chip::GitLineChanges;
-#[cfg(feature = "local_fs")]
-use cognixui::WeakModelHandle;
-use cognixui::{
-    r#async::{SpawnedFutureHandle, Timer},
-    AppContext, ViewHandle,
-};
-use cognixui::{Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash as _, Hasher as _};
 use std::sync::Arc;
 use std::time::Duration;
+
+use cognix_completer::completer::{CommandExitStatus, CommandOutput};
+use cognix_core::user_preferences::GetUserPreferences;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
+#[cfg(feature = "local_fs")]
+use cognixui::WeakModelHandle;
+use cognixui::{
+    AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity, ViewHandle,
+};
+use futures::{pin_mut, FutureExt as _};
+use itertools::Itertools;
+use settings::Setting as _;
+
+use super::context_chip::{
+    ChipAvailability, ChipDisabledReason, ChipFingerprintInput, ChipRuntimeCapabilities,
+    ContextChip, Environment, ExternalCommandsAvailability, GeneratorContext, PromptGenerator,
+    RefreshConfig, ShellCommandGenerator,
+};
+use super::logging::{ChipCommandLogEntry, PromptChipExecutionPhase, PromptChipLogger};
+use super::prompt::Prompt;
+use super::{chips_to_string, ChipResult, ChipValue, ContextChipKind};
+#[cfg(feature = "local_fs")]
+use crate::code_review::git_status_update::{GitRepoStatusEvent, GitRepoStatusModel};
+#[cfg(feature = "local_fs")]
+use crate::context_chips::display_chip::GitLineChanges;
+use crate::debounce::debounce;
+use crate::editor::EditorView;
+use crate::features::FeatureFlag;
+use crate::menu::{MenuItem, MenuItemFields};
+use crate::report_if_error;
+use crate::settings::{CognixPromptSeparator, InputSettings};
+use crate::terminal::event::{BlockType, UserBlockCompleted};
+use crate::terminal::model::block::{Block, BlockMetadata};
+use crate::terminal::model::session::{ExecuteCommandOptions, Session, Sessions, SessionsEvent};
+use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
+use crate::terminal::session_settings::{
+    GithubPrPromptChipDefaultValidation, SessionSettings, SessionSettingsChangedEvent,
+    ToolbarChipSelection,
+};
+use crate::terminal::view::{ContextMenuAction, PromptPart, PromptPosition, TerminalAction};
 
 #[cfg(test)]
 #[path = "current_prompt_tests.rs"]

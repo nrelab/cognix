@@ -1,34 +1,28 @@
-use std::{cmp::max, fmt::Debug, mem, ops::RangeInclusive};
+use std::cmp::max;
+use std::fmt::Debug;
+use std::mem;
+use std::ops::RangeInclusive;
 
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_terminal::model::grid::CellType;
-use cognixui::{
-    text::{IsRect, SelectionType},
-    units::{IntoLines as _, Lines},
-    AppContext, EntityId, ViewAsRef as _,
-};
+use cognixui::text::{IsRect, SelectionType};
+use cognixui::units::{IntoLines as _, Lines};
+use cognixui::{AppContext, EntityId, ViewAsRef as _};
 use sum_tree::SeekBias;
 use vec1::{vec1, Vec1};
-
-use crate::{
-    ai::blocklist::AIBlock,
-    env_vars::env_var_collection_block::EnvVarCollectionBlock,
-    terminal::{
-        cognixify::success_block::CognixifySuccessBlock,
-        event::Event as TerminalEvent,
-        model::{
-            block::BlockSection,
-            index::{Direction, Point, Side},
-            selection::{ExpandedSelectionRange, Selection, SelectionDirection},
-            terminal_model::{BlockIndex, WithinBlock},
-        },
-        GridType,
-    },
-};
 
 use super::{
     BlockHeight, BlockHeightItem, BlockHeightSummary, BlockList, BlockListPoint, RichContentItem,
 };
+use crate::ai::blocklist::AIBlock;
+use crate::env_vars::env_var_collection_block::EnvVarCollectionBlock;
+use crate::terminal::cognixify::success_block::CognixifySuccessBlock;
+use crate::terminal::event::Event as TerminalEvent;
+use crate::terminal::model::block::BlockSection;
+use crate::terminal::model::index::{Direction, Point, Side};
+use crate::terminal::model::selection::{ExpandedSelectionRange, Selection, SelectionDirection};
+use crate::terminal::model::terminal_model::{BlockIndex, WithinBlock};
+use crate::terminal::GridType;
 
 /// A selection that can span multiple blocks (and thus grids). Here row is the number of lines from
 /// the top of all blocks.

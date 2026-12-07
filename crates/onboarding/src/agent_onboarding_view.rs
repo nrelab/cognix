@@ -1,3 +1,14 @@
+use std::time::Duration;
+
+use ai::LLMId;
+use cognix_core::features::FeatureFlag;
+use cognix_core::send_telemetry_from_ctx;
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::image_cache::ImageType;
+use cognixui_core::windowing::state::{ApplicationStage, StateEvent};
+use cognixui_core::windowing::WindowManager;
+use instant::Instant;
+
 use crate::model::{
     OnboardingAuthState, OnboardingStateEvent, OnboardingStateModel, OnboardingStep,
     SelectedSettings,
@@ -8,30 +19,19 @@ use crate::slides::{
     ThemePickerSlideEvent, ThirdPartySlide,
 };
 use crate::telemetry::OnboardingEvent;
-use ai::LLMId;
-use cognix_core::features::FeatureFlag;
-use cognix_core::send_telemetry_from_ctx;
-use cognixui_core::assets::asset_cache::AssetSource;
-use cognixui_core::image_cache::ImageType;
-use cognixui_core::windowing::{
-    state::{ApplicationStage, StateEvent},
-    WindowManager,
-};
-use instant::Instant;
-use std::time::Duration;
 
 const APP_BECAME_ACTIVE_DEBOUNCE: Duration = Duration::from_secs(15);
 
-use cognix_core::ui::{appearance::Appearance, theme::CognixTheme};
-use cognixui_core::elements::Rect;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::CognixTheme;
+use cognixui_core::elements::{
+    CacheOption, ChildAnchor, Container, Empty, Image, OffsetPositioning, ParentAnchor,
+    ParentElement, ParentOffsetBounds, Rect, Shrinkable, Stack,
+};
+use cognixui_core::keymap::macros::*;
+use cognixui_core::keymap::{FixedBinding, Keystroke};
+use cognixui_core::presenter::ChildView;
 use cognixui_core::{
-    elements::{
-        CacheOption, ChildAnchor, Container, Empty, Image, OffsetPositioning, ParentAnchor,
-        ParentElement, ParentOffsetBounds, Shrinkable, Stack,
-    },
-    keymap::Keystroke,
-    keymap::{macros::*, FixedBinding},
-    presenter::ChildView,
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle,
 };

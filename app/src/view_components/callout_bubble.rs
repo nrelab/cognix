@@ -1,4 +1,5 @@
-use cognix_core::ui::theme::{phenomenon::PhenomenonStyle, Fill};
+use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
+use cognix_core::ui::theme::Fill;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
     MouseStateHandle, ParentElement, Radius, Stack,

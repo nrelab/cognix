@@ -1,8 +1,9 @@
 use std::path::PathBuf;
 
+use cognixui::{Entity, ModelContext};
+
 use crate::workspace::view::global_search::view::GlobalSearchEvent;
 use crate::workspace::view::global_search::SearchConfig;
-use cognixui::{Entity, ModelContext};
 
 pub struct GlobalSearch {}
 

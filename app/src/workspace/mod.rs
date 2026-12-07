@@ -21,49 +21,39 @@ mod toast_stack;
 pub mod util;
 pub mod view;
 
-use crate::ai::blocklist::NEW_AGENT_PANE_LABEL;
-use crate::ai::skills::SkillManager;
-use crate::ai::AIRequestUsageModel;
-use crate::channel::Channel;
-use crate::code;
-use crate::features::FeatureFlag;
-use crate::modal;
-use crate::notebooks;
-use crate::pane_group::TabBarHoverIndex;
-use crate::server::telemetry::AgentModeEntrypoint;
-use crate::server::telemetry::PaletteSource;
-use crate::settings::AISettings;
-use crate::settings_view::{self, flags, SettingsSection};
-use crate::tab::uses_vertical_tabs;
-use crate::tab_configs;
-use cognixui::SingletonEntity;
-
-use crate::channel::ChannelState;
-
-use crate::util::bindings::{self, cmd_or_ctrl_shift, is_binding_pty_compliant, CustomAction};
-
-use crate::palette::PaletteMode;
-use cognix_core::context_flag::ContextFlag;
-use cognixui::accessibility::AccessibilityVerbosity;
-use cognixui::elements::DropTargetData;
-use cognixui::keymap::FixedBinding;
-use cognixui::keymap::{BindingDescription, EditableBinding};
-use cognixui::AppContext;
-use serde::{Deserialize, Serialize};
-
 pub use action::{
     CommandSearchOptions, InitContent, RestoreConversationLayout, TabContextMenuAnchor,
     VerticalTabsPaneContextMenuTarget, WorkspaceAction,
 };
 pub use active_session::ActiveSession;
+use cognix_core::context_flag::ContextFlag;
+use cognixui::accessibility::AccessibilityVerbosity;
+use cognixui::elements::DropTargetData;
+use cognixui::keymap::{BindingDescription, EditableBinding, FixedBinding};
+use cognixui::{AppContext, SingletonEntity};
 pub use global_actions::{
     ForkAIConversationParams, ForkFromExchange, ForkedConversationDestination,
 };
+use serde::{Deserialize, Serialize};
 pub use util::{active_terminal_in_window, PaneViewLocator, TabMovement};
 pub use view::{
     Workspace, NEW_SESSION_MENU_BUTTON_POSITION_ID, NEW_TAB_BUTTON_POSITION_ID,
     PANEL_HEADER_HEIGHT, TAB_BAR_HEIGHT, TOTAL_TAB_BAR_HEIGHT, WORKSPACE_PADDING,
 };
+
+use crate::ai::blocklist::NEW_AGENT_PANE_LABEL;
+use crate::ai::skills::SkillManager;
+use crate::ai::AIRequestUsageModel;
+use crate::channel::{Channel, ChannelState};
+use crate::features::FeatureFlag;
+use crate::palette::PaletteMode;
+use crate::pane_group::TabBarHoverIndex;
+use crate::server::telemetry::{AgentModeEntrypoint, PaletteSource};
+use crate::settings::AISettings;
+use crate::settings_view::{self, flags, SettingsSection};
+use crate::tab::uses_vertical_tabs;
+use crate::util::bindings::{self, cmd_or_ctrl_shift, is_binding_pty_compliant, CustomAction};
+use crate::{code, modal, notebooks, tab_configs};
 
 // Helper function to access panel header corner radius from other modules
 pub fn panel_header_corner_radius() -> cognixui::elements::CornerRadius {
@@ -84,6 +74,10 @@ pub fn is_feedback_skill_available(ctx: &AppContext) -> bool {
             .is_some()
 }
 
+pub use one_time_modal_model::OneTimeModalModel;
+pub use registry::WorkspaceRegistry;
+pub use toast_stack::ToastStack;
+
 use crate::workspace::view::{
     LEFT_PANEL_AGENT_CONVERSATIONS_BINDING_NAME, LEFT_PANEL_COGNIX_DRIVE_BINDING_NAME,
     LEFT_PANEL_GLOBAL_SEARCH_BINDING_NAME, LEFT_PANEL_PROJECT_EXPLORER_BINDING_NAME,
@@ -94,9 +88,6 @@ use crate::workspace::view::{
     TOGGLE_RIGHT_PANEL_BINDING_NAME, TOGGLE_TAB_CONFIGS_MENU_BINDING_NAME,
     TOGGLE_VERTICAL_TABS_PANEL_BINDING_NAME,
 };
-pub use one_time_modal_model::OneTimeModalModel;
-pub use registry::WorkspaceRegistry;
-pub use toast_stack::ToastStack;
 
 pub fn init(app: &mut AppContext) {
     app.add_singleton_model(|_| WorkspaceRegistry::new());

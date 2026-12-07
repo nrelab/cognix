@@ -1,39 +1,31 @@
-use cognix_editor::editor::NavigationKey;
-use cognixui::elements::ConstrainedBox;
-use cognixui::FocusContext;
-use itertools::{Either, Itertools};
-
 use std::collections::HashSet;
 
-use cognixui::fonts::FamilyId;
+use cognix_editor::editor::NavigationKey;
+use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use cognixui::elements::{
+    Clipped, ConstrainedBox, Container, CrossAxisAlignment, Flex, ParentElement, Shrinkable, Text,
+};
+use cognixui::fonts::{FamilyId, Properties, Style, Weight};
+use cognixui::presenter::ChildView;
 use cognixui::{
-    accessibility::{AccessibilityContent, CognixA11yRole},
-    elements::{Clipped, Container, CrossAxisAlignment, Flex, ParentElement, Shrinkable, Text},
-    fonts::{Properties, Style, Weight},
-    presenter::ChildView,
-    Action, AppContext, Element, Entity, ModelContext, ModelHandle, SingletonEntity,
+    Action, AppContext, Element, Entity, FocusContext, ModelContext, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, ViewHandle,
 };
-
-use crate::editor::AutosuggestionType;
-use crate::search::data_source::{Query, QueryResult};
-use crate::search::mixer::SearchMixer;
-use crate::search::result_renderer::QueryResultIndex;
-use crate::search::result_renderer::QueryResultRenderer;
-use crate::search::QueryFilter;
-
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
-use crate::{
-    appearance::Appearance,
-    editor::{
-        AutosuggestionLocation, EditorView, Event as EditorEvent,
-        PlainTextEditorViewAction as EditorAction, PropagateAndNoOpNavigationKeys,
-        SingleLineEditorOptions,
-    },
-};
+use itertools::{Either, Itertools};
 
 use super::mixer::SearchMixerEvent;
+use crate::appearance::Appearance;
+use crate::editor::{
+    AutosuggestionLocation, AutosuggestionType, EditorView, Event as EditorEvent,
+    PlainTextEditorViewAction as EditorAction, PropagateAndNoOpNavigationKeys,
+    SingleLineEditorOptions,
+};
+use crate::search::data_source::{Query, QueryResult};
+use crate::search::mixer::SearchMixer;
+use crate::search::result_renderer::{QueryResultIndex, QueryResultRenderer};
+use crate::search::QueryFilter;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
 
 /// Function to create a [`QueryResultRenderer`] from a [`QueryResult`]. Used to specify the styles
 /// and click-action of a a rendered query result.

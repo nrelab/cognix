@@ -1,6 +1,6 @@
+use cognixui::fonts::FamilyId;
 use cognixui::{
-    fonts::FamilyId, AddSingletonModel, AppContext, AssetProvider, Entity, ModelContext,
-    SingletonEntity,
+    AddSingletonModel, AppContext, AssetProvider, Entity, ModelContext, SingletonEntity,
 };
 use settings::Setting as _;
 
@@ -17,21 +17,17 @@ mod macos_app_icon {
 
     pub use crate::settings::app_icon::{AppIcon, AppIconSettings, AppIconSettingsChangedEvent};
 }
+use anyhow::anyhow;
+pub use cognix_core::ui::appearance::{Appearance, AppearanceEvent};
 #[cfg(target_os = "macos")]
 use macos_app_icon::*;
 
-use crate::{
-    settings::{
-        active_theme_kind, FontSettings, FontSettingsChangedEvent, MonospaceFontSize, Settings,
-        ThemeSettings,
-    },
-    themes::theme::{CognixTheme, ThemeKind},
-    ASSETS,
+use crate::settings::{
+    active_theme_kind, FontSettings, FontSettingsChangedEvent, MonospaceFontSize, Settings,
+    ThemeSettings,
 };
-
-use anyhow::anyhow;
-
-pub use cognix_core::ui::appearance::{Appearance, AppearanceEvent};
+use crate::themes::theme::{CognixTheme, ThemeKind};
+use crate::ASSETS;
 
 /// Manages the state of the app-wide Appearance settings, it is responsible
 /// for 1) listening to settings changes and update the underlying Appearance

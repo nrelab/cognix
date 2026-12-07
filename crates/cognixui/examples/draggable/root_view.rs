@@ -1,18 +1,13 @@
 use std::any::Any;
 
-use cognixui::elements::{AcceptedByDropTarget, DropTarget, DropTargetData};
-use cognixui::{
-    elements::{
-        Align, ConstrainedBox, Container, DragAxis, Draggable, DraggableState, ParentElement, Rect,
-        Stack,
-    },
-    AppContext, Element, Entity, TypedActionView, View,
+use cognixui::elements::{
+    AcceptedByDropTarget, Align, ConstrainedBox, Container, DragAxis, Draggable, DraggableState,
+    DropTarget, DropTargetData, ParentElement, Rect, Stack,
 };
+use cognixui::{AppContext, Element, Entity, TypedActionView, View};
 use pathfinder_color::ColorU;
-use pathfinder_geometry::{
-    rect::RectF,
-    vector::{vec2f, Vector2F},
-};
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{vec2f, Vector2F};
 
 #[derive(Default)]
 pub struct RootView {

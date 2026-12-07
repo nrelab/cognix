@@ -1,36 +1,36 @@
-use std::{path::Path, sync::Arc};
-
-use pathfinder_geometry::vector::vec2f;
+use std::path::Path;
+use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
 #[cfg(feature = "local_fs")]
 use cognix_files::FileModel;
-use cognixui::{platform::WindowStyle, App, SingletonEntity, View};
+use cognixui::platform::WindowStyle;
+use cognixui::{App, SingletonEntity, View};
+use pathfinder_geometry::vector::vec2f;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
 #[cfg(feature = "local_fs")]
 use repo_metadata::RepoMetadataModel;
-use repo_metadata::{repositories::DetectedRepositories, watcher::DirectoryWatcher};
-
-use crate::server::server_api::team::MockTeamClient;
-use crate::server::server_api::workspace::MockWorkspaceClient;
-use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
-use crate::terminal::keys::TerminalKeybindings;
-use crate::{
-    auth::{auth_manager::AuthManager, AuthStateProvider},
-    cloud_object::model::persistence::CloudModel,
-    notebooks::{editor::keys::NotebookKeybindings, file::is_markdown_file},
-    search::files::model::FileSearchModel,
-    server::server_api::ServerApiProvider,
-    settings_view::keybindings::KeybindingChangedNotifier,
-    terminal::model::session::Session,
-    test_util::settings::initialize_settings_for_tests,
-    workspace::ActiveSession,
-    workspaces::user_workspaces::UserWorkspaces,
-    GlobalResourceHandles, GlobalResourceHandlesProvider,
-};
-
-use crate::notebooks::context_menu::MenuSource;
 
 use super::{FileNotebookView, FileState};
+use crate::auth::auth_manager::AuthManager;
+use crate::auth::AuthStateProvider;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::notebooks::context_menu::MenuSource;
+use crate::notebooks::editor::keys::NotebookKeybindings;
+use crate::notebooks::file::is_markdown_file;
+use crate::search::files::model::FileSearchModel;
+use crate::server::server_api::team::MockTeamClient;
+use crate::server::server_api::workspace::MockWorkspaceClient;
+use crate::server::server_api::ServerApiProvider;
+use crate::server::telemetry::context_provider::AppTelemetryContextProvider;
+use crate::settings_view::keybindings::KeybindingChangedNotifier;
+use crate::terminal::keys::TerminalKeybindings;
+use crate::terminal::model::session::Session;
+use crate::test_util::settings::initialize_settings_for_tests;
+use crate::workspace::ActiveSession;
+use crate::workspaces::user_workspaces::UserWorkspaces;
+use crate::{GlobalResourceHandles, GlobalResourceHandlesProvider};
 
 fn init_app(app: &mut App) {
     initialize_settings_for_tests(app);

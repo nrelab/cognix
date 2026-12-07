@@ -2,8 +2,21 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cognix_session::common::SessionId;
 use cognix_util::path::LineAndColumnArg;
+use cognixui::accessibility::AccessibilityVerbosity;
+use cognixui::geometry::rect::RectF;
+use cognixui::geometry::vector::Vector2F;
+use cognixui::platform::Cursor;
+use cognixui::{EntityId, WeakViewHandle, WindowId};
+use ui_components::lightbox;
 
+use super::global_actions::{ForkFromExchange, ForkedConversationDestination};
+use super::tab_settings::{
+    VerticalTabsCompactSubtitle, VerticalTabsDisplayGranularity, VerticalTabsPrimaryInfo,
+    VerticalTabsTabItemMode, VerticalTabsViewMode,
+};
+use super::view::{OnboardingTutorial, WorkspaceBanner};
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::AIAgentExchangeId;
@@ -29,21 +42,6 @@ use crate::themes::theme::AnsiColorIdentifier;
 use crate::themes::theme_chooser::ThemeChooserMode;
 use crate::workflows::{WorkflowSelectionSource, WorkflowSource, WorkflowType};
 use crate::workspace::PaneViewLocator;
-use cognix_session::common::SessionId;
-
-use cognixui::accessibility::AccessibilityVerbosity;
-use cognixui::geometry::rect::RectF;
-use cognixui::geometry::vector::Vector2F;
-use cognixui::platform::Cursor;
-use cognixui::{EntityId, WeakViewHandle, WindowId};
-use ui_components::lightbox;
-
-use super::global_actions::{ForkFromExchange, ForkedConversationDestination};
-use super::tab_settings::{
-    VerticalTabsCompactSubtitle, VerticalTabsDisplayGranularity, VerticalTabsPrimaryInfo,
-    VerticalTabsTabItemMode, VerticalTabsViewMode,
-};
-use super::view::{OnboardingTutorial, WorkspaceBanner};
 
 /// This enum determines how the search query is initialized when opening command search.
 #[derive(Clone, Default, Debug)]

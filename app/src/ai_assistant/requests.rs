@@ -2,29 +2,22 @@
 // app/src/ai/request_usage_model duplicates much of this logic.
 use std::sync::Arc;
 
+use anyhow::Result;
 use chrono::{OutOfRangeError, Utc};
-use futures::stream::AbortHandle;
-
 use cognix_core::user_preferences::GetUserPreferences as _;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use futures::stream::AbortHandle;
 
-use crate::{
-    ai::{RequestLimitInfo, RequestUsageInfo},
-    ai_assistant::utils::{AssistantTranscriptPart, TranscriptPartSubType},
-    auth::AuthStateProvider,
-    send_telemetry_from_ctx,
-    server::{
-        server_api::{ai::AIClient, ServerApi},
-        telemetry::{CognixAIRequestResult, TelemetryEvent},
-    },
-    workspaces::user_workspaces::UserWorkspaces,
-};
-
-use super::{
-    execution_context::CognixAiExecutionContext,
-    utils::{markdown_segments_from_text, FormattedTranscriptMessage, TranscriptPart},
-};
-use anyhow::Result;
+use super::execution_context::CognixAiExecutionContext;
+use super::utils::{markdown_segments_from_text, FormattedTranscriptMessage, TranscriptPart};
+use crate::ai::{RequestLimitInfo, RequestUsageInfo};
+use crate::ai_assistant::utils::{AssistantTranscriptPart, TranscriptPartSubType};
+use crate::auth::AuthStateProvider;
+use crate::send_telemetry_from_ctx;
+use crate::server::server_api::ai::AIClient;
+use crate::server::server_api::ServerApi;
+use crate::server::telemetry::{CognixAIRequestResult, TelemetryEvent};
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 /// The key for the corresponding entry in UserDefaults.
 /// Not wiring through Settings for now since this data is only needed by the panel view.

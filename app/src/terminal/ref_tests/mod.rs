@@ -3,19 +3,17 @@ use std::io::{self, Read};
 use std::path::Path;
 use std::sync::Arc;
 
+use cognixui::r#async::executor::Background;
 use serde::Deserialize;
 use serde_json as json;
 
-use cognixui::r#async::executor::Background;
-
-use crate::terminal::color;
 use crate::terminal::color::Colors;
 use crate::terminal::event_listener::ChannelEventListener;
+use crate::terminal::model::block::BlockSize;
 use crate::terminal::model::grid::{Dimensions, GridStorage};
-use crate::terminal::model::{ansi, block::BlockSize, ObfuscateSecrets};
+use crate::terminal::model::{ansi, ObfuscateSecrets};
 use crate::terminal::shell::{ShellName, ShellType};
-use crate::terminal::ShellLaunchState;
-use crate::terminal::{BlockPadding, SizeInfo, TerminalModel};
+use crate::terminal::{color, BlockPadding, ShellLaunchState, SizeInfo, TerminalModel};
 
 macro_rules! ref_tests {
     ($($name:ident)*) => {

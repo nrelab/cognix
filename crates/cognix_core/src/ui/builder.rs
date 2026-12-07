@@ -1,47 +1,41 @@
 use std::borrow::Cow;
 use std::rc::Rc;
 
-use super::color::{blend::Blend, contrast::MinimumAllowedContrast, ContrastingColor};
-use super::theme::color::internal_colors::{self, text_main};
-use super::theme::{CognixTheme, Fill};
 use cognixui_core::color::ColorU;
 use cognixui_core::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Hoverable,
-    OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Radius, Stack, Text,
+    Icon, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds,
+    Radius, Stack, Text,
 };
-use cognixui_core::fonts::{Properties, Weight};
+use cognixui_core::fonts::{FamilyId, Properties, Weight};
 use cognixui_core::geometry::vector::{vec2f, Vector2F};
+use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::Cursor;
-use cognixui_core::ui_components::components::UiComponent;
+use cognixui_core::ui_components::button::{Button, ButtonVariant};
+use cognixui_core::ui_components::checkbox::Checkbox;
+use cognixui_core::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui_core::ui_components::keyboard_shortcut::KeyboardShortcut;
-use cognixui_core::ui_components::link::{LinkStyles, OnClickFn};
+use cognixui_core::ui_components::link::{Link, LinkStyles, OnClickFn};
 use cognixui_core::ui_components::list::{List, ListStyle};
+use cognixui_core::ui_components::progress_bar::ProgressBar;
 use cognixui_core::ui_components::radio_buttons::{
     RadioButtonItem, RadioButtonLayout, RadioButtonStateHandle, RadioButtons,
 };
 use cognixui_core::ui_components::slider::{Slider, SliderStateHandle};
 use cognixui_core::ui_components::switch::{Switch, SwitchStateHandle, TRACK_COLOR};
-use cognixui_core::ui_components::text::WrappableText;
+use cognixui_core::ui_components::text::{Paragraph, Span, WrappableText};
+use cognixui_core::ui_components::text_input::TextInput;
 use cognixui_core::ui_components::toggle_menu::{
     ToggleMenu, ToggleMenuCallback, ToggleMenuItem, ToggleMenuStateHandle,
 };
 use cognixui_core::ui_components::tool_tip::{Tooltip, TooltipWithSublabel};
-use cognixui_core::View;
-use cognixui_core::{
-    elements::{Icon, MouseStateHandle},
-    fonts::FamilyId,
-    keymap::Keystroke,
-    ui_components::{
-        button::{Button, ButtonVariant},
-        checkbox::Checkbox,
-        components::{Coords, UiComponentStyles},
-        link::Link,
-        progress_bar::ProgressBar,
-        text::{Paragraph, Span},
-        text_input::TextInput,
-    },
-    Element, ViewHandle,
-};
+use cognixui_core::{Element, View, ViewHandle};
+
+use super::color::blend::Blend;
+use super::color::contrast::MinimumAllowedContrast;
+use super::color::ContrastingColor;
+use super::theme::color::internal_colors::{self, text_main};
+use super::theme::{CognixTheme, Fill};
 
 const CLOSE_SVG_PATH: &str = "bundled/svg/close.svg";
 const COPY_SVG_PATH: &str = "bundled/svg/copy.svg";

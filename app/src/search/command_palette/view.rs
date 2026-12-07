@@ -1,60 +1,53 @@
-use crate::appearance::Appearance;
-use crate::drive::CloudObjectTypeAndId;
-use crate::search::binding_source::{BindingFilterFn, BindingSource};
-use crate::search::command_palette::mixer::CommandPaletteItemAction;
-use crate::search::command_palette::SelectedItems;
-use crate::search::result_renderer::QueryResultRenderer;
-use crate::search::search_bar::SelectionUpdate;
-use crate::search::search_bar::{SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering};
-use crate::search::QueryFilter;
-use crate::send_telemetry_from_ctx;
-use crate::server::telemetry::LaunchConfigUiLocation;
-use crate::server::telemetry::TelemetryEvent;
-use crate::settings::CtrlTabBehavior;
-use crate::terminal::keys_settings::KeysSettings;
-use crate::themes::theme::CognixTheme;
-use crate::view_components::DismissibleToast;
-use crate::ToastStack;
-use cognix_core::send_telemetry_from_app_ctx;
-use cognix_util::path::LineAndColumnArg;
-use lazy_static::lazy_static;
-
-use crate::search::action::search_item::MatchedBinding;
-use cognixui::elements::DispatchEventResult;
-use cognixui::elements::EventHandler;
-use cognixui::event::KeyState;
-use cognixui::platform::keyboard::KeyCode;
-use cognixui::FocusContext;
-use itertools::Itertools;
-
-use crate::search::command_palette::zero_state::{self, Event as ZeroStateEvent, ZeroState};
-use crate::search::data_source::QueryResult;
-
 use std::collections::HashSet;
 use std::ops::Deref;
 use std::sync::Arc;
 
-use crate::features::FeatureFlag;
-use crate::palette::PaletteMode;
-use crate::root_view::OpenLaunchConfigArg;
-use crate::search::command_palette::data_sources::DataSourceStore;
-use crate::server::ids::SyncId;
-use crate::session_management::SessionSource;
-use crate::workspace::{active_terminal_in_window, ForkedConversationDestination, WorkspaceAction};
+use cognix_core::send_telemetry_from_app_ctx;
+use cognix_util::path::LineAndColumnArg;
 use cognixui::elements::{
     Align, Border, ChildView, Clipped, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
-    Container, CornerRadius, Dismiss, Empty, Fill, Flex, ParentElement, Radius, SavePosition,
-    Shrinkable,
+    Container, CornerRadius, Dismiss, DispatchEventResult, Empty, EventHandler, Fill, Flex,
+    ParentElement, Radius, SavePosition, Shrinkable,
 };
+use cognixui::event::KeyState;
 use cognixui::keymap::BindingId;
+use cognixui::platform::keyboard::KeyCode;
 use cognixui::units::{IntoPixels, Pixels};
 use cognixui::{
-    AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView,
-    ViewContext, ViewHandle, WindowId,
+    AppContext, Element, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity,
+    TypedActionView, ViewContext, ViewHandle, WindowId,
 };
+use itertools::Itertools;
+use lazy_static::lazy_static;
 
 use super::super::palette_styles as styles;
 use super::CommandPaletteMixer;
+use crate::appearance::Appearance;
+use crate::drive::CloudObjectTypeAndId;
+use crate::features::FeatureFlag;
+use crate::palette::PaletteMode;
+use crate::root_view::OpenLaunchConfigArg;
+use crate::search::action::search_item::MatchedBinding;
+use crate::search::binding_source::{BindingFilterFn, BindingSource};
+use crate::search::command_palette::data_sources::DataSourceStore;
+use crate::search::command_palette::mixer::CommandPaletteItemAction;
+use crate::search::command_palette::zero_state::{self, Event as ZeroStateEvent, ZeroState};
+use crate::search::command_palette::SelectedItems;
+use crate::search::data_source::QueryResult;
+use crate::search::result_renderer::QueryResultRenderer;
+use crate::search::search_bar::{
+    SearchBar, SearchBarEvent, SearchBarState, SearchResultOrdering, SelectionUpdate,
+};
+use crate::search::QueryFilter;
+use crate::server::ids::SyncId;
+use crate::server::telemetry::{LaunchConfigUiLocation, TelemetryEvent};
+use crate::session_management::SessionSource;
+use crate::settings::CtrlTabBehavior;
+use crate::terminal::keys_settings::KeysSettings;
+use crate::themes::theme::CognixTheme;
+use crate::view_components::DismissibleToast;
+use crate::workspace::{active_terminal_in_window, ForkedConversationDestination, WorkspaceAction};
+use crate::{send_telemetry_from_ctx, ToastStack};
 
 lazy_static! {
     /// Set of hardcoded action names that we want to show in the command palette zero state.

@@ -4,12 +4,10 @@
 //! specify their header content without worrying about draggable behavior.
 
 use cognix_core::ui::theme::Fill;
-use cognixui::{
-    elements::{DraggableState, MouseStateHandle},
-    fonts::Properties,
-    text_layout::ClipConfig,
-    AppContext, Element,
-};
+use cognixui::elements::{DraggableState, MouseStateHandle};
+use cognixui::fonts::Properties;
+use cognixui::text_layout::ClipConfig;
+use cognixui::{AppContext, Element};
 
 /// Closure that renders sharing controls (share button, view-only indicator) for a pane header.
 /// Accepts optional icon color and button size overrides.

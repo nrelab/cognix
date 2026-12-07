@@ -1,9 +1,8 @@
+use cognixui::elements::{ChildView, Empty, SavePosition};
+use cognixui::platform::WindowStyle;
+use cognixui::{App, ViewHandle};
+
 use super::*;
-use cognixui::{
-    elements::{ChildView, Empty, SavePosition},
-    platform::WindowStyle,
-    App, ViewHandle,
-};
 
 struct TipContainer {
     tips_view: ViewHandle<TipsView>,

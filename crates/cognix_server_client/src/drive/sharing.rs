@@ -4,7 +4,9 @@ use cognix_graphql::object_permissions::AccessLevel;
 use cognix_session::common::{ProfileData as SessionSharingProfileData, Role};
 use serde::{Deserialize, Serialize};
 
-use crate::{auth::UserUid, cloud_object::Owner, ids::ServerId};
+use crate::auth::UserUid;
+use crate::cloud_object::Owner;
+use crate::ids::ServerId;
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SharingAccessLevel {

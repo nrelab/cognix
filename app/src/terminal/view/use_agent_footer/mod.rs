@@ -4,76 +4,65 @@
 //! offering users the option to bring in the agent. For CLI agent commands (e.g., Claude Code,
 //! Gemini CLI, Codex), it displays a specialized footer with additional functionality.
 
+use base64::Engine;
+use cognix_session::sharer::SessionSourceType;
+use cognixui::clipboard::{ClipboardContent, ImageData};
+
 use crate::ai::agent::ImageContext;
 use crate::ai::blocklist::agent_view::agent_input_footer::{
     AgentInputFooter, AgentInputFooterEvent,
 };
 use crate::terminal::cli_agent_sessions::{CLIAgentInputEntrypoint, CLIAgentSessionsModel};
 use crate::terminal::shared_session::{SharedSessionActionSource, SharedSessionScrollbackType};
-use base64::Engine;
-use cognix_session::sharer::SessionSourceType;
-use cognixui::clipboard::{ClipboardContent, ImageData};
 mod cognixify_footer;
-
-pub use crate::terminal::CLIAgent;
-use cognixify_footer::{CognixifyFooterView, CognixifyFooterViewEvent};
 
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
-use cognixui::r#async::Timer;
-
-use crate::code_review::diff_state::GitDeltaPreference;
-use crate::code_review::telemetry_event::CodeReviewPaneEntrypoint;
 use anyhow::anyhow;
-use cognix_core::{
-    features::FeatureFlag,
-    report_error, send_telemetry_from_ctx,
-    settings::Setting,
-    ui::{
-        appearance::Appearance,
-        color::contrast::{
-            high_enough_contrast, pick_best_foreground_color, MinimumAllowedContrast,
-        },
-        theme::{color::internal_colors, Fill as ThemeFill},
-    },
+use cognix_core::features::FeatureFlag;
+use cognix_core::settings::Setting;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::contrast::{
+    high_enough_contrast, pick_best_foreground_color, MinimumAllowedContrast,
+};
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill as ThemeFill;
+use cognix_core::{report_error, send_telemetry_from_ctx};
+use cognix_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START};
+use cognixify_footer::{CognixifyFooterView, CognixifyFooterViewEvent};
+use cognixui::elements::{
+    ChildView, Container, CrossAxisAlignment, Empty, Expanded, Flex, MainAxisSize, ParentElement,
+};
+use cognixui::keymap::Keystroke;
+use cognixui::r#async::Timer;
+use cognixui::{
+    AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext, ViewHandle,
 };
 use parking_lot::FairMutex;
 use pathfinder_color::ColorU;
 
-use cognixui::{
-    elements::{
-        ChildView, Container, CrossAxisAlignment, Empty, Expanded, Flex, MainAxisSize,
-        ParentElement,
-    },
-    keymap::Keystroke,
-    AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
-    ViewContext, ViewHandle,
-};
-
-use crate::{
-    ai::blocklist::{agent_view::agent_view_bg_fill, block::cli_controller::CLISubagentEvent},
-    cmd_or_ctrl_shift,
-    server::telemetry::{CLIAgentType, CLISubagentControlState, TelemetryEvent},
-    settings::{
-        AISettings, AISettingsChangedEvent, CompiledCommandsForCodingAgentToolbar,
-        InputModeSettings,
-    },
-    terminal::cli_agent_sessions::CLIAgentRichInputCloseReason,
-    terminal::{
-        model_events::{ModelEvent, ModelEventDispatcher},
-        TerminalModel,
-    },
-    ui_components::{blended_colors, icons::Icon},
-    view_components::action_button::{
-        ActionButton, ActionButtonTheme, ButtonSize, KeystrokeSource, TooltipAlignment,
-    },
-};
-
-use cognix_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START};
-
 use super::{RichContentInsertionPosition, TerminalAction, TerminalView};
+use crate::ai::blocklist::agent_view::agent_view_bg_fill;
+use crate::ai::blocklist::block::cli_controller::CLISubagentEvent;
+use crate::cmd_or_ctrl_shift;
+use crate::code_review::diff_state::GitDeltaPreference;
+use crate::code_review::telemetry_event::CodeReviewPaneEntrypoint;
+use crate::server::telemetry::{CLIAgentType, CLISubagentControlState, TelemetryEvent};
+use crate::settings::{
+    AISettings, AISettingsChangedEvent, CompiledCommandsForCodingAgentToolbar, InputModeSettings,
+};
+use crate::terminal::cli_agent_sessions::CLIAgentRichInputCloseReason;
+use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::view::block_banner::CognixificationMode;
+pub use crate::terminal::CLIAgent;
+use crate::terminal::TerminalModel;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{
+    ActionButton, ActionButtonTheme, ButtonSize, KeystrokeSource, TooltipAlignment,
+};
 
 /// Small delay inserted between separate PTY writes to CLI agents.
 /// (Used both for the mode-switch prefix split and for the `DelayedEnter`

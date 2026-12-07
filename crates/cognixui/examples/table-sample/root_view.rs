@@ -1,4 +1,5 @@
-use crate::CaptureConfig;
+use std::sync::{Arc, Mutex};
+
 use cognixui::color::ColorU;
 use cognixui::elements::{
     ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, Empty, Fill, Flex,
@@ -10,12 +11,13 @@ use cognixui::fonts::FamilyId;
 use cognixui::keymap::FixedBinding;
 use cognixui::platform::CapturedFrame;
 use cognixui::presenter::ChildView;
-use cognixui::SingletonEntity as _;
 use cognixui::{
-    AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle, WindowId,
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+    ViewHandle, WindowId,
 };
 use image::ImageEncoder;
-use std::sync::{Arc, Mutex};
+
+use crate::CaptureConfig;
 
 const TOTAL_DEMOS: usize = 13;
 

@@ -1,10 +1,9 @@
-use cognixui::{Entity, SingletonEntity};
-
-#[cfg(feature = "local_fs")]
-use cognixui::ModelContext;
 #[cfg(feature = "local_fs")]
 use std::path::{Path, PathBuf};
 
+#[cfg(feature = "local_fs")]
+use cognixui::ModelContext;
+use cognixui::{Entity, SingletonEntity};
 #[cfg(feature = "local_fs")]
 use {
     crate::throttle::throttle,

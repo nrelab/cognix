@@ -2,15 +2,14 @@ mod data_source;
 mod search_item;
 mod view;
 
-pub use data_source::*;
-pub use view::*;
-
 use ai::skills::SkillReference;
 use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::{SingletonEntity, ViewContext};
+pub use data_source::*;
+pub use view::*;
 
 use crate::ai::blocklist::agent_view::{
     AgentViewEntryOrigin, DismissalStrategy, EphemeralMessage, ENTER_OR_EXIT_CONFIRMATION_WINDOW,

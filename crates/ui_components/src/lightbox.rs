@@ -1,12 +1,14 @@
 use std::sync::Arc;
 
-use cognix_core::ui::{Icon, appearance::Appearance};
-use cognixui_core::{
-    assets::asset_cache::AssetSource,
-    elements::{CacheOption, Dismiss, DispatchEventResult, EventHandler, Image, Shrinkable},
-    keymap::Keystroke,
-    prelude::{stack::*, *},
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognixui_core::assets::asset_cache::AssetSource;
+use cognixui_core::elements::{
+    CacheOption, Dismiss, DispatchEventResult, EventHandler, Image, Shrinkable,
 };
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::prelude::stack::*;
+use cognixui_core::prelude::*;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::{Component, Options as _, button};

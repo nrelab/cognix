@@ -1,25 +1,26 @@
 use std::collections::HashMap;
 
-use crate::Builder;
-use cognix::{
-    integration_testing::{
-        self,
-        command_search::{assert_command_search_is_open, assert_history_filter_is_active},
-        input::assert_workflow_info_box_is_open,
-        step::new_step_with_default_assertions,
-        terminal::{assert_input_editor_contents, wait_until_bootstrapped_single_pane_for_tab},
-        view_getters::single_input_view,
-    },
-    search::command_search::settings::ShowGlobalWorkflowsInUniversalSearch,
-    sqlite_testing::set_user_and_hostname_for_commands,
-    terminal::{input::Input, model::session::get_local_hostname, shell::ShellType},
+use cognix::integration_testing::command_search::{
+    assert_command_search_is_open, assert_history_filter_is_active,
 };
+use cognix::integration_testing::input::assert_workflow_info_box_is_open;
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::terminal::{
+    assert_input_editor_contents, wait_until_bootstrapped_single_pane_for_tab,
+};
+use cognix::integration_testing::view_getters::single_input_view;
+use cognix::integration_testing::{self};
+use cognix::search::command_search::settings::ShowGlobalWorkflowsInUniversalSearch;
+use cognix::sqlite_testing::set_user_and_hostname_for_commands;
+use cognix::terminal::input::Input;
+use cognix::terminal::model::session::get_local_hostname;
+use cognix::terminal::shell::ShellType;
 use cognixui_core::{async_assert, ViewHandle};
 use settings::Setting as _;
 
-use crate::util::{get_local_user, write_histfiles_for_test};
-
 use super::{new_builder, TEST_ONLY_ASSETS};
+use crate::util::{get_local_user, write_histfiles_for_test};
+use crate::Builder;
 
 /// The `history_with_metadata.sqlite` table looks like the following:
 ///

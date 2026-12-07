@@ -1,3 +1,16 @@
+use std::path::PathBuf;
+
+use cognix_core::features::FeatureFlag;
+use cognixui::elements::{
+    ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
+    ParentElement, Shrinkable, Text, Wrap,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::{
+    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+use uuid::Uuid;
+
 use crate::ai::blocklist::BlocklistAIPermissions;
 use crate::ai::execution_profiles::profiles::{
     AIExecutionProfilesModel, AIExecutionProfilesModelEvent, ClientProfileId,
@@ -12,19 +25,6 @@ use crate::settings::AISettings;
 use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{ActionButton, ButtonSize, SecondaryTheme};
 use crate::TemplatableMCPServerManager;
-use cognix_core::features::FeatureFlag;
-use cognixui::elements::ParentElement;
-use cognixui::SingletonEntity;
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
-        Shrinkable, Text, Wrap,
-    },
-    fonts::{Properties, Weight},
-    AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle,
-};
-use std::path::PathBuf;
-use uuid::Uuid;
 
 #[derive(Debug, Clone)]
 pub enum ExecutionProfileViewAction {

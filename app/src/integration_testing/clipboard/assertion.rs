@@ -1,4 +1,5 @@
-use cognixui::{async_assert_eq, integration::AssertionCallback};
+use cognixui::async_assert_eq;
+use cognixui::integration::AssertionCallback;
 
 pub fn assert_clipboard_contains_string(string: String) -> AssertionCallback {
     Box::new(move |app, _window_id| {

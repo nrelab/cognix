@@ -1,13 +1,11 @@
 use std::sync::Arc;
 
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, Flex, Highlight, Icon, MainAxisAlignment, MainAxisSize,
-        ParentElement, Text,
-    },
-    fonts::{Properties, Weight},
-    AppContext, Element, SingletonEntity,
+use cognixui::elements::{
+    ConstrainedBox, Container, Flex, Highlight, Icon, MainAxisAlignment, MainAxisSize,
+    ParentElement, Text,
 };
+use cognixui::fonts::{Properties, Weight};
+use cognixui::{AppContext, Element, SingletonEntity};
 use ordered_float::OrderedFloat;
 
 use crate::appearance::Appearance;

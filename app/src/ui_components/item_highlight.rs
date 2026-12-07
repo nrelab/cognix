@@ -1,10 +1,12 @@
-use crate::ui_components::blended_colors;
-use crate::{appearance::Appearance, ui_components::icons::Icon};
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::Fill;
 use cognixui::elements::{CornerRadius, MouseState, Radius};
 use cognixui::Element;
 use pathfinder_color::ColorU;
+
+use crate::appearance::Appearance;
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
 
 /// Shared item highlight state for left-panel style lists (file tree, global search results,
 /// cognix drive rows, etc.).

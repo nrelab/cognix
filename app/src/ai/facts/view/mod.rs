@@ -1,29 +1,29 @@
+use std::path::PathBuf;
+
+use cognix_core::ui::appearance::Appearance;
+use cognixui::elements::{
+    Align, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
+    CrossAxisAlignment, Expanded, Flex, MainAxisAlignment, MainAxisSize, ParentElement,
+    ScrollbarWidth,
+};
+use cognixui::ui_components::components::UiComponent;
+use cognixui::{
+    AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext, ViewHandle,
+};
+
+use super::{AIFact, CloudAIFact, CloudAIFactModel};
 use crate::cloud_object::{
     CloudObject, CloudObjectSyncStatus, GenericStringObjectFormat, JsonObjectType,
 };
 use crate::drive::CloudObjectTypeAndId;
 use crate::network::NetworkStatus;
 use crate::pane_group::focus_state::PaneFocusHandle;
-use crate::pane_group::{pane::view, BackingView, PaneConfiguration, PaneEvent};
+use crate::pane_group::pane::view;
+use crate::pane_group::{BackingView, PaneConfiguration, PaneEvent};
 use crate::server::ids::SyncId;
 use crate::server::sync_queue::SyncQueue;
-use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::{
-        Align, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
-        CrossAxisAlignment, Expanded, Flex, MainAxisAlignment, MainAxisSize, ParentElement,
-        ScrollbarWidth,
-    },
-    ui_components::components::UiComponent,
-    AppContext, Element, Entity, FocusContext, ModelHandle, TypedActionView, View, ViewContext,
-};
-use std::path::PathBuf;
-
 use crate::ui_components::icons::Icon;
-use cognixui::elements::ChildView;
-use cognixui::{SingletonEntity, ViewHandle};
-
-use super::{AIFact, CloudAIFact, CloudAIFactModel};
 
 pub mod rule;
 pub mod rule_editor;

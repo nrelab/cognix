@@ -1,18 +1,15 @@
-use crate::{
-    appearance::Appearance,
-    editor::{EditorOptions, EditorView, Event as EditorEvent, TextOptions},
-};
+use cognixui::elements::{Container, CornerRadius, Dismiss, MouseStateHandle, Radius};
+use cognixui::fonts::Weight;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{Container, CornerRadius, Dismiss, MouseStateHandle, Radius},
-    fonts::Weight,
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        components::{UiComponent, UiComponentStyles},
-    },
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+
+use crate::appearance::Appearance;
+use crate::editor::{EditorOptions, EditorView, Event as EditorEvent, TextOptions};
 
 /// This View is a text that can be hovered over. Upon clicking,
 /// the text becomes a text input that can be submitted

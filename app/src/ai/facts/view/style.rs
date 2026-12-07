@@ -1,9 +1,8 @@
-use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors};
-use cognixui::{
-    elements::{CornerRadius, Radius},
-    fonts::Weight,
-    ui_components::components::{Coords, UiComponentStyles},
-};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui::elements::{CornerRadius, Radius};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::components::{Coords, UiComponentStyles};
 
 pub const HEADER_FONT_SIZE: f32 = 16.;
 pub const TEXT_FONT_SIZE: f32 = 14.;

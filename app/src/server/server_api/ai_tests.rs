@@ -1,5 +1,4 @@
-use chrono::TimeZone;
-use chrono::Utc;
+use chrono::{TimeZone, Utc};
 
 use super::{
     build_list_agent_runs_url, AgentMessageHeader, AgentRunEvent, AgentSource,

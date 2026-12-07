@@ -3,20 +3,18 @@ mod query;
 mod setup_command;
 mod setup_command_text;
 
+use cognixui::prelude::Container;
+use cognixui::{AppContext, Element, ModelHandle};
 pub use entry::*;
 pub use query::*;
 pub use setup_command::*;
 pub use setup_command_text::*;
 
-use cognixui::prelude::Container;
-use cognixui::{AppContext, Element, ModelHandle};
-
+use super::AmbientAgentViewModel;
 use crate::ai::blocklist::block::view_impl::{
     WithContentItemSpacing, CONTENT_ITEM_VERTICAL_MARGIN,
 };
 use crate::terminal::view::PADDING_LEFT;
-
-use super::AmbientAgentViewModel;
 
 /// Wraps a cloud-mode setup row with spacing appropriate for the run's harness: non-oz
 /// runs use terminal `PADDING_LEFT` so the row lines up with the harness CLI's command

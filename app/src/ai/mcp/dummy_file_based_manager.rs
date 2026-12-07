@@ -1,9 +1,10 @@
-use crate::ai::mcp::templatable_installation::TemplatableMCPServerInstallation;
 use std::path::{Path, PathBuf};
+
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use uuid::Uuid;
 
 use super::MCPProvider;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use crate::ai::mcp::templatable_installation::TemplatableMCPServerInstallation;
 
 pub struct FileBasedMCPManager {}
 

@@ -2,11 +2,12 @@ use std::borrow::Cow;
 
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
-use cognixui_core::{fonts, keymap::Keystroke, prelude::stack};
-
-use crate::{keyboard_shortcut, tooltip};
+use cognixui_core::fonts;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::prelude::stack;
 
 use super::Theme;
+use crate::{keyboard_shortcut, tooltip};
 
 /// The parameters for rendering a button.
 pub struct Params<'a> {

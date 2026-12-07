@@ -1,23 +1,18 @@
 use cognix_core::ui::theme::Fill;
-use cognixui::{
-    elements::{Align, Container, CrossAxisAlignment, Dismiss, Flex, ParentElement, Stack},
-    keymap::FixedBinding,
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        components::{BorderStyle, Coords, UiComponent, UiComponentStyles},
-    },
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
+use cognixui::elements::{
+    Align, Container, CrossAxisAlignment, Dismiss, Flex, ParentElement, Stack,
 };
+use cognixui::fonts::Weight;
+use cognixui::keymap::FixedBinding;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{BorderStyle, Coords, UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 use pathfinder_geometry::vector::vec2f;
 
 use crate::appearance::Appearance;
-use crate::ui_components::{
-    buttons,
-    dialog::{dialog_styles, Dialog},
-};
-
-use cognixui::fonts::Weight;
+use crate::ui_components::buttons;
+use crate::ui_components::dialog::{dialog_styles, Dialog};
 
 pub fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

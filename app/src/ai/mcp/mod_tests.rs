@@ -11,6 +11,11 @@ fn mcp_provider_from_file_path_recognizes_cognix_home_path() {
         );
     }
 }
+use std::collections::HashMap;
+
+use cognix_managed_secrets::ManagedSecretValue;
+use serde_json;
+
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
 use crate::ai::mcp::parsing::resolve_json;
@@ -19,9 +24,6 @@ use crate::ai::mcp::{
     StaticEnvVar, StaticHeader, TemplatableMCPServer, TemplatableMCPServerInstallation,
     TemplateVariable, TransportType, VariableType, VariableValue,
 };
-use cognix_managed_secrets::ManagedSecretValue;
-use serde_json;
-use std::collections::HashMap;
 
 #[test]
 fn test_mcp_server_config_serialization_excludes_secret_env_values() {

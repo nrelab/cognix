@@ -1,9 +1,11 @@
-use super::auth_manager::AuthManager;
-use crate::{appearance::Appearance, auth::login_error_modal::LoginErrorModal};
 use cognixui::elements::{Align, MouseStateHandle, Shrinkable};
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+
+use super::auth_manager::AuthManager;
+use crate::appearance::Appearance;
+use crate::auth::login_error_modal::LoginErrorModal;
 
 #[derive(Debug)]
 pub enum NeedsSsoLinkViewAction {

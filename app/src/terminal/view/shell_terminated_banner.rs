@@ -1,19 +1,19 @@
-use std::{borrow::Cow, cell::RefCell};
+use std::borrow::Cow;
+use std::cell::RefCell;
 
-use cognix_core::ui::{
-    appearance::Appearance,
-    builder::UiBuilder,
-    theme::{color::internal_colors, CognixTheme},
-};
-use cognixui::{
-    clipboard::ClipboardContent,
-    elements::*,
-    text_layout::ClipConfig,
-    ui_components::{button::ButtonVariant, components::UiComponent as _},
-    Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
-};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::builder::UiBuilder;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::CognixTheme;
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::*;
+use cognixui::text_layout::ClipConfig;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::UiComponent as _;
+use cognixui::{Entity, SingletonEntity as _, TypedActionView, View, ViewContext};
 
-use crate::{terminal::model::terminal_model::ExitReason, ui_components};
+use crate::terminal::model::terminal_model::ExitReason;
+use crate::ui_components;
 
 const FILE_ISSUE_TEXT: &str = "File issue";
 const MORE_INFO_TEXT: &str = "More info";

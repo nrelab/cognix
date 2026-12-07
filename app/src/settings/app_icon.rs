@@ -1,7 +1,6 @@
-use cognix_core::{
-    channel::{Channel, ChannelState},
-    settings::{macros::define_settings_group, SupportedPlatforms, SyncToCloud},
-};
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::settings::macros::define_settings_group;
+use cognix_core::settings::{SupportedPlatforms, SyncToCloud};
 use enum_iterator::Sequence;
 use serde::{Deserialize, Serialize};
 

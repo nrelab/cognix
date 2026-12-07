@@ -1,6 +1,8 @@
 mod convert;
 
-use std::{fmt::Display, ops::Range, time::SystemTime};
+use std::fmt::Display;
+use std::ops::Range;
+use std::time::SystemTime;
 
 use cognix_core::command::ExitCode;
 use cognix_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
@@ -8,10 +10,8 @@ use cognix_terminal::model::BlockId;
 use itertools::Itertools as _;
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    agent::FileLocations,
-    document::{AIDocumentId, AIDocumentVersion},
-};
+use crate::agent::FileLocations;
+use crate::document::{AIDocumentId, AIDocumentVersion};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum AIAgentActionResultType {

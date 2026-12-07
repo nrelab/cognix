@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
-use cognixui::{keymap::EditableBinding, AppContext, Entity, EntityId, SingletonEntity, WindowId};
-
-use crate::util::bindings::{BindingGroup, CustomAction};
+use cognixui::keymap::EditableBinding;
+use cognixui::{AppContext, Entity, EntityId, SingletonEntity, WindowId};
 
 use super::WorkspaceAction;
+use crate::util::bindings::{BindingGroup, CustomAction};
 
 pub fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

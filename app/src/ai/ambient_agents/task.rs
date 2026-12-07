@@ -6,16 +6,15 @@ use cognix_cli::agent::Harness;
 use cognix_core::report_error;
 use cognix_core::ui::theme::CognixTheme;
 use cognixui::color::ColorU;
+use cognixui::{SingletonEntity, View, ViewContext};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
+use super::AmbientAgentTaskId;
 use crate::ai::artifacts::{deserialize_artifacts, Artifact};
 use crate::server::server_api::ServerApiProvider;
 use crate::ui_components::icons::Icon;
 use crate::view_components::DismissibleToast;
 use crate::workspace::ToastStack;
-use cognixui::{SingletonEntity, View, ViewContext};
-
-use super::AmbientAgentTaskId;
 
 /// Runtime configuration snapshot for agent execution.
 ///

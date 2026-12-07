@@ -1,20 +1,18 @@
 //! Integration tests for CTRL-D / EOT behaviour.
 
-use cognix::{
-    integration_testing::{
-        step::new_step_with_default_assertions,
-        terminal::{
-            assert_active_block_command_for_single_terminal_in_tab, assert_bootstrapping_stage,
-            assert_no_block_executing, assert_terminal_bootstrapped,
-            execute_python_interpreter_in_tab, util::current_shell_starter_and_version,
-            wait_until_bootstrapped_single_pane_for_tab, PYTHON_PROMPT_READY,
-        },
-        view_getters::assert_no_views_of_type,
-    },
-    pane_group::PaneGroup,
-    terminal::{model::bootstrap::BootstrapStage, shell::ShellType, TerminalView},
-    workspace::Workspace,
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::terminal::util::current_shell_starter_and_version;
+use cognix::integration_testing::terminal::{
+    assert_active_block_command_for_single_terminal_in_tab, assert_bootstrapping_stage,
+    assert_no_block_executing, assert_terminal_bootstrapped, execute_python_interpreter_in_tab,
+    wait_until_bootstrapped_single_pane_for_tab, PYTHON_PROMPT_READY,
 };
+use cognix::integration_testing::view_getters::assert_no_views_of_type;
+use cognix::pane_group::PaneGroup;
+use cognix::terminal::model::bootstrap::BootstrapStage;
+use cognix::terminal::shell::ShellType;
+use cognix::terminal::TerminalView;
+use cognix::workspace::Workspace;
 use cognixui_core::integration::TestStep;
 
 use super::{new_builder, Builder};

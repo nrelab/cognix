@@ -8,12 +8,9 @@ use lazy_static::lazy_static;
 use serde::{Deserialize, Serialize};
 use typed_path::{TypedPath, TypedPathBuf};
 
-use crate::completer::suggest::Priority;
-use crate::completer::{
-    context::PathCompletionContext,
-    matchers::MatchStrategy,
-    suggest::{MatchedSuggestion, Suggestion, SuggestionType},
-};
+use crate::completer::context::PathCompletionContext;
+use crate::completer::matchers::MatchStrategy;
+use crate::completer::suggest::{MatchedSuggestion, Priority, Suggestion, SuggestionType};
 use crate::parsers::ParsedToken;
 
 /// TODO(CORE-3074): This only applies to Unix.

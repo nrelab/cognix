@@ -1,98 +1,81 @@
-use std::{
-    collections::HashSet,
-    ops::Range,
-    path::PathBuf,
-    sync::atomic::{AtomicBool, Ordering},
-};
+use std::collections::HashSet;
+use std::ops::Range;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use cognix_editor::{
-    content::{
-        anchor::Anchor,
-        text::{BufferTextStyle, CodeBlockType, TextStyles},
-        version::BufferVersion,
-    },
-    editor::{EmbeddedItemModel, NavigationKey, RunnableCommandModel, TextDecoration},
-    model::{CoreEditorModel, RichTextEditorModel},
-    render::{
-        element::{
-            DisplayOptions, DisplayStateHandle, RichTextAction, RichTextElement,
-            VerticalExpansionBehavior,
-        },
-        model::{BlockItem, HitTestBlockType, Location, RenderState},
-    },
-    selection::{TextDirection, TextUnit},
+use cognix_editor::content::anchor::Anchor;
+use cognix_editor::content::text::{BufferTextStyle, CodeBlockType, TextStyles};
+use cognix_editor::content::version::BufferVersion;
+use cognix_editor::editor::{
+    EmbeddedItemModel, NavigationKey, RunnableCommandModel, TextDecoration,
+};
+use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
+use cognix_editor::render::element::{
+    DisplayOptions, DisplayStateHandle, RichTextAction, RichTextElement, VerticalExpansionBehavior,
+};
+use cognix_editor::render::model::{BlockItem, HitTestBlockType, Location, RenderState};
+use cognix_editor::selection::{TextDirection, TextUnit};
+use cognix_util::path::LineAndColumnArg;
+use cognix_util::user_input::UserInput;
+use cognixui::accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole};
+use cognixui::actions::StandardAction;
+use cognixui::assets::asset_cache::{AssetCache, AssetHandle, AssetState};
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::{
+    AnchorPair, Axis, Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
+    Dismiss, Fill, Flex, Hoverable, Icon, MouseStateHandle, OffsetPositioning, OffsetType,
+    ParentAnchor, ParentElement, PositionedElementOffsetBounds, PositioningAxis, Radius,
+    ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Stack, XAxisAnchor,
+    YAxisAnchor,
+};
+use cognixui::event::ModifiersState;
+use cognixui::fonts::{FallbackFontEvent, FallbackFontModel};
+use cognixui::image_cache::ImageType;
+use cognixui::keymap::{EditableBinding, FixedBinding, PerPlatformKeystroke};
+use cognixui::platform::{Cursor, OperatingSystem};
+use cognixui::presenter::ChildView;
+use cognixui::r#async::SpawnedFutureHandle;
+#[cfg(feature = "local_fs")]
+use cognixui::text::word_boundaries::WordBoundariesPolicy;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::units::Pixels;
+use cognixui::windowing::WindowManager;
+use cognixui::{
+    windowing, AppContext, BlurContext, CursorInfo, Element, Entity, FocusContext, ModelHandle,
+    SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle,
 };
 use markdown_parser::{parse_html, parse_markdown, FormattedText};
 use pathfinder_geometry::vector::vec2f;
 use string_offset::CharOffset;
 
-use cognix_util::{path::LineAndColumnArg, user_input::UserInput};
-use cognixui::{
-    accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole},
-    assets::asset_cache::{AssetCache, AssetHandle, AssetState},
-    clipboard::ClipboardContent,
-    elements::{
-        AnchorPair, Axis, Border, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
-        Dismiss, Fill, Flex, Icon, MouseStateHandle, OffsetPositioning, OffsetType, ParentAnchor,
-        ParentElement, PositionedElementOffsetBounds, PositioningAxis, Radius, ScrollStateHandle,
-        Scrollable, ScrollableElement, ScrollbarWidth, Stack, XAxisAnchor, YAxisAnchor,
-    },
-    event::ModifiersState,
-    fonts::{FallbackFontEvent, FallbackFontModel},
-    image_cache::ImageType,
-    keymap::{EditableBinding, FixedBinding},
-    platform::{Cursor, OperatingSystem},
-    presenter::ChildView,
-    r#async::SpawnedFutureHandle,
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
-    units::Pixels,
-    windowing, AppContext, BlurContext, CursorInfo, Element, Entity, FocusContext, ModelHandle,
-    SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle,
-};
-use cognixui::{actions::StandardAction, elements::Hoverable};
-use cognixui::{keymap::PerPlatformKeystroke, windowing::WindowManager};
-
-use crate::{
-    appearance::Appearance,
-    cmd_or_ctrl_shift,
-    editor::InteractionState,
-    features::FeatureFlag,
-    notebooks::{
-        editor::{find_bar::FindBarAction, model::word_unit},
-        link::{LinkTarget, NotebookLinks, ResolveError},
-        telemetry::{ActionEntrypoint, BlockInfo, EmbeddedObjectInfo, SelectionMode},
-    },
-    server::ids::SyncId,
-    settings::{AppEditorSettings, FontSettings, SelectionSettings},
-    terminal::{grid_renderer::URL_COLOR, links::directly_open_link_keybinding_string},
-    ui_components::icons::ICON_DIMENSIONS,
-    util::{
-        bindings::CustomAction,
-        tooltips::{
-            render_tooltip, should_show_open_in_cognix_link, TooltipLink, TooltipRedaction,
-        },
-    },
-    view_components::DismissibleToast,
-};
-
+use super::block_insertion_menu::{BlockInsertionMenuState, BlockInsertionSource};
+use super::find_bar::{FindBar, FindBarEvent, FindBarState};
+use super::keys::NotebookKeybindings;
+use super::link_editor::{LinkEditor, LinkEditorEvent};
+use super::model::{NotebooksEditorModel, RichTextEditorModelEvent};
+use super::omnibar::{Omnibar, OmnibarEvent};
+use super::{rich_text_styles, BlockType, NotebookWorkflow};
+use crate::appearance::Appearance;
+use crate::cmd_or_ctrl_shift;
+use crate::editor::InteractionState;
+use crate::features::FeatureFlag;
+use crate::notebooks::editor::find_bar::FindBarAction;
+use crate::notebooks::editor::model::word_unit;
+use crate::notebooks::link::{LinkTarget, NotebookLinks, ResolveError};
+use crate::notebooks::telemetry::{ActionEntrypoint, BlockInfo, EmbeddedObjectInfo, SelectionMode};
+use crate::server::ids::SyncId;
+use crate::settings::{AppEditorSettings, FontSettings, SelectionSettings};
+use crate::terminal::grid_renderer::URL_COLOR;
+use crate::terminal::links::directly_open_link_keybinding_string;
+use crate::ui_components::icons::ICON_DIMENSIONS;
+use crate::util::bindings::CustomAction;
 #[cfg(feature = "local_fs")]
 use crate::util::link_detection::{detect_file_paths, get_word_range_at_offset, DetectedLinkType};
-
-#[cfg(feature = "local_fs")]
-use cognixui::text::word_boundaries::WordBoundariesPolicy;
-
-use super::{
-    block_insertion_menu::{BlockInsertionMenuState, BlockInsertionSource},
-    find_bar::{FindBar, FindBarEvent, FindBarState},
-    keys::NotebookKeybindings,
-    link_editor::{LinkEditor, LinkEditorEvent},
-    model::{NotebooksEditorModel, RichTextEditorModelEvent},
-    omnibar::{Omnibar, OmnibarEvent},
-    rich_text_styles, BlockType, NotebookWorkflow,
+use crate::util::tooltips::{
+    render_tooltip, should_show_open_in_cognix_link, TooltipLink, TooltipRedaction,
 };
+use crate::view_components::DismissibleToast;
 
 #[cfg(test)]
 #[path = "view_tests.rs"]

@@ -1,16 +1,15 @@
 //! A UI sample demonstrating how the SelectableArea element can be used.
 
-use cognixui::fonts::FamilyId;
-use cognixui::SingletonEntity as _;
-use cognixui::{
-    elements::{
-        Border, ChildView, ConstrainedBox, Container, Flex, ParentElement, Rect, SelectableArea,
-        SelectionHandle, Stack, Text,
-    },
-    AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle,
-};
-
 use cognixui::color::ColorU;
+use cognixui::elements::{
+    Border, ChildView, ConstrainedBox, Container, Flex, ParentElement, Rect, SelectableArea,
+    SelectionHandle, Stack, Text,
+};
+use cognixui::fonts::FamilyId;
+use cognixui::{
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+    ViewHandle,
+};
 
 pub struct RootView {
     sub_view: ViewHandle<SelectableExampleView>,

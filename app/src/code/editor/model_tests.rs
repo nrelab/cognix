@@ -1,17 +1,17 @@
+use std::path::Path;
+
 use cognix_editor::content::buffer::{InitialBufferState, SelectionOffsets};
 use cognix_editor::multiline::MultilineString;
 use cognix_util::content_version::ContentVersion;
 use cognixui::App;
 use futures::channel::oneshot;
-use std::path::Path;
 use vec1::vec1;
 
-use crate::{
-    code::editor::line::EditorLineLocation, code::editor::view::code_text_styles,
-    settings::FontSettings, test_util::settings::initialize_settings_for_tests,
-};
-
 use super::*;
+use crate::code::editor::line::EditorLineLocation;
+use crate::code::editor::view::code_text_styles;
+use crate::settings::FontSettings;
+use crate::test_util::settings::initialize_settings_for_tests;
 
 fn initialize_deps(app: &mut App) {
     app.add_singleton_model(|_| Appearance::mock());

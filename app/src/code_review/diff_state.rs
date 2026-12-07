@@ -3,15 +3,14 @@
 //! Some of the code in this module is adapted from GitHub Desktop, which is licensed under the MIT license,
 //! Copyright (c) GitHub, Inc.  See GITHUB-DESKTOP-LICENSE in this directory.
 
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::{BufRead, BufReader, Read, Seek};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
 use anyhow::{anyhow, Result};
 use serde::{Deserialize, Serialize};
-use std::{
-    collections::HashMap,
-    fs::File,
-    io::{BufRead, BufReader, Read, Seek},
-    path::{Path, PathBuf},
-    sync::Arc,
-};
 
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {
@@ -21,11 +20,17 @@ cfg_if::cfg_if! {
         use std::future::Future;
     }
 }
+#[cfg(not(target_family = "wasm"))]
+use cognix_core::channel::ChannelState;
+use cognix_core::{safe_warn, send_telemetry_from_ctx};
+use cognixui::r#async::SpawnedFutureHandle;
 #[cfg(not(target_arch = "wasm32"))]
 use cognixui::AppContext;
-use cognixui::{r#async::SpawnedFutureHandle, ModelContext};
+use cognixui::ModelContext;
 
+use super::diff_size_limits::compute_diff_size;
 use crate::code_review::diff_size_limits::DiffSize;
+use crate::code_review::CodeReviewTelemetryEvent;
 use crate::features::FeatureFlag;
 #[cfg(feature = "local_fs")]
 use crate::util::git::get_pr_for_branch;
@@ -33,13 +38,6 @@ use crate::util::git::{
     detect_current_branch, detect_main_branch, detect_parent_branch_with_context,
     get_unpushed_commits, run_git_command, Commit, PrInfo,
 };
-
-use super::diff_size_limits::compute_diff_size;
-
-use crate::code_review::CodeReviewTelemetryEvent;
-#[cfg(not(target_family = "wasm"))]
-use cognix_core::channel::ChannelState;
-use cognix_core::{safe_warn, send_telemetry_from_ctx};
 
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {

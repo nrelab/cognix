@@ -35,13 +35,11 @@ impl TerminalView {
         use cognixui::units::{IntoPixels as _, Pixels};
         use pathfinder_geometry::vector::vec2f;
 
-        use crate::{
-            server::server_api::ServerApiProvider,
-            terminal::{
-                event_listener::ChannelEventListener, model::block::BlockSize, BlockPadding,
-            },
-            themes::default_themes::dark_theme,
-        };
+        use crate::server::server_api::ServerApiProvider;
+        use crate::terminal::event_listener::ChannelEventListener;
+        use crate::terminal::model::block::BlockSize;
+        use crate::terminal::BlockPadding;
+        use crate::themes::default_themes::dark_theme;
         let size_info = SizeInfo::new(
             vec2f(7., 10.5),
             1.0.into_pixels(),

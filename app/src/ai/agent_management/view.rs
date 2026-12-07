@@ -2,12 +2,37 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
+use cognix_cli::agent::Harness;
 use cognix_core::features::FeatureFlag;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill;
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::new_scrollable::{
+    NewScrollableElement, ScrollableAppearance, SingleAxisConfig,
+};
+use cognixui::elements::{
+    Align, Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Element, Empty, Expanded, Flex, Hoverable, List, ListState, MainAxisSize,
+    MouseStateHandle, NewScrollable, OffsetPositioning, Padding, ParentAnchor, ParentElement,
+    ParentOffsetBounds, Radius, Rect, ScrollStateHandle, ScrollbarWidth, Shrinkable,
+    SizeConstraintCondition, SizeConstraintSwitch, Stack, Text, Wrap,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::keymap::FixedBinding;
+use cognixui::platform::Cursor;
 use cognixui::scene::DropShadow;
 use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{
+    Action, AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext, ViewHandle, WeakViewHandle,
+};
 use fuzzy_match::match_indices_case_insensitive;
 use lazy_static::lazy_static;
 use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting;
 use siphasher::sip::SipHasher;
 
 use crate::ai::agent::conversation::AIConversationId;
@@ -28,8 +53,7 @@ use crate::ai::agent_management::details_action_buttons::{
 use crate::ai::agent_management::telemetry::{
     AgentManagementTelemetryEvent, ArtifactType, FilterType, OpenedFrom,
 };
-use crate::ai::ambient_agents::AmbientAgentTaskId;
-use crate::ai::ambient_agents::{cancel_task_with_toast, AgentSource};
+use crate::ai::ambient_agents::{cancel_task_with_toast, AgentSource, AmbientAgentTaskId};
 use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent};
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
 use crate::ai::conversation_details_panel::{
@@ -56,38 +80,13 @@ use crate::view_components::compactible_action_button::{
     CompactibleActionButton, MEDIUM_SIZE_SWITCH_THRESHOLD,
 };
 use crate::view_components::dropdown::{Dropdown, DropdownAction, DropdownStyle};
-use crate::view_components::DismissibleToast;
-use crate::view_components::FilterableDropdown;
+use crate::view_components::{DismissibleToast, FilterableDropdown};
 use crate::workflows::WorkflowType;
-use crate::workspace::{ForkedConversationDestination, ToastStack};
-use crate::workspace::{RestoreConversationLayout, WorkspaceAction};
+use crate::workspace::{
+    ForkedConversationDestination, RestoreConversationLayout, ToastStack, WorkspaceAction,
+};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 use crate::{send_telemetry_from_ctx, AgentModeEntrypoint};
-use cognix_cli::agent::Harness;
-use cognix_core::ui::icons::Icon;
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::Fill;
-use cognixui::clipboard::ClipboardContent;
-use cognixui::elements::new_scrollable::{
-    NewScrollableElement, ScrollableAppearance, SingleAxisConfig,
-};
-use cognixui::elements::{
-    Align, Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
-    CrossAxisAlignment, Element, Empty, Expanded, Flex, Hoverable, List, ListState, MainAxisSize,
-    MouseStateHandle, NewScrollable, OffsetPositioning, Padding, ParentAnchor, ParentElement,
-    ParentOffsetBounds, Radius, Rect, ScrollStateHandle, ScrollbarWidth, Shrinkable,
-    SizeConstraintCondition, SizeConstraintSwitch, Stack, Text, Wrap,
-};
-use cognixui::fonts::{Properties, Weight};
-use cognixui::platform::Cursor;
-use cognixui::ui_components::components::UiComponent;
-use cognixui::ui_components::components::UiComponentStyles;
-use cognixui::{
-    keymap::FixedBinding, Action, AppContext, Entity, FocusContext, ModelHandle, SingletonEntity,
-    TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle,
-};
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting;
 
 lazy_static! {
     static ref HASHER: SipHasher = SipHasher::new_with_keys(0, 0);

@@ -5,25 +5,23 @@ use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexManager, CodebaseIndexManagerEvent,
 };
 use cognix_util::path::user_friendly_path;
+use cognixui::elements::{
+    Border, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
+    MainAxisSize, MouseStateHandle, ParentElement, Text,
+};
+use cognixui::platform::Cursor;
 use cognixui::{
-    elements::{
-        Border, ChildView, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
-        MainAxisSize, MouseStateHandle, ParentElement, Text,
-    },
-    platform::Cursor,
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use settings::Setting;
 
-use crate::{
-    ai::persisted_workspace::{PersistedWorkspace, PersistedWorkspaceEvent},
-    appearance::Appearance,
-    ui_components::icons,
-    view_components::action_button::{ActionButton, SecondaryTheme},
-    view_components::{DropdownItem, FilterableDropdown},
-    workspace::tab_settings::{
-        DirectoryTabColor, DirectoryTabColors, TabSettings, TabSettingsChangedEvent,
-    },
+use crate::ai::persisted_workspace::{PersistedWorkspace, PersistedWorkspaceEvent};
+use crate::appearance::Appearance;
+use crate::ui_components::icons;
+use crate::view_components::action_button::{ActionButton, SecondaryTheme};
+use crate::view_components::{DropdownItem, FilterableDropdown};
+use crate::workspace::tab_settings::{
+    DirectoryTabColor, DirectoryTabColors, TabSettings, TabSettingsChangedEvent,
 };
 
 const ADD_DIRECTORY_LABEL: &str = "+ Add directory…";

@@ -9,15 +9,16 @@ mod snapshot;
 pub mod store_client;
 mod sync_client;
 
-use std::{ops::Range, path::PathBuf, time::Duration};
-pub use sync_client::SyncTask;
+use std::ops::Range;
+use std::path::PathBuf;
+use std::time::Duration;
 
 pub use codebase_index::{CodebaseIndex, RetrievalID, SyncProgress};
-pub use merkle_tree::{ContentHash, NodeHash};
-
 use cognix_graphql::queries::rerank_fragments::FragmentLocationInput;
 use fragment_metadata::FragmentMetadata;
+pub use merkle_tree::{ContentHash, NodeHash};
 use string_offset::ByteOffset;
+pub use sync_client::SyncTask;
 use thiserror::Error;
 
 #[derive(Error, Debug)]

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use cognixui::{r#async::executor::BackgroundTask, AppContext, SingletonEntity};
+use cognixui::r#async::executor::BackgroundTask;
+use cognixui::{AppContext, SingletonEntity};
 use futures_util::FutureExt as _;
 use itertools::Itertools as _;
 use zbus::{interface, proxy, zvariant};

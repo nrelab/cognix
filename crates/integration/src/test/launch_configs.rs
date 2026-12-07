@@ -1,32 +1,26 @@
-use std::{path::PathBuf, time::Duration};
+use std::path::PathBuf;
+use std::time::Duration;
 
-use cognixui_core::{
-    async_assert,
-    integration::{AssertionOutcome, TestStep},
-    ModelHandle,
+use cognix::features::FeatureFlag;
+use cognix::integration_testing::pane_group::assert_focused_pane_index;
+use cognix::integration_testing::settings::set_window_custom_size;
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::terminal::{
+    validate_block_output, wait_until_bootstrapped_single_pane_for_tab,
 };
+use cognix::integration_testing::type_getters::get_launch_config_ui_location;
+use cognix::integration_testing::window::assert_num_windows_open;
+use cognix::integration_testing::workspace::{assert_focused_tab_index, assert_tab_count};
+use cognix::integration_testing::{self};
+use cognix::search::command_palette::launch_config;
+use cognix::search::data_source::Query;
+use cognix::search::SyncDataSource;
+use cognix::workspace::NEW_TAB_BUTTON_POSITION_ID;
+use cognixui_core::integration::{AssertionOutcome, TestStep};
+use cognixui_core::{async_assert, ModelHandle};
 
 use super::{assert_approx_eq, new_builder, TEST_ONLY_ASSETS};
 use crate::Builder;
-use cognix::integration_testing::{
-    pane_group::assert_focused_pane_index,
-    window::assert_num_windows_open,
-    workspace::{assert_focused_tab_index, assert_tab_count},
-};
-use cognix::integration_testing::{
-    step::new_step_with_default_assertions,
-    terminal::{validate_block_output, wait_until_bootstrapped_single_pane_for_tab},
-};
-use cognix::search::command_palette::launch_config;
-use cognix::workspace::NEW_TAB_BUTTON_POSITION_ID;
-use cognix::{features::FeatureFlag, integration_testing::settings::set_window_custom_size};
-use cognix::{
-    integration_testing::type_getters::get_launch_config_ui_location, search::SyncDataSource,
-};
-use cognix::{
-    integration_testing::{self},
-    search::data_source::Query,
-};
 
 /// Adds a launch config to the mocked out cognix config directory and verifies that
 /// the launch config appears in the launch config palette.

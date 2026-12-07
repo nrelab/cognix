@@ -1,60 +1,3 @@
-use crate::ai::blocklist::agent_view::{agent_view_bg_fill, AgentViewState};
-use crate::ai::blocklist::{ai_brand_color, ATTACH_AS_AGENT_MODE_CONTEXT_TEXT};
-use crate::ai_assistant::{AI_ASSISTANT_SVG_PATH, ASK_AI_ASSISTANT_TEXT};
-use crate::appearance::Appearance;
-use crate::drive::settings::CognixDriveSettings;
-use crate::features::FeatureFlag;
-use crate::pane_group::SplitPaneState;
-use crate::settings::{
-    AISettings, DebugSettings, EnforceMinimumContrast, PrivacySettings, TerminalSpacing,
-};
-use crate::terminal::alt_screen::{should_intercept_mouse, should_intercept_scroll};
-use crate::terminal::block_list_viewport::AutoscrollBehavior;
-use crate::terminal::input::inline_menu::InlineMenuPositioner;
-use crate::terminal::model::block::{Block, BlockSection};
-use crate::terminal::model::blocks::{
-    BlockHeight, BlockHeightItem, BlockHeightSummary, BlockList, BlockListPoint, TotalIndex,
-};
-use crate::terminal::model::index::Point as IndexPoint;
-use crate::terminal::model::selection::{SelectAction, SelectionPoint};
-use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
-use crate::terminal::view::TerminalAction;
-use crate::terminal::{grid_renderer, SizeInfo};
-use crate::themes::theme::{CognixTheme, Fill};
-use crate::ui_components::{self, icons as UIIcon};
-use crate::util::color::Opacity;
-use cognix_core::semantic_selection::SemanticSelection;
-use cognix_core::ui::builder::UiBuilder;
-use cognix_core::ui::theme::AnsiColorIdentifier;
-use cognix_util::user_input::UserInput;
-use cognixui::platform::Cursor;
-use cognixui::text::SelectionType;
-use enum_iterator::Sequence;
-use itertools::Itertools;
-use parking_lot::FairMutex;
-use vec1::Vec1;
-
-use cognix_session::common::{ParticipantId, Selection};
-use cognixui::elements::new_scrollable::{NewScrollableElement, ScrollableAxis};
-use cognixui::elements::{
-    Axis, Border, ChildAnchor, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
-    Hoverable, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
-    ParentOffsetBounds, Point, Radius, ScrollData, ScrollableElement, Stack, Text, ZIndex,
-};
-use cognixui::event::{KeyState, ModifiersState};
-use cognixui::fonts::{FamilyId, Properties, Weight};
-use cognixui::geometry::rect::RectF;
-use cognixui::geometry::vector::{vec2f, Vector2F};
-use cognixui::platform::keyboard::KeyCode;
-use cognixui::ui_components::components::UiComponent;
-use cognixui::units::{IntoLines, IntoPixels, Lines, Pixels};
-use cognixui::{elements::Icon, ClipBounds};
-use cognixui::{
-    elements::SavePosition, event::DispatchedEvent, AfterLayoutContext, AppContext, Element, Event,
-    EventContext, LayoutContext, PaintContext, SizeConstraint,
-};
-use cognixui::{EntityId, ModelHandle, SingletonEntity as _};
-use pathfinder_color::ColorU;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::mem;
@@ -63,12 +6,42 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use cognix_core::semantic_selection::SemanticSelection;
+use cognix_core::ui::builder::UiBuilder;
+use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognix_session::common::{ParticipantId, Selection};
+use cognix_util::user_input::UserInput;
+use cognixui::elements::new_scrollable::{NewScrollableElement, ScrollableAxis};
+use cognixui::elements::{
+    Axis, Border, ChildAnchor, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
+    Hoverable, Icon, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
+    ParentOffsetBounds, Point, Radius, SavePosition, ScrollData, ScrollableElement, Stack, Text,
+    ZIndex,
+};
+use cognixui::event::{DispatchedEvent, KeyState, ModifiersState};
+use cognixui::fonts::{FamilyId, Properties, Weight};
+use cognixui::geometry::rect::RectF;
+use cognixui::geometry::vector::{vec2f, Vector2F};
+use cognixui::platform::keyboard::KeyCode;
+use cognixui::platform::Cursor;
+use cognixui::text::SelectionType;
+use cognixui::ui_components::components::UiComponent;
+use cognixui::units::{IntoLines, IntoPixels, Lines, Pixels};
+use cognixui::{
+    AfterLayoutContext, AppContext, ClipBounds, Element, EntityId, Event, EventContext,
+    LayoutContext, ModelHandle, PaintContext, SingletonEntity as _, SizeConstraint,
+};
+use enum_iterator::Sequence;
+use itertools::Itertools;
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use vec1::Vec1;
+
 use super::block_list_viewport::{ClampingMode, InputMode, ScrollPosition, ViewportState};
 use super::blockgrid_renderer::GridRenderParams;
+use super::cognixify::render::{draw_flag_pole, render_subshell_flag};
 use super::find::{BlockListFindRun, BlockListMatch, TerminalFindModel};
 use super::grid_renderer::CellGlyphCache;
-
-use super::cognixify::render::{draw_flag_pole, render_subshell_flag};
 use super::meta_shortcuts::handle_keystroke_despite_composing;
 use super::model::block::BlockId;
 use super::model::blocks::{RichContentItem, SelectionRange};
@@ -86,15 +59,38 @@ use super::view::{
     BlocklistAIRenderContext, InlineBannerId, RichContentMetadata, SeparatorId,
     SharedSessionBanners, TerminalEditor, TerminalViewRenderContext, BLOCK_BANNER_HEIGHT,
 };
-use super::TerminalModel;
-use super::{heights_approx_eq, HEIGHT_FUDGE_FACTOR_LINES};
+use super::{heights_approx_eq, TerminalModel, HEIGHT_FUDGE_FACTOR_LINES};
+use crate::ai::blocklist::agent_view::{agent_view_bg_fill, AgentViewState};
+use crate::ai::blocklist::{ai_brand_color, ATTACH_AS_AGENT_MODE_CONTEXT_TEXT};
+use crate::ai_assistant::{AI_ASSISTANT_SVG_PATH, ASK_AI_ASSISTANT_TEXT};
+use crate::appearance::Appearance;
+use crate::drive::settings::CognixDriveSettings;
+use crate::features::FeatureFlag;
+use crate::pane_group::SplitPaneState;
+use crate::settings::{
+    AISettings, DebugSettings, EnforceMinimumContrast, PrivacySettings, TerminalSpacing,
+};
+use crate::terminal::alt_screen::{should_intercept_mouse, should_intercept_scroll};
+use crate::terminal::block_list_viewport::AutoscrollBehavior;
 use crate::terminal::blockgrid_renderer::BlockGridParams;
 use crate::terminal::cognixify::SubshellSource;
-use crate::terminal::model::terminal_model::BlockIndex;
-
+use crate::terminal::input::inline_menu::InlineMenuPositioner;
+use crate::terminal::model::block::{Block, BlockSection};
+use crate::terminal::model::blocks::{
+    BlockHeight, BlockHeightItem, BlockHeightSummary, BlockList, BlockListPoint, TotalIndex,
+};
 use crate::terminal::model::escape_sequences::{
     maybe_kitty_keyboard_escape_sequence, KeystrokeWithDetails, ToEscapeSequence,
 };
+use crate::terminal::model::index::Point as IndexPoint;
+use crate::terminal::model::selection::{SelectAction, SelectionPoint};
+use crate::terminal::model::terminal_model::BlockIndex;
+use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
+use crate::terminal::view::TerminalAction;
+use crate::terminal::{grid_renderer, SizeInfo};
+use crate::themes::theme::{CognixTheme, Fill};
+use crate::ui_components::{self, icons as UIIcon};
+use crate::util::color::Opacity;
 
 /// The number of pixels at the bottom of padding where selection scrolling is performed.
 const BOTTOM_VERTICAL_MARGIN: f32 = 10.0;

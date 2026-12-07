@@ -1,18 +1,18 @@
 use std::sync::Arc;
 
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill;
+use cognix_editor::editor::NavigationKey;
+use cognixui::elements::{
+    Border, ChildAnchor, ChildView, Container, OffsetPositioning, ParentAnchor, ParentElement as _,
+    ParentOffsetBounds, Stack,
+};
 use cognixui::{
-    elements::{
-        Border, ChildAnchor, ChildView, Container, OffsetPositioning, ParentAnchor,
-        ParentElement as _, ParentOffsetBounds, Stack,
-    },
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
 use pathfinder_geometry::vector::vec2f;
-
-use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::Fill;
 
 use crate::ai::blocklist::agent_view::agent_input_footer::AgentInputButtonTheme;
 use crate::ai::llms::{LLMPreferences, LLMPreferencesEvent};
@@ -24,7 +24,6 @@ use crate::menu::{Event as MenuEvent, Menu, MenuItem, MenuItemFields, MenuVarian
 use crate::terminal::input::{MenuPositioning, MenuPositioningProvider};
 use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::{ActionButton, ButtonSize};
-use cognix_editor::editor::NavigationKey;
 
 const ITEM_FONT_SIZE: f32 = 14.;
 

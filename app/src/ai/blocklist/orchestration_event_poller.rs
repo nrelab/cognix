@@ -1,15 +1,7 @@
-use super::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
-use super::orchestration_events::{OrchestrationEventService, PendingEvent, PendingEventDetail};
-use crate::ai::agent::{
-    conversation::{AIConversationId, ConversationStatus},
-    ReceivedMessageInput,
-};
-use crate::ai::agent_events::{
-    run_agent_event_driver, AgentEventConsumer, AgentEventConsumerControlFlow,
-    AgentEventDriverConfig, MessageHydrator, ServerApiAgentEventSource,
-};
-use crate::server::server_api::ai::{AIClient, AgentRunEvent};
-use crate::server::server_api::{ServerApi, ServerApiProvider};
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::time::Duration;
+
 use anyhow::anyhow;
 use async_trait::async_trait;
 use cognix_core::features::FeatureFlag;
@@ -17,10 +9,18 @@ use cognix_multi_agent_api as api;
 use cognixui::r#async::Timer;
 use cognixui::{Entity, ModelContext, SingletonEntity};
 use futures::channel::mpsc;
-use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
-use std::time::Duration;
 use uuid::Uuid;
+
+use super::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
+use super::orchestration_events::{OrchestrationEventService, PendingEvent, PendingEventDetail};
+use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
+use crate::ai::agent::ReceivedMessageInput;
+use crate::ai::agent_events::{
+    run_agent_event_driver, AgentEventConsumer, AgentEventConsumerControlFlow,
+    AgentEventDriverConfig, MessageHydrator, ServerApiAgentEventSource,
+};
+use crate::server::server_api::ai::{AIClient, AgentRunEvent};
+use crate::server::server_api::{ServerApi, ServerApiProvider};
 
 /// Adaptive polling backoff: 1s, 2s, 5s, then 10s max. Resets to 1s when
 /// events are found.

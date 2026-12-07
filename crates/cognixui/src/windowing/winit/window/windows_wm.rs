@@ -1,15 +1,16 @@
-use crate::platform::WindowManager as _;
-use crate::windowing::winit::window::WindowManager;
-use crate::{DisplayId, DisplayIdx};
+use std::sync::Arc;
+
 use anyhow::Result;
 use itertools::Itertools as _;
 use pathfinder_geometry::rect::RectF;
-use std::sync::Arc;
 use winit::monitor::MonitorHandle;
 use winit::platform::windows::MonitorHandleExtWindows;
 use winit::window::Window as WinitWindow;
 
 use super::get_monitor_logical_bounds;
+use crate::platform::WindowManager as _;
+use crate::windowing::winit::window::WindowManager;
+use crate::{DisplayId, DisplayIdx};
 
 impl WindowManager {
     fn get_active_window_handle(&self) -> Result<Arc<WinitWindow>> {

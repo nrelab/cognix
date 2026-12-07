@@ -1,38 +1,34 @@
-use cognix_core::{features::FeatureFlag, ui::builder::AnimatedButtonOptions};
+use cognix_core::features::FeatureFlag;
+use cognix_core::ui::builder::AnimatedButtonOptions;
+use cognixui::elements::{
+    Align, Border, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Icon,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
+};
+use cognixui::fonts::Weight;
+use cognixui::platform::Cursor;
+use cognixui::presenter::ChildView;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::windowing::{StateEvent, WindowManager};
 use cognixui::{
-    elements::{
-        Align, Border, ConstrainedBox, Container, CrossAxisAlignment, Element, Flex, Icon,
-        MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, SavePosition, Shrinkable,
-    },
-    fonts::Weight,
-    platform::Cursor,
-    presenter::ChildView,
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
-    windowing::{StateEvent, WindowManager},
     AppContext, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity, TypedActionView,
     View, ViewContext, ViewHandle, WindowId,
 };
 use vec1::{vec1, Vec1};
 
-use super::{
-    keybindings_page::KeybindingsEvent,
-    section_views::{
-        FOOTER_ICON_SIZE, HEADER_FONT_SIZE, ICON_PADDING, KEYBOARD_ICON_SIZE, SCROLLBAR_OFFSET,
-        SECTION_SPACING,
-    },
-    KeybindingsView, ResourceCenterMainEvent, ResourceCenterMainView, TipsCompleted,
+use super::keybindings_page::KeybindingsEvent;
+use super::section_views::{
+    FOOTER_ICON_SIZE, HEADER_FONT_SIZE, ICON_PADDING, KEYBOARD_ICON_SIZE, SCROLLBAR_OFFSET,
+    SECTION_SPACING,
 };
-use crate::ui_components::{buttons::icon_button, window_focus_dimming::WindowFocusDimming};
-use crate::{
-    appearance::Appearance,
-    changelog_model::ChangelogModel,
-    ui_components::icons,
-    util::links,
-    workspace::{WorkspaceAction, PANEL_HEADER_HEIGHT},
-};
+use super::{KeybindingsView, ResourceCenterMainEvent, ResourceCenterMainView, TipsCompleted};
+use crate::appearance::Appearance;
+use crate::changelog_model::ChangelogModel;
+use crate::ui_components::buttons::icon_button;
+use crate::ui_components::icons;
+use crate::ui_components::window_focus_dimming::WindowFocusDimming;
+use crate::util::links;
+use crate::workspace::{WorkspaceAction, PANEL_HEADER_HEIGHT};
 
 // Footer icons
 const DOCS_SVG_PATH: &str = "bundled/svg/gitbook-logo.svg";

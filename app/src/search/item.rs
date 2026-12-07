@@ -2,9 +2,8 @@ use cognix_core::ui::theme::Fill;
 use cognixui::{Action, AppContext, Element};
 use ordered_float::OrderedFloat;
 
-use crate::appearance::Appearance;
-
 use super::result_renderer::ItemHighlightState;
+use crate::appearance::Appearance;
 
 /// Location where icon should be rendered relative to the [`SearchItem`].
 pub enum IconLocation {

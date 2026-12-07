@@ -1,8 +1,7 @@
+pub use cognix_web_event_bus::{emit_event, CognixEvent};
 use js_sys::ReferenceError;
 use thiserror::Error;
 use wasm_bindgen::{JsCast, JsValue};
-
-pub use cognix_web_event_bus::{emit_event, CognixEvent};
 
 /// This function should be called early in application initialization to ensure that
 /// static variables are initialized.

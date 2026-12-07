@@ -1,21 +1,19 @@
-use super::MCPProvider;
-use super::{FileMCPWatcher, FileMCPWatcherEvent};
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+
 use cognix_core::features::FeatureFlag;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use itertools::Itertools as _;
 use repo_metadata::repositories::DetectedRepositories;
-use std::collections::{hash_map::Entry, HashMap, HashSet};
-use std::path::{Path, PathBuf};
 use uuid::Uuid;
 
-use crate::{
-    ai::mcp::{
-        templatable_installation::TemplatableMCPServerInstallation,
-        ParsedTemplatableMCPServerResult,
-    },
-    cognix_managed_paths_watcher::cognix_data_dir,
-    settings::{ai::AISettings, AISettingsChangedEvent},
-};
+use super::{FileMCPWatcher, FileMCPWatcherEvent, MCPProvider};
+use crate::ai::mcp::templatable_installation::TemplatableMCPServerInstallation;
+use crate::ai::mcp::ParsedTemplatableMCPServerResult;
+use crate::cognix_managed_paths_watcher::cognix_data_dir;
+use crate::settings::ai::AISettings;
+use crate::settings::AISettingsChangedEvent;
 
 /// Singleton model to manage file-based MCP servers.
 #[derive(Default)]

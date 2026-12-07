@@ -1,4 +1,5 @@
-use cognix_core::{context_flag::ContextFlag, features::FeatureFlag};
+use cognix_core::context_flag::ContextFlag;
+use cognix_core::features::FeatureFlag;
 use cognixui::ViewContext;
 
 use super::{

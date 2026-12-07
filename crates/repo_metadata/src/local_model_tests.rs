@@ -1,5 +1,19 @@
 //! Tests for the LocalRepoMetadataModel.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::time::Duration;
+
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui_core::r#async::FutureExt as _;
+use cognixui_core::App;
+use futures::channel::oneshot;
+use futures::executor::block_on;
+use ignore::gitignore::Gitignore;
+use virtual_fs::{Stub, VirtualFS};
+
 use crate::entry::{DirectoryEntry, Entry, FileMetadata};
 use crate::file_tree_store::{FileTreeEntry, FileTreeEntryState, FileTreeState};
 use crate::local_model::{
@@ -7,18 +21,6 @@ use crate::local_model::{
 };
 use crate::repositories::DetectedRepositories;
 use crate::watcher::DirectoryWatcher;
-use cognix_util::standardized_path::StandardizedPath;
-use cognixui_core::r#async::FutureExt as _;
-use cognixui_core::App;
-use futures::channel::oneshot;
-use futures::executor::block_on;
-use ignore::gitignore::Gitignore;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::time::Duration;
-use virtual_fs::{Stub, VirtualFS};
 
 impl LocalRepoMetadataModel {
     fn new_for_test() -> Self {

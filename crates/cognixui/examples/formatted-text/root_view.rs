@@ -1,18 +1,17 @@
 //! A UI sample demonstrating how the SelectableArea element can be used.
 
+use cognixui::color::ColorU;
+use cognixui::elements::{
+    Align, ChildView, ConstrainedBox, Flex, FormattedTextElement, HeadingFontSizeMultipliers,
+    HighlightedHyperlink, HyperlinkLens, ParentElement, Rect, SelectableArea, SelectionHandle,
+    Stack, Text,
+};
 use cognixui::fonts::FamilyId;
-use cognixui::SingletonEntity as _;
 use cognixui::{
-    elements::{
-        ChildView, ConstrainedBox, Flex, FormattedTextElement, HeadingFontSizeMultipliers,
-        ParentElement, Rect, SelectableArea, SelectionHandle, Stack, Text,
-    },
-    AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle,
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+    ViewHandle,
 };
 use markdown_parser::{parse_markdown, FormattedTextFragment, FormattedTextLine};
-
-use cognixui::color::ColorU;
-use cognixui::elements::{Align, HighlightedHyperlink, HyperlinkLens};
 
 pub struct RootView {
     sub_view: ViewHandle<FormattedTextView>,

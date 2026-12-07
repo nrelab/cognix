@@ -2,32 +2,26 @@ use std::cell::RefCell;
 use std::pin::pin;
 use std::rc::Rc;
 
-use crate::ai::agent::conversation::ConversationStatus;
 use cognix_terminal::model::escape_sequences::{BRACKETED_PASTE_END, BRACKETED_PASTE_START};
-use cognixui::{notification::UserNotification, Presenter, WindowInvalidation};
+use cognixui::notification::UserNotification;
+use cognixui::{App, Presenter, WindowInvalidation};
 
+use super::*;
+use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent::task::TaskId;
+use crate::ai::blocklist::agent_view::toolbar_item::AgentToolbarItemKind;
+use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
 use crate::ai::blocklist::block::cli_controller::UserTakeOverReason;
-use cognixui::App;
-
-use crate::pane_group::focus_state::PaneGroupFocusState;
-use crate::pane_group::{BackingView, TerminalPaneId};
-use crate::terminal::model::grid::Dimensions as _;
-use crate::{
-    terminal::alt_screen::should_intercept_mouse,
-    test_util::terminal::add_window_with_id_and_terminal,
-};
-
+use crate::ai::blocklist::{BlocklistAIHistoryModel, InputConfig, InputType};
 use crate::context_chips::prompt::Prompt;
 use crate::editor::{AutosuggestionLocation, AutosuggestionType};
-
-use crate::settings::{AISettings, AppEditorSettings, CognixPromptSeparator};
-
-use crate::ai::blocklist::agent_view::toolbar_item::AgentToolbarItemKind;
-use crate::ai::blocklist::{
-    agent_view::AgentViewEntryOrigin, BlocklistAIHistoryModel, InputConfig, InputType,
-};
 use crate::features::FeatureFlag;
+use crate::pane_group::focus_state::PaneGroupFocusState;
+use crate::pane_group::{BackingView, TerminalPaneId};
+use crate::settings::{AISettings, AppEditorSettings, CognixPromptSeparator};
+use crate::terminal::alt_screen::should_intercept_mouse;
+use crate::terminal::block_list_element::{SnackbarPoint, SnackbarTranslationMode};
+use crate::terminal::block_list_viewport::{ClampingMode, ScrollLines};
 use crate::terminal::cli_agent_sessions::event::{
     CLIAgentEvent, CLIAgentEventPayload, CLIAgentEventType,
 };
@@ -36,23 +30,17 @@ use crate::terminal::cli_agent_sessions::{
     CLIAgentInputEntrypoint, CLIAgentInputState, CLIAgentRichInputCloseReason, CLIAgentSession,
     CLIAgentSessionContext, CLIAgentSessionStatus, CLIAgentSessionsModel,
 };
-use crate::terminal::CLIAgent;
-
-use crate::terminal::block_list_element::{SnackbarPoint, SnackbarTranslationMode};
-use crate::terminal::block_list_viewport::{ClampingMode, ScrollLines};
-use crate::terminal::session_settings::AgentToolbarChipSelection;
-use crate::view_components::find::FindWithinBlockState;
-
-use crate::terminal::model::ansi::{self, InitShellValue};
-use crate::terminal::model::ansi::{BootstrappedValue, PreexecValue};
+use crate::terminal::model::ansi::{self, BootstrappedValue, InitShellValue, PreexecValue};
 use crate::terminal::model::blocks::{insert_block, TotalIndex};
+use crate::terminal::model::grid::Dimensions as _;
 use crate::terminal::model::terminal_model::WithinBlock;
-
-use crate::terminal::MockTerminalManager;
-use crate::test_util::terminal::initialize_app_for_terminal_view;
+use crate::terminal::session_settings::AgentToolbarChipSelection;
+use crate::terminal::{CLIAgent, MockTerminalManager};
+use crate::test_util::terminal::{
+    add_window_with_id_and_terminal, initialize_app_for_terminal_view,
+};
 use crate::test_util::{add_window_with_terminal, assert_eventually};
-
-use super::*;
+use crate::view_components::find::FindWithinBlockState;
 
 /// Test to verify that blocks created through normal execution
 /// have the correct local status set

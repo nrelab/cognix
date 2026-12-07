@@ -1,19 +1,17 @@
+use cognixui::elements::{
+    Border, Container, CornerRadius, CrossAxisAlignment, Expanded, Flex, Hoverable,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
+};
+use cognixui::keymap::macros::*;
+use cognixui::keymap::{FixedBinding, Keystroke};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::keyboard_shortcut::KeyboardShortcut;
+use cognixui::ui_components::text::Span;
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+
 use crate::appearance::Appearance;
 use crate::ui_components::blended_colors;
-use cognixui::{
-    elements::{
-        Border, Container, CornerRadius, CrossAxisAlignment, Expanded, Flex, Hoverable,
-        MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
-    },
-    keymap::{macros::*, FixedBinding, Keystroke},
-    platform::Cursor,
-    ui_components::{
-        components::{Coords, UiComponent, UiComponentStyles},
-        keyboard_shortcut::KeyboardShortcut,
-        text::Span,
-    },
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
-};
 
 type ItemLabelFn<T> = Box<dyn Fn(&T, &AppContext) -> Span>;
 

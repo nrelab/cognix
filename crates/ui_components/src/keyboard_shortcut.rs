@@ -1,7 +1,10 @@
 use std::borrow::Cow;
 
-use cognix_core::ui::{appearance::Appearance, icons::Icon};
-use cognixui_core::{keymap::Keystroke, platform::OperatingSystem, prelude::*};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::OperatingSystem;
+use cognixui_core::prelude::*;
 
 use crate::Component;
 

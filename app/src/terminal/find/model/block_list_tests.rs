@@ -3,17 +3,14 @@ use std::collections::HashMap;
 use cognixui::App;
 use itertools::Itertools;
 
-use crate::terminal::{
-    block_filter::BlockFilterQuery,
-    find::{
-        model::{block_list::run_find_on_block_list, FindOptions},
-        BlockGridMatch,
-    },
-    model::{index::Point, terminal_model::BlockSortDirection},
-    GridType, TerminalModel,
-};
-
 use super::{BlockListFindRun, BlockListMatch};
+use crate::terminal::block_filter::BlockFilterQuery;
+use crate::terminal::find::model::block_list::run_find_on_block_list;
+use crate::terminal::find::model::FindOptions;
+use crate::terminal::find::BlockGridMatch;
+use crate::terminal::model::index::Point;
+use crate::terminal::model::terminal_model::BlockSortDirection;
+use crate::terminal::{GridType, TerminalModel};
 
 impl BlockListFindRun {
     fn all_matches(&self) -> &[BlockListMatch] {

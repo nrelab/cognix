@@ -5,16 +5,14 @@ use itertools::Itertools;
 use lazy_static::lazy_static;
 use memo_map::MemoMap;
 
-use crate::{
-    env_vars::EnvVar,
-    terminal::{session_settings::SessionSettings, shell::ShellType},
-};
-
 #[cfg(feature = "local_fs")]
 use super::{
     cognixify::settings::{PIPENV_SUBSHELL_COMMAND_REGEX, POETRY_SUBSHELL_COMMAND_REGEX},
     model::session::{BootstrapSessionType, SessionInfo},
 };
+use crate::env_vars::EnvVar;
+use crate::terminal::session_settings::SessionSettings;
+use crate::terminal::shell::ShellType;
 
 lazy_static! {
     /// A memoized cache of the fully-interpolated boostrap script for each

@@ -6,10 +6,9 @@ use cognixui::{AppContext, SingletonEntity};
 use onboarding::slides::OnboardingModelInfo;
 use onboarding::OnboardingAuthState;
 
+use super::llms::{DisableReason, LLMInfo, LLMPreferences};
 use crate::auth::AuthStateProvider;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-
-use super::llms::{DisableReason, LLMInfo, LLMPreferences};
 
 impl From<&LLMInfo> for OnboardingModelInfo {
     fn from(llm: &LLMInfo) -> Self {

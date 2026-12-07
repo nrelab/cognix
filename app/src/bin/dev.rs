@@ -6,10 +6,8 @@
 mod channel_config;
 
 use anyhow::Result;
-use cognix_core::{
-    channel::{Channel, ChannelState},
-    features,
-};
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::features;
 
 // Simple wrapper around cognix::run() for dev channel builds.
 fn main() -> Result<()> {

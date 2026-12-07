@@ -1,25 +1,19 @@
+use cognix_core::ui::theme::Fill;
+use cognixui::elements::{
+    ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MouseStateHandle,
+    ParentElement, Radius, Shrinkable,
+};
+use cognixui::fonts::Weight;
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::text_input::TextInput;
+use cognixui::{Action, AppContext, Element, SingletonEntity, ViewHandle};
+use pathfinder_color::ColorU;
+
 use crate::appearance::Appearance;
 use crate::editor::EditorView;
 use crate::ui_components::icons::Icon;
-use cognix_core::ui::theme::Fill;
-use cognixui::elements::{Flex, ParentElement};
-use cognixui::ui_components::components::Coords;
-use cognixui::ui_components::text_input::TextInput;
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, MouseStateHandle, Radius,
-        Shrinkable,
-    },
-    fonts::Weight,
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        components::{UiComponent, UiComponentStyles},
-    },
-    Action, AppContext, Element,
-};
-use cognixui::{SingletonEntity, ViewHandle};
-use pathfinder_color::ColorU;
 
 pub const INPUT_BOX_FONT_SIZE: f32 = 14.;
 pub const TEAM_BLOCK_INITIAL_HEIGHT: f32 = 92.;

@@ -2,24 +2,6 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use crate::ai::agent::api::convert_conversation::{
-    convert_input_context, convert_tool_call_result_to_input,
-};
-use crate::ai::agent::comment::CodeReview;
-use crate::ai::agent::task::TaskId;
-use crate::ai::agent::todos::AIAgentTodoList;
-use crate::ai::agent::{
-    util::parse_markdown_into_text_and_code_sections, AIAgentAction, AIAgentActionType,
-    AIAgentCitation, AIAgentInput, AIAgentOutputMessage, AIAgentText, AIAgentTodo,
-    ArtifactCreatedData, MessageId, StartAgentExecutionMode, SuggestedAgentModeWorkflow,
-    SuggestedRule, Suggestions, TodoOperation,
-};
-use crate::ai::agent::{
-    CloneRepositoryURL, SubagentCall, SubagentType, SummarizationType, WebFetchStatus,
-    WebSearchStatus,
-};
-use crate::ai::artifact_download::sanitized_basename;
-use crate::ai::document::ai_document_model::{AIDocumentId, AIDocumentVersion};
 use ai::agent::action::LifecycleEventType as StartAgentLifecycleEventType;
 use ai::agent::action_result::StartAgentVersion;
 use ai::agent::convert::ToolToAIAgentActionError;
@@ -29,7 +11,22 @@ use api::ask_user_question::question::QuestionType;
 use cognix_core::channel::ChannelState;
 use cognix_multi_agent_api as api;
 
-use crate::ai::agent::{AIAgentAttachment, UserQueryMode};
+use crate::ai::agent::api::convert_conversation::{
+    convert_input_context, convert_tool_call_result_to_input,
+};
+use crate::ai::agent::comment::CodeReview;
+use crate::ai::agent::task::TaskId;
+use crate::ai::agent::todos::AIAgentTodoList;
+use crate::ai::agent::util::parse_markdown_into_text_and_code_sections;
+use crate::ai::agent::{
+    AIAgentAction, AIAgentActionType, AIAgentAttachment, AIAgentCitation, AIAgentInput,
+    AIAgentOutputMessage, AIAgentText, AIAgentTodo, ArtifactCreatedData, CloneRepositoryURL,
+    MessageId, StartAgentExecutionMode, SubagentCall, SubagentType, SuggestedAgentModeWorkflow,
+    SuggestedRule, Suggestions, SummarizationType, TodoOperation, UserQueryMode, WebFetchStatus,
+    WebSearchStatus,
+};
+use crate::ai::artifact_download::sanitized_basename;
+use crate::ai::document::ai_document_model::{AIDocumentId, AIDocumentVersion};
 
 impl TryFrom<api::Attachment> for AIAgentAttachment {
     type Error = anyhow::Error;

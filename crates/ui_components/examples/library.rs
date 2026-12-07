@@ -1,24 +1,22 @@
-use std::{borrow::Cow, sync::Arc, time::Duration};
+use std::borrow::Cow;
+use std::sync::Arc;
+use std::time::Duration;
 
 use anyhow::{Result, anyhow};
-use cognix_core::ui::{Icon, appearance::Appearance, theme::color::internal_colors};
-use cognixui_core::{
-    AssetProvider, SingletonEntity, Tracked,
-    assets::asset_cache::{AssetCache, AssetSource, AssetState},
-    r#async::Timer,
-    elements::Stack,
-    image_cache::ImageType,
-    keymap::FixedBinding,
-    platform,
-    prelude::*,
-};
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui_core::assets::asset_cache::{AssetCache, AssetSource, AssetState};
+use cognixui_core::r#async::Timer;
+use cognixui_core::elements::Stack;
+use cognixui_core::image_cache::ImageType;
+use cognixui_core::keymap::FixedBinding;
+use cognixui_core::prelude::*;
+use cognixui_core::{AssetProvider, SingletonEntity, Tracked, platform};
 use pathfinder_geometry::vector::Vector2F;
 use rust_embed::RustEmbed;
-use ui_components::{
-    Component as _, Options, button, dialog,
-    lightbox::{self, LightboxImage, LightboxImageSource, NavigationDirection},
-    switch, tooltip,
-};
+use ui_components::lightbox::{self, LightboxImage, LightboxImageSource, NavigationDirection};
+use ui_components::{Component as _, Options, button, dialog, switch, tooltip};
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "../../app/assets"]

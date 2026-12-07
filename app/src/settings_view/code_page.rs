@@ -1,40 +1,7 @@
-#[cfg(feature = "local_fs")]
-use super::features::external_editor::ExternalEditorView;
-use super::{
-    flags,
-    settings_page::{
-        build_sub_header, render_body_item, render_separator, Category, MatchData, PageType,
-        SettingsPageMeta, SettingsPageViewHandle, SettingsWidget, HEADER_PADDING,
-        TOGGLE_BUTTON_RIGHT_PADDING,
-    },
-    LocalOnlyIconState, SettingsAction, SettingsSection, ToggleSettingActionPair, ToggleState,
-};
-use crate::{
-    ai::persisted_workspace::{
-        EnablementState, LspRepoStatus, PersistedWorkspace, PersistedWorkspaceEvent,
-    },
-    appearance::Appearance,
-    code::lsp_telemetry::{LspControlActionType, LspEnablementSource, LspTelemetryEvent},
-    send_telemetry_from_ctx,
-    settings::{AISettings, CodeSettings},
-    terminal::general_settings::GeneralSettings,
-    ui_components::{
-        avatar::{Avatar, AvatarContent, StatusElementTypes},
-        buttons::icon_button,
-        icons::Icon,
-    },
-    view_components::{
-        action_button::{ActionButton, SecondaryTheme},
-        DismissibleToast,
-    },
-    workspace::tab_settings::TabSettings,
-    workspace::ToastStack,
-    workspaces::{
-        update_manager::TeamUpdateManager, user_workspaces::UserWorkspaces,
-        workspace::AdminEnablementSetting,
-    },
-    TelemetryEvent,
-};
+use std::borrow::Cow;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
 use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexFinishedStatus, CodebaseIndexManager, CodebaseIndexManagerEvent,
     CodebaseIndexStatus, CodebaseIndexingError,
@@ -42,37 +9,59 @@ use ai::index::full_source_code_embedding::manager::{
 use ai::index::full_source_code_embedding::SyncProgress;
 use ai::project_context::model::{ProjectContextModel, ProjectContextModelEvent};
 use ai::workspace::WorkspaceMetadata;
-use cognix_core::{
-    features::FeatureFlag,
-    report_if_error,
-    settings::ToggleableSetting as _,
-    ui::theme::{AnsiColorIdentifier, Fill as ThemeFill},
-};
+use cognix_core::features::FeatureFlag;
+use cognix_core::report_if_error;
+use cognix_core::settings::ToggleableSetting as _;
+use cognix_core::ui::theme::{AnsiColorIdentifier, Fill as ThemeFill};
 use cognix_util::path::user_friendly_path;
+use cognixui::elements::{
+    ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element, Empty,
+    Expanded, Fill, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement, Radius,
+    Shrinkable,
+};
+use cognixui::fonts::Weight;
+use cognixui::keymap::ContextPredicate;
+use cognixui::platform::{Cursor, FilePickerConfiguration};
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::ui_components::switch::{SwitchStateHandle, TooltipConfig};
 use cognixui::{
-    elements::{
-        ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element, Empty,
-        Expanded, Fill, Flex, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement,
-        Radius, Shrinkable,
-    },
-    fonts::Weight,
-    id,
-    keymap::ContextPredicate,
-    platform::{Cursor, FilePickerConfiguration},
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-        switch::{SwitchStateHandle, TooltipConfig},
-    },
-    Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
-    ViewHandle,
+    id, Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext, ViewHandle,
 };
 use lsp::supported_servers::LSPServerType;
 use lsp::{LspManagerModel, LspManagerModelEvent, LspServerModel, LspState};
 use pathfinder_color::ColorU;
-use std::borrow::Cow;
-use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+
+#[cfg(feature = "local_fs")]
+use super::features::external_editor::ExternalEditorView;
+use super::settings_page::{
+    build_sub_header, render_body_item, render_separator, Category, MatchData, PageType,
+    SettingsPageMeta, SettingsPageViewHandle, SettingsWidget, HEADER_PADDING,
+    TOGGLE_BUTTON_RIGHT_PADDING,
+};
+use super::{
+    flags, LocalOnlyIconState, SettingsAction, SettingsSection, ToggleSettingActionPair,
+    ToggleState,
+};
+use crate::ai::persisted_workspace::{
+    EnablementState, LspRepoStatus, PersistedWorkspace, PersistedWorkspaceEvent,
+};
+use crate::appearance::Appearance;
+use crate::code::lsp_telemetry::{LspControlActionType, LspEnablementSource, LspTelemetryEvent};
+use crate::settings::{AISettings, CodeSettings};
+use crate::terminal::general_settings::GeneralSettings;
+use crate::ui_components::avatar::{Avatar, AvatarContent, StatusElementTypes};
+use crate::ui_components::buttons::icon_button;
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{ActionButton, SecondaryTheme};
+use crate::view_components::DismissibleToast;
+use crate::workspace::tab_settings::TabSettings;
+use crate::workspace::ToastStack;
+use crate::workspaces::update_manager::TeamUpdateManager;
+use crate::workspaces::user_workspaces::UserWorkspaces;
+use crate::workspaces::workspace::AdminEnablementSetting;
+use crate::{send_telemetry_from_ctx, TelemetryEvent};
 
 const MAIN_SECTION_MARGIN: f32 = 12.;
 const SUB_SECTION_MARGIN: f32 = 8.;

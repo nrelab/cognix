@@ -1,20 +1,21 @@
+use std::collections::HashSet;
+use std::path::PathBuf;
+
+use cognix_core::features::FeatureFlag;
+use cognixui::{App, Entity, ModelHandle, SingletonEntity as _};
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
+use repo_metadata::RepoMetadataModel;
+use settings::Setting as _;
+use uuid::Uuid;
+use watcher::HomeDirectoryWatcher;
+
 use super::{FileBasedMCPManager, FileBasedMCPManagerEvent, MCPProvider};
-use crate::ai::mcp::FileMCPWatcher;
-use crate::ai::mcp::ParsedTemplatableMCPServerResult;
+use crate::ai::mcp::{FileMCPWatcher, ParsedTemplatableMCPServerResult};
 use crate::auth::AuthStateProvider;
 use crate::cognix_managed_paths_watcher::{cognix_data_dir, CognixManagedPathsWatcher};
 use crate::settings::{AISettings, FocusedTerminalInfo};
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use cognix_core::features::FeatureFlag;
-use cognixui::{App, Entity, ModelHandle, SingletonEntity as _};
-use repo_metadata::{
-    repositories::DetectedRepositories, watcher::DirectoryWatcher, RepoMetadataModel,
-};
-use settings::Setting as _;
-use std::collections::HashSet;
-use std::path::PathBuf;
-use uuid::Uuid;
-use watcher::HomeDirectoryWatcher;
 
 // Helper to initialize dependencies and return FileBasedMCPManager handle
 fn setup_app(app: &mut App) -> cognixui::ModelHandle<FileBasedMCPManager> {

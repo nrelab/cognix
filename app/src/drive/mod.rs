@@ -13,7 +13,8 @@ pub mod settings;
 pub mod sharing;
 pub mod workflows;
 
-use std::{cmp::Ordering, fmt};
+use std::cmp::Ordering;
+use std::fmt;
 
 use cognix_core::user_preferences::GetUserPreferences as _;
 use cognixui::AppContext;
@@ -21,15 +22,11 @@ pub use index::DriveIndexVariant;
 pub use panel::{DrivePanel, DrivePanelEvent};
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    cloud_object::{
-        model::view::{CloudViewModel, UpdateTimestamp},
-        CloudObject, GenericStringObjectFormat, ObjectIdType, ObjectType,
-    },
-    server::ids::{HashedSqliteId, ObjectUid, ServerId, SyncId},
-    ui_components::icons::Icon,
-    workflows::CloudWorkflow,
-};
+use crate::cloud_object::model::view::{CloudViewModel, UpdateTimestamp};
+use crate::cloud_object::{CloudObject, GenericStringObjectFormat, ObjectIdType, ObjectType};
+use crate::server::ids::{HashedSqliteId, ObjectUid, ServerId, SyncId};
+use crate::ui_components::icons::Icon;
+use crate::workflows::CloudWorkflow;
 
 type SortByComparator<'a> = dyn FnMut(&&dyn CloudObject, &&dyn CloudObject) -> Ordering + 'a;
 

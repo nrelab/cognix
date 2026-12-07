@@ -1,7 +1,8 @@
 use cognix_core::ui::appearance::Appearance;
+use cognixui_core::elements::Empty;
+use cognixui_core::keymap::macros::*;
+use cognixui_core::keymap::{FixedBinding, Keystroke};
 use cognixui_core::{
-    elements::Empty,
-    keymap::{macros::*, FixedBinding, Keystroke},
     AppContext, Element, Entity, EventContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
@@ -18,14 +19,12 @@ pub struct OnboardingKeybindings {
     pub submit_to_cloud_agent: String,
 }
 
-use crate::{
-    callout::model::{
-        AgentModalityCalloutState, FinalState, OnboardingCalloutModel, OnboardingCalloutModelEvent,
-        OnboardingCalloutState, OnboardingQuery, UniversalInputCalloutState,
-    },
-    components::onboarding_callout::{self, Button, StepStatus},
-    OnboardingIntention,
+use crate::callout::model::{
+    AgentModalityCalloutState, FinalState, OnboardingCalloutModel, OnboardingCalloutModelEvent,
+    OnboardingCalloutState, OnboardingQuery, UniversalInputCalloutState,
 };
+use crate::components::onboarding_callout::{self, Button, StepStatus};
+use crate::OnboardingIntention;
 
 /// Options for rendering a callout.
 struct CalloutOptions {

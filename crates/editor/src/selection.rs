@@ -1,22 +1,22 @@
-use cognixui_core::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, units::Pixels};
-use num_traits::SaturatingSub;
 use std::ops::Range;
+
+use cognixui_core::text::TextBuffer;
+use cognixui_core::text::point::Point;
+use cognixui_core::text::word_boundaries::WordBoundariesPolicy;
+use cognixui_core::units::Pixels;
+use cognixui_core::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle};
+use num_traits::SaturatingSub;
+use string_offset::CharOffset;
 use vec1::Vec1;
 
-use crate::{
-    content::{
-        buffer::{
-            AutoScrollBehavior, Buffer, BufferEvent, BufferSelectAction, SelectionOffsets,
-            ToBufferCharOffset, ToBufferPoint,
-        },
-        hidden_lines_model::HiddenLinesModel,
-        selection_model::BufferSelectionModel,
-        text::{BlockType, BufferBlockStyle, CodeBlockType},
-    },
-    render::model::{RenderState, SoftWrapPoint},
+use crate::content::buffer::{
+    AutoScrollBehavior, Buffer, BufferEvent, BufferSelectAction, SelectionOffsets,
+    ToBufferCharOffset, ToBufferPoint,
 };
-use cognixui_core::text::{TextBuffer, point::Point, word_boundaries::WordBoundariesPolicy};
-use string_offset::CharOffset;
+use crate::content::hidden_lines_model::HiddenLinesModel;
+use crate::content::selection_model::BufferSelectionModel;
+use crate::content::text::{BlockType, BufferBlockStyle, CodeBlockType};
+use crate::render::model::{RenderState, SoftWrapPoint};
 
 #[cfg(test)]
 #[path = "selection_tests.rs"]

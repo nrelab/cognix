@@ -16,9 +16,9 @@ use cognixui_core::platform::OperatingSystem;
 use smol_str::SmolStr;
 use typed_path::{TypedPath, TypedPathBuf};
 
-use crate::{completer::TopLevelCommandCaseSensitivity, signatures::CommandRegistry};
-
 use super::engine::EngineDirEntry;
+use crate::completer::TopLevelCommandCaseSensitivity;
+use crate::signatures::CommandRegistry;
 
 /// This trait may be implemented to configure behavior of the completions engine.
 pub trait CompletionContext: Send + Sync {

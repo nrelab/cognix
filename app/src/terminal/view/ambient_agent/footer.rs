@@ -1,12 +1,10 @@
 use cognix_core::ui::appearance::Appearance;
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment,
-        MainAxisSize, ParentElement, Text,
-    },
-    fonts::{Properties, Weight},
-    Element,
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment, MainAxisSize,
+    ParentElement, Text,
 };
+use cognixui::fonts::{Properties, Weight};
+use cognixui::Element;
 use pathfinder_color::ColorU;
 
 use crate::ui_components::blended_colors;

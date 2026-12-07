@@ -9,8 +9,7 @@ use cognixui::elements::{
     FormattedTextElement, MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement,
     SelectableArea, SelectionHandle, Text,
 };
-use cognixui::fonts::Properties;
-use cognixui::fonts::Weight;
+use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::{CornerRadius, Radius};
 use cognixui::text_layout::TextAlignment;
 use cognixui::ui_components::button::ButtonVariant;

@@ -1,41 +1,37 @@
+use ai::LLMId;
+use cognix_core::features::FeatureFlag;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::icons::Icon;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill;
+use cognixui_core::elements::{
+    AnchorPair, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
+    CornerRadius, CrossAxisAlignment, Dismiss, Empty, Flex, FormattedTextElement, Hoverable,
+    Icon as CognixUiIcon, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
+    OffsetType, ParentElement, ParentOffsetBounds, PositioningAxis, Radius, SavePosition,
+    ScrollTarget, ScrollToPositionMode, ScrollbarWidth, Stack, Text, XAxisAnchor, YAxisAnchor,
+};
+use cognixui_core::fonts::{Properties, Weight};
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::Cursor;
+use cognixui_core::scene::DropShadow;
+use cognixui_core::text_layout::TextAlignment;
+use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyles};
+use cognixui_core::{
+    AppContext, Element, Entity, Gradient, SingletonEntity as _, TypedActionView, View, ViewContext,
+};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use ui_components::button::State as ButtonState;
+use ui_components::{button, Component as _, Options as _};
+
 use super::two_line_button::{render_two_line_button, TwoLineButtonSpec};
+use super::OnboardingSlide;
 use crate::model::{OnboardingAuthState, OnboardingStateEvent, OnboardingStateModel};
 use crate::slides::{bottom_nav, layout, slide_content};
 use crate::telemetry::OnboardingEvent;
-use cognix_core::send_telemetry_from_ctx;
-
-use super::OnboardingSlide;
 use crate::visuals::agent_visual;
-use cognix_core::features::FeatureFlag;
-use cognix_core::ui::{
-    appearance::Appearance,
-    theme::{color::internal_colors, Fill},
-};
-use cognixui_core::{
-    elements::{
-        AnchorPair, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
-        CornerRadius, CrossAxisAlignment, Dismiss, Empty, Flex, FormattedTextElement, Hoverable,
-        Icon as CognixUiIcon, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
-        OffsetType, ParentElement, ParentOffsetBounds, PositioningAxis, Radius, SavePosition,
-        ScrollTarget, ScrollToPositionMode, ScrollbarWidth, Stack, Text, XAxisAnchor, YAxisAnchor,
-    },
-    fonts::Properties,
-    fonts::Weight,
-    keymap::Keystroke,
-    platform::Cursor,
-    scene::DropShadow,
-    text_layout::TextAlignment,
-    ui_components::components::{UiComponent as _, UiComponentStyles},
-    AppContext, Element, Entity, Gradient, SingletonEntity as _, TypedActionView, View,
-    ViewContext,
-};
-use pathfinder_geometry::vector::vec2f;
-use ui_components::{button, Component as _, Options as _};
-
-use ai::LLMId;
-use cognix_core::ui::icons::Icon;
-use pathfinder_color::ColorU;
-use ui_components::button::State as ButtonState;
 
 /// high-contrast "inverted" fill (foreground color)
 struct UpgradeButtonTheme;

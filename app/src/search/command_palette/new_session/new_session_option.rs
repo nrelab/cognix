@@ -1,10 +1,12 @@
+use std::borrow::Cow;
+use std::fmt;
+
+use cognixui::Action;
+
 use crate::server::telemetry::AddTabWithShellSource;
 use crate::terminal::available_shells::AvailableShell;
 use crate::terminal::view::TerminalAction;
 use crate::WorkspaceAction;
-use cognixui::Action;
-use std::borrow::Cow;
-use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct NewSessionOptionId(pub(crate) String);

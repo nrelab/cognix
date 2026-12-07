@@ -1,6 +1,3 @@
-use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
-use crate::ai::agent::{StartAgentExecutionMode, StartAgentResult};
-use crate::BlocklistAIHistoryModel;
 use ai::agent::action_result::StartAgentVersion;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::MouseStateHandle;
@@ -12,6 +9,9 @@ use super::{
     start_agent_error_prefix, start_agent_in_progress_prefix, start_agent_success_suffix,
     ChildConversationCardData,
 };
+use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
+use crate::ai::agent::{StartAgentExecutionMode, StartAgentResult};
+use crate::BlocklistAIHistoryModel;
 
 #[test]
 fn child_conversation_card_data_for_success_result_returns_conversation_id_and_title() {

@@ -1,25 +1,23 @@
-#[cfg(feature = "local_fs")]
-use cognixui::{AppContext, SingletonEntity as _};
-use cognixui::{Entity, EntityId, ModelContext};
-use cognixui::{ModelHandle, ViewHandle};
-#[cfg(feature = "local_fs")]
-use indexmap::IndexSet;
-#[cfg(feature = "local_fs")]
-use repo_metadata::repositories::DetectedRepositories;
 use std::collections::HashMap;
 #[cfg(feature = "local_fs")]
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 #[cfg(feature = "local_fs")]
+use cognixui::{AppContext, SingletonEntity as _};
+use cognixui::{Entity, EntityId, ModelContext, ModelHandle, ViewHandle};
+#[cfg(feature = "local_fs")]
+use indexmap::IndexSet;
+#[cfg(feature = "local_fs")]
+use repo_metadata::repositories::DetectedRepositories;
+
+#[cfg(feature = "local_fs")]
 use crate::code::file_tree::FileTreeView;
+use crate::code_review::code_review_view::CodeReviewView;
 use crate::code_review::comments::{
     AttachedReviewComment, PendingImportedReviewComment, ReviewCommentBatch,
 };
-use crate::code_review::{
-    code_review_view::CodeReviewView,
-    diff_state::{DiffMode, DiffStateModel},
-};
+use crate::code_review::diff_state::{DiffMode, DiffStateModel};
 use crate::workspace::view::global_search::view::GlobalSearchView;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

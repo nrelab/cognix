@@ -1,7 +1,8 @@
-use crate::terminal::{model::session::ExecuteCommandOptions, shell::ShellType};
+use cognixui::App;
 
 use super::*;
-use cognixui::App;
+use crate::terminal::model::session::ExecuteCommandOptions;
+use crate::terminal::shell::ShellType;
 
 async fn execute_test_command<F>(
     executor: Arc<TmuxCommandExecutor>,

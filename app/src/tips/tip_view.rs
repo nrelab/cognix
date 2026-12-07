@@ -1,30 +1,25 @@
 use cognixui::elements::{
-    Align, ChildAnchor, ClippedScrollStateHandle, ClippedScrollable, DispatchEventResult,
-    EventHandler, Hoverable, Icon, MouseStateHandle, OffsetPositioning, PositionedElementAnchor,
-    PositionedElementOffsetBounds, Radius, ScrollbarWidth, Stack,
+    Align, Border, ChildAnchor, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
+    Container, CornerRadius, CrossAxisAlignment, DispatchEventResult, Element, EventHandler, Flex,
+    Hoverable, Icon, MouseStateHandle, OffsetPositioning, ParentElement, PositionedElementAnchor,
+    PositionedElementOffsetBounds, Radius, ScrollbarWidth, Shrinkable, Stack,
 };
+use cognixui::fonts::Weight;
+use cognixui::keymap::{FixedBinding, Keystroke};
 use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element, Flex,
-        ParentElement, Shrinkable,
-    },
-    fonts::Weight,
-    keymap::Keystroke,
-    ui_components::components::{UiComponent, UiComponentStyles},
-    AppContext, Entity, TypedActionView, View,
+    Action, AppContext, BlurContext, Entity, EntityId, ModelHandle, SingletonEntity,
+    TypedActionView, View, ViewContext, WindowId,
 };
-use cognixui::{keymap::FixedBinding, ViewContext};
-use cognixui::{Action, BlurContext, EntityId, ModelHandle, SingletonEntity, WindowId};
 use pathfinder_geometry::vector::vec2f;
 
+use super::WELCOME_TIP_FEATURE_LENGTH;
 use crate::appearance::Appearance;
 use crate::resource_center::{Tip, TipAction, TipsCompleted};
 use crate::themes::theme::{Blend, Fill};
 use crate::util::bindings::trigger_to_keystroke;
-
-use super::WELCOME_TIP_FEATURE_LENGTH;
 
 const CHECK_MARK_WIDTH: f32 = 20.;
 const TIP_VIEW_WIDTH: f32 = 250.;

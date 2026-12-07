@@ -1,23 +1,19 @@
 use std::sync::Arc;
 
 use cognix_editor::model::CoreEditorModel;
-use cognixui::{
-    async_assert, integration::TestStep, windowing::WindowManager, App, SingletonEntity,
-    ViewHandle, WindowId,
-};
+use cognixui::integration::TestStep;
+use cognixui::windowing::WindowManager;
+use cognixui::{async_assert, App, SingletonEntity, ViewHandle, WindowId};
 use string_offset::CharOffset;
 
-use crate::{
-    cloud_object::{model::persistence::CloudModel, CloudObjectEventEntrypoint, Space},
-    drive::OpenCognixDriveObjectSettings,
-    integration_testing::view_getters::{notebook_view, workspace_view},
-    notebooks::manager::NotebookSource,
-    server::{
-        cloud_objects::update_manager::UpdateManager,
-        ids::{ClientId, SyncId},
-    },
-    workspaces::user_workspaces::UserWorkspaces,
-};
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::cloud_object::{CloudObjectEventEntrypoint, Space};
+use crate::drive::OpenCognixDriveObjectSettings;
+use crate::integration_testing::view_getters::{notebook_view, workspace_view};
+use crate::notebooks::manager::NotebookSource;
+use crate::server::cloud_objects::update_manager::UpdateManager;
+use crate::server::ids::{ClientId, SyncId};
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 fn notebook_editor(
     app: &App,

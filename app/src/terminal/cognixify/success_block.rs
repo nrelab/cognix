@@ -1,6 +1,20 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
+use channel_versions::overrides::TargetOS;
+use cognix_core::semantic_selection::SemanticSelection;
+use cognix_core::ui::theme::CognixTheme;
+use cognixui::elements::{
+    Border, Container, CrossAxisAlignment, Flex, Icon, MainAxisAlignment, MainAxisSize,
+    MouseStateHandle, ParentElement, SelectableArea, SelectionHandle, Text,
+};
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use parking_lot::RwLock;
+
+use super::render::{HORIZONTAL_TEXT_MARGIN, SSH_DOCS_URL, SUBSHELL_DOCS_URL};
+use super::settings::CognixifySettings;
+use super::{render, subshell_bootstrap_success_block_bytes, CognixificationSource};
 use crate::ai::agent::ProgrammingLanguage;
 use crate::ai::blocklist::code_block::{render_runnable_code_snippet, CodeSnippetButtonHandles};
 use crate::appearance::Appearance;
@@ -9,23 +23,6 @@ use crate::terminal::shell::{Shell, ShellType};
 use crate::ui_components::blended_colors;
 use crate::ui_components::icons::Icon as UiIcon;
 use crate::workspace::WorkspaceAction;
-use channel_versions::overrides::TargetOS;
-use cognix_core::semantic_selection::SemanticSelection;
-use cognix_core::ui::theme::CognixTheme;
-use cognixui::elements::{
-    CrossAxisAlignment, Icon, MainAxisAlignment, MainAxisSize, MouseStateHandle, SelectableArea,
-    SelectionHandle, Text,
-};
-use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::{
-    elements::{Border, Container, Flex, ParentElement},
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
-};
-use parking_lot::RwLock;
-
-use super::render::{HORIZONTAL_TEXT_MARGIN, SSH_DOCS_URL, SUBSHELL_DOCS_URL};
-use super::settings::CognixifySettings;
-use super::{render, subshell_bootstrap_success_block_bytes, CognixificationSource};
 
 const VERTICAL_TEXT_MARGIN: f32 = 16.;
 

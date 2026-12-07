@@ -1,13 +1,10 @@
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::OperatingSystem;
 
-use crate::model::{
-    indexing::Point,
-    mouse::{MouseAction, MouseButton, MouseState},
-    TermMode,
-};
-
 use super::*;
+use crate::model::indexing::Point;
+use crate::model::mouse::{MouseAction, MouseButton, MouseState};
+use crate::model::TermMode;
 
 fn validate_keystroke_test_cases<T: ModeProvider>(
     test_cases: &[(Keystroke, Vec<u8>)],

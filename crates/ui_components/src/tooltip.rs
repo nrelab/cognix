@@ -1,7 +1,9 @@
 use std::borrow::Cow;
 
-use cognix_core::ui::{appearance::Appearance, theme::color::internal_colors};
-use cognixui_core::{keymap::Keystroke, prelude::*};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::prelude::*;
 
 use crate::{Component, keyboard_shortcut};
 

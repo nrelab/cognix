@@ -1,33 +1,25 @@
-use crate::appearance::Appearance;
-use crate::terminal::cognixify;
-use crate::terminal::cognixify::render::apply_spacing_styles;
-use crate::terminal::cognixify::render::build_description_row;
-use crate::terminal::cognixify::settings::CognixifySettings;
-use crate::terminal::model::ansi::CognixificationUnavailableReason;
-use crate::ui_components::icons::Icon as UiIcon;
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::theme::CognixTheme;
-use cognixui::elements::HighlightedHyperlink;
-use cognixui::elements::Hoverable;
-use cognixui::elements::Icon;
-use cognixui::elements::MainAxisAlignment;
-use cognixui::elements::MainAxisSize;
-use cognixui::elements::MouseStateHandle;
+use cognixui::elements::{
+    Border, Container, CrossAxisAlignment, Flex, HighlightedHyperlink, Hoverable, Icon,
+    MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement,
+};
 use cognixui::keymap::FixedBinding;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
-use cognixui::ui_components::components::UiComponent;
-use cognixui::ui_components::components::UiComponentStyles;
-use cognixui::AppContext;
-use cognixui::BlurContext;
-use cognixui::FocusContext;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{Border, Container, CrossAxisAlignment, Flex, ParentElement},
-    Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
+    AppContext, BlurContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View,
+    ViewContext,
 };
-use markdown_parser::FormattedText;
-use markdown_parser::FormattedTextFragment;
-use markdown_parser::FormattedTextLine;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+
+use crate::appearance::Appearance;
+use crate::terminal::cognixify;
+use crate::terminal::cognixify::render::{apply_spacing_styles, build_description_row};
+use crate::terminal::cognixify::settings::CognixifySettings;
+use crate::terminal::model::ansi::CognixificationUnavailableReason;
+use crate::ui_components::icons::Icon as UiIcon;
 
 const TMUX_NOT_INSTALLED_ERROR: &str =
     "tmux is not installed on the remote machine. Please install tmux and try again.";

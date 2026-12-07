@@ -1,7 +1,5 @@
-use cognix_core::{
-    register_telemetry_event,
-    telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc},
-};
+use cognix_core::register_telemetry_event;
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use serde_json::{json, Value};
 use strum_macros::{EnumDiscriminants, EnumIter};
 

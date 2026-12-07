@@ -1,18 +1,15 @@
-use cognixui::{elements::MouseStateHandle, notification::RequestPermissionsOutcome, Element};
+use cognixui::elements::MouseStateHandle;
+use cognixui::notification::RequestPermissionsOutcome;
+use cognixui::Element;
 use serde::Serialize;
-
-use crate::{
-    appearance::Appearance,
-    terminal::{
-        session_settings::NotificationsMode,
-        view::{InlineBannerId, NotificationsTrigger, TerminalAction},
-    },
-};
 
 use super::{
     render_inline_block_list_banner, InlineBannerButtonState, InlineBannerCloseButton,
     InlineBannerContent, InlineBannerStyle, InlineBannerTextButton, InlineBannerTextButtonVariant,
 };
+use crate::appearance::Appearance;
+use crate::terminal::session_settings::NotificationsMode;
+use crate::terminal::view::{InlineBannerId, NotificationsTrigger, TerminalAction};
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub enum NotificationsDiscoveryBannerAction {

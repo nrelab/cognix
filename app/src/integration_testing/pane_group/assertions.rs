@@ -1,7 +1,5 @@
-use cognixui::{
-    async_assert_eq,
-    integration::{AssertionCallback, AssertionOutcome},
-};
+use cognixui::async_assert_eq;
+use cognixui::integration::{AssertionCallback, AssertionOutcome};
 
 use crate::integration_testing::view_getters::pane_group_view;
 

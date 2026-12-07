@@ -1,4 +1,6 @@
-use std::{ffi::OsString, sync::Arc, time::Duration};
+use std::ffi::OsString;
+use std::sync::Arc;
+use std::time::Duration;
 
 use cognix_cli::agent::Harness;
 use cognix_cli::{
@@ -14,12 +16,14 @@ use super::{
     LEGACY_OZ_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV, LEGACY_OZ_PARENT_STATE_ROOT_ENV,
     OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, OZ_MESSAGE_LISTENER_STATE_ROOT_ENV,
 };
+use crate::ai::agent::task::TaskId;
 use crate::ai::agent::{
-    task::TaskId, AIAgentActionResult, AIAgentActionResultType, AIAgentInput, AIAgentOutput,
+    AIAgentActionResult, AIAgentActionResultType, AIAgentInput, AIAgentOutput,
     AIAgentOutputMessage, ArtifactCreatedData, MessageId, UploadArtifactResult,
 };
+use crate::ai::agent_sdk::task_env_vars;
+use crate::ai::ambient_agents::AmbientAgentTaskId;
 use crate::ai::mcp::parsing::normalize_mcp_json;
-use crate::ai::{agent_sdk::task_env_vars, ambient_agents::AmbientAgentTaskId};
 
 #[test]
 fn test_normalize_single_cli_server() {

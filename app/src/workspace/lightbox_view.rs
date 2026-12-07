@@ -5,12 +5,11 @@ use cognixui::image_cache::ImageType;
 use cognixui::keymap::{FixedBinding, Keystroke};
 use cognixui::prelude::*;
 use cognixui::{AppContext, BlurContext, Element, Entity, SingletonEntity, View, ViewContext};
+pub use lightbox::LightboxImage;
 use pathfinder_geometry::vector::Vector2F;
 use ui_components::{lightbox, Component as _};
 
 use crate::appearance::Appearance;
-
-pub use lightbox::LightboxImage;
 
 pub fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

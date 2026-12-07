@@ -2,16 +2,16 @@
 //! We fall back to the existing Cognixification behavior and display this banner so the user knows why advanced features are unavailable.
 
 use cognix_core::ui::theme::color::internal_colors;
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment,
-        MainAxisSize, MouseStateHandle, ParentElement, Shrinkable, Text,
-    },
-    platform::Cursor,
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
+use cognixui::elements::{
+    ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment,
+    MainAxisSize, MouseStateHandle, ParentElement, Shrinkable, Text,
 };
+use cognixui::platform::Cursor;
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
-use crate::{terminal::model::session::SessionId, ui_components::icons::Icon, Appearance};
+use crate::terminal::model::session::SessionId;
+use crate::ui_components::icons::Icon;
+use crate::Appearance;
 
 #[derive(Clone, Debug)]
 pub enum SshRemoteServerFailedBannerAction {

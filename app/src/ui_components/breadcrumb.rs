@@ -1,13 +1,10 @@
 use std::fmt::Debug;
 
-use cognixui::{
-    elements::{
-        CrossAxisAlignment, Flex, Hoverable, MainAxisSize, MouseStateHandle, ParentElement,
-        Shrinkable,
-    },
-    ui_components::components::{UiComponent, UiComponentStyles},
-    AppContext, Element, EventContext,
+use cognixui::elements::{
+    CrossAxisAlignment, Flex, Hoverable, MainAxisSize, MouseStateHandle, ParentElement, Shrinkable,
 };
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, EventContext};
 use itertools::{Itertools, Position};
 
 use crate::appearance::Appearance;

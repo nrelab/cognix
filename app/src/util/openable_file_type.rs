@@ -1,10 +1,12 @@
 //! File type detection utilities for determining if files can be opened in Cognix.
 
-#[cfg(feature = "local_fs")]
-use crate::util::file::external_editor::{settings::EditorChoice, Editor, EditorSettings};
+use std::path::Path;
+
 pub use cognix_util::file_type::{is_binary_file, is_file_content_binary, is_markdown_file};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+
+#[cfg(feature = "local_fs")]
+use crate::util::file::external_editor::{settings::EditorChoice, Editor, EditorSettings};
 
 #[derive(
     Debug,

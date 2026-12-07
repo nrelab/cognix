@@ -6,31 +6,29 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+use cfg_if::cfg_if;
+use chrono::{DateTime, Utc};
+use cognix_core::execution_mode::AppExecutionMode;
+use cognix_core::features::FeatureFlag;
+use cognixui::platform::keyboard::KeyCode;
+use cognixui::platform::OperatingSystem;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel};
 use indexmap::IndexMap;
+use lazy_static::lazy_static;
+use regex::Regex;
+use serde::de::Deserializer;
+use serde::{Deserialize, Serialize};
+use settings::{
+    define_settings_group, RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud,
+};
+use strum::IntoEnumIterator;
+use strum_macros::EnumIter;
 
 use crate::ai::request_usage_model::RequestLimitInfo;
 use crate::auth::AuthStateProvider;
 use crate::report_if_error;
 use crate::terminal::CLIAgent;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use cfg_if::cfg_if;
-use chrono::{DateTime, Utc};
-use cognixui::platform::OperatingSystem;
-use cognixui::{
-    platform::keyboard::KeyCode, AppContext, Entity, ModelContext, SingletonEntity, UpdateModel,
-};
-use lazy_static::lazy_static;
-use regex::Regex;
-
-use cognix_core::execution_mode::AppExecutionMode;
-use cognix_core::features::FeatureFlag;
-use settings::{
-    define_settings_group, RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud,
-};
-
-use serde::{de::Deserializer, Deserialize, Serialize};
-use strum::IntoEnumIterator;
-use strum_macros::EnumIter;
 
 pub enum FocusedTerminalInfoEvent {
     TerminalInfoUpdated,

@@ -2,6 +2,8 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::text::point::Point;
 use cognixui_core::{App, AppContext, ModelContext, ModelHandle, ReadModel};
 use line_ending::LineEnding;
 use markdown_parser::{
@@ -12,12 +14,15 @@ use pathfinder_color::ColorU;
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use serde_yaml::{Mapping, Value};
+use string_offset::{ByteOffset, CharOffset};
 use vec1::{Vec1, vec1};
 
+use super::{BufferEvent, EditResult, ToBufferCharOffset};
 use crate::content::buffer::{
-    AutoScrollBehavior, BufferEditAction, BufferSelectAction, EditOrigin, EmbeddedItemConversion,
-    InitialBufferState, SelectionOffsets, StyledBlockBoundaryBehavior, StyledBufferBlock,
-    StyledTextBlock, TabIndentation, ToBufferByteOffset, ToBufferPoint,
+    AutoScrollBehavior, Buffer, BufferEditAction, BufferSelectAction, EditOrigin,
+    EmbeddedItemConversion, InitialBufferState, SelectionOffsets, StyledBlockBoundaryBehavior,
+    StyledBufferBlock, StyledBufferRun, StyledTextBlock, TabIndentation, ToBufferByteOffset,
+    ToBufferPoint,
 };
 use crate::content::core::{CoreEditorAction, CoreEditorActionType};
 use crate::content::cursor::BufferSumTree;
@@ -37,14 +42,6 @@ use crate::render::model::{
     EmbeddedItem, EmbeddedItemHTMLRepresentation, EmbeddedItemRichFormat, LaidOutEmbeddedItem,
     RenderedSelectionSet,
 };
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::text::point::Point;
-use string_offset::ByteOffset;
-use string_offset::CharOffset;
-
-use crate::content::buffer::{Buffer, StyledBufferRun};
-
-use super::{BufferEvent, EditResult, ToBufferCharOffset};
 
 #[derive(Debug)]
 pub struct TestEmbeddedItem {

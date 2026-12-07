@@ -1,12 +1,13 @@
+use cognixui::elements::MouseStateHandle;
+use cognixui::{AppContext, Element};
+
 use super::{CognixDriveItem, CognixDriveItemId};
-use crate::{
-    ai::mcp::CloudMCPServer,
-    appearance::Appearance,
-    cloud_object::CloudObjectMetadata,
-    drive::{index::DriveIndexAction, CloudObjectTypeAndId, DriveObjectType},
-    themes::theme::Fill,
-};
-use cognixui::{elements::MouseStateHandle, AppContext, Element};
+use crate::ai::mcp::CloudMCPServer;
+use crate::appearance::Appearance;
+use crate::cloud_object::CloudObjectMetadata;
+use crate::drive::index::DriveIndexAction;
+use crate::drive::{CloudObjectTypeAndId, DriveObjectType};
+use crate::themes::theme::Fill;
 
 #[derive(Clone)]
 pub struct CognixDriveMCPServer {

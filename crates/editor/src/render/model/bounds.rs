@@ -9,13 +9,9 @@
 //! * The **reserved box** is the rectangle containing a block's content, padding, borders, and
 //!   margin - all space reserved for the block.
 
-use cognixui_core::{
-    geometry::{
-        rect::RectF,
-        vector::{Vector2F, vec2f},
-    },
-    units::Pixels,
-};
+use cognixui_core::geometry::rect::RectF;
+use cognixui_core::geometry::vector::{Vector2F, vec2f};
+use cognixui_core::units::Pixels;
 
 use super::BlockSpacing;
 

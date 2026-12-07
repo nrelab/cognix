@@ -1,26 +1,25 @@
-use std::{path::PathBuf, sync::Arc};
+use std::path::PathBuf;
+use std::sync::Arc;
 
 use cognix_core::features::FeatureFlag;
 use cognix_graphql::scalars::time::ServerTimestamp;
 
-use crate::{
-    app_state::{
-        AppState, CodePaneSnapShot, CodePaneTabSnapshot, LeafContents, LeafSnapshot,
-        PaneNodeSnapshot, TabSnapshot, TerminalPaneSnapshot, WindowSnapshot,
-    },
-    cloud_object::{CloudObjectPermissions, Owner},
-    code::editor_management::CodeSource,
-    notebooks::{CloudNotebook, CloudNotebookModel},
-    persistence::{model::ObjectPermissions, BlockCompleted, ModelEvent},
-    server::ids::ClientId,
-    tab::SelectedTabColor,
-    terminal::model::block::SerializedBlock,
-    terminal::ShellLaunchData,
-};
-
 use super::{
     decode_path, deduplicate_events, encode_path, read_sqlite_data, save_app_state, setup_database,
 };
+use crate::app_state::{
+    AppState, CodePaneSnapShot, CodePaneTabSnapshot, LeafContents, LeafSnapshot, PaneNodeSnapshot,
+    TabSnapshot, TerminalPaneSnapshot, WindowSnapshot,
+};
+use crate::cloud_object::{CloudObjectPermissions, Owner};
+use crate::code::editor_management::CodeSource;
+use crate::notebooks::{CloudNotebook, CloudNotebookModel};
+use crate::persistence::model::ObjectPermissions;
+use crate::persistence::{BlockCompleted, ModelEvent};
+use crate::server::ids::ClientId;
+use crate::tab::SelectedTabColor;
+use crate::terminal::model::block::SerializedBlock;
+use crate::terminal::ShellLaunchData;
 
 #[test]
 fn test_deduplicate_snapshots() {

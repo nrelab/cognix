@@ -1,15 +1,15 @@
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use cognix_core::ui::appearance::Appearance;
+use cognixui::elements::new_scrollable::SingleAxisConfig;
+use cognixui::elements::{ChildView, Clipped, ClippedScrollStateHandle, ConstrainedBox, Fill};
+use cognixui::platform::WindowStyle;
 use cognixui::{
-    elements::{
-        new_scrollable::SingleAxisConfig, ChildView, Clipped, ClippedScrollStateHandle,
-        ConstrainedBox, Fill,
-    },
-    platform::WindowStyle,
     App, Entity, Event, Presenter, TypedActionView, View, ViewContext, ViewHandle, WindowId,
     WindowInvalidation,
 };
 use pathfinder_geometry::vector::{vec2f, Vector2F};
-use std::{cell::RefCell, rc::Rc};
 
 use super::*;
 

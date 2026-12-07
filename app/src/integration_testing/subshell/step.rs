@@ -1,24 +1,20 @@
-use cognixui::{
-    async_assert, async_assert_eq,
-    integration::{AssertionOutcome, TestStep},
-};
-use regex::Regex;
 use std::time::Duration;
 
-use crate::{
-    integration_testing::{
-        step::assert_no_pending_model_events,
-        terminal::{
-            assert_long_running_block_executing_for_single_terminal_in_tab,
-            execute_command_for_single_terminal_in_tab, util::ExpectedExitStatus,
-            validate_block_output, wait_until_bootstrapped_pane,
-        },
-        view_getters::{single_terminal_view, terminal_view},
-    },
-    terminal::{model::rich_content::RichContentType, view::WithinBlockBanner},
-};
+use cognixui::integration::{AssertionOutcome, TestStep};
+use cognixui::{async_assert, async_assert_eq};
+use regex::Regex;
 
 use super::util::{ssh_command, user_host};
+use crate::integration_testing::step::assert_no_pending_model_events;
+use crate::integration_testing::terminal::util::ExpectedExitStatus;
+use crate::integration_testing::terminal::{
+    assert_long_running_block_executing_for_single_terminal_in_tab,
+    execute_command_for_single_terminal_in_tab, validate_block_output,
+    wait_until_bootstrapped_pane,
+};
+use crate::integration_testing::view_getters::{single_terminal_view, terminal_view};
+use crate::terminal::model::rich_content::RichContentType;
+use crate::terminal::view::WithinBlockBanner;
 
 /// Sets environment variables needed by the Google Cloud SDK.
 pub fn setup_gcloud_sdk() -> TestStep {

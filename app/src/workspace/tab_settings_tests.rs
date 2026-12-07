@@ -1,7 +1,8 @@
-use super::*;
-use crate::test_util::settings::initialize_settings_for_tests;
 use cognixui::{App, SingletonEntity};
 use settings::Setting;
+
+use super::*;
+use crate::test_util::settings::initialize_settings_for_tests;
 
 #[test]
 fn use_latest_user_prompt_as_conversation_title_in_tab_names_defaults_to_false() {

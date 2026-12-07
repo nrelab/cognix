@@ -1,12 +1,10 @@
 use cognix_core::ui::builder::UiBuilder;
-use cognixui::{
-    accessibility::{AccessibilityContent, CognixA11yRole},
-    elements::{Align, Container, Element, Flex, MouseStateHandle, ParentElement},
-    keymap::FixedBinding,
-    ui_components::button::ButtonVariant,
-    ui_components::components::{Coords, UiComponent, UiComponentStyles},
-    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext,
-};
+use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use cognixui::elements::{Align, Container, Element, Flex, MouseStateHandle, ParentElement};
+use cognixui::keymap::FixedBinding;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::appearance::Appearance;
 

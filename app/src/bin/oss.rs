@@ -3,10 +3,8 @@
 #![cfg_attr(feature = "release_bundle", windows_subsystem = "windows")]
 
 use anyhow::Result;
-use cognix_core::{
-    channel::{Channel, ChannelConfig, ChannelState, CognixServerConfig, OzConfig},
-    AppId,
-};
+use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixServerConfig, OzConfig};
+use cognix_core::AppId;
 
 // Simple wrapper around cognix::run() for Cognix OSS builds.
 fn main() -> Result<()> {

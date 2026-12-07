@@ -18,8 +18,9 @@ use crate::terminal::input::buffer_model::InputBufferModel;
 use crate::terminal::input::inline_history::{
     AcceptHistoryItem, HistoryTab, InlineHistoryMenuEvent, InlineHistoryMenuView,
 };
-use crate::terminal::input::inline_menu::styles as inline_menu_styles;
-use crate::terminal::input::inline_menu::{InlineMenuPositioner, InlineMenuTabConfig};
+use crate::terminal::input::inline_menu::{
+    styles as inline_menu_styles, InlineMenuPositioner, InlineMenuTabConfig,
+};
 use crate::terminal::input::suggestions_mode_model::InputSuggestionsModeModel;
 use crate::terminal::model::session::active_session::ActiveSession;
 

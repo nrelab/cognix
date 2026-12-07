@@ -1,3 +1,14 @@
+use anyhow::Error;
+use cognixui::color::ColorU;
+use cognixui::platform::WindowStyle;
+use cognixui::text_layout::TextFrame;
+use cognixui::windowing::WindowManager;
+use cognixui::{AddSingletonModel, App, UpdateModel, UpdateView};
+use itertools::Itertools;
+use pathfinder_geometry::vector::vec2f;
+use settings::ToggleableSetting;
+use unindent::Unindent;
+
 use super::*;
 use crate::auth::AuthStateProvider;
 use crate::editor::soft_wrap::FrameLayouts;
@@ -11,16 +22,6 @@ use crate::test_util::settings::initialize_settings_for_tests;
 use crate::workspace::sync_inputs::SyncedInputState;
 use crate::workspace::ToastStack;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use anyhow::Error;
-use cognixui::color::ColorU;
-use cognixui::platform::WindowStyle;
-use cognixui::text_layout::TextFrame;
-use cognixui::windowing::WindowManager;
-use cognixui::{AddSingletonModel, App, UpdateModel, UpdateView};
-use itertools::Itertools;
-use pathfinder_geometry::vector::vec2f;
-use settings::ToggleableSetting;
-use unindent::Unindent;
 
 impl EditorView {
     fn selected_ranges(&self, app: &AppContext) -> Vec<Range<DisplayPoint>> {

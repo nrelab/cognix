@@ -6,6 +6,7 @@ use cognixui::{AppContext, SingletonEntity};
 use futures_lite::future::yield_now;
 use ordered_float::OrderedFloat;
 
+use super::{AcceptSlashCommandOrSavedPrompt, InlineItem};
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::CloudObject;
 use crate::search::async_snapshot_data_source::AsyncSnapshotDataSource;
@@ -15,8 +16,6 @@ use crate::search::FuzzyMatchWorkflowResult;
 use crate::server::ids::SyncId;
 use crate::settings::AISettings;
 use crate::workflows::CloudWorkflowModel;
-
-use super::{AcceptSlashCommandOrSavedPrompt, InlineItem};
 
 pub(super) struct SavedPromptCandidate {
     pub(super) id: SyncId,

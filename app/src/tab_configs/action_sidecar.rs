@@ -1,21 +1,18 @@
 use cognix_util::path::user_friendly_path;
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
-        MouseStateHandle, ParentElement, Radius, Text,
-    },
-    platform::Cursor,
-    ui_components::{
-        button::{ButtonTooltipPosition, ButtonVariant},
-        components::{UiComponent, UiComponentStyles},
-    },
-    AppContext, Element, SingletonEntity,
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, MainAxisSize,
+    MouseStateHandle, ParentElement, Radius, Text,
 };
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::{ButtonTooltipPosition, ButtonVariant};
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, SingletonEntity};
 
-use crate::{
-    appearance::Appearance, settings::ai::DefaultSessionMode, tab_configs::TabConfig,
-    terminal::available_shells::AvailableShell, workspace::WorkspaceAction,
-};
+use crate::appearance::Appearance;
+use crate::settings::ai::DefaultSessionMode;
+use crate::tab_configs::TabConfig;
+use crate::terminal::available_shells::AvailableShell;
+use crate::workspace::WorkspaceAction;
 
 pub(crate) const SIDECAR_WIDTH: f32 = 260.;
 const SIDECAR_PADDING: f32 = 12.;

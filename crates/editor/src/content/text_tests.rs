@@ -1,8 +1,6 @@
-use cognixui_core::fonts::Weight;
-use markdown_parser::CodeBlockText;
-
 use cognix_core::features::FeatureFlag;
-use markdown_parser::FormattedTable;
+use cognixui_core::fonts::Weight;
+use markdown_parser::{CodeBlockText, FormattedTable};
 
 use super::{
     BufferBlockItem, BufferTextStyle, CodeBlockType, MarkdownStyle, TextStyles,

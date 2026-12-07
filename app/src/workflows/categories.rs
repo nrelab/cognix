@@ -1,47 +1,44 @@
-use cognix_editor::editor::NavigationKey;
-use cognixui::{
-    elements::{
-        ConstrainedBox, Container, DispatchEventResult, Element, Fill, Flex, ParentElement,
-        ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Shrinkable, Text,
-        UniformList, UniformListState, LEFT_PADDING as SCROLLABLE_LEFT_PADDING,
-    },
-    fonts::{Properties, Weight},
-    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, WeakViewHandle,
-};
-use itertools::Itertools;
-
-use crate::appearance::Appearance;
-use crate::util::bindings::CustomAction;
-use crate::voltron::{VoltronFeatureViewMeta, VoltronMetadata};
-use crate::workflows::WorkflowType;
-use crate::{
-    cloud_object::model::persistence::CloudModel, workspaces::user_workspaces::UserWorkspaces,
-};
-use crate::{editor::Event as EditorEvent, send_telemetry_from_ctx};
-use crate::{server::telemetry::TelemetryEvent, user_config::CognixConfig};
-use crate::{
-    themes::theme::{self, Blend, CognixTheme},
-    user_config::CognixConfigUpdateEvent,
-};
-use cognix_core::ui::builder::UiBuilder;
-use cognix_core::ui::theme::color::internal_colors;
-use cognix_workflows::workflows as global_workflows;
-use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
-use cognixui::color::ColorU;
-use cognixui::elements::{
-    Align, CrossAxisAlignment, EventHandler, Highlight, Hoverable, MainAxisSize, MouseStateHandle,
-};
-use cognixui::keymap::FixedBinding;
-use cognixui::text_layout::TextStyle;
-use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
 use std::collections::HashMap;
 use std::ops::Deref;
 #[cfg(feature = "local_fs")]
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use super::{workflow::Workflow, WorkflowSource};
+use cognix_core::ui::builder::UiBuilder;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_editor::editor::NavigationKey;
+use cognix_workflows::workflows as global_workflows;
+use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use cognixui::color::ColorU;
+use cognixui::elements::{
+    Align, ConstrainedBox, Container, CrossAxisAlignment, DispatchEventResult, Element,
+    EventHandler, Fill, Flex, Highlight, Hoverable, MainAxisSize, MouseStateHandle, ParentElement,
+    ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Shrinkable, Text,
+    UniformList, UniformListState, LEFT_PADDING as SCROLLABLE_LEFT_PADDING,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::keymap::FixedBinding;
+use cognixui::text_layout::TextStyle;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, WeakViewHandle,
+};
+use fuzzy_match::{match_indices_case_insensitive, FuzzyMatchResult};
+use itertools::Itertools;
+
+use super::workflow::Workflow;
+use super::WorkflowSource;
+use crate::appearance::Appearance;
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::editor::Event as EditorEvent;
+use crate::send_telemetry_from_ctx;
+use crate::server::telemetry::TelemetryEvent;
+use crate::themes::theme::{self, Blend, CognixTheme};
+use crate::user_config::{CognixConfig, CognixConfigUpdateEvent};
+use crate::util::bindings::CustomAction;
+use crate::voltron::{VoltronFeatureViewMeta, VoltronMetadata};
+use crate::workflows::WorkflowType;
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 const SCROLLBAR_WIDTH: ScrollbarWidth = ScrollbarWidth::Auto;
 const DESCRIPTION_MARGIN: f32 = 24.;

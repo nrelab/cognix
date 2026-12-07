@@ -1,16 +1,12 @@
-use cognixui::SingletonEntity;
-use cognixui::{
-    elements::{
-        Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded, Flex,
-        Hoverable, Icon, MouseStateHandle, ParentElement, Radius, Text,
-    },
-    platform::Cursor,
-    AppContext, Element,
-};
-
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon as CoreIcon;
 use cognix_core::ui::theme::color::internal_colors::neutral_2;
+use cognixui::elements::{
+    Clipped, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Expanded, Flex,
+    Hoverable, Icon, MouseStateHandle, ParentElement, Radius, Text,
+};
+use cognixui::platform::Cursor;
+use cognixui::{AppContext, Element, SingletonEntity};
 
 use crate::ai::blocklist::block::view_impl::WithContentItemSpacing;
 use crate::ai::blocklist::inline_action::inline_action_header::{

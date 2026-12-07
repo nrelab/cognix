@@ -1,10 +1,10 @@
-use cognixui::{text_layout::TextStyle, App};
+use cognixui::text_layout::TextStyle;
+use cognixui::App;
 use string_offset::{ByteOffset, CharOffset};
-
-use crate::editor::{EditorSnapshot, PlainTextEditorViewAction, TextRun, ValidInputType};
+use vec1::vec1;
 
 use super::{EditOrigin, EditorModel, Edits, InteractionState, UpdateBufferOption};
-use vec1::vec1;
+use crate::editor::{EditorSnapshot, PlainTextEditorViewAction, TextRun, ValidInputType};
 
 #[test]
 #[should_panic]

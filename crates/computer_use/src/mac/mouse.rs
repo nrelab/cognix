@@ -1,7 +1,7 @@
-use instant::Instant;
 use std::time::Duration;
 
 use cognixui_core::r#async::Timer;
+use instant::Instant;
 use objc2_core_foundation::CGPoint;
 use objc2_core_graphics::{
     CGEvent, CGEventSource, CGEventSourceStateID, CGEventTapLocation, CGEventType, CGMouseButton,
@@ -9,9 +9,8 @@ use objc2_core_graphics::{
 };
 use pathfinder_geometry::vector::Vector2I;
 
-use crate::{MouseButton, ScrollDirection, ScrollDistance};
-
 use super::util::main_display_scale_factor;
+use crate::{MouseButton, ScrollDirection, ScrollDistance};
 
 const POSITION_POLL_INTERVAL: Duration = Duration::from_micros(500);
 const POSITION_TIMEOUT: Duration = Duration::from_millis(100);

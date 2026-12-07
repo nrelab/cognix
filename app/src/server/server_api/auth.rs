@@ -1,15 +1,39 @@
-use std::{result::Result as StdResult, sync::Arc};
+use std::result::Result as StdResult;
+use std::sync::Arc;
 
 use anyhow::{anyhow, bail, Context as _, Result};
 use async_trait::async_trait;
 use cognix_core::errors::{AnyhowErrorExt, ErrorExt};
 use cognix_graphql::client::Operation;
+use cognix_graphql::mutations::create_anonymous_user::{
+    AnonymousUserType, CreateAnonymousUser, CreateAnonymousUserResult, CreateAnonymousUserVariables,
+};
 use cognix_graphql::mutations::expire_api_key::{
     ExpireApiKey, ExpireApiKeyResult, ExpireApiKeyVariables,
+};
+use cognix_graphql::mutations::generate_api_key::{
+    GenerateApiKey, GenerateApiKeyInput, GenerateApiKeyResult, GenerateApiKeyVariables,
+};
+use cognix_graphql::mutations::mint_custom_token::{
+    MintCustomTokenResult, MintCustomTokenVariables,
+};
+use cognix_graphql::mutations::set_user_is_onboarded::{
+    SetUserIsOnboarded, SetUserIsOnboardedResult, SetUserIsOnboardedVariables,
+};
+use cognix_graphql::mutations::update_user_settings::{
+    UpdateUserSettings, UpdateUserSettingsInput, UpdateUserSettingsResult,
+    UpdateUserSettingsVariables,
+};
+use cognix_graphql::object_permissions::OwnerType;
+use cognix_graphql::queries::api_keys::{
+    ApiKeyProperties, ApiKeyPropertiesResult, ApiKeys, ApiKeysVariables,
 };
 use cognix_graphql::queries::get_conversation_usage::{
     ConversationUsage, GetConversationUsage, GetConversationUsageVariables, UserResult,
 };
+use cognix_graphql::queries::get_user::{GetUser, GetUserVariables, UserOutput as GqlUserOutput};
+use cognix_graphql::queries::get_user_settings::{GetUserSettings, GetUserSettingsVariables};
+use cognixui::r#async::BoxFuture;
 use cynic::{MutationBuilder, QueryBuilder};
 use firebase::{FetchAccessTokenResponse, FirebaseError};
 use futures::FutureExt;
@@ -19,52 +43,20 @@ use mockall::{automock, predicate::*};
 use oauth2::TokenResponse;
 use thiserror::Error;
 
-use cognix_graphql::mutations::set_user_is_onboarded::{
-    SetUserIsOnboarded, SetUserIsOnboardedResult, SetUserIsOnboardedVariables,
-};
-use cognix_graphql::mutations::update_user_settings::{
-    UpdateUserSettings, UpdateUserSettingsInput, UpdateUserSettingsResult,
-    UpdateUserSettingsVariables,
-};
-use cognix_graphql::mutations::{
-    create_anonymous_user::{
-        AnonymousUserType, CreateAnonymousUser, CreateAnonymousUserResult,
-        CreateAnonymousUserVariables,
-    },
-    generate_api_key::{
-        GenerateApiKey, GenerateApiKeyInput, GenerateApiKeyResult, GenerateApiKeyVariables,
-    },
-    mint_custom_token::{MintCustomTokenResult, MintCustomTokenVariables},
-};
-use cognix_graphql::object_permissions::OwnerType;
-use cognix_graphql::queries::api_keys::{
-    ApiKeyProperties, ApiKeyPropertiesResult, ApiKeys, ApiKeysVariables,
-};
-use cognix_graphql::queries::get_user::{GetUser, GetUserVariables, UserOutput as GqlUserOutput};
-use cognix_graphql::queries::get_user_settings::{GetUserSettings, GetUserSettingsVariables};
-use cognixui::r#async::BoxFuture;
-
-use crate::auth::UserUid;
-use crate::server::graphql::{default_request_options, get_user_facing_error_message};
-use crate::server::ids::ApiKeyUid;
-use crate::server::server_api::register_error;
-use crate::server::server_api::EXPERIMENT_ID_HEADER;
-use crate::settings::PrivacySettingsSnapshot;
-use crate::{
-    auth::{
-        credentials::{AuthToken, Credentials, FirebaseToken, LoginToken, RefreshToken},
-        user::FirebaseAuthTokens,
-        user::User,
-    },
-    channel::ChannelState,
-    convert_to_server_experiment,
-    server::{
-        datetime_ext::DateTimeExt as _, experiments::ServerExperiment,
-        graphql::get_request_context, server_api::ServerApiEvent,
-    },
-};
-
 use super::ServerApi;
+use crate::auth::credentials::{AuthToken, Credentials, FirebaseToken, LoginToken, RefreshToken};
+use crate::auth::user::{FirebaseAuthTokens, User};
+use crate::auth::UserUid;
+use crate::channel::ChannelState;
+use crate::convert_to_server_experiment;
+use crate::server::datetime_ext::DateTimeExt as _;
+use crate::server::experiments::ServerExperiment;
+use crate::server::graphql::{
+    default_request_options, get_request_context, get_user_facing_error_message,
+};
+use crate::server::ids::ApiKeyUid;
+use crate::server::server_api::{register_error, ServerApiEvent, EXPERIMENT_ID_HEADER};
+use crate::settings::PrivacySettingsSnapshot;
 
 /// Error messages returned from the Firebase REST API when attempting to convert a refresh token
 /// into an access token that indicate the user's token is in an errored state.

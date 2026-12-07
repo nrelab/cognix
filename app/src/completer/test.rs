@@ -2,8 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::iter::FromIterator;
 use std::sync::Arc;
 
-use cognix_completer::completer::PathCompletionContext;
-use cognix_completer::completer::{CompletionContext, EngineDirEntry};
+use cognix_completer::completer::{CompletionContext, EngineDirEntry, PathCompletionContext};
 use cognix_completer::signatures::CommandRegistry;
 use cognixui::App;
 use itertools::Itertools;
@@ -12,10 +11,8 @@ use typed_path::TypedPathBuf;
 use typed_path::{UnixComponent, WindowsComponent, WindowsPrefix};
 
 use crate::completer::SessionContext;
-use crate::terminal::model::session::Session;
-use crate::terminal::model::session::{
-    command_executor::testing::TestCommandExecutor, SessionInfo,
-};
+use crate::terminal::model::session::command_executor::testing::TestCommandExecutor;
+use crate::terminal::model::session::{Session, SessionInfo};
 use crate::test_util::{Stub, VirtualFS};
 
 fn test_session_context(session: Session, cwd: TypedPathBuf, app: &App) -> SessionContext {

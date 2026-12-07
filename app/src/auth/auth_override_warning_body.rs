@@ -1,11 +1,6 @@
-use crate::appearance::Appearance;
-use crate::util::color::lighten;
 use cognix_core::ui::builder::UiBuilder;
-use cognix_core::ui::color::darken;
-use cognixui::keymap::FixedBinding;
-
-use crate::modal::MODAL_CORNER_RADIUS;
 use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::color::darken;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
 use cognixui::color::ColorU;
 use cognixui::elements::{
@@ -13,11 +8,16 @@ use cognixui::elements::{
     MouseStateHandle, ParentElement, Radius, Shrinkable,
 };
 use cognixui::fonts::Weight;
+use cognixui::keymap::FixedBinding;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
 };
+
+use crate::appearance::Appearance;
+use crate::modal::MODAL_CORNER_RADIUS;
+use crate::util::color::lighten;
 
 const MODAL_PADDING: f32 = 32.;
 

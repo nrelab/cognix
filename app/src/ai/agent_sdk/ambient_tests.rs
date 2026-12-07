@@ -2,7 +2,6 @@
 //! `TaskListFilter` without dropping any fields.
 
 use chrono::{TimeZone, Utc};
-
 use cognix_cli::json_filter::JsonOutput;
 use cognix_cli::task::{
     ArtifactTypeArg, ExecutionLocationArg, ListTasksArgs, RunSortByArg, RunSortOrderArg,

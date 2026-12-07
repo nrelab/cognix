@@ -1,8 +1,9 @@
 use cognix_core::features::FeatureFlag;
-use cognixui::{elements::ScrollOffset, units::Pixels, ViewContext, ViewHandle};
-
+use cognixui::elements::ScrollOffset;
+use cognixui::units::Pixels;
 #[cfg(not(target_family = "wasm"))]
 use cognixui::{AppContext, WeakViewHandle};
+use cognixui::{ViewContext, ViewHandle};
 
 #[cfg(not(target_family = "wasm"))]
 use super::FILE_HEADER_HEIGHT;

@@ -1,21 +1,16 @@
-use super::{new_builder, Builder};
+use cognix::integration_testing::goto_line::{
+    assert_cursor_at_line, assert_cursor_at_line_and_column, assert_goto_line_dialog_is_open,
+    goto_line_confirm, open_goto_line_dialog,
+};
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::tab::assert_pane_title;
+use cognix::integration_testing::terminal::wait_until_bootstrapped_single_pane_for_tab;
+use cognix::integration_testing::view_getters::{pane_group_view, workspace_view};
+use cognix::workspace::WorkspaceAction;
+use cognixui_core::{async_assert_eq, App};
 use regex::Regex;
 
-use cognix::{
-    integration_testing::{
-        goto_line::{
-            assert_cursor_at_line, assert_cursor_at_line_and_column,
-            assert_goto_line_dialog_is_open, goto_line_confirm, open_goto_line_dialog,
-        },
-        step::new_step_with_default_assertions,
-        tab::assert_pane_title,
-        terminal::wait_until_bootstrapped_single_pane_for_tab,
-        view_getters::{pane_group_view, workspace_view},
-    },
-    workspace::WorkspaceAction,
-};
-use cognixui_core::{async_assert_eq, App};
-
+use super::{new_builder, Builder};
 use crate::util::write_all_rc_files_for_test;
 
 fn open_file_tree_panel(app: &mut App) {

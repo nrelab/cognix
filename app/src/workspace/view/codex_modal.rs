@@ -1,6 +1,3 @@
-use crate::ui_components::blended_colors;
-use crate::ui_components::icons::Icon;
-use crate::view_components::action_button::{ActionButton, ActionButtonTheme};
 use asset_macro::bundled_or_fetched_asset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
@@ -19,6 +16,10 @@ use cognixui::{
 };
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
+
+use crate::ui_components::blended_colors;
+use crate::ui_components::icons::Icon;
+use crate::view_components::action_button::{ActionButton, ActionButtonTheme};
 
 /// White button theme for the Codex modal CTA.
 struct WhiteButtonTheme;

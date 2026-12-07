@@ -1,31 +1,27 @@
-use std::{collections::HashMap, ops::Range, sync::Arc};
+use std::collections::HashMap;
+use std::ops::Range;
+use std::sync::Arc;
 
 use cognix_core::ui::appearance::Appearance;
-use cognix_editor::{
-    content::{markdown::MarkdownStyle, text::TextStylesWithMetadata},
-    editor::EmbeddedItemModel,
-    extract_block,
-    render::{
-        element::{CursorData, CursorDisplayType, RenderContext, RenderableBlock},
-        layout::TextLayout,
-        model::{
-            viewport::ViewportItem, BlockItem, BlockSpacing, BrokenBlockEmbedding, EmbeddedItem,
-            EmbeddedItemHTMLRepresentation, EmbeddedItemRichFormat, LaidOutEmbeddedItem,
-            ParagraphStyles, RenderState, EMBEDDED_ITEM_FIRST_LINE_HEIGHT,
-        },
-        BLOCK_FOOTER_HEIGHT,
-    },
+use cognix_editor::content::markdown::MarkdownStyle;
+use cognix_editor::content::text::TextStylesWithMetadata;
+use cognix_editor::editor::EmbeddedItemModel;
+use cognix_editor::extract_block;
+use cognix_editor::render::element::{
+    CursorData, CursorDisplayType, RenderContext, RenderableBlock,
 };
-use cognixui::{
-    elements::{Border, Empty},
-    SingletonEntity,
+use cognix_editor::render::layout::TextLayout;
+use cognix_editor::render::model::viewport::ViewportItem;
+use cognix_editor::render::model::{
+    BlockItem, BlockSpacing, BrokenBlockEmbedding, EmbeddedItem, EmbeddedItemHTMLRepresentation,
+    EmbeddedItemRichFormat, LaidOutEmbeddedItem, ParagraphStyles, RenderState,
+    EMBEDDED_ITEM_FIRST_LINE_HEIGHT,
 };
-use cognixui::{
-    elements::{ConstrainedBox, CornerRadius, Margin, Padding, Radius},
-    text_layout::TextFrame,
-    units::{IntoPixels, Pixels},
-    AppContext, Element, LayoutContext, SizeConstraint,
-};
+use cognix_editor::render::BLOCK_FOOTER_HEIGHT;
+use cognixui::elements::{Border, ConstrainedBox, CornerRadius, Empty, Margin, Padding, Radius};
+use cognixui::text_layout::TextFrame;
+use cognixui::units::{IntoPixels, Pixels};
+use cognixui::{AppContext, Element, LayoutContext, SingletonEntity, SizeConstraint};
 use itertools::Itertools;
 use markdown_parser::html_parser::COGNIX_EMBED_ATTRIBUTE_NAME;
 use pathfinder_color::ColorU;
@@ -33,13 +29,14 @@ use pathfinder_geometry::vector::{vec2f, Vector2F};
 use serde_yaml::Mapping;
 use string_offset::ByteOffset;
 
-use crate::{
-    cloud_object::{model::persistence::CloudModel, CloudObject},
-    drive::{cloud_object_styling::cognix_drive_icon_color, DriveObjectType},
-    server::ids::{HashableId, ToServerId},
-    ui_components::icons::Icon,
-    workflows::{workflow::Workflow, CloudWorkflow, WorkflowId},
-};
+use crate::cloud_object::model::persistence::CloudModel;
+use crate::cloud_object::CloudObject;
+use crate::drive::cloud_object_styling::cognix_drive_icon_color;
+use crate::drive::DriveObjectType;
+use crate::server::ids::{HashableId, ToServerId};
+use crate::ui_components::icons::Icon;
+use crate::workflows::workflow::Workflow;
+use crate::workflows::{CloudWorkflow, WorkflowId};
 
 // Spacing for the embedded workflow card.
 const EMBED_WORKFLOW_SPACING: BlockSpacing = BlockSpacing {

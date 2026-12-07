@@ -1,29 +1,15 @@
 //! [`TerminalView`]-specific implementation for ambient agent functionality.
 
-use cognix_cli::agent::Harness;
-use cognix_terminal::model::BlockId;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
-use crate::ai::AIRequestUsageModel;
+use cognix_cli::agent::Harness;
 use cognix_core::features::FeatureFlag;
 use cognix_core::send_telemetry_from_ctx;
-use cognixui::prelude::{Empty, Vector2F};
-
-use crate::ai::ambient_agents::telemetry::{CloudAgentTelemetryEvent, CloudModeEntryPoint};
-use crate::ai::blocklist::{agent_view::AgentViewEntryOrigin, BlocklistAIHistoryModel};
-use crate::ai::conversation_details_panel::ConversationDetailsData;
-use crate::pane_group::TerminalViewResources;
-use crate::server::server_api::ai::SpawnAgentRequest;
-use crate::terminal::view::ambient_agent::CloudModeInitialUserQuery;
-use crate::terminal::view::rich_content::{RichContentInsertionPosition, RichContentMetadata};
-use crate::terminal::view::TerminalView;
-use crate::terminal::CLIAgent;
-use crate::workspace::view::cloud_agent_capacity_modal::CloudAgentCapacityModalVariant;
-use crate::workspaces::user_workspaces::UserWorkspaces;
 use cognix_core::ui::appearance::Appearance;
+use cognix_terminal::model::BlockId;
 use cognixui::elements::Align;
+use cognixui::prelude::{Empty, Vector2F};
 use cognixui::{AppContext, Element, EntityId, SingletonEntity, ViewContext};
 
 use super::loading_screen::{
@@ -33,6 +19,20 @@ use super::loading_screen::{
 use super::{
     is_cloud_agent_pre_first_exchange, AmbientAgentEntryBlock, AmbientAgentViewModelEvent,
 };
+use crate::ai::agent::conversation::{AIConversationId, ConversationStatus};
+use crate::ai::ambient_agents::telemetry::{CloudAgentTelemetryEvent, CloudModeEntryPoint};
+use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
+use crate::ai::blocklist::BlocklistAIHistoryModel;
+use crate::ai::conversation_details_panel::ConversationDetailsData;
+use crate::ai::AIRequestUsageModel;
+use crate::pane_group::TerminalViewResources;
+use crate::server::server_api::ai::SpawnAgentRequest;
+use crate::terminal::view::ambient_agent::CloudModeInitialUserQuery;
+use crate::terminal::view::rich_content::{RichContentInsertionPosition, RichContentMetadata};
+use crate::terminal::view::TerminalView;
+use crate::terminal::CLIAgent;
+use crate::workspace::view::cloud_agent_capacity_modal::CloudAgentCapacityModalVariant;
+use crate::workspaces::user_workspaces::UserWorkspaces;
 const CHILD_AGENT_GITHUB_AUTH_REQUIRED_BLOCKED_ACTION: &str =
     "GitHub authentication required before starting the child agent.";
 

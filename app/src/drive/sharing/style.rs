@@ -1,18 +1,13 @@
 use std::borrow::Cow;
 
-use cognix_core::ui::{
-    appearance::Appearance,
-    theme::{color::internal_colors, Fill},
-};
-use cognixui::{
-    color::ColorU,
-    elements::{CornerRadius, Radius},
-    fonts::Weight,
-    ui_components::{
-        components::{UiComponent as _, UiComponentStyles},
-        text::Span,
-    },
-};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_core::ui::theme::Fill;
+use cognixui::color::ColorU;
+use cognixui::elements::{CornerRadius, Radius};
+use cognixui::fonts::Weight;
+use cognixui::ui_components::components::{UiComponent as _, UiComponentStyles};
+use cognixui::ui_components::text::Span;
 
 /// The padding around ACL items in the sharing dialog.
 pub const ACL_ITEM_PADDING: f32 = 16.;

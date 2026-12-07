@@ -1,25 +1,27 @@
-use std::{
-    collections::HashMap,
-    future::Future,
-    path::{Path, PathBuf},
-    sync::{Arc, Mutex},
-    time::Duration,
-};
+use std::collections::HashMap;
+use std::future::Future;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-use crate::ai::cloud_environments::{AmbientAgentEnvironment, GithubRepo};
-use crate::terminal::model::session::command_executor::shell_escape_single_quotes;
-use crate::terminal::shell::ShellType;
 use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexManager, CodebaseIndexManagerEvent,
 };
+use cognix_cli::agent::Harness;
 use cognix_completer::completer::CommandExitStatus;
-use cognix_core::{command::ExitCode, safe_info, safe_warn};
-use cognixui::{r#async::FutureExt, ModelContext, ModelSpawner, SingletonEntity};
-use futures::{channel::oneshot, future::join_all};
+use cognix_core::command::ExitCode;
+use cognix_core::{safe_info, safe_warn};
+use cognixui::r#async::FutureExt;
+use cognixui::{ModelContext, ModelSpawner, SingletonEntity};
+use futures::channel::oneshot;
+use futures::future::join_all;
 use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
 
-use super::{terminal::TerminalDriver, AgentDriverError};
-use cognix_cli::agent::Harness;
+use super::terminal::TerminalDriver;
+use super::AgentDriverError;
+use crate::ai::cloud_environments::{AmbientAgentEnvironment, GithubRepo};
+use crate::terminal::model::session::command_executor::shell_escape_single_quotes;
+use crate::terminal::shell::ShellType;
 
 const CODEBASE_INDEX_SYNC_TIMEOUT: Duration = Duration::from_secs(60);
 

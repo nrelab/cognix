@@ -1,22 +1,22 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use anyhow::Context;
+use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
+use url::Url;
+
 use super::{
     DetachType, PaneConfiguration, PaneContent, PaneGroup, PaneId, PaneView, ShareableLink,
     ShareableLinkError,
 };
-use crate::{
-    app_state::{LeafContents, WorkflowPaneSnapshot},
-    drive::{items::CognixDriveItemId, OpenCognixDriveObjectSettings},
-    server::ids::SyncId,
-    workflows::{
-        manager::{WorkflowManager, WorkflowOpenSource},
-        workflow_view::{WorkflowView, WorkflowViewEvent},
-        WorkflowSelectionSource, WorkflowSource, WorkflowType, WorkflowViewMode,
-    },
-    workspaces::user_workspaces::UserWorkspaces,
-};
-use anyhow::Context;
-use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
-use std::{collections::HashMap, sync::Arc};
-use url::Url;
+use crate::app_state::{LeafContents, WorkflowPaneSnapshot};
+use crate::drive::items::CognixDriveItemId;
+use crate::drive::OpenCognixDriveObjectSettings;
+use crate::server::ids::SyncId;
+use crate::workflows::manager::{WorkflowManager, WorkflowOpenSource};
+use crate::workflows::workflow_view::{WorkflowView, WorkflowViewEvent};
+use crate::workflows::{WorkflowSelectionSource, WorkflowSource, WorkflowType, WorkflowViewMode};
+use crate::workspaces::user_workspaces::UserWorkspaces;
 
 pub struct WorkflowPane {
     view: ViewHandle<PaneView<WorkflowView>>,

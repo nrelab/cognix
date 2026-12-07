@@ -12,13 +12,12 @@ mod session;
 
 use async_trait::async_trait;
 use cognixui_core::r#async::Timer;
-use pathfinder_geometry::vector::Vector2I;
-
-use crate::{Action, ActionResult, Options};
-
 use keyboard::Keyboard;
 use mouse::Mouse;
+use pathfinder_geometry::vector::Vector2I;
 use session::PortalSession;
+
+use crate::{Action, ActionResult, Options};
 
 /// An actor that performs computer use actions on Wayland via XDG portals.
 pub struct Actor {

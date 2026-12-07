@@ -1,27 +1,25 @@
-use cognix_core::ui::{color::coloru_with_opacity, theme::Fill};
+use cognix_core::ui::color::coloru_with_opacity;
+use cognix_core::ui::theme::Fill;
+use cognixui::elements::{
+    Align, ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
+    MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
+    Text,
+};
+use cognixui::fonts::Weight;
+use cognixui::keymap::{FixedBinding, Keystroke};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{
-    elements::{
-        Align, ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable,
-        MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement, ParentOffsetBounds,
-        Stack, Text,
-    },
-    fonts::Weight,
-    keymap::{FixedBinding, Keystroke},
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        components::{Coords, UiComponent, UiComponentStyles},
-    },
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
 };
 use pathfinder_geometry::vector::vec2f;
 
-use crate::{
-    ai::agent::{conversation::AIConversationId, AIAgentExchangeId},
-    appearance::Appearance,
-    ui_components::dialog::{dialog_styles, Dialog},
-    ui_components::icons::Icon,
-};
+use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::agent::AIAgentExchangeId;
+use crate::appearance::Appearance;
+use crate::ui_components::dialog::{dialog_styles, Dialog};
+use crate::ui_components::icons::Icon;
 
 pub fn init(app: &mut AppContext) {
     use cognixui::keymap::macros::*;

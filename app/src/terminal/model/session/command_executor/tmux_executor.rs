@@ -7,17 +7,15 @@ use anyhow::Result;
 use async_channel::{self, Receiver, Sender};
 use async_trait::async_trait;
 use chrono::DateTime;
+use cognix_completer::completer::{CommandExitStatus, CommandOutput};
+use cognix_core::command::ExitCode;
 use parking_lot::Mutex;
 
-use super::{ExecuteCommandOptions, ExecutorCommandEvent};
+use super::{CommandExecutor, ExecuteCommandOptions, ExecutorCommandEvent};
 use crate::server::datetime_ext::DateTimeExt;
 use crate::terminal::event::ExecutedExecutorCommandEvent;
 use crate::terminal::model::tmux::commands::TmuxCommand;
 use crate::terminal::shell::Shell;
-
-use super::CommandExecutor;
-use cognix_completer::completer::{CommandExitStatus, CommandOutput};
-use cognix_core::command::ExitCode;
 
 /// A `Session`-scoped executor for commands via tmux.
 pub struct TmuxCommandExecutor {

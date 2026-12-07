@@ -1,15 +1,12 @@
 use cognixui::{Entity, ModelContext, SingletonEntity};
-use futures::{future::BoxFuture, FutureExt};
-
-use crate::ai::{
-    agent::{
-        AIAgentAction, AIAgentActionType, DocumentContext, ReadDocumentsRequest,
-        ReadDocumentsResult,
-    },
-    document::ai_document_model::AIDocumentModel,
-};
+use futures::future::BoxFuture;
+use futures::FutureExt;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
+use crate::ai::agent::{
+    AIAgentAction, AIAgentActionType, DocumentContext, ReadDocumentsRequest, ReadDocumentsResult,
+};
+use crate::ai::document::ai_document_model::AIDocumentModel;
 
 pub struct ReadDocumentsExecutor;
 

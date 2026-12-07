@@ -1,28 +1,23 @@
 use std::collections::HashMap;
 
+use cognix_core::features::FeatureFlag;
+use cognix_session::common::{ParticipantId, Role, RoleRequestId};
+use cognixui::elements::{
+    ConstrainedBox, Container, CrossAxisAlignment, Flex, MainAxisAlignment, MouseStateHandle,
+    ParentElement, Text,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::platform::Cursor;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+
+use super::{BODY_PADDING, HEADER_FONT_SIZE, MODAL_PADDING, TEXT_FONT_SIZE};
+use crate::appearance::Appearance;
 use crate::terminal::shared_session::render_util::{
     non_hoverable_participant_avatar, ParticipantAvatarParams,
 };
-use crate::{appearance::Appearance, ui_components::blended_colors};
-use cognix_session::common::{ParticipantId, Role, RoleRequestId};
-use cognixui::elements::{
-    ConstrainedBox, Container, Flex, MainAxisAlignment, MouseStateHandle, ParentElement, Text,
-};
-use cognixui::fonts::Properties;
-use cognixui::{
-    elements::CrossAxisAlignment,
-    fonts::Weight,
-    platform::Cursor,
-    ui_components::{
-        button::ButtonVariant,
-        components::{UiComponent, UiComponentStyles},
-    },
-    AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
-};
-
-use cognix_core::features::FeatureFlag;
-
-use super::{BODY_PADDING, HEADER_FONT_SIZE, MODAL_PADDING, TEXT_FONT_SIZE};
+use crate::ui_components::blended_colors;
 
 pub const BUTTON_HEIGHT: f32 = 32.;
 pub const BUTTON_WIDTH: f32 = 75.;

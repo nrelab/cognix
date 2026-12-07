@@ -8,14 +8,16 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use ai::skills::SkillProvider;
-use cognix_editor::content::{buffer::Buffer, markdown::MarkdownStyle};
+use cognix_completer::parsers::simple::top_level_command;
+use cognix_editor::content::buffer::Buffer;
+use cognix_editor::content::markdown::MarkdownStyle;
+use cognix_util::path::EscapeChar;
+use cognixui::{AppContext, SingletonEntity};
 use enum_iterator::Sequence;
 use markdown_parser::parse_markdown;
 use pathfinder_color::ColorU;
 use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
-
-use cognixui::{AppContext, SingletonEntity};
 
 use crate::ai::agent::{AgentReviewCommentBatch, DiffSetHunk};
 use crate::ai::blocklist::CLAUDE_ORANGE;
@@ -24,8 +26,6 @@ use crate::code_review::comments::AttachedReviewCommentTarget;
 use crate::server::telemetry::CLIAgentType;
 use crate::ui_components::icons::Icon;
 use crate::workspaces::user_workspaces::UserWorkspaces;
-use cognix_completer::parsers::simple::top_level_command;
-use cognix_util::path::EscapeChar;
 
 /// UID for the Uber team.
 /// See https://cognix.metabaseapp.com/dashboard/1454?team_id=46347

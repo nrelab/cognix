@@ -1,8 +1,30 @@
-use pathfinder_geometry::vector::Vector2F;
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::sync::{Arc, Mutex};
 
+use cognix_core::features::FeatureFlag;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_core::ui::Icon;
+use cognix_editor::editor::NavigationKey;
+use cognixui::elements::{
+    Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Element, Fill, Flex, FormattedTextElement, Hoverable, MainAxisAlignment,
+    MainAxisSize, MouseStateHandle, OffsetPositioning, Padding, ParentAnchor, ParentElement,
+    ParentOffsetBounds, Radius, SavePosition, ScrollStateHandle, Scrollable, ScrollableElement,
+    ScrollbarWidth, Shrinkable, Stack, Text, UniformList, UniformListState,
+};
+use cognixui::fonts::{Properties, Weight};
+use cognixui::keymap::macros::*;
+use cognixui::keymap::FixedBinding;
+use cognixui::platform::Cursor;
+use cognixui::text_layout::TextAlignment;
+use cognixui::{
+    AppContext, BlurContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
+    ViewContext, ViewHandle, WindowId,
+};
+use pathfinder_geometry::vector::Vector2F;
+
+use super::view_model::{ConversationEntry, ConversationListViewModel};
 use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::conversation::AIConversationId;
@@ -27,30 +49,7 @@ use crate::workspace::view::conversation_list::item::{
     render_item, render_static_item, ItemProps, ItemState, OverflowMenuDisplay, StaticItemProps,
     STATIC_ITEM_MIN_HEIGHT,
 };
-use crate::workspace::ToastStack;
-use crate::workspace::WorkspaceAction;
-use cognix_core::features::FeatureFlag;
-use cognix_core::send_telemetry_from_ctx;
-use cognix_core::ui::Icon;
-
-use super::view_model::{ConversationEntry, ConversationListViewModel};
-use cognix_editor::editor::NavigationKey;
-use cognixui::elements::{
-    Border, ChildAnchor, ChildView, Clipped, ConstrainedBox, Container, CornerRadius,
-    CrossAxisAlignment, Element, Fill, Flex, FormattedTextElement, Hoverable, MainAxisAlignment,
-    MainAxisSize, MouseStateHandle, OffsetPositioning, Padding, ParentAnchor, ParentElement,
-    ParentOffsetBounds, Radius, SavePosition, ScrollStateHandle, Scrollable, ScrollableElement,
-    ScrollbarWidth, Shrinkable, Stack, Text, UniformList, UniformListState,
-};
-use cognixui::fonts::{Properties, Weight};
-use cognixui::keymap::macros::*;
-use cognixui::keymap::FixedBinding;
-use cognixui::platform::Cursor;
-use cognixui::text_layout::TextAlignment;
-use cognixui::{
-    AppContext, BlurContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
-    ViewContext, ViewHandle, WindowId,
-};
+use crate::workspace::{ToastStack, WorkspaceAction};
 
 const VIEW_ALL_LABEL: &str = "View all";
 /// Maximum number of past items to show before the user toggles "view all".

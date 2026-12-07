@@ -1,8 +1,9 @@
-pub use crate::aws_credentials::{AwsCredentials, AwsCredentialsState};
 use cognix_multi_agent_api as api;
 use cognixui_core::{Entity, ModelContext, SingletonEntity};
 use cognixui_extras::secure_storage::{self, AppContextExt};
 use serde::{Deserialize, Serialize};
+
+pub use crate::aws_credentials::{AwsCredentials, AwsCredentialsState};
 
 const SECURE_STORAGE_KEY: &str = "AiApiKeys";
 

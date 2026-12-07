@@ -1,8 +1,8 @@
-use cognix_cli::{
-    artifact::{ArtifactCommand, DownloadArtifactArgs, GetArtifactArgs, UploadArtifactArgs},
-    task::{MessageCommand, MessageSendArgs, MessageWatchArgs, TaskCommand},
-    CliCommand,
+use cognix_cli::artifact::{
+    ArtifactCommand, DownloadArtifactArgs, GetArtifactArgs, UploadArtifactArgs,
 };
+use cognix_cli::task::{MessageCommand, MessageSendArgs, MessageWatchArgs, TaskCommand};
+use cognix_cli::CliCommand;
 use cognix_core::telemetry::TelemetryEvent;
 use serde_json::json;
 

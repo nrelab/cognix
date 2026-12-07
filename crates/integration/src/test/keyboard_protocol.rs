@@ -1,22 +1,20 @@
 use std::time::Duration;
 
 use cognix::features::FeatureFlag;
-use cognix::integration_testing::{
-    step::new_step_with_default_assertions,
-    terminal::{
-        assert_long_running_block_executing_for_single_terminal_in_tab,
-        wait_until_bootstrapped_single_pane_for_tab,
-    },
-    view_getters::single_terminal_view_for_tab,
+use cognix::integration_testing::step::new_step_with_default_assertions;
+use cognix::integration_testing::terminal::{
+    assert_long_running_block_executing_for_single_terminal_in_tab,
+    wait_until_bootstrapped_single_pane_for_tab,
 };
+use cognix::integration_testing::view_getters::single_terminal_view_for_tab;
 use cognixui_core::event::{KeyEventDetails, KeyState};
+use cognixui_core::integration::TestStep;
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::keyboard::KeyCode;
-use cognixui_core::{async_assert, integration::TestStep, Event};
-
-use crate::Builder;
+use cognixui_core::{async_assert, Event};
 
 use super::new_builder;
+use crate::Builder;
 
 /// Helper: creates a setup closure that writes a Python script asset to the test directory.
 macro_rules! setup_python_script {

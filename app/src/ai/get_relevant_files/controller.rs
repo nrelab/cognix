@@ -1,32 +1,23 @@
-use ai::index::{
-    full_source_code_embedding::{
-        manager::{CodebaseIndexManager, CodebaseIndexManagerEvent},
-        RetrievalID,
-    },
-    locations::CodeContextLocation,
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use ai::index::full_source_code_embedding::manager::{
+    CodebaseIndexManager, CodebaseIndexManagerEvent,
 };
+use ai::index::full_source_code_embedding::RetrievalID;
+use ai::index::locations::CodeContextLocation;
 use anyhow::anyhow;
 use cognix_core::features::FeatureFlag;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use futures_util::stream::AbortHandle;
 use instant::Instant;
-use std::{
-    collections::HashSet,
-    path::{Path, PathBuf},
-    sync::Arc,
-};
 
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
-
-use crate::{
-    ai::{
-        agent::AIAgentActionId,
-        get_relevant_files::api::{FileContext, GetRelevantFiles},
-        outline::{OutlineStatus, RepoOutlines},
-    },
-    report_error, send_telemetry_from_ctx,
-    server::server_api::{AIApiError, ServerApiProvider},
-    TelemetryEvent,
-};
+use crate::ai::agent::AIAgentActionId;
+use crate::ai::get_relevant_files::api::{FileContext, GetRelevantFiles};
+use crate::ai::outline::{OutlineStatus, RepoOutlines};
+use crate::server::server_api::{AIApiError, ServerApiProvider};
+use crate::{report_error, send_telemetry_from_ctx, TelemetryEvent};
 
 #[derive(Debug)]
 pub enum GetRelevantFilesControllerEvent {

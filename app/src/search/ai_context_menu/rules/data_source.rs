@@ -1,3 +1,6 @@
+use cognixui::{AppContext, Entity, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+
 use super::search_item::RuleSearchItem;
 use crate::ai::facts::{AIFact, CloudAIFactModel};
 use crate::cloud_object::model::generic_string_model::GenericStringObjectId;
@@ -6,8 +9,6 @@ use crate::cloud_object::CloudObject;
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
 use crate::search::data_source::{Query, QueryResult};
 use crate::search::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
-use cognixui::{AppContext, Entity, SingletonEntity};
-use fuzzy_match::FuzzyMatchResult;
 
 const MAX_RESULTS: usize = 50;
 const ZERO_STATE_BASE_SCORE: i64 = 1000;

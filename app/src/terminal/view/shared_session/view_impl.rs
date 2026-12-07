@@ -1,10 +1,37 @@
 //! [`TerminalView`]-specific implementation for shared sessions.
 
+use chrono::{DateTime, Local};
+use cognix_core::features::FeatureFlag;
+use cognix_core::semantic_selection::SemanticSelection;
+use cognix_core::ui::appearance::Appearance;
+use cognix_session::common::{
+    ParticipantId, ParticipantList, ParticipantPresenceUpdate, Role, RoleRequestId,
+    RoleRequestResponse, SessionId, WindowSize,
+};
+use cognix_session::sharer::{RoleUpdateReason, SessionEndedReason, SessionSourceType};
+use cognix_session::viewer::RoleUpdatedReason;
+use cognixui::clipboard::ClipboardContent;
+use cognixui::elements::MouseStateHandle;
+use cognixui::platform::Cursor;
+use cognixui::r#async::Timer;
+use cognixui::ui_components::button::ButtonVariant;
+use cognixui::ui_components::components::UiComponent;
+use cognixui::units::IntoLines;
+use cognixui::{AppContext, Element, ModelHandle, SingletonEntity, ViewContext};
+use itertools::Itertools;
+use settings::Setting as _;
+
+use super::adapter::{Adapter, Kind, Participant};
+use super::sharer::inactivity_modal::InactivityModalEvent;
+use super::sharer::Sharer;
+use super::viewer::Viewer;
+use super::ConversationEndedTombstoneView;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::auth::UserUid;
 use crate::context_chips::ContextChipKind;
 use crate::drive::sharing::ShareableObject;
 use crate::editor::{InteractionState, ReplicaId};
+use crate::menu::{Event as MenuEvent, MenuItem, MenuItemFields};
 use crate::server::telemetry::SharingDialogSource;
 use crate::settings::InputModeSettings;
 use crate::terminal::block_list_viewport::ScrollPositionUpdate;
@@ -13,6 +40,12 @@ use crate::terminal::model::index::Point;
 use crate::terminal::model::terminal_model::WithinBlock;
 use crate::terminal::session_settings::SessionSettings;
 use crate::terminal::shared_session::manager::Manager;
+use crate::terminal::shared_session::participant_avatar_view::{
+    ParticipantAvatarEvent, ParticipantAvatarView,
+};
+use crate::terminal::shared_session::presence_manager::{
+    Event as PresenceManagerEvent, PresenceManager,
+};
 use crate::terminal::shared_session::role_change_modal::{
     RoleChangeCloseSource, RoleChangeOpenSource,
 };
@@ -27,49 +60,7 @@ use crate::terminal::view::{
 };
 use crate::terminal::TerminalModel;
 use crate::view_components::{DismissibleToast, ToastFlavor};
-use crate::{
-    menu::{MenuItem, MenuItemFields},
-    terminal::shared_session::presence_manager::{Event as PresenceManagerEvent, PresenceManager},
-};
 use crate::{send_telemetry_from_ctx, TelemetryEvent};
-use chrono::{DateTime, Local};
-use cognix_core::features::FeatureFlag;
-use cognix_session::common::{
-    ParticipantId, Role, RoleRequestId, RoleRequestResponse, SessionId, WindowSize,
-};
-use cognix_session::sharer::SessionSourceType;
-use cognix_session::sharer::{RoleUpdateReason, SessionEndedReason};
-use cognix_session::viewer::RoleUpdatedReason;
-use cognixui::r#async::Timer;
-use itertools::Itertools;
-
-use cognix_core::semantic_selection::SemanticSelection;
-use cognix_core::ui::appearance::Appearance;
-use cognixui::clipboard::ClipboardContent;
-use cognixui::platform::Cursor;
-use cognixui::ui_components::button::ButtonVariant;
-use cognixui::ui_components::components::UiComponent;
-use cognixui::units::IntoLines;
-use cognixui::{Element, SingletonEntity};
-use cognixui::{ModelHandle, ViewContext};
-use settings::Setting as _;
-
-use crate::menu::Event as MenuEvent;
-
-use crate::terminal::shared_session::participant_avatar_view::ParticipantAvatarEvent;
-use crate::terminal::shared_session::participant_avatar_view::ParticipantAvatarView;
-
-use cognix_session::common::ParticipantList;
-use cognix_session::common::ParticipantPresenceUpdate;
-
-use cognixui::elements::MouseStateHandle;
-use cognixui::AppContext;
-
-use super::adapter::{Adapter, Kind, Participant};
-use super::sharer::inactivity_modal::InactivityModalEvent;
-use super::sharer::Sharer;
-use super::viewer::Viewer;
-use super::ConversationEndedTombstoneView;
 
 impl TerminalView {
     pub fn sharer_session_kind(&self) -> Option<&Kind> {

@@ -1,17 +1,13 @@
-use cognixui::{elements::MouseStateHandle, AppContext, Element};
+use cognixui::elements::MouseStateHandle;
+use cognixui::{AppContext, Element};
 
-use crate::{
-    appearance::Appearance,
-    cloud_object::{CloudObjectMetadata, Space},
-    themes::theme::Fill,
-    ui_components::icons::Icon,
-};
-
-use super::{
-    cloud_object_styling::cognix_drive_icon_color,
-    index::{cognix_drive_section_header_position_id, DriveIndexAction, DriveIndexSection},
-    CloudObjectTypeAndId, DriveObjectType,
-};
+use super::cloud_object_styling::cognix_drive_icon_color;
+use super::index::{cognix_drive_section_header_position_id, DriveIndexAction, DriveIndexSection};
+use super::{CloudObjectTypeAndId, DriveObjectType};
+use crate::appearance::Appearance;
+use crate::cloud_object::{CloudObjectMetadata, Space};
+use crate::themes::theme::Fill;
+use crate::ui_components::icons::Icon;
 
 pub mod ai_fact;
 pub mod ai_fact_collection;

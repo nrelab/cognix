@@ -3,30 +3,29 @@
 //! This view is displayed as an overlay when users first try to use cloud agent mode
 //! and need to create an environment.
 
-use crate::{
-    ai::{
-        cloud_environments, request_usage_model::AMBIENT_AGENT_TRIAL_CREDIT_THRESHOLD,
-        AIRequestUsageModel,
-    },
-    appearance::Appearance,
-    server::{cloud_objects::update_manager::UpdateManager, ids::ClientId},
-    settings_view::update_environment_form::{
-        AuthSource, EnvironmentFormInitArgs, GithubAuthRedirectTarget, UpdateEnvironmentForm,
-        UpdateEnvironmentFormEvent,
-    },
-    ui_components::blended_colors,
-};
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
+use cognixui::elements::new_scrollable::SingleAxisConfig;
+use cognixui::elements::{
+    Align, Border, ChildView, ClippedScrollStateHandle, ConstrainedBox, Container, CornerRadius,
+    CrossAxisAlignment, Element, Expanded, Flex, FormattedTextElement, HighlightedHyperlink,
+    NewScrollable, ParentElement, Radius, Text,
+};
+use cognixui::fonts::{Properties, Weight};
 use cognixui::{
-    elements::{
-        new_scrollable::SingleAxisConfig, Align, Border, ChildView, ClippedScrollStateHandle,
-        ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element, Expanded, Flex,
-        FormattedTextElement, HighlightedHyperlink, NewScrollable, ParentElement, Radius, Text,
-    },
-    fonts::{Properties, Weight},
     AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+
+use crate::ai::request_usage_model::AMBIENT_AGENT_TRIAL_CREDIT_THRESHOLD;
+use crate::ai::{cloud_environments, AIRequestUsageModel};
+use crate::appearance::Appearance;
+use crate::server::cloud_objects::update_manager::UpdateManager;
+use crate::server::ids::ClientId;
+use crate::settings_view::update_environment_form::{
+    AuthSource, EnvironmentFormInitArgs, GithubAuthRedirectTarget, UpdateEnvironmentForm,
+    UpdateEnvironmentFormEvent,
+};
+use crate::ui_components::blended_colors;
 
 /// Max width for the content area (matches Figma: 592px)
 const CONTENT_MAX_WIDTH: f32 = 592.;

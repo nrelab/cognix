@@ -1,10 +1,12 @@
+#[cfg(not(target_family = "wasm"))]
+use cognixui::SingletonEntity;
+use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
+use futures::future::BoxFuture;
+use futures::FutureExt;
+
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::mcp::TemplatableMCPServerManager;
-use crate::terminal::model::session::active_session::ActiveSession;
-use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
-use futures::{future::BoxFuture, FutureExt};
-
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::{
     agent::{AIAgentActionResultType, ReadMCPResourceResult},
@@ -13,8 +15,7 @@ use crate::ai::{
         BlocklistAIPermissions,
     },
 };
-#[cfg(not(target_family = "wasm"))]
-use cognixui::SingletonEntity;
+use crate::terminal::model::session::active_session::ActiveSession;
 
 pub struct ReadMCPResourceExecutor {
     _active_session: ModelHandle<ActiveSession>,

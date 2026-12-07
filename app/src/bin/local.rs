@@ -2,10 +2,8 @@
 mod channel_config;
 
 use anyhow::Result;
-use cognix_core::{
-    channel::{Channel, ChannelState},
-    features,
-};
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::features;
 
 fn main() -> Result<()> {
     let config = channel_config::load_config!("local");

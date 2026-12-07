@@ -1,8 +1,7 @@
-use cognix_core::ui::{
-    appearance::Appearance,
-    color::{contrast::MinimumAllowedContrast, ContrastingColor},
-    theme::Fill,
-};
+use cognix_core::ui::appearance::Appearance;
+use cognix_core::ui::color::contrast::MinimumAllowedContrast;
+use cognix_core::ui::color::ContrastingColor;
+use cognix_core::ui::theme::Fill;
 use pathfinder_color::ColorU;
 
 use super::DriveObjectType;

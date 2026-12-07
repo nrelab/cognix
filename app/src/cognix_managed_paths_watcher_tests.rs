@@ -1,7 +1,7 @@
-use dirs::home_dir;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
+use dirs::home_dir;
 use repo_metadata::{RepositoryUpdate, TargetFile};
 
 use super::{

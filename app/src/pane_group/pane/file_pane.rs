@@ -1,21 +1,21 @@
-use std::{path::PathBuf, sync::Arc};
+use std::path::PathBuf;
+use std::sync::Arc;
 
 use cognixui::{AppContext, ModelHandle, SingletonEntity, View, ViewContext, ViewHandle};
 
+use super::notebook_pane::subscribe_to_link_model;
+use super::view::PaneView;
+use super::{
+    DetachType, PaneConfiguration, PaneContent, PaneGroup, PaneId, ShareableLink,
+    ShareableLinkError,
+};
+use crate::app_state::{LeafContents, NotebookPaneSnapshot};
 #[cfg(feature = "local_fs")]
 use crate::code::editor_management::CodeSource;
-use crate::{
-    app_state::{LeafContents, NotebookPaneSnapshot},
-    notebooks::file::{FileNotebookEvent, FileNotebookView},
-    terminal::model::session::Session,
-    workflows::WorkflowSelectionSource,
-    workspace::ActiveSession,
-};
-
-use super::{
-    notebook_pane::subscribe_to_link_model, view::PaneView, DetachType, PaneConfiguration,
-    PaneContent, PaneGroup, PaneId, ShareableLink, ShareableLinkError,
-};
+use crate::notebooks::file::{FileNotebookEvent, FileNotebookView};
+use crate::terminal::model::session::Session;
+use crate::workflows::WorkflowSelectionSource;
+use crate::workspace::ActiveSession;
 
 pub struct FilePane {
     view: ViewHandle<PaneView<FileNotebookView>>,

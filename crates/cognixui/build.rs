@@ -4,7 +4,9 @@
 #![allow(clippy::disallowed_types)]
 #![allow(semicolon_in_expressions_from_non_local_macros)]
 
-use std::{env, path::PathBuf, process::Command};
+use std::env;
+use std::path::PathBuf;
+use std::process::Command;
 
 use cfg_aliases::cfg_aliases;
 

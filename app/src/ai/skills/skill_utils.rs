@@ -1,9 +1,10 @@
 //! Utility functions for working with skills.
 
-use super::{SkillDescriptor, SkillManager};
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::blocklist::view_util::render_provider_icon_button;
-use crate::ai::blocklist::BlocklistAIHistoryModel;
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+use std::hash::{Hash, Hasher};
+use std::path::{Path, PathBuf};
+
 use ai::skills::{
     home_skills_path, provider_rank, ParsedSkill, SkillProvider, SKILL_PROVIDER_DEFINITIONS,
 };
@@ -11,16 +12,14 @@ use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::Icon;
 use cognixui::prelude::MouseStateHandle;
-use cognixui::EventContext;
-use cognixui::{AppContext, Element, SingletonEntity};
+use cognixui::{AppContext, Element, EventContext, SingletonEntity};
 use lazy_static::lazy_static;
 use siphasher::sip::SipHasher;
-use std::collections::hash_map::Entry;
-use std::collections::{HashMap, HashSet};
-use std::hash::{Hash, Hasher};
-use std::path::Path;
-use std::path::PathBuf;
 
+use super::{SkillDescriptor, SkillManager};
+use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::blocklist::view_util::render_provider_icon_button;
+use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::cognix_managed_paths_watcher::cognix_managed_skill_dirs;
 
 lazy_static! {

@@ -2,10 +2,10 @@
 
 use std::io::Write as _;
 
+use cognix_cli::mcp::MCPSpec;
 use serde_json::json;
 
 use crate::ai::ambient_agents::AgentConfigSnapshot;
-use cognix_cli::mcp::MCPSpec;
 
 fn write_temp(suffix: &str, contents: &str) -> tempfile::NamedTempFile {
     let mut file = tempfile::Builder::new().suffix(suffix).tempfile().unwrap();

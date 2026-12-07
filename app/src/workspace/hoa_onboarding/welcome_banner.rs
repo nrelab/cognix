@@ -1,4 +1,5 @@
-use cognix_core::ui::theme::{phenomenon::PhenomenonStyle, Fill};
+use cognix_core::ui::theme::phenomenon::PhenomenonStyle;
+use cognix_core::ui::theme::Fill;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{
     CacheOption, ChildAnchor, ChildView, ConstrainedBox, Container, CornerRadius,
@@ -6,14 +7,12 @@ use cognixui::elements::{
     ParentElement, ParentOffsetBounds, Radius, Stack, Text,
 };
 use cognixui::fonts::{Properties, Weight};
-use cognixui::Element;
+use cognixui::{Element, ViewHandle};
 use pathfinder_geometry::vector::vec2f;
 
 use crate::appearance::Appearance;
 use crate::ui_components::icons::Icon;
 use crate::view_components::action_button::ActionButton;
-
-use cognixui::ViewHandle;
 
 const BANNER_WIDTH: f32 = 420.;
 const HERO_HEIGHT: f32 = 92.;

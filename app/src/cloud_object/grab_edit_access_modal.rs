@@ -1,14 +1,13 @@
+use cognixui::elements::{Container, Element, MouseStateHandle, Text};
 use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
-use cognixui::{elements::Element, AppContext, View};
-use cognixui::{Entity, SingletonEntity, TypedActionView, ViewContext};
+use cognixui::ui_components::components::UiComponent;
+use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
 
 use crate::appearance::Appearance;
 use crate::ui_components::buttons::close_button;
 use crate::ui_components::dialog::{dialog_styles, Dialog};
-use cognixui::elements::{Container, MouseStateHandle, Text};
-use cognixui::ui_components::components::UiComponent;
 
 const EDIT_ANYWAY_CTA_LABEL: &str = "Edit anyway";
 const CANCEL_CTA_LABEL: &str = "Cancel";

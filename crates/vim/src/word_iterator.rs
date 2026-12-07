@@ -1,7 +1,8 @@
 use std::iter::Peekable;
 
 use anyhow::Result;
-use cognixui_core::text::{words::is_default_word_boundary, TextBuffer};
+use cognixui_core::text::words::is_default_word_boundary;
+use cognixui_core::text::TextBuffer;
 use itertools::{peek_nth, Either, PeekNth};
 use string_offset::CharOffset;
 

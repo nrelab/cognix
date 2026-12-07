@@ -1,20 +1,12 @@
-use cognixui_core::{
-    elements::{CornerRadius, Radius},
-    geometry::{
-        rect::RectF,
-        vector::{Vector2F, vec2f},
-    },
-};
-
-use crate::{
-    extract_block,
-    render::{
-        element::paint::{CursorData, CursorDisplayType},
-        model::{BlockItem, RenderState, RichTextStyles, viewport::ViewportItem},
-    },
-};
+use cognixui_core::elements::{CornerRadius, Radius};
+use cognixui_core::geometry::rect::RectF;
+use cognixui_core::geometry::vector::{Vector2F, vec2f};
 
 use super::{RenderContext, RenderableBlock};
+use crate::extract_block;
+use crate::render::element::paint::{CursorData, CursorDisplayType};
+use crate::render::model::viewport::ViewportItem;
+use crate::render::model::{BlockItem, RenderState, RichTextStyles};
 
 /// Renderable representation of a single horizontal rule separator.
 pub struct HorizontalRule {

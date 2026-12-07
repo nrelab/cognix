@@ -1,16 +1,5 @@
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
-use crate::appearance::Appearance;
-use crate::search::command_palette::conversations::search::MatchedConversation;
-use crate::search::command_palette::mixer::CommandPaletteItemAction;
-use crate::search::command_palette::render_util::render_search_item_icon;
-use crate::search::command_palette::view::Action;
-use crate::search::item::IconLocation;
-use crate::search::result_renderer::ItemHighlightState;
-use crate::search::SearchItem;
-use crate::ui_components::buttons::icon_button;
-use crate::util::time_format::format_approx_duration_from_now;
-use cognix_core::ui::color::{blend::Blend, coloru_with_opacity};
+use cognix_core::ui::color::blend::Blend;
+use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -25,6 +14,19 @@ use cognixui::{AppContext, Element, Gradient, SingletonEntity};
 use ordered_float::OrderedFloat;
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::vec2f;
+
+use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
+use crate::appearance::Appearance;
+use crate::search::command_palette::conversations::search::MatchedConversation;
+use crate::search::command_palette::mixer::CommandPaletteItemAction;
+use crate::search::command_palette::render_util::render_search_item_icon;
+use crate::search::command_palette::view::Action;
+use crate::search::item::IconLocation;
+use crate::search::result_renderer::ItemHighlightState;
+use crate::search::SearchItem;
+use crate::ui_components::buttons::icon_button;
+use crate::util::time_format::format_approx_duration_from_now;
 
 /// Information about which action to take once the conversation item is accepted.
 #[derive(Debug)]

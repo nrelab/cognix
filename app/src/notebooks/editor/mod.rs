@@ -2,32 +2,29 @@
 
 use std::sync::Arc;
 
-use cognix_core::ui::{builder::CHECK_SVG_PATH, theme::color::internal_colors};
-use cognix_editor::{
-    content::text::{
-        BlockHeaderSize, BlockType as ContentBlockType, BufferBlockStyle, CodeBlockType,
-    },
-    render::model::{
-        BrokenLinkStyle, CheckBoxStyle, EmbeddedItem, HorizontalRuleStyle, InlineCodeStyle,
-        ParagraphStyles, RichTextStyles, TableStyle, PARAGRAPH_MIN_HEIGHT,
-    },
+use cognix_core::ui::builder::CHECK_SVG_PATH;
+use cognix_core::ui::theme::color::internal_colors;
+use cognix_editor::content::text::{
+    BlockHeaderSize, BlockType as ContentBlockType, BufferBlockStyle, CodeBlockType,
+};
+use cognix_editor::render::model::{
+    BrokenLinkStyle, CheckBoxStyle, EmbeddedItem, HorizontalRuleStyle, InlineCodeStyle,
+    ParagraphStyles, RichTextStyles, TableStyle, PARAGRAPH_MIN_HEIGHT,
 };
 use cognix_util::user_input::UserInput;
-use cognixui::{
-    elements::Border, fonts::FamilyId, ui_components::checkbox::HOVER_BACKGROUND_COLOR,
-};
+use cognixui::elements::Border;
+use cognixui::fonts::FamilyId;
+use cognixui::ui_components::checkbox::HOVER_BACKGROUND_COLOR;
 use markdown_parser::markdown_parser::CODE_BLOCK_DEFAULT_MARKDOWN_LANG;
 use pathfinder_color::ColorU;
 
-use crate::{
-    appearance::Appearance,
-    notebooks::editor::embedded_item::EmbeddedWorkflow,
-    settings::{derived_notebook_font_size, FontSettings},
-    themes::theme::Fill,
-    ui_components::icons::Icon,
-    util::color::{ContrastingColor, MinimumAllowedContrast},
-    workflows::{CloudWorkflow, WorkflowSource, WorkflowType},
-};
+use crate::appearance::Appearance;
+use crate::notebooks::editor::embedded_item::EmbeddedWorkflow;
+use crate::settings::{derived_notebook_font_size, FontSettings};
+use crate::themes::theme::Fill;
+use crate::ui_components::icons::Icon;
+use crate::util::color::{ContrastingColor, MinimumAllowedContrast};
+use crate::workflows::{CloudWorkflow, WorkflowSource, WorkflowType};
 
 mod block_insertion_menu;
 mod embedded_item;

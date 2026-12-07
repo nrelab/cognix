@@ -1,31 +1,17 @@
-use cognixui::elements::new_scrollable::AxisConfiguration;
-use cognixui::elements::new_scrollable::ClippedAxisConfiguration;
-use cognixui::elements::new_scrollable::DualAxisConfig;
-use cognixui::elements::new_scrollable::NewScrollableElement;
-use cognixui::elements::new_scrollable::ScrollableAppearance;
-use cognixui::elements::new_scrollable::ScrollableAxis;
-use cognixui::elements::Axis;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::vec2f;
-use pathfinder_geometry::vector::Vector2F;
-
-use cognixui::elements::ChildView;
-use cognixui::elements::ClippedScrollStateHandle;
-use cognixui::elements::NewScrollable;
-use cognixui::elements::Point;
-use cognixui::elements::ScrollData;
-use cognixui::elements::ScrollStateHandle;
+use cognixui::color::ColorU;
+use cognixui::elements::new_scrollable::{
+    AxisConfiguration, ClippedAxisConfiguration, DualAxisConfig, NewScrollableElement,
+    ScrollableAppearance, ScrollableAxis,
+};
+use cognixui::elements::{
+    Axis, ChildView, ClippedScrollStateHandle, ConstrainedBox, NewScrollable, ParentElement, Point,
+    Rect, ScrollData, ScrollStateHandle, ScrollbarWidth, Stack,
+};
 use cognixui::keymap::FixedBinding;
 use cognixui::units::Pixels;
-use cognixui::AppContext;
-use cognixui::TypedActionView;
-use cognixui::ViewHandle;
-use cognixui::{
-    elements::{ConstrainedBox, ParentElement, Rect, ScrollbarWidth, Stack},
-    Element, Entity, View, ViewContext,
-};
-
-use cognixui::color::ColorU;
+use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{vec2f, Vector2F};
 
 pub fn init(ctx: &mut AppContext) {
     use cognixui::keymap::macros::*;

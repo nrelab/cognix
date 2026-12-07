@@ -1,24 +1,8 @@
-use crate::ai::agent::conversation::AIConversationId;
-use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, ArtifactType};
-use crate::ai::ambient_agents::{
-    conversation_output_status_from_conversation, AmbientAgentTaskId, AmbientConversationStatus,
-};
-use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent};
-use crate::ai::blocklist::{format_credits, BlocklistAIHistoryModel};
-use crate::appearance::Appearance;
-use crate::server::ids::SyncId;
-use crate::settings::ai::{AISettings, AISettingsChangedEvent};
-use crate::ui_components::blended_colors;
-use crate::util::time_format::human_readable_precise_duration;
-use crate::view_components::action_button::{ActionButton, PrimaryTheme};
-use crate::workspace::WorkspaceAction;
-#[cfg(not(target_family = "wasm"))]
-use cognix_cli::agent::Harness;
-use cognix_core::paths::home_relative_path;
 use std::path::Path;
 
 #[cfg(not(target_family = "wasm"))]
-use crate::ai::ambient_agents::AmbientAgentTask;
+use cognix_cli::agent::Harness;
+use cognix_core::paths::home_relative_path;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
@@ -32,8 +16,24 @@ use cognixui::{
     ViewHandle,
 };
 
+use crate::ai::agent::conversation::AIConversationId;
+use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, ArtifactType};
+#[cfg(not(target_family = "wasm"))]
+use crate::ai::ambient_agents::AmbientAgentTask;
+use crate::ai::ambient_agents::{
+    conversation_output_status_from_conversation, AmbientAgentTaskId, AmbientConversationStatus,
+};
+use crate::ai::artifacts::{Artifact, ArtifactButtonsRow, ArtifactButtonsRowEvent};
+use crate::ai::blocklist::{format_credits, BlocklistAIHistoryModel};
+use crate::appearance::Appearance;
+use crate::server::ids::SyncId;
 #[cfg(not(target_family = "wasm"))]
 use crate::server::server_api::ServerApiProvider;
+use crate::settings::ai::{AISettings, AISettingsChangedEvent};
+use crate::ui_components::blended_colors;
+use crate::util::time_format::human_readable_precise_duration;
+use crate::view_components::action_button::{ActionButton, PrimaryTheme};
+use crate::workspace::WorkspaceAction;
 
 /// Metadata collected for display in the tombstone.
 #[derive(Default)]

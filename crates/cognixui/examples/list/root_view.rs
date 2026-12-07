@@ -1,16 +1,14 @@
-use cognixui::fonts::FamilyId;
-use cognixui::SingletonEntity as _;
-use cognixui::{
-    elements::{
-        Border, ConstrainedBox, Container, Fill, Flex, List, ListState, MainAxisSize,
-        ParentElement, Rect, ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth,
-        Stack, Text,
-    },
-    AppContext, Element, Entity, TypedActionView, View, ViewContext,
-};
+use std::sync::{Arc, Mutex};
 
 use cognixui::color::ColorU;
-use std::sync::{Arc, Mutex};
+use cognixui::elements::{
+    Border, ConstrainedBox, Container, Fill, Flex, List, ListState, MainAxisSize, ParentElement,
+    Rect, ScrollStateHandle, Scrollable, ScrollableElement, ScrollbarWidth, Stack, Text,
+};
+use cognixui::fonts::FamilyId;
+use cognixui::{
+    AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
+};
 
 pub struct RootView {
     font_family: FamilyId,

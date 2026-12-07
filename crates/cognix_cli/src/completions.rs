@@ -1,9 +1,9 @@
 use std::io;
 
 use clap_complete::aot::{Shell, generate};
+use cognix_core::channel::ChannelState;
 
 use crate::{Args, binary_name};
-use cognix_core::channel::ChannelState;
 
 /// Generate shell completions for the Cognix CLI and write them to stdout.
 pub fn generate_to_stdout(shell: Option<Shell>) -> anyhow::Result<()> {

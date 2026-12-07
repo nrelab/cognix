@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 /// A model for operating on files.
 ///
 /// Allows opening and saving files in a single, central model.  Subscribers can watch for content
@@ -6,36 +6,26 @@ use std::collections::HashSet;
 use std::future::Future;
 use std::io;
 use std::ops::Range;
+use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
-use std::{
-    collections::HashMap,
-    path::{Path, PathBuf},
-};
-
-use cognix_core::HostId;
-use cognix_util::standardized_path::StandardizedPath;
-use remote_server::client::RemoteServerClient;
-use remote_server::manager::RemoteServerManager;
-
-use futures::io::{AsyncBufReadExt, BufReader};
-use futures::StreamExt;
 
 use async_channel::Sender;
+use cognix_core::HostId;
 use cognix_util::content_version::ContentVersion;
-use cognix_util::file::FileSaveError;
-use cognix_util::file::{FileId, FileLoadError};
-use cognixui_core::ModelHandle;
-use cognixui_core::{
-    r#async::SpawnedFutureHandle, AppContext, Entity, ModelContext, SingletonEntity,
-};
+use cognix_util::file::{FileId, FileLoadError, FileSaveError};
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui_core::r#async::SpawnedFutureHandle;
+use cognixui_core::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use futures::io::{AsyncBufReadExt, BufReader};
+use futures::StreamExt;
 use notify_debouncer_full::notify::{RecursiveMode, WatchFilter};
-use repo_metadata::{
-    repositories::DetectedRepositories,
-    repository::{RepositorySubscriber, SubscriberId},
-    CanonicalizedPath, Repository, RepositoryUpdate,
-};
+use remote_server::client::RemoteServerClient;
+use remote_server::manager::RemoteServerManager;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::repository::{RepositorySubscriber, SubscriberId};
+use repo_metadata::{CanonicalizedPath, Repository, RepositoryUpdate};
 use watcher::{BulkFilesystemWatcher, BulkFilesystemWatcherEvent};
 
 pub mod text_file_reader;

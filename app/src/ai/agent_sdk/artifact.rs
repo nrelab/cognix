@@ -1,4 +1,5 @@
-use std::{path::PathBuf, sync::Arc};
+use std::path::PathBuf;
+use std::sync::Arc;
 
 use anyhow::{Context, Result};
 use cognix_cli::agent::OutputFormat;
@@ -6,18 +7,18 @@ use cognix_cli::artifact::{
     ArtifactCommand, DownloadArtifactArgs, GetArtifactArgs, UploadArtifactArgs,
 };
 use cognix_cli::GlobalOptions;
-use cognixui::{platform::TerminationMode, AppContext, ModelContext, SingletonEntity};
+use cognixui::platform::TerminationMode;
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 use serde::Serialize;
 
+use super::artifact_upload::{
+    CompletedFileArtifactUpload, FileArtifactUploadRequest, FileArtifactUploader,
+};
 use crate::ai::artifact_download::{download_artifact_bytes, download_destination};
 #[cfg(test)]
 use crate::server::server_api::ai::FileArtifactRecord;
 use crate::server::server_api::ai::{AIClient, ArtifactDownloadResponse};
 use crate::server::server_api::{ServerApi, ServerApiProvider};
-
-use super::artifact_upload::{
-    CompletedFileArtifactUpload, FileArtifactUploadRequest, FileArtifactUploader,
-};
 
 /// Run artifact-related commands.
 pub fn run(
