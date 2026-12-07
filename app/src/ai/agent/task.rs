@@ -3,6 +3,7 @@ pub mod transaction;
 
 use std::collections::{HashMap, HashSet};
 
+pub use ai_types::TaskId;
 use chrono::DateTime;
 use cognix_multi_agent_api::message::tool_call::subagent::Metadata;
 use cognix_multi_agent_api::message::Message;
@@ -28,8 +29,6 @@ use crate::ai::document::ai_document_model::{AIDocumentId, AIDocumentVersion};
 use crate::server::datetime_ext::DateTimeExt;
 use crate::terminal::model::block::BlockId;
 use crate::AIAgentTodoList;
-
-pub use ai_types::TaskId;
 
 #[derive(Debug, thiserror::Error)]
 pub enum UpdateTaskError {

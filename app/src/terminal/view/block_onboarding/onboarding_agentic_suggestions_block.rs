@@ -1,3 +1,4 @@
+pub use ai_types::OnboardingChipType;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -28,8 +29,6 @@ use crate::terminal::shell::ShellType;
 use crate::terminal::{History, TerminalView};
 use crate::ui_components::icons as UIIcon;
 use crate::user_config::themes_dir;
-
-pub use ai_types::OnboardingChipType;
 
 const ONBOARDING_BOX_WIDTH: f32 = 210.;
 const ONBOARDING_BOX_HEIGHT: f32 = 140.;
