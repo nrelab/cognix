@@ -3,9 +3,9 @@ use std::sync::Arc;
 
 use async_channel::{Receiver, Sender};
 use async_trait::async_trait;
-use cognixui_core::r#async::executor::{Background, BackgroundTask};
 use futures::io::BufReader;
 use futures::{AsyncRead, AsyncWrite};
+use cognixui_core::r#async::executor::{Background, BackgroundTask};
 
 use super::protocol::{
     ConnectionAddress, ProtocolError, Request, Response, receive_message, send_message,
