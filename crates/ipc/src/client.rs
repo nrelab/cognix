@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use cognixui_core::r#async::executor::Background;
 use futures::channel::oneshot;
 use futures::future::FutureExt;
 use futures::io::BufReader;
 use futures::{AsyncRead, AsyncWrite};
+use cognixui_core::r#async::executor::Background;
 
 use super::Service;
 use super::protocol::{
@@ -127,7 +127,7 @@ impl Client {
         let request = Request::new(service_id::<S>(), request_bytes);
 
         // Create a channel for the response result. The sending end is sent to the outbound
-        // message task. The outbound meessage task uses it to relay any error that might occur
+        // message task. The outbound message task uses it to relay any error that might occur
         // when sending the message. If the message is sent successfully, the sending end is
         // forwarded to the _inbound_ message task, which will eventually use it to relay the
         // response bytes.
