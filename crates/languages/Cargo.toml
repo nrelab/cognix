@@ -1,7 +1,7 @@
 [package]
 name = "languages"
 edition = "2024"
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 publish.workspace = true
 license.workspace = true
 
@@ -12,3 +12,4 @@ rust-embed.workspace = true
 arborium.workspace = true
 lazy_static.workspace = true
 cognix_editor = { path = "../editor" }
+cognix_util.workspace = true
