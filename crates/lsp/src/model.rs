@@ -5,12 +5,6 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::{Error, Result};
-#[cfg(not(target_arch = "wasm32"))]
-use cognix_core::features::FeatureFlag;
-#[cfg(not(target_arch = "wasm32"))]
-use cognixui_core::SingletonEntity;
-use cognixui_core::r#async::executor::Background;
-use cognixui_core::{Entity, ModelContext};
 use instant::Instant;
 use jsonrpc::ServerNotificationEvent;
 use lsp_types::notification::{self, Notification};
@@ -20,6 +14,14 @@ use lsp_types::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 use simple_logger::manager::LogManager;
+#[cfg(not(target_arch = "wasm32"))]
+use cognix_errors::report_error;
+#[cfg(not(target_arch = "wasm32"))]
+use cognix_features::FeatureFlag;
+#[cfg(not(target_arch = "wasm32"))]
+use cognixui_core::SingletonEntity;
+use cognixui_core::r#async::executor::Background;
+use cognixui_core::{Entity, ModelContext};
 
 use crate::config::{LanguageId, lsp_uri_to_path};
 use crate::server_repo_watcher::LspRepoWatcher;
@@ -307,7 +309,7 @@ impl LspServerModel {
                             ctx.emit(LspEvent::Started);
                         }
                         Err(e) => {
-                            log::error!("Failed to start LSP server: {e}");
+                            report_error!(&e);
                             let error = format!("{e:#}");
                             me.server_state = LspState::Failed { error };
                             ctx.emit(LspEvent::Failed(e));
