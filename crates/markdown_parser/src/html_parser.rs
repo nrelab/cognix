@@ -44,7 +44,7 @@ enum ListType {
 
 #[derive(Clone, Default)]
 struct Styling {
-    bold: bool,
+    weight: Option<CustomWeight>,
     italic: bool,
     underline: bool,
     strikethrough: bool,
@@ -78,13 +78,15 @@ impl Styling {
 
                 if let Some(font_weight) = style_dict.get("font-weight") {
                     if *font_weight == "bold" || *font_weight == "bolder" {
-                        self.bold = true;
-                    } else {
-                        let maybe_integer = font_weight.parse::<i32>();
-
-                        if let Ok(weight_value) = maybe_integer {
-                            self.bold = weight_value > 400;
-                        }
+                        self.weight = Some(CustomWeight::Bold);
+                    } else if *font_weight == "normal" || *font_weight == "lighter" {
+                        // `lighter` is relative and we have no inherited weight to lighten from,
+                        // so treat it (and an explicit `normal`) as clearing any custom weight.
+                        self.weight = None;
+                    } else if let Ok(weight_value) = font_weight.parse::<i32>() {
+                        // Preserve the specific numeric weight (e.g. 300 -> Light, 900 -> Black)
+                        // instead of collapsing everything to bold-or-plain.
+                        self.weight = CustomWeight::from_css_numeric(weight_value);
                     }
                 }
 
@@ -266,8 +268,7 @@ pub fn parse_html(html: &str) -> Result<FormattedText> {
                 result.push_back(match node_name.as_str() {
                     // If it's a code block, process its children node as plain text.
                     "pre" => {
-                        if let Some(val) =
-                            get_attribute(&attrs.borrow(), COGNIX_EMBED_ATTRIBUTE_NAME)
+                        if let Some(val) = get_attribute(&attrs.borrow(), COGNIX_EMBED_ATTRIBUTE_NAME)
                         {
                             FormattedTextLine::Embedded(Mapping::from_iter([(
                                 Value::String("id".to_string()),
@@ -406,7 +407,7 @@ fn parse_pending_inline_nodes(
     }
 }
 
-// Parse the phrasing content: https://developer.mozilla.org/en-US/docs/Web/HTML/Content_categories#phrasing_content
+// Parse the phrasing content: https://developer.mcognixilla.org/en-US/docs/Web/HTML/Content_categories#phrasing_content
 // into an inline formatted text.
 fn parse_phrasing_content(nodes: &[Rc<Node>], text_styling: Styling) -> FormattedTextInline {
     let mut result = Vec::new();
@@ -440,7 +441,7 @@ fn parse_phrasing_content(nodes: &[Rc<Node>], text_styling: Styling) -> Formatte
                 let mut decorated_styling = text_styling.clone();
                 decorated_styling.update_with_attributes(&attrs.borrow());
                 match node_name.as_ref() {
-                    "b" | "strong" => decorated_styling.bold = true,
+                    "b" | "strong" => decorated_styling.weight = Some(CustomWeight::Bold),
                     "i" | "em" => decorated_styling.italic = true,
                     "s" => decorated_styling.strikethrough = true,
                     "u" | "ins" => decorated_styling.underline = true,
@@ -462,16 +463,10 @@ fn parse_phrasing_content(nodes: &[Rc<Node>], text_styling: Styling) -> Formatte
 
 /// Converts styled phrasing text to a fragment of formatted text.
 fn phrasing_to_formatted_text(text: impl Into<String>, styling: &Styling) -> FormattedTextFragment {
-    let weight = if styling.bold {
-        Some(CustomWeight::Bold)
-    } else {
-        None
-    };
-
     FormattedTextFragment {
         text: text.into(),
         styles: FormattedTextStyles {
-            weight,
+            weight: styling.weight,
             italic: styling.italic,
             underline: styling.underline,
             strikethrough: styling.strikethrough,
@@ -558,7 +553,7 @@ fn parse_code_block_and_language(nodes: &[Rc<Node>]) -> (String, Option<String>)
     (text, language)
 }
 
-// Parse a HMTL style string into its corresponding name -> value hashmap
+// Parse a HTML style string into its corresponding name -> value hashmap
 // For example "font-style:italic;font-weight:400" will be parsed into
 // {"font-style": "italic", "font-weight": "400"}.
 fn parse_style_into_dict(style: &str) -> HashMap<&str, &str> {
