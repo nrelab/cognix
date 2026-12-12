@@ -74,3 +74,17 @@ rest of the system isn't holding 10+ GB. Recommendations:
    `release-lto-debug_assertions` profile — measure wall-time and peak
    RSS before adopting.
 4. Consider `--skip-build` workflows for re-bundling.
+
+## Addendum (Phase 12 E1): instrumentation memory blowup
+
+The `-Ztime-passes -Ztime-llvm-passes -Zllvm-time-trace` instrumented
+`dev` bin build peaked at **51.9 GB physical footprint** (sample(1))
+and was killed at 4h03m during `TimeTraceProfiler::write` — the
+`-Zllvm-time-trace`/`-Ztime-llvm-passes` event vector grows
+unboundedly across ~16 ThinLTO partitions × millions of pass events,
+then serializes a 1.5 GB JSON. On a 24 GB host this is fatal.
+
+**Rule**: never combine `-Zllvm-time-trace`/`-Ztime-llvm-passes` with
+a full-app ThinLTO build on this machine. `-Ztime-passes` alone is
+acceptable (~+30% wall, bounded memory). For per-pass attribution use
+the truncated trace's early events or smaller-scope builds.

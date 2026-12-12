@@ -523,3 +523,7 @@ dwrote = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd152
 [patch."https://github.com/nrelab/cognix-proto-apis.git"]
 # Uncomment for local development of cognix-proto-apis
 # cognix_multi_agent_api = { path = "../cognix-proto-apis/apis/multi_agent/v1/gen/rust" }
+
+# EXPERIMENT (Phase 12 E4): more ThinLTO partitions for the app crate.
+[profile.release-lto-debug_assertions.package.cognix]
+codegen-units = 256
