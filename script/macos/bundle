@@ -105,6 +105,18 @@ function relpath() {
   python -c "import os,sys;print(os.path.relpath(*(sys.argv[1:])))" "$@";
 }
 
+# Repeated bundle runs may reuse binaries that already have this runpath.
+# Avoid making install_name_tool fail when the runpath is already present.
+function ensure_framework_rpath() {
+  local binary_path="$1"
+
+  if otool -l "$binary_path" | grep -A2 'cmd LC_RPATH' | grep -Fq "path @executable_path/../Frameworks"; then
+    echo "Framework rpath already present in $binary_path"
+  else
+    install_name_tool -add_rpath "@executable_path/../Frameworks" "$binary_path"
+  fi
+}
+
 # Defaults for command-line flags.
 UNIVERSAL_BINARY=true
 BUILD_BINARY=true
@@ -378,6 +390,9 @@ fi
 mkdir -p "$OUT_DIR"
 rm -R "$OUT_DIR/$COGNIX_APP_NAME.app" || echo "No old app to remove"
 rm -R "$OUT_DIR/$FINAL_DMG_NAME" || echo "No old dmg to remove"
+# A stale dev.dSYM (leftover directory or file) makes the universal-binary
+# `lipo -output "$OUT_DIR/$COGNIX_BIN.dSYM"` step fail with "Is a directory".
+rm -rf "$OUT_DIR/$COGNIX_BIN.dSYM"
 
 ###########################
 ## Step 1: Build the app ##
@@ -395,7 +410,7 @@ if [[ "$ARTIFACT" == "app" ]]; then
   popd > /dev/null
 
   echo "Adding rpath to support mac frameworks (e.g. Sentry)"
-  install_name_tool -add_rpath "@executable_path/../Frameworks" "$BUNDLE_DIR/$COGNIX_APP_NAME.app/Contents/MacOS/$COGNIX_BIN"
+  ensure_framework_rpath "$BUNDLE_DIR/$COGNIX_APP_NAME.app/Contents/MacOS/$COGNIX_BIN"
 
   export COGNIX_SCHEME_NAME
   export COGNIX_PLIST_PATH="$BUNDLE_DIR/$COGNIX_APP_NAME.app/Contents/Info.plist"
@@ -469,8 +484,8 @@ if [[ "$ARTIFACT" == "app" ]]; then
       tmp_bundle_dir=$(mktemp -d -t ci-XXXXXXXXXX)
 
       echo "Adding rpath to both binaries for universal executable"
-      install_name_tool -add_rpath "@executable_path/../Frameworks" "target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$COGNIX_BIN"
-      install_name_tool -add_rpath "@executable_path/../Frameworks"  "target/$ARM_TARGET/$TARGET_PROFILE_DIR/$COGNIX_BIN"
+      ensure_framework_rpath "target/$INTEL_TARGET/$TARGET_PROFILE_DIR/$COGNIX_BIN"
+      ensure_framework_rpath "target/$ARM_TARGET/$TARGET_PROFILE_DIR/$COGNIX_BIN"
 
       echo "Building universal binary using lipo."
       lipo -create -output "$tmp_bundle_dir/$COGNIX_BIN" \

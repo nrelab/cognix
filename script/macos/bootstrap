@@ -1,9 +1,33 @@
-#!/bin/sh
+#!/usr/bin/env bash
 #
 # Run this script once to prepare your machine to develop Cognix. This script is
 # a work in progress, and may be incomplete.
 
 set -e
+
+# Homebrew can fail transiently when another brew process holds a Cellar lock.
+# Retry only that case; package and network errors should still fail immediately.
+brew_with_lock_retry() {
+    local attempt=1
+    local output
+    local status
+
+    while :; do
+        status=0
+        output="$(brew "$@" 2>&1)" || status=$?
+        printf '%s\n' "$output"
+        if [ "$status" -eq 0 ]; then
+            return 0
+        fi
+        if [[ "$output" != *"process has already locked"* || "$attempt" -ge 5 ]]; then
+            return "$status"
+        fi
+
+        echo "Another Homebrew process holds a lock; retrying in 10 seconds (attempt $((attempt + 1))/5)."
+        sleep 10
+        attempt=$((attempt + 1))
+    done
+}
 
 if ! [ -d "/Applications/Xcode.app" ]; then
     echo "Please install Xcode from the App Store before continuing."
@@ -39,24 +63,24 @@ cargo install cargo-bundle --git=https://github.com/burtonageo/cargo-bundle --re
 # Update brew
 brew update
 
-brew install jq
-brew install getsentry/tools/sentry-cli
-brew install clang-format
-brew install create-dmg
-brew install multitime
-brew install powershell
-brew install pkgconf
-brew install llvm
+brew_with_lock_retry install jq
+brew_with_lock_retry install getsentry/tools/sentry-cli
+brew_with_lock_retry install clang-format
+brew_with_lock_retry install create-dmg
+brew_with_lock_retry install multitime
+brew_with_lock_retry install powershell
+brew_with_lock_retry install pkgconf
+brew_with_lock_retry install llvm
 
 # Install PSScriptAnalyzer for PowerShell linting
 pwsh -Command "Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser"
 
 if ! [ "$(command -v docker)" ]; then
-    brew install --cask docker
+    brew_with_lock_retry install --cask docker
 fi
 
 if ! [ "$(command -v gcloud)" ]; then
-    brew install google-cloud-sdk
+    brew_with_lock_retry install google-cloud-sdk
 fi
 
 if [[ -z $(gcloud auth print-identity-token) ]]; then

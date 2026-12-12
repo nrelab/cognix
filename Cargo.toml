@@ -449,6 +449,20 @@ inherits = "release-lto"
 [profile.release-lto-debug_assertions]
 inherits = "release-lto"
 debug-assertions = true
+# Iteration/dogfood profile: keep line tables so crash stack traces still
+# symbolicate, but drop full DWARF. Measured on this repo (see
+# docs/performance/): `debug = true` roughly doubles release build time
+# (~245min vs ~100min for release-lto-nodebug on the same machine).
+# Stable (`release-lto`) keeps `debug = true` until Sentry symbolication
+# of line-tables-only dSYMs is validated.
+debug = "line-tables-only"
+
+# Build scripts and proc macros are host-only artifacts that never ship in the
+# binary, so full debuginfo for them is wasted compile time. Line tables are
+# kept so build-script panics still produce useful stack traces. Inherited by
+# all profiles deriving from `release`.
+[profile.release.build-override]
+debug = "line-tables-only"
 
 # A shorthand profile for `release-lto-debug_assertions`.
 # Windows enforces that any path is a maximum of 255 characters and
@@ -509,3 +523,7 @@ dwrote = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd152
 [patch."https://github.com/nrelab/cognix-proto-apis.git"]
 # Uncomment for local development of cognix-proto-apis
 # cognix_multi_agent_api = { path = "../cognix-proto-apis/apis/multi_agent/v1/gen/rust" }
+
+# EXPERIMENT (Phase 12 E4): more ThinLTO partitions for the app crate.
+[profile.release-lto-debug_assertions.package.cognix]
+codegen-units = 256
