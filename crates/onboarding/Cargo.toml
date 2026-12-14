@@ -10,13 +10,10 @@ license.workspace = true
 name = "onboarding"
 path = "src/bin/main.rs"
 required-features = ["bin"]
+test = false
 
 [features]
-bin = [
-    "dep:cognixui",
-    "dep:cognix_logging",
-    "cognixui_core/log_named_telemetry_events",
-]
+bin = ["dep:cognixui", "dep:cognix_logging", "cognixui_core/log_named_telemetry_events"]
 
 [dependencies]
 ai.workspace = true
@@ -33,11 +30,14 @@ serde_json.workspace = true
 strum.workspace = true
 strum_macros.workspace = true
 uuid.workspace = true
+cognix_features.workspace = true
 cognix_core = { workspace = true }
+cognix_errors.workspace = true
 cognixui = { workspace = true, optional = true }
 cognixui_core.workspace = true
 cognix_logging = { workspace = true, optional = true }
 
 [dev-dependencies]
-cognixui.workspace = true
+cognix_core = { workspace = true, features = ["test-util"] }
 cognix_logging.workspace = true
+cognixui.workspace = true
