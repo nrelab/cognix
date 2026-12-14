@@ -1,8 +1,15 @@
 use std::borrow::Cow;
 
 use anyhow::Result;
+use onboarding::OnboardingIntention;
+use onboarding::callout::{
+    OnboardingCalloutView, OnboardingCalloutViewEvent, OnboardingKeybindings,
+};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use rust_embed::RustEmbed;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::{AnsiColor, AnsiColors, CognixTheme, Details, Fill, TerminalColors};
+use cognix_core::ui::theme::{AnsiColor, AnsiColors, Details, Fill, TerminalColors, CognixTheme};
 use cognixui_core::elements::{
     ChildAnchor, ChildView, ConstrainedBox, Container, Flex, MainAxisAlignment, MainAxisSize,
     OffsetPositioning, ParentElement, PositionedElementAnchor, PositionedElementOffsetBounds, Rect,
@@ -15,13 +22,6 @@ use cognixui_core::{
     AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
     TypedActionView, View, ViewContext, ViewHandle, platform,
 };
-use onboarding::OnboardingIntention;
-use onboarding::callout::{
-    OnboardingCalloutView, OnboardingCalloutViewEvent, OnboardingKeybindings,
-};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use rust_embed::RustEmbed;
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "../../app/assets"]
@@ -50,6 +50,7 @@ impl OnboardingExampleView {
                 toggle_input_mode: "⌘-I".to_string(),
                 submit_to_local_agent: "⌘-⏎".to_string(),
                 submit_to_cloud_agent: "⌘-⌥-⏎".to_string(),
+                return_to_terminal_mode: "ESC".to_string(),
             };
             OnboardingCalloutView::new_agent_modality(
                 true, // has_project
@@ -173,8 +174,8 @@ impl TypedActionView for OnboardingExampleView {
 fn main() -> Result<()> {
     // Initialize logging for the onboarding binary.
     cognix_logging::init(cognix_logging::LogConfig {
-        is_cli: false,
         log_destination: None,
+        ..Default::default()
     })?;
 
     let app_builder = cognixui::platform::AppBuilder::new(
