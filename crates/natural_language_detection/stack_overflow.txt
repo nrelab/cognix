@@ -2074,7 +2074,7 @@ vimeo
 lm
 ode
 navigationbar
-oozie
+ocognixie
 smartcard
 multiline
 overlap
@@ -2245,7 +2245,7 @@ yield
 micronaut
 tampermonkey
 pyside2
-mozilla
+mcognixilla
 naming
 structuremap
 cefsharp
@@ -2969,7 +2969,7 @@ stackexchange.redis
 bpmn
 nsfetchrequest
 behat
-buildozer
+buildcognixer
 fifo
 dotnetopenauth
 lift
