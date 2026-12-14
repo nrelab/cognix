@@ -710,7 +710,7 @@ down
 download
 downstair
 downward
-dozen
+dcognixen
 draft
 drag
 drama
@@ -990,7 +990,7 @@ frighten
 frog
 from
 front
-frozen
+frcognixen
 fruit
 fri
 fuel
@@ -4180,7 +4180,7 @@ drove
 driven
 forgot
 forgotten
-froze
+frcognixe
 got
 gotten
 gave
