@@ -1,4 +1,4 @@
-use cognix_core::features::FeatureFlag;
+use ui_components::{Component as _, Options as _, button};
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
@@ -18,12 +18,10 @@ use cognixui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext,
 };
-use ui_components::{Component as _, Options as _, button};
 
 use super::OnboardingSlide;
-use crate::model::OnboardingStateModel;
+use crate::model::{NoAiConfirmationSource, OnboardingStateModel};
 use crate::slides::{bottom_nav, layout, slide_content};
-use crate::visuals::{intention_terminal_visual, intention_visual};
 use crate::{AI_FEATURES, OnboardingIntention};
 
 #[derive(Debug, Clone)]
@@ -202,7 +200,7 @@ impl IntentionSlide {
         let header_row = {
             let label = appearance
                 .ui_builder()
-                .paragraph("Build faster with AI agents")
+                .paragraph("Build faster with agents")
                 .with_style(UiComponentStyles {
                     font_size: Some(16.),
                     font_weight: Some(Weight::Semibold),
@@ -215,7 +213,7 @@ impl IntentionSlide {
             let mut icon_row = Flex::row()
                 .with_main_axis_size(MainAxisSize::Min)
                 .with_cross_axis_alignment(CrossAxisAlignment::Center);
-            for (i, icon) in [Icon::Oz, Icon::ClaudeLogo, Icon::OpenAILogo]
+            for (i, icon) in [Icon::Agent, Icon::ClaudeLogo, Icon::OpenAILogo]
                 .iter()
                 .enumerate()
             {
@@ -240,7 +238,7 @@ impl IntentionSlide {
         };
 
         let description = FormattedTextElement::from_str(
-            "An agent-first experience with best in class terminal support. Get terminal and agent driven development AI features like:",
+            "Get AI features to accelerate terminal and agent-driven workflows:",
             appearance.ui_font_family(),
             14.,
         )
@@ -263,11 +261,10 @@ impl IntentionSlide {
                 .with_main_axis_size(MainAxisSize::Min)
                 .with_cross_axis_alignment(CrossAxisAlignment::Start);
             for &item in items {
-                let icon_el =
-                    ConstrainedBox::new(Icon::Check.to_cognixui_icon(check_fill).finish())
-                        .with_width(16.)
-                        .with_height(16.)
-                        .finish();
+                let icon_el = ConstrainedBox::new(Icon::Check.to_cognixui_icon(check_fill).finish())
+                    .with_width(16.)
+                    .with_height(16.)
+                    .finish();
                 let text_el = appearance
                     .ui_builder()
                     .paragraph(item.to_string())
@@ -400,17 +397,11 @@ impl IntentionSlide {
             },
         );
 
-        let new_settings_modes = FeatureFlag::OpenCognixNewSettingsModes.is_enabled();
-        let next_text = if !new_settings_modes && selected_index == 1 {
-            "Get Cognixing"
-        } else {
-            "Next"
-        };
         let enter = Keystroke::parse("enter").unwrap_or_default();
         let next_button = self.next_button.render(
             appearance,
             button::Params {
-                content: button::Content::Label(next_text.into()),
+                content: button::Content::Label("Next".into()),
                 theme: &button::themes::Primary,
                 options: button::Options {
                     keystroke: Some(enter),
@@ -423,11 +414,7 @@ impl IntentionSlide {
         );
 
         let is_terminal = selected_index == 1;
-        let (step_index, step_count) = if new_settings_modes {
-            if is_terminal { (0, 4) } else { (0, 5) }
-        } else {
-            (1, 4)
-        };
+        let (step_index, step_count) = if is_terminal { (0, 4) } else { (0, 5) };
         bottom_nav::onboarding_bottom_nav(
             appearance,
             step_index,
@@ -443,40 +430,13 @@ impl IntentionSlide {
         "async/png/onboarding/welcome_terminal.png",
     ];
 
-    fn render_visual(&self, appearance: &Appearance, selected_index: usize) -> Box<dyn Element> {
-        let theme = appearance.theme();
-
-        if FeatureFlag::OpenCognixNewSettingsModes.is_enabled() {
-            let path = if selected_index == 1 {
-                Self::VISUAL_IMAGE_PATHS[1]
-            } else {
-                Self::VISUAL_IMAGE_PATHS[0]
-            };
-            layout::onboarding_right_panel_with_bg(path, layout::FOREGROUND_LAYOUT_DEFAULT)
+    fn render_visual(&self, selected_index: usize) -> Box<dyn Element> {
+        let path = if selected_index == 1 {
+            Self::VISUAL_IMAGE_PATHS[1]
         } else {
-            let panel_background = internal_colors::neutral_2(theme);
-            let neutral = internal_colors::neutral_4(theme);
-            let neutral_highlight = internal_colors::neutral_6(theme);
-            let accent = internal_colors::accent(theme);
-
-            let visual = if selected_index == 1 {
-                intention_terminal_visual(
-                    panel_background,
-                    neutral,
-                    neutral_highlight,
-                    accent.into_solid(),
-                )
-            } else {
-                let blue = theme.ansi_fg_blue();
-                let green = theme.ansi_fg_green();
-                let yellow = theme.ansi_fg_yellow();
-                intention_visual(panel_background, neutral, blue, green, yellow)
-            };
-
-            Container::new(visual)
-                .with_background_color(internal_colors::neutral_1(theme))
-                .finish()
-        }
+            Self::VISUAL_IMAGE_PATHS[0]
+        };
+        layout::onboarding_right_panel_with_bg(path, layout::FOREGROUND_LAYOUT_DEFAULT)
     }
 }
 
@@ -502,7 +462,7 @@ impl View for IntentionSlide {
         // Background is rendered by the parent onboarding view (including background images).
         layout::static_left(
             || self.render_content(appearance, selected_index),
-            || self.render_visual(appearance, selected_index),
+            || self.render_visual(selected_index),
         )
     }
 }
@@ -519,18 +479,13 @@ impl IntentionSlide {
 
     fn next(&mut self, ctx: &mut ViewContext<Self>) {
         self.onboarding_state.update(ctx, |model, ctx| {
-            if FeatureFlag::OpenCognixNewSettingsModes.is_enabled() {
-                // Always advance to Customize slide; both intentions continue the flow.
-                model.next(ctx);
-            } else {
-                match model.intention() {
-                    OnboardingIntention::Terminal => {
-                        model.complete(ctx);
-                    }
-                    OnboardingIntention::AgentDrivenDevelopment => {
-                        model.next(ctx);
-                    }
+            match model.intention() {
+                // "Just use the terminal" confirms leaving AI behind before advancing.
+                OnboardingIntention::Terminal => {
+                    model.request_no_ai_confirmation(NoAiConfirmationSource::Intention, ctx);
                 }
+                // Agent intention routes to the next step (the AI-setup fork).
+                OnboardingIntention::AgentDrivenDevelopment => model.next(ctx),
             }
         });
     }
