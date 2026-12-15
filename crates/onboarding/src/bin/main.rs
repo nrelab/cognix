@@ -4,10 +4,17 @@ use std::borrow::Cow;
 
 use ai::LLMId;
 use anyhow::Result;
+use onboarding::slides::OnboardingModelInfo;
+use onboarding::{
+    AgentOnboardingEvent, AgentOnboardingView, MockTelemetryContextProvider, OfferVariant,
+    SelectedSettings,
+};
+use pathfinder_color::ColorU;
+use rust_embed::RustEmbed;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::{
-    AnsiColor, AnsiColors, CognixTheme, Details, Fill, Image, TerminalColors,
+    AnsiColor, AnsiColors, Details, Fill, Image, TerminalColors, CognixTheme,
 };
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::elements::{
@@ -20,12 +27,6 @@ use cognixui_core::{
     AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
     TypedActionView, View, ViewContext, ViewHandle, platform,
 };
-use onboarding::slides::OnboardingModelInfo;
-use onboarding::{
-    AgentOnboardingEvent, AgentOnboardingView, MockTelemetryContextProvider, SelectedSettings,
-};
-use pathfinder_color::ColorU;
-use rust_embed::RustEmbed;
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "../../app/assets"]
@@ -41,12 +42,39 @@ impl AssetProvider for Assets {
     }
 }
 
+/// Env var for jumping straight to a post-auth offer slide, which is otherwise
+/// only reachable from the app after authentication. Accepts
+/// `choose_how_to_start` or `head_start`.
+const DEMO_OFFER_ENV: &str = "ONBOARDING_DEMO_OFFER";
+
+fn demo_offer_variant() -> Option<OfferVariant> {
+    match std::env::var(DEMO_OFFER_ENV).ok()?.as_str() {
+        "choose_how_to_start" => Some(OfferVariant::ChooseHowToStart),
+        "head_start" => Some(OfferVariant::HeadStart),
+        other => {
+            log::warn!("unknown {DEMO_OFFER_ENV} value: {other}");
+            None
+        }
+    }
+}
+
 fn main() -> Result<()> {
     // Initialize logging for the onboarding binary.
     cognix_logging::init(cognix_logging::LogConfig {
-        is_cli: false,
         log_destination: None,
+        ..Default::default()
     })?;
+
+    // Feature flags must be marked initialized before anything reads one: the
+    // onboarding slides check flags while rendering, and in a debug build that
+    // check panics if initialization never happened. The real app does this in
+    // `init_feature_flags`, which also turns on the flags for its release
+    // channel; this demo has no channel, so it previews the flag defaults.
+    if demo_offer_variant().is_some() {
+        // Except for this one, which the offer slides live behind.
+        cognix_features::FeatureFlag::AccountFirstOnboarding.set_enabled(true);
+    }
+    cognix_features::mark_initialized();
 
     let app_builder = cognixui::platform::AppBuilder::new(
         platform::AppCallbacks::default(),
@@ -88,42 +116,38 @@ impl OnboardingMainView {
             OnboardingModelInfo {
                 id: LLMId::from("auto"),
                 title: "Auto".to_string(),
-                icon: Icon::Oz,
-                requires_upgrade: false,
+                icon: Icon::Agent,
                 is_default: true,
             },
             OnboardingModelInfo {
                 id: LLMId::from("claude-sonnet"),
                 title: "Claude Sonnet".to_string(),
                 icon: Icon::ClaudeLogo,
-                requires_upgrade: false,
                 is_default: false,
             },
             OnboardingModelInfo {
                 id: LLMId::from("gpt-4o"),
                 title: "GPT-4o".to_string(),
                 icon: Icon::OpenAILogo,
-                requires_upgrade: true,
                 is_default: false,
             },
         ];
         let onboarding_view = ctx.add_typed_action_view(move |ctx| {
-            // agent_modality_enabled and no_ai_experiment are false for demo purposes
             AgentOnboardingView::new(
                 themes.clone(),
                 true,
                 models.clone(),
                 default_model_id.clone(),
                 false,
-                false,
-                false,
-                None,
                 onboarding::OnboardingAuthState::LoggedOut,
                 ctx,
             )
         });
         onboarding_view.update(ctx, |view, ctx| {
             view.start_onboarding(ctx);
+            if let Some(variant) = demo_offer_variant() {
+                view.show_post_auth_offer(variant, ctx);
+            }
         });
         ctx.subscribe_to_view(&onboarding_view, |me, _view, event, ctx| {
             me.handle_onboarding_event(event, ctx);
@@ -161,6 +185,13 @@ impl OnboardingMainView {
                 ctx.notify();
             }
             AgentOnboardingEvent::OnboardingSkipped => {
+                let finished_view =
+                    ctx.add_typed_action_view(|_| FinishedOnboardingView::new(None));
+                self.state = OnboardingMainState::Finished(finished_view);
+                ctx.notify();
+            }
+            AgentOnboardingEvent::OfferAiSellSatisfied { .. }
+            | AgentOnboardingEvent::OfferSetUpLaterSelected { .. } => {
                 let finished_view =
                     ctx.add_typed_action_view(|_| FinishedOnboardingView::new(None));
                 self.state = OnboardingMainState::Finished(finished_view);
@@ -272,10 +303,10 @@ impl View for OnboardingMainView {
     }
 
     fn on_focus(&mut self, focus_ctx: &cognixui_core::FocusContext, ctx: &mut ViewContext<Self>) {
-        if let OnboardingMainState::Onboarding(view) = &self.state {
-            if focus_ctx.is_self_focused() {
-                ctx.focus(view);
-            }
+        if let OnboardingMainState::Onboarding(view) = &self.state
+            && focus_ctx.is_self_focused()
+        {
+            ctx.focus(view);
         }
     }
 }
