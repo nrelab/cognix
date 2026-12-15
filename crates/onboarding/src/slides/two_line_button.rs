@@ -1,3 +1,4 @@
+use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -10,7 +11,6 @@ use cognixui_core::elements::{
 };
 use cognixui_core::fonts::{Properties, Weight};
 use cognixui_core::platform::Cursor;
-use pathfinder_geometry::vector::vec2f;
 
 use super::agent_slide::AgentSlideAction;
 

@@ -1,7 +1,11 @@
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use ui_components::{Component as _, Options as _, button};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
+use cognix_features::FeatureFlag;
 use cognixui_core::elements::shimmering_text::{
     ShimmerConfig, ShimmeringTextElement, ShimmeringTextStateHandle,
 };
@@ -17,9 +21,6 @@ use cognixui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext,
 };
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use ui_components::{Component as _, Options as _, button};
 
 use super::OnboardingSlide;
 use crate::OnboardingEvent;
@@ -125,6 +126,16 @@ impl View for IntroSlide {
 impl IntroSlide {
     fn get_started_clicked(&mut self, ctx: &mut ViewContext<Self>) {
         send_telemetry_from_ctx!(OnboardingEvent::GetStartedClicked, ctx);
+        if FeatureFlag::AccountFirstOnboarding.is_enabled() {
+            send_telemetry_from_ctx!(
+                OnboardingEvent::OnboardingAction {
+                    slide_name: "welcome".to_string(),
+                    action: "get_started".to_string(),
+                    account_class: None,
+                },
+                ctx
+            );
+        }
 
         self.onboarding_state.update(ctx, |model, ctx| {
             model.next(ctx);
