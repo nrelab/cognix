@@ -2,13 +2,14 @@
 name = "remote_server"
 version = "0.1.0"
 edition = "2024"
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 publish.workspace = true
 license.workspace = true
 
 [dependencies]
 anyhow.workspace = true
 async-channel.workspace = true
+bounded-vec-deque.workspace = true
 command.workspace = true
 dashmap.workspace = true
 futures.workspace = true
@@ -20,10 +21,12 @@ serde.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
 cognix_core.workspace = true
+cognix_errors.workspace = true
 cognix_util.workspace = true
 cognixui_core.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+async-io.workspace = true
 async-process.workspace = true
 
 [target.'cfg(target_family = "wasm")'.dependencies]
