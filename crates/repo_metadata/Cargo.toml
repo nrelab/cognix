@@ -1,6 +1,6 @@
 [package]
 name = "repo_metadata"
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 version = "0.1.0"
 edition = "2024"
 description = "Repository metadata utilities for Cognix"
@@ -23,11 +23,13 @@ walkdir.workspace = true
 itertools.workspace = true
 cognixui_core.workspace = true
 cognix_core.workspace = true
+cognix_errors.workspace = true
 cognix_util.workspace = true
 ignore = "0.4.23"
 once_cell.workspace = true
 log.workspace = true
 futures.workspace = true
+async-fs.workspace = true
 tempfile.workspace = true
 cfg-if = "1.0"
 dirs.workspace = true
@@ -38,7 +40,6 @@ parking_lot.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 notify-debouncer-full.workspace = true
-async-fs.workspace = true
 watcher.workspace = true
 
 [build-dependencies]
