@@ -40,6 +40,12 @@ pub trait Entity: 'static {
     type Event;
 }
 
+/// A map keyed by [`EntityId`].
+pub type EntityIdMap<V> = rustc_hash::FxHashMap<EntityId, V>;
+
+/// A set of [`EntityId`]s.
+pub type EntityIdSet = rustc_hash::FxHashSet<EntityId>;
+
 /// An interface for a structure holding global state for the application.
 pub trait SingletonEntity: Entity + Sized {
     /// Returns the handle to the single model of this type stored within the

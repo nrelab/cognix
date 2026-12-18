@@ -125,6 +125,43 @@ pub fn config_local_dir() -> PathBuf {
     }
 }
 
+/// Returns the name of the home-relative config directory for the TUI
+/// front-end. Mirrors [`macos_config_dir_name`] but swaps the `.cognix*`
+/// prefix for `.cognix_cli*` so the GUI and TUI never share a config dir.
+#[cfg(target_os = "macos")]
+fn macos_tui_config_dir_name() -> String {
+    macos_config_dir_name().replacen(COGNIX_CONFIG_DIR, ".cognix_cli", 1)
+}
+
+/// Returns the path to the directory where non-portable configuration files for
+/// the TUI front-end should be stored.
+///
+/// This is intentionally distinct from [`config_local_dir`] so the GUI and the
+/// TUI never share (and clobber) a settings file. On macOS it is a sibling
+/// `.cognix_cli*` directory (mirroring the GUI's `.cognix*`); on other platforms —
+/// whose config dirs are already app-id based — it nests under a `cli`
+/// subdirectory of the standard config dir.
+pub fn tui_config_local_dir() -> PathBuf {
+    cfg_if! {
+        if #[cfg(target_os = "macos")] {
+            dirs::home_dir()
+                .unwrap_or_default()
+                .join(macos_tui_config_dir_name())
+        } else {
+            config_local_dir().join("cli")
+        }
+    }
+}
+
+/// Returns the path to the TUI front-end's global MCP configuration file.
+///
+/// This is intentionally distinct from [`cognix_home_mcp_config_file_path`] so
+/// the GUI and TUI can run different MCP configurations and versions without
+/// reading or modifying each other's files.
+pub fn tui_mcp_config_file_path() -> PathBuf {
+    tui_config_local_dir().join(".mcp.json")
+}
+
 /// Returns the base directory for general config files. Useful for accessing the config files for
 /// other programs.
 pub fn base_config_dir() -> PathBuf {

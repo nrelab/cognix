@@ -3,11 +3,6 @@ members = [
   "crates/*",
   "app",
 ]
-exclude = [
-  # WIP port; depends on crates not yet in this workspace
-  # (cognix_channel_config, cognix_errors, cognix_search_core).
-  "crates/cognix_tui",
-]
 resolver = "2"
 
 # Include all members except serve-wasm (since it's a helper helper for serving
@@ -73,7 +68,9 @@ vim = { path = "crates/vim" }
 virtual-fs = { path = "crates/virtual_fs" }
 voice_input = { path = "crates/voice_input" }
 cognix = { path = "app" }
+cognix_channel_config = { path = "crates/cognix_channel_config" }
 cognix_cli = { path = "crates/cognix_cli" }
+cognix_errors = { path = "crates/cognix_errors" }
 cognix_completer = { path = "crates/cognix_completer" }
 cognix_core = { path = "crates/cognix_core" }
 cognix_editor = { path = "crates/editor" }
@@ -87,6 +84,7 @@ cognix_js = { path = "crates/cognix_js" }
 cognix_logging = { path = "crates/cognix_logging" }
 cognix_managed_secrets = { path = "crates/managed_secrets" }
 cognix_ripgrep = { path = "crates/cognix_ripgrep" }
+cognix_search_core = { path = "crates/cognix_search_core" }
 cognix_server_client = { path = "crates/cognix_server_client" }
 cognix_terminal = { path = "crates/cognix_terminal" }
 cognix_util = { path = "crates/cognix_util" }
@@ -302,6 +300,7 @@ arborium = { version = "2", default-features = false, features = [
   "lang-vue",
   "lang-dockerfile",
 ] }
+unicode-segmentation = "1.11.0"
 unicode-width = "0.1.12"
 uuid = { version = "1.1.2", features = ["v4", "serde", "js"] }
 vec1 = { version = "1.8.0", features = ["serde"] }

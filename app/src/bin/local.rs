@@ -1,12 +1,9 @@
-#[path = "channel_config.rs"]
-mod channel_config;
-
 use anyhow::Result;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::features;
 
 fn main() -> Result<()> {
-    let config = channel_config::load_config!("local");
+    let config = cognix_channel_config::load_config!("local");
 
     let mut state = ChannelState::new(Channel::Local, config)
         .with_additional_features(features::DEBUG_FLAGS)

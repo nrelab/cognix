@@ -1,4 +1,5 @@
 mod align;
+pub mod animation;
 mod child_view;
 mod clipped;
 mod clipped_scrollable;
@@ -24,6 +25,9 @@ mod rect;
 pub mod resizable;
 mod scrollable;
 mod selectable_area;
+pub mod shimmer_math;
+#[cfg(feature = "tui")]
+pub mod tui;
 pub mod shared_scrollbar;
 pub mod shimmering_text;
 mod size_constraint_switch;

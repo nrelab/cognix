@@ -189,7 +189,7 @@ fn generate_channel_config_if_needed(target_family: &str, target_os: &str) {
     };
 
     // Match the target_os mapping used by `load_config_from_generator` in
-    // app/src/bin/channel_config.rs: wasm targets report `unknown`, which maps
+    // crates/cognix_channel_config: wasm targets report `unknown`, which maps
     // to `linux`.
     let os_arg = match target_os {
         "macos" => "macos",

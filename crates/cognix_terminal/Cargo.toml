@@ -40,3 +40,4 @@ unicode-segmentation = "1.11.0"
 
 [features]
 test-util = []
+tui = ["cognixui_core/tui"]

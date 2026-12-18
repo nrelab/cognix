@@ -5,11 +5,11 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use futures::FutureExt;
-use futures::stream::{AbortHandle, Abortable};
 use thiserror::Error;
 
 use crate::accessibility::AccessibilityContent;
 use crate::r#async::{SpawnableOutput, SpawnedFutureHandle, SpawnedLocalStream, Timer, executor};
+use crate::core::spawn::{SpawnCallbacks, downcast_entity, downcast_output, erase_output};
 use crate::core::{Observation, Subscription, SubscriptionKey, TaskCallback};
 use crate::windowing::WindowManager;
 use crate::{
@@ -257,6 +257,7 @@ impl<'a, T: Entity> ModelContext<'a, T> {
     }
 
     // Only public in crate::core so it can be used by ui/src/core/mod_tests.rs.
+    #[cfg(test)]
     pub(in crate::core) fn spawn_local<S, F, U>(
         &mut self,
         future: S,
@@ -383,12 +384,19 @@ impl<'a, T: Entity> ModelContext<'a, T> {
         F: 'static + FnOnce(&mut T, S::Output, &mut ModelContext<T>) -> U,
         U: 'static,
     {
-        self.spawn_abortable::<S, _, _>(
-            future,
-            |view, output, ctx| {
-                callback(view, output, ctx);
+        self.app.spawn_abortable_erased(
+            erase_output::<S::Output>(Box::pin(future)),
+            SpawnCallbacks::Model {
+                model_id: self.model_id,
+                on_resolve: Box::new(move |model, output, app, model_id| {
+                    callback(
+                        downcast_entity(model),
+                        downcast_output(output),
+                        &mut ModelContext::new(app, model_id),
+                    );
+                }),
+                on_abort: Box::new(|_, _, _| {}),
             },
-            |_, _| {},
         )
     }
 
@@ -422,41 +430,25 @@ impl<'a, T: Entity> ModelContext<'a, T> {
         F: 'static + FnOnce(&mut T, S::Output, &mut ModelContext<T>),
         A: 'static + FnOnce(&mut T, &mut ModelContext<T>),
     {
-        let (tx, rx) = futures::channel::oneshot::channel();
-
-        let (abort_handle, abort_registration) = AbortHandle::new_pair();
-        self.app
-            .background_executor()
-            .spawn_boxed(Box::pin(async move {
-                let abortable = Abortable::new(future, abort_registration);
-                let result = abortable.await;
-                if tx.send(result).is_err() {
-                    log::error!("Error sending background task result to main thread",);
-                }
-            }))
-            .detach();
-
-        let future = self.spawn_local(rx, |model, rx_result, ctx| {
-            let output = match rx_result {
-                Ok(output) => output,
-                Err(_) => {
-                    log::error!("sender unexpectedly dropped before receiver");
-                    on_abort(model, ctx);
-                    return;
-                }
-            };
-
-            // Call the appropriate callback based on the output of resolving the future. If the
-            // future returned `Ok`, the future was not aborted so we can call `on_resolve`. If
-            // the future returned `Err`--the future was aborted.
-            match output {
-                Ok(output) => on_resolve(model, output, ctx),
-                Err(_) => on_abort(model, ctx),
-            }
-        });
-
-        let future_id = self.app.register_spawned_future(future.boxed());
-        SpawnedFutureHandle::new(abort_handle, future_id)
+        self.app.spawn_abortable_erased(
+            erase_output::<S::Output>(Box::pin(future)),
+            SpawnCallbacks::Model {
+                model_id: self.model_id,
+                on_resolve: Box::new(move |model, output, app, model_id| {
+                    on_resolve(
+                        downcast_entity(model),
+                        downcast_output(output),
+                        &mut ModelContext::new(app, model_id),
+                    );
+                }),
+                on_abort: Box::new(move |model, app, model_id| {
+                    on_abort(
+                        downcast_entity(model),
+                        &mut ModelContext::new(app, model_id),
+                    );
+                }),
+            },
+        )
     }
 
     /// Creates a handle which background tasks can use to spawn work for this model. Spawned tasks
@@ -550,11 +542,11 @@ impl<T> std::ops::DerefMut for ModelContext<'_, T> {
 }
 
 impl<M> ViewAsRef for ModelContext<'_, M> {
-    fn view<T: View>(&self, handle: &ViewHandle<T>) -> &T {
+    fn view<T: 'static>(&self, handle: &ViewHandle<T>) -> &T {
         self.app.view(handle)
     }
 
-    fn try_view<T: View>(&self, handle: &ViewHandle<T>) -> Option<&T> {
+    fn try_view<T: 'static>(&self, handle: &ViewHandle<T>) -> Option<&T> {
         self.app.try_view(handle)
     }
 }
@@ -562,7 +554,7 @@ impl<M> ViewAsRef for ModelContext<'_, M> {
 impl<M> ReadView for ModelContext<'_, M> {
     fn read_view<T, F, S>(&self, handle: &ViewHandle<T>, read: F) -> S
     where
-        T: View,
+        T: 'static,
         F: FnOnce(&T, &AppContext) -> S,
     {
         self.app.read_view(handle, read)
@@ -572,10 +564,22 @@ impl<M> ReadView for ModelContext<'_, M> {
 impl<M> UpdateView for ModelContext<'_, M> {
     fn update_view<T, F, S>(&mut self, handle: &ViewHandle<T>, update: F) -> S
     where
-        T: View,
+        T: Entity,
         F: FnOnce(&mut T, &mut ViewContext<T>) -> S,
     {
         self.app.update_view(handle, update)
+    }
+
+    fn try_update_view<T, F, S>(
+        &mut self,
+        handle: &ViewHandle<T>,
+        update: F,
+    ) -> Result<S, crate::ViewUpdateError>
+    where
+        T: Entity,
+        F: FnOnce(&mut T, &mut ViewContext<T>) -> S,
+    {
+        self.app.try_update_view(handle, update)
     }
 }
 

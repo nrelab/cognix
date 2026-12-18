@@ -2,9 +2,6 @@
 // builds. See https://doc.rust-lang.org/reference/runtime.html#the-windows_subsystem-attribute.
 #![cfg_attr(feature = "release_bundle", windows_subsystem = "windows")]
 
-#[path = "channel_config.rs"]
-mod channel_config;
-
 use anyhow::Result;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::features;
@@ -12,9 +9,12 @@ use cognix_core::features;
 // Simple wrapper around cognix::run() for feature preview channel builds.
 fn main() -> Result<()> {
     ChannelState::set(
-        ChannelState::new(Channel::Preview, channel_config::load_config!("preview"))
-            .with_additional_features(features::PREVIEW_FLAGS)
-            .with_additional_features(&[features::FeatureFlag::ForceLogin]),
+        ChannelState::new(
+            Channel::Preview,
+            cognix_channel_config::load_config!("preview"),
+        )
+        .with_additional_features(features::PREVIEW_FLAGS)
+        .with_additional_features(&[features::FeatureFlag::ForceLogin]),
     );
 
     cognix::run()

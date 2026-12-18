@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use cognix_core::features::FeatureFlag;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognixui::rendering::GPUPowerPreference;
@@ -15,7 +17,8 @@ use super::{
     BlockVisibilitySettings, ChangelogSettings, CodeSettings, CognixDrivePrivacySettings,
     DebugSettings, EmacsBindingsSettings, FontSettings, FontSettingsChangedEvent, GPUSettings,
     InputBoxType, InputModeSettings, InputSettings, PaneSettings, SameLinePromptBlockSettings,
-    ScrollSettings, SelectionSettings, SshSettings, ThemeSettings, VimBannerSettings,
+    ScrollSettings, SelectionSettings, SshSettings, ThemeSettings, TuiAutoupdateSettings,
+    TuiThemeSettings, TuiVoiceSettings, TuiZeroStateSettings, VimBannerSettings,
 };
 use crate::ai::cloud_agent_settings::CloudAgentSettings;
 use crate::banner::BannerState;
@@ -88,6 +91,10 @@ pub fn register_all_settings(ctx: &mut AppContext) {
     UndoCloseSettings::register(ctx);
     SshSettings::register(ctx);
     VimBannerSettings::register(ctx);
+    TuiAutoupdateSettings::register(ctx);
+    TuiThemeSettings::register(ctx);
+    TuiVoiceSettings::register(ctx);
+    TuiZeroStateSettings::register(ctx);
     SharedSessionSettings::register(ctx);
     CognixDriveSettings::register(ctx);
     WorkflowAliases::register(ctx);
@@ -144,6 +151,22 @@ pub fn init(
     } else {
         None
     };
+
+    // Always log a settings-load failure with its full details. User-facing
+    // surfaces may additionally present a shorter summary.
+    if let Some(err) = &settings_file_error {
+        match err {
+            super::SettingsFileError::FileParseFailed(detail) => {
+                log::error!("Settings file could not be parsed: {detail}");
+            }
+            super::SettingsFileError::InvalidSettings(keys) => {
+                log::warn!(
+                    "Settings file has invalid values (using defaults for): {}",
+                    keys.join(", ")
+                );
+            }
+        }
+    }
 
     let user_defaults_on_startup = UserDefaultsOnStartup {
         should_restore_session,
@@ -330,11 +353,21 @@ pub fn init_public_user_preferences() -> (user_preferences::Model, Option<user_p
 /// 3. The migration-complete marker is absent from the native store
 ///    (handles the case where a user deletes `settings.toml` to reset).
 fn needs_settings_file_migration(ctx: &AppContext) -> bool {
+    // Migration only applies to the GUI surface, which is the one with legacy
+    // native-store settings to move into its TOML file. Other surfaces (e.g.
+    // the TUI) have nothing to migrate and must never run migration or touch
+    // the shared migration-complete marker.
+    if !settings::settings_mode().should_migrate_native_settings() {
+        return false;
+    }
+    needs_settings_file_migration_for_path(ctx, &super::user_preferences_toml_file_path())
+}
+
+fn needs_settings_file_migration_for_path(ctx: &AppContext, settings_file_path: &Path) -> bool {
     if !FeatureFlag::SettingsFile.is_enabled() {
         return false;
     }
-
-    if super::user_preferences_toml_file_path().exists() {
+    if settings_file_path.exists() {
         return false;
     }
 
@@ -416,11 +449,14 @@ fn migrate_native_settings_to_settings_file(ctx: &mut AppContext) {
     );
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "tui", feature = "test-util")))]
 pub fn init_and_register_user_preferences(ctx: &mut AppContext) {
-    let (public_prefs, _parse_error) = init_public_user_preferences();
+    let public_prefs = Box::<user_preferences::in_memory::InMemoryPreferences>::default();
+    let private_prefs = settings::PrivatePreferences::new(Box::<
+        user_preferences::in_memory::InMemoryPreferences,
+    >::default());
     ctx.add_singleton_model(move |_| settings::PublicPreferences::new(public_prefs));
-    ctx.add_singleton_model(move |_| init_private_user_preferences());
+    ctx.add_singleton_model(move |_| private_prefs);
 }
 
 #[cfg(test)]
