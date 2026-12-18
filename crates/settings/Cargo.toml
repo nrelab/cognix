@@ -6,6 +6,7 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
+cognix_errors.workspace = true
 anyhow.workspace = true
 concat-idents.workspace = true
 inventory = "0.3"
@@ -14,13 +15,11 @@ schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 settings_value = { workspace = true, features = ["derive"] }
-cognix_errors.workspace = true
 cognix_features.workspace = true
 cognixui_core = { workspace = true, features = ["settings_value"] }
 cognixui_extras = { workspace = true, features = ["default"] }
 
 [dev-dependencies]
-serial_test = "0.8.0"
 tempfile.workspace = true
 cognix_features = { workspace = true, features = ["test-util"] }
 cognixui_extras = { workspace = true, features = ["user_preferences-toml"] }
