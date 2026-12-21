@@ -9,6 +9,7 @@ license.workspace = true
 pathfinder_color.workspace = true
 pathfinder_geometry.workspace = true
 cognixui_core.workspace = true
+cognix_features.workspace = true
 cognix_core.workspace = true
 
 [dev-dependencies]
