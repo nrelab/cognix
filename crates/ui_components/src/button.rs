@@ -1,13 +1,13 @@
 mod params;
 pub mod themes;
 
+pub use params::*;
+pub use themes::Theme;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::ContrastingColor as _;
 use cognix_core::ui::color::contrast::MinimumAllowedContrast;
 use cognixui_core::elements::{MouseState, MouseStateHandle};
 use cognixui_core::prelude::*;
-pub use params::*;
-pub use themes::Theme;
 
 use crate::{keyboard_shortcut, tooltip};
 

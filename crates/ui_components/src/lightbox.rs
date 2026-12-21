@@ -1,7 +1,9 @@
 use std::sync::Arc;
 
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
+use cognix_features::FeatureFlag;
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::elements::{
     CacheOption, Dismiss, DispatchEventResult, EventHandler, Image, Shrinkable,
@@ -9,9 +11,11 @@ use cognixui_core::elements::{
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::prelude::stack::*;
 use cognixui_core::prelude::*;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::{Component, Options as _, button};
+
+mod viewport;
+use viewport::{ImageViewport, ViewportState};
 
 /// Padding between the scrim edge and the image.
 const SCRIM_PADDING: f32 = 48.;
@@ -33,6 +37,20 @@ pub enum LightboxImageSource {
     /// The image source has been resolved.
     /// Note: the actual image bytes may still be loading via the `AssetCache`.
     Resolved { asset_source: AssetSource },
+}
+
+/// The load state of the currently displayed image's bytes.
+#[derive(Clone, Copy, Debug)]
+pub enum CurrentImageState {
+    /// The image bytes are still being fetched or decoded.
+    Loading,
+    /// The image is fully loaded and decoded.
+    Loaded {
+        /// The native pixel dimensions of the image.
+        native_size: Vector2F,
+    },
+    /// The image bytes failed to load or decode.
+    Failed,
 }
 
 /// A single image entry in the lightbox.
@@ -64,6 +82,17 @@ pub struct Lightbox {
     close_button: button::Button,
     prev_button: button::Button,
     next_button: button::Button,
+    zoom_in_button: button::Button,
+    zoom_out_button: button::Button,
+    fit_button: button::Button,
+    viewport: ViewportState,
+}
+
+impl Lightbox {
+    /// Restores the fitted image and clears both scroll positions.
+    pub fn reset_viewport(&self) {
+        self.viewport.reset();
+    }
 }
 
 pub struct Params<'a> {
@@ -76,11 +105,8 @@ pub struct Params<'a> {
     /// Handler to invoke when the lightbox is dismissed.
     pub on_dismiss: DismissHandler,
 
-    /// The native pixel dimensions of the currently displayed image, if known.
-    /// When `Some`, the image is fully loaded and the lightbox renders it with a
-    /// `ConstrainedBox` plus description. When `None`, the lightbox shows a loading
-    /// indicator instead.
-    pub current_image_native_size: Option<Vector2F>,
+    /// The load state of the currently displayed image.
+    pub current_image_state: CurrentImageState,
 
     /// Optional configuration for the lightbox.
     pub options: Options,
@@ -120,6 +146,7 @@ impl Component for Lightbox {
         let on_dismiss = params.on_dismiss;
         let image_count = params.images.len();
         let current_index = params.current_index;
+        let zoom_enabled = FeatureFlag::LightboxZoom.is_enabled();
 
         // Extract current image data via direct indexing.
         let current_image = params.images.get(current_index);
@@ -132,7 +159,7 @@ impl Component for Lightbox {
             appearance,
             button::Params {
                 content: button::Content::Icon(Icon::X),
-                theme: &button::themes::Secondary,
+                theme: &ButtonTheme,
                 options: button::Options {
                     size: button::Size::Small,
                     on_click: Some(Box::new(move |ctx, app, _| {
@@ -144,15 +171,27 @@ impl Component for Lightbox {
             },
         );
 
-        // Build the central content based on the image source and whether the
-        // native size is known (i.e. the image data has been loaded).
-        let central_content: Box<dyn Element> =
-            match (current_source, params.current_image_native_size) {
-                // Image source resolved AND native size known → render the image.
-                (Some(LightboxImageSource::Resolved { asset_source }), Some(native_size)) => {
+        // Build the central content based on the image source and the load
+        // state of the current image's bytes.
+        let central_content: Box<dyn Element> = match (current_source, params.current_image_state) {
+            // Image source resolved AND bytes loaded → render the image.
+            (
+                Some(LightboxImageSource::Resolved { asset_source }),
+                CurrentImageState::Loaded { native_size },
+            ) => {
+                if zoom_enabled {
+                    ImageViewport::new(
+                        appearance,
+                        asset_source.clone(),
+                        native_size,
+                        self.viewport.clone(),
+                    )
+                    .finish()
+                } else {
                     let image = ConstrainedBox::new(
                         Image::new(asset_source.clone(), CacheOption::Original)
                             .contain()
+                            .layout_using_paint_bounds()
                             .before_load(Align::new(loading_element(appearance)).finish())
                             .finish(),
                     )
@@ -164,33 +203,42 @@ impl Component for Lightbox {
                         .on_left_mouse_down(|_, _, _| DispatchEventResult::StopPropagation)
                         .finish()
                 }
-                // No images provided at all.
-                _ if image_count == 0 => {
-                    Text::new("No images", appearance.ui_font_family(), text_size)
-                        .with_color(ColorU::white())
-                        .finish()
-                }
-                // Still loading (either metadata or image bytes).
-                _ => loading_element(appearance),
-            };
-
-        // Show the description only when the image is fully loaded (native size known).
-        let content_with_description = if let (Some(description), Some(_)) =
-            (current_description, params.current_image_native_size)
-        {
-            let description_text = Text::new(description, appearance.ui_font_family(), text_size)
+            }
+            // No images provided at all.
+            _ if image_count == 0 => Text::new("No images", appearance.ui_font_family(), text_size)
                 .with_color(ColorU::white())
-                .finish();
-
-            Flex::column()
-                .with_cross_axis_alignment(CrossAxisAlignment::Center)
-                .with_spacing(DESCRIPTION_SPACING)
-                .with_child(Shrinkable::new(1.0, central_content).finish())
-                .with_child(description_text)
-                .finish()
-        } else {
-            central_content
+                .finish(),
+            // The image bytes failed to load or decode.
+            (_, CurrentImageState::Failed) => Text::new(
+                "Failed to load image",
+                appearance.ui_font_family(),
+                text_size,
+            )
+            .with_color(ColorU::white())
+            .finish(),
+            // Still loading (either metadata or image bytes).
+            _ => loading_element(appearance),
         };
+
+        // Show the description only when the image is fully loaded.
+        let content_with_description =
+            if let (Some(description), CurrentImageState::Loaded { .. }) =
+                (current_description, params.current_image_state)
+            {
+                let description_text =
+                    Text::new(description, appearance.ui_font_family(), text_size)
+                        .with_color(ColorU::white())
+                        .finish();
+
+                Flex::column()
+                    .with_cross_axis_alignment(CrossAxisAlignment::Center)
+                    .with_spacing(DESCRIPTION_SPACING)
+                    .with_child(Shrinkable::new(1.0, central_content).finish())
+                    .with_child(description_text)
+                    .finish()
+            } else {
+                central_content
+            };
 
         let centered_content = Align::new(content_with_description).finish();
 
@@ -206,6 +254,43 @@ impl Component for Lightbox {
 
         // Stack the scrim, close button, and optional navigation arrows.
         let mut content = Stack::new().with_child(scrim);
+        if zoom_enabled && matches!(params.current_image_state, CurrentImageState::Loaded { .. }) {
+            let mut controls = Flex::row().with_spacing(8.);
+            for (button, label, factor) in [
+                (&self.zoom_out_button, "−", Some(0.8)),
+                (&self.fit_button, "Fit", None),
+                (&self.zoom_in_button, "+", Some(1.25)),
+            ] {
+                let viewport = self.viewport.clone();
+                controls.add_child(button.render(
+                    appearance,
+                    button::Params {
+                        content: button::Content::Label(label.into()),
+                        theme: &ButtonTheme,
+                        options: button::Options {
+                            on_click: Some(Box::new(move |ctx, _, _| {
+                                if let Some(factor) = factor {
+                                    viewport.zoom_by(factor);
+                                } else {
+                                    viewport.reset();
+                                }
+                                ctx.notify();
+                            })),
+                            ..button::Options::default(appearance)
+                        },
+                    },
+                ));
+            }
+            content.add_positioned_child(
+                controls.finish(),
+                OffsetPositioning::offset_from_parent(
+                    vec2f(0., -12.),
+                    ParentOffsetBounds::Unbounded,
+                    ParentAnchor::BottomMiddle,
+                    ChildAnchor::BottomMiddle,
+                ),
+            );
+        }
         content.add_positioned_child(
             close_button,
             OffsetPositioning::offset_from_parent(
@@ -227,7 +312,7 @@ impl Component for Lightbox {
                     appearance,
                     button::Params {
                         content: button::Content::Icon(Icon::ChevronLeft),
-                        theme: &button::themes::Secondary,
+                        theme: &ButtonTheme,
                         options: button::Options {
                             size: button::Size::Small,
                             on_click: Some(Box::new(move |ctx, app, _| {
@@ -255,7 +340,7 @@ impl Component for Lightbox {
                     appearance,
                     button::Params {
                         content: button::Content::Icon(Icon::ChevronRight),
-                        theme: &button::themes::Secondary,
+                        theme: &ButtonTheme,
                         options: button::Options {
                             size: button::Size::Small,
                             on_click: Some(Box::new(move |ctx, app, _| {
@@ -295,4 +380,39 @@ fn loading_element(appearance: &Appearance) -> Box<dyn Element> {
 
 fn lightbox_text_size(appearance: &Appearance) -> f32 {
     appearance.ui_font_size() + LIGHTBOX_TEXT_SIZE_DELTA
+}
+
+/// A custom button theme for lightbox buttons to force colors to match
+/// a Dark theme button, as these buttons always appear on top of a near-black
+/// scrim, independent of application theme.
+struct ButtonTheme;
+
+impl button::Theme for ButtonTheme {
+    fn background(
+        &self,
+        button_state: button::State,
+        _appearance: &Appearance,
+    ) -> Option<cognix_core::ui::theme::Fill> {
+        match button_state {
+            button::State::Default => None,
+            button::State::Hovered => Some(cognix_core::ui::theme::Fill::white().with_opacity(10)),
+            button::State::Pressed => Some(cognix_core::ui::theme::Fill::white().with_opacity(15)),
+        }
+    }
+
+    fn text_color(
+        &self,
+        _background: Option<cognix_core::ui::theme::Fill>,
+        _appearance: &Appearance,
+    ) -> ColorU {
+        ColorU::new(255, 255, 255, 255)
+    }
+
+    fn border(&self, _appearance: &Appearance) -> Option<ColorU> {
+        Some(ColorU::new(51, 51, 51, 255))
+    }
+
+    fn keyboard_shortcut_background(&self, _appearance: &Appearance) -> Option<ColorU> {
+        Some(ColorU::new(38, 38, 38, 255))
+    }
 }
