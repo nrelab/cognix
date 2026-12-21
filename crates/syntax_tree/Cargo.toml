@@ -2,7 +2,7 @@
 name = "syntax_tree"
 version = "0.1.0"
 edition = "2024"
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 publish.workspace = true
 license.workspace = true
 
