@@ -1,5 +1,5 @@
 [package]
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 name = "sum_tree"
 version = "0.1.0"
 edition = "2024"
@@ -7,6 +7,7 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
+cognix_errors.workspace = true
 arrayvec.workspace = true
 log.workspace = true
 
