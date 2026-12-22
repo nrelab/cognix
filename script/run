@@ -18,6 +18,19 @@ cd "${REPO_ROOT}"
 
 OS_TYPE="$(uname -s)"
 
+# The `cognix-channel-config` generator requires a directory containing one
+# JSON manifest per channel. It is not part of this repository (it holds
+# operational channel data), so look for it next to the checkout. An explicit
+# COGNIX_CHANNEL_CONFIG_DIR always wins. Mirrors script/macos/bundle.
+if [[ -z "${COGNIX_CHANNEL_CONFIG_DIR:-}" ]]; then
+  for candidate in "${REPO_ROOT}/channel-configs" "${REPO_ROOT}/../channel-configs"; do
+    if [[ -d "$candidate" ]]; then
+      export COGNIX_CHANNEL_CONFIG_DIR="$(cd "$candidate" && pwd)"
+      break
+    fi
+  done
+fi
+
 FEATURES="gui"
 INSTALL_AGENT_SKILLS=1
 FORCE_AGENT_SKILLS=0
