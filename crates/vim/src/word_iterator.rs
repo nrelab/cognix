@@ -1,10 +1,10 @@
 use std::iter::Peekable;
 
 use anyhow::Result;
-use cognixui_core::text::TextBuffer;
-use cognixui_core::text::words::is_default_word_boundary;
 use itertools::{Either, PeekNth, peek_nth};
 use string_offset::CharOffset;
+use cognixui_core::text::TextBuffer;
+use cognixui_core::text::words::is_default_word_boundary;
 
 use crate::vim::{Direction, WordBound, WordType};
 
