@@ -2,9 +2,9 @@
 
 use std::ops::Range;
 
-use cognixui_core::text::TextBuffer;
 use itertools::Itertools;
 use string_offset::CharOffset;
+use cognixui_core::text::TextBuffer;
 
 use crate::vim::{BracketChar, BracketEnd, BracketType};
 use crate::vim_find_matching_bracket;
