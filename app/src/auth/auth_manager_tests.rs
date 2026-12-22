@@ -77,8 +77,8 @@ fn test_duplicate_redirect_for_logged_in_user_is_silently_ignored() {
         // The CSRF token must be single-use: successful validation clears it.
         AuthManager::handle(&app).update(&mut app, |auth_manager, _ctx| {
             assert!(
-                auth_manager.pending_auth_state.is_none(),
-                "pending_auth_state should be cleared after successful validation"
+                auth_manager.pending_auth_states.is_empty(),
+                "pending_auth_states should be cleared after successful validation"
             );
         });
 
@@ -232,15 +232,97 @@ fn test_log_out_clears_pending_auth_state() {
         AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
             let _pending = auth_manager.generate_auth_state();
             assert!(
-                auth_manager.pending_auth_state.is_some(),
-                "precondition: generate_auth_state should populate pending_auth_state"
+                !auth_manager.pending_auth_states.is_empty(),
+                "precondition: generate_auth_state should populate pending_auth_states"
             );
 
             auth_manager.log_out(ctx);
 
             assert!(
-                auth_manager.pending_auth_state.is_none(),
-                "log_out should clear pending_auth_state"
+                auth_manager.pending_auth_states.is_empty(),
+                "log_out should clear pending_auth_states"
+            );
+        });
+    });
+}
+
+/// Multiple auth URLs can be generated in one session (e.g. sign-in and
+/// sign-up). Each outstanding state must remain valid until its own redirect
+/// arrives; generating a second state must not invalidate the first.
+#[test]
+fn test_multiple_outstanding_auth_states_each_validate() {
+    App::test((), |mut app| async move {
+        initialize_app(&mut app);
+
+        app.update(|ctx| {
+            ctx.subscribe_to_model(&AuthManager::handle(ctx), move |_, event, _| {
+                if matches!(
+                    event,
+                    AuthManagerEvent::AuthFailed(UserAuthenticationError::InvalidStateParameter)
+                ) {
+                    panic!("Test failed: Received InvalidStateParameter error");
+                }
+            });
+        });
+
+        // Generate two states up front, as sign_in_url/sign_up_url would.
+        let (first_state, second_state) =
+            AuthManager::handle(&app).update(&mut app, |auth_manager, _ctx| {
+                (
+                    auth_manager.generate_auth_state(),
+                    auth_manager.generate_auth_state(),
+                )
+            });
+        assert_ne!(first_state, second_state);
+
+        // The first redirect validates even though a second state was
+        // generated afterwards.
+        let first_payload = AuthRedirectPayload {
+            refresh_token: RefreshToken::new("test_refresh_token"),
+            user_uid: Some(UserUid::new(TEST_USER_UID)),
+            deleted_anonymous_user: Some(false),
+            state: Some(first_state.clone()),
+        };
+        AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
+            auth_manager.initialize_user_from_auth_payload(first_payload, true, ctx);
+        });
+
+        // Only the second state remains pending.
+        AuthManager::handle(&app).update(&mut app, |auth_manager, _ctx| {
+            assert_eq!(
+                auth_manager.pending_auth_states.len(),
+                1,
+                "consuming the first state should leave the second pending"
+            );
+        });
+
+        // Replaying the consumed first state is rejected (single-use), while
+        // the second state is still valid. The replay targets the same logged-in
+        // user so it is silently dropped rather than surfaced.
+        let replay_payload = AuthRedirectPayload {
+            refresh_token: RefreshToken::new("test_refresh_token"),
+            user_uid: Some(UserUid::new(TEST_USER_UID)),
+            deleted_anonymous_user: Some(false),
+            state: Some(first_state),
+        };
+        AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
+            auth_manager.initialize_user_from_auth_payload(replay_payload, true, ctx);
+        });
+
+        let second_payload = AuthRedirectPayload {
+            refresh_token: RefreshToken::new("test_refresh_token_2"),
+            user_uid: Some(UserUid::new(TEST_USER_UID)),
+            deleted_anonymous_user: Some(false),
+            state: Some(second_state),
+        };
+        AuthManager::handle(&app).update(&mut app, |auth_manager, ctx| {
+            auth_manager.initialize_user_from_auth_payload(second_payload, true, ctx);
+        });
+
+        AuthManager::handle(&app).update(&mut app, |auth_manager, _ctx| {
+            assert!(
+                auth_manager.pending_auth_states.is_empty(),
+                "all states should be consumed after their redirects arrive"
             );
         });
     });

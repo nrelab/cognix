@@ -304,7 +304,7 @@ impl AvailableLLMs {
         let choices: Vec<LLMInfo> = choices.into_iter().map(Into::into).collect();
         if choices.is_empty() {
             return Err(anyhow::anyhow!(
-                "Tried to create AvailableLLMs with empty`choices`.",
+                "Tried to create AvailableLLMs with empty `choices`.",
             ));
         } else if !choices.iter().any(|info| info.id == default_id) {
             let fallback_default = choices
@@ -496,6 +496,10 @@ pub struct LLMPreferences {
     // from the base LLM for the active profile. This means that if the user selects the
     // profile's default model and changes their profile, the model will update to that profile's default.
     base_llm_for_terminal_view: HashMap<EntityId, LLMId>,
+    /// The last model-fetch error that was reported, used to avoid reporting
+    /// the same failure on every refresh when the server persistently
+    /// returns an error (e.g. zero model choices on a local dev server).
+    last_reported_fetch_error: Option<String>,
 }
 
 impl LLMPreferences {
@@ -533,6 +537,7 @@ impl LLMPreferences {
             models_by_feature,
             last_update: None,
             base_llm_for_terminal_view,
+            last_reported_fetch_error: None,
         };
 
         // In agent mode eval builds, eagerly kick off a fetch of the model list from the server
@@ -850,12 +855,13 @@ impl LLMPreferences {
             async move { ai_api_client.get_feature_model_choices().await },
             |me, result, ctx| match result {
                 Ok(update) => {
+                    me.last_reported_fetch_error = None;
                     if update != me.models_by_feature {
                         me.on_server_update(update, ctx);
                     }
                 }
                 Err(e) => {
-                    report_error!(e.context("Failed to fetch LLMs from server"));
+                    me.report_fetch_error_once(e.context("Failed to fetch LLMs from server"));
                 }
             },
         );
@@ -868,15 +874,31 @@ impl LLMPreferences {
             async move { ai_api_client.get_free_available_models(None).await },
             |me, result, ctx| match result {
                 Ok(update) => {
+                    me.last_reported_fetch_error = None;
                     if update != me.models_by_feature {
                         me.on_server_update(update, ctx);
                     }
                 }
                 Err(e) => {
-                    report_error!(e.context("Failed to fetch free-tier LLMs from server"));
+                    me.report_fetch_error_once(
+                        e.context("Failed to fetch free-tier LLMs from server"),
+                    );
                 }
             },
         );
+    }
+
+    /// Reports a model-fetch failure via `report_error!` the first time a
+    /// given error message is seen; repeats are logged at debug level so a
+    /// persistently failing endpoint doesn't spam the error log.
+    fn report_fetch_error_once(&mut self, error: anyhow::Error) {
+        let message = format!("{error:#}");
+        if self.last_reported_fetch_error.as_deref() == Some(message.as_str()) {
+            log::debug!("{message} (repeat)");
+        } else {
+            self.last_reported_fetch_error = Some(message);
+            report_error!(error);
+        }
     }
 
     pub fn refresh_available_models(&self, ctx: &mut ModelContext<Self>) {

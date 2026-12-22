@@ -3309,7 +3309,6 @@ dependencies = [
  "reqwest",
  "schemars 1.0.4",
  "sentry",
- "sentry-log",
  "serde",
  "serde_json",
  "serde_with 2.3.3",
@@ -9385,7 +9384,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-fs",
- "async-trait",
  "cfg-if",
  "cognix_core",
  "command",

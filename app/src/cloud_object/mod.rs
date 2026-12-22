@@ -674,7 +674,15 @@ where
         let mut new_conflict = ConflictStatus::NoConflicts;
         std::mem::swap(&mut new_conflict, &mut self.conflict_status);
 
-        self.set_pending_content_changes_status(CloudObjectSyncStatus::NoLocalChanges);
+        // Don't clobber the in-flight request count: requests that are still
+        // outstanding will transition the sync status when they complete.
+        // Decrementing against a non-`InFlight` status would corrupt the count.
+        if !matches!(
+            self.metadata().pending_changes_statuses.content_sync_status,
+            CloudObjectSyncStatus::InFlight(_)
+        ) {
+            self.set_pending_content_changes_status(CloudObjectSyncStatus::NoLocalChanges);
+        }
 
         if let ConflictStatus::ConflictingChanges { object } = new_conflict
             && self.model.should_update_after_server_conflict()

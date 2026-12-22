@@ -23,7 +23,10 @@ pub async fn get_current_changelog(server_api: Arc<ServerApi>) -> Result<Option<
 
     let channel = ChannelState::channel();
 
-    if should_fetch_changelog_json(channel) {
+    // changelog.json lives under the releases base URL; builds without
+    // autoupdate config have an empty base URL, so skip the fetch and fall
+    // through to channel_versions.json below.
+    if should_fetch_changelog_json(channel) && !ChannelState::releases_base_url().is_empty() {
         log::info!("Attempting to fetch changelog.json");
         match fetch_current_changelog(server_api.http_client(), rand.as_str()).await {
             changelog_result @ Ok(_) => {

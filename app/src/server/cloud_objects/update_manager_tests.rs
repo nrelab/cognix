@@ -8,6 +8,7 @@ use cognix_graphql::object_permissions::AccessLevel;
 use cognix_graphql::scalars::time::ServerTimestamp;
 use cognixui::{App, ModelHandle, SingletonEntity};
 use futures_lite::future;
+use instant::Instant;
 use settings::{RespectUserSyncSetting, SyncToCloud};
 
 use super::{GetCloudObjectResponse, InitialLoadResponse, UpdateManager};
@@ -3603,6 +3604,121 @@ fn test_replace_object_with_conflicts() {
                 source: UpdateSource::Server
             }]
         );
+    });
+}
+
+/// Regression test: when an update is rejected with a conflict while another
+/// update for the same object is still in flight, the rejected request must
+/// decrement the in-flight count without discarding the outstanding request.
+/// Previously the object was unconditionally set to `InConflict`, so the
+/// second request's completion decremented a non-`InFlight` status.
+#[test]
+fn test_conflict_rejection_with_multiple_in_flight_updates() {
+    App::test(Assets, |mut app| async move {
+        initialize_app(&mut app);
+
+        let mut server_api = mock_server_api();
+        let server_id: ServerId = 123.into();
+        let notebook_id: NotebookId = server_id.into();
+        let sync_id = SyncId::ServerId(notebook_id.into());
+        let initial_metadata_ts = Utc::now();
+
+        let server_metadata = ServerMetadata {
+            uid: server_id,
+            revision: Revision::now(),
+            metadata_last_updated_ts: initial_metadata_ts.into(),
+            trashed_ts: None,
+            folder_id: None,
+            is_welcome_object: false,
+            creator_uid: None,
+            last_editor_uid: None,
+            current_editor_uid: None,
+        };
+        let server_notebook =
+            mock_server_notebook(notebook_id, Owner::mock_current_user(), server_metadata);
+        CloudModel::handle(&app).update(&mut app, |cloud_model, _| {
+            cloud_model.add_object(
+                sync_id,
+                CloudNotebook::new_from_server(server_notebook.clone()),
+            );
+        });
+
+        // First update is rejected with a conflict; the second succeeds.
+        let conflicting_notebook = {
+            let mut notebook = server_notebook.clone();
+            notebook.metadata.revision =
+                (initial_metadata_ts + chrono::Duration::seconds(1)).into();
+            notebook.model.data = "conflicting update".into();
+            notebook
+        };
+        server_api
+            .expect_update_notebook()
+            .times(1)
+            .return_once(move |_, _, _, _| {
+                Ok(UpdateCloudObjectResult::Rejected {
+                    object: conflicting_notebook,
+                })
+            });
+        // The second update fails. The retry backoff keeps its request in
+        // flight long enough to observe the intermediate sync state.
+        server_api
+            .expect_update_notebook()
+            .returning(move |_, _, _, _| Err(anyhow::anyhow!("update failed!")));
+
+        let update_manager_struct = create_update_manager_struct(&mut app, Arc::new(server_api));
+
+        // Queue two updates back-to-back so both are counted in-flight.
+        for data in ["local edit 1", "local edit 2"] {
+            update_manager_struct
+                .update_manager
+                .update(&mut app, |update_manager, ctx| {
+                    update_manager.update_notebook_data(data.to_string().into(), sync_id, ctx);
+                });
+        }
+        assert_pending_status_for_object(&mut app, &sync_id.uid(), true);
+
+        // Complete the first (rejected) update request.
+        SyncQueue::handle(&app)
+            .update(&mut app, |sync_queue, ctx| {
+                ctx.await_spawned_future(sync_queue.spawned_futures()[0])
+            })
+            .await;
+
+        // The object has a conflict, but the second update is still in flight,
+        // so it must remain in a pending (in-flight) sync state rather than
+        // being marked `InConflict` with a leaked request count.
+        assert_conflict_status_for_object(&mut app, &sync_id.uid(), true);
+        assert_pending_status_for_object(&mut app, &sync_id.uid(), true);
+
+        // The second update fails and is retried with backoff. Retry attempts
+        // are spawned outside the tracked `spawned_futures` list, so poll until
+        // the retries are exhausted and the object is marked errored.
+        let uid = sync_id.uid();
+        let deadline = Instant::now() + Duration::from_secs(15);
+        loop {
+            cognixui::r#async::Timer::after(Duration::from_millis(100)).await;
+            let is_errored = {
+                let mut result = false;
+                app.read(|ctx| {
+                    result = CloudModel::as_ref(ctx)
+                        .get_by_uid(&uid)
+                        .is_some_and(|object| object.metadata().is_errored());
+                });
+                result
+            };
+            if is_errored {
+                break;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "timed out waiting for update retries to be exhausted"
+            );
+        }
+
+        // With no requests outstanding the object is marked errored, which is
+        // still pending so the failed update can be retried.
+        assert_pending_status_for_object(&mut app, &sync_id.uid(), true);
+        assert_errored_status_for_object(&mut app, &sync_id.uid(), true);
     });
 }
 

@@ -263,7 +263,7 @@ use crate::notebooks::editor::keys::NotebookKeybindings;
 use crate::notebooks::manager::NotebookManager;
 use crate::notification::NotificationContext;
 use crate::palette::PaletteMode;
-use crate::persistence::PersistenceWriter;
+use crate::persistence::{ModelEvent, PersistenceWriter};
 use crate::projects::ProjectManagementModel;
 use crate::root_view::{
     OpenFromRestoredArg, OpenPath, quake_mode_window_id, quake_mode_window_is_open,
@@ -1586,7 +1586,24 @@ fn initialize_app(
         let conversations = &multi_agent_conversations;
         ctx.add_singleton_model(move |_| BlocklistAIHistoryModel::new(ai_queries, conversations));
     }
-    ctx.add_singleton_model(move |_| RestoredAgentConversations::new(multi_agent_conversations));
+    ctx.add_singleton_model(move |ctx| {
+        let restored = RestoredAgentConversations::new(multi_agent_conversations);
+        // Delete persisted conversations that failed to convert so the corrupt
+        // rows don't produce warnings on every launch.
+        let failed_ids = restored.failed_conversation_ids();
+        if !failed_ids.is_empty()
+            && let Some(sender) = GlobalResourceHandlesProvider::as_ref(ctx)
+                .get()
+                .model_event_sender
+                .clone()
+            && let Err(e) = sender.send(ModelEvent::DeleteMultiAgentConversations {
+                conversation_ids: failed_ids.to_vec(),
+            })
+        {
+            log::error!("Error deleting unrestorable conversations: {e:?}");
+        }
+        restored
+    });
     ctx.add_singleton_model(|_| CLIAgentSessionsModel::new());
     // ActiveAgentViewsModel is used to track active agent conversations and notify listeners when they change.
     ctx.add_singleton_model(|_| ActiveAgentViewsModel::new());

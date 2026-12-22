@@ -12,7 +12,7 @@ use crate::ai::agent::api::{self, ConvertToAPITypeError, generate_multi_agent_ou
 use crate::ai::agent::conversation::AIConversationId;
 use crate::ai::agent::{AIIdentifiers, CancellationReason};
 use crate::network::NetworkStatus;
-use crate::server::server_api::ServerApiProvider;
+use crate::server::server_api::{AIApiError, ServerApiProvider};
 use crate::{report_error, send_telemetry_from_ctx};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -302,31 +302,43 @@ impl ResponseStream {
                     self.should_resume_conversation_after_stream_finished = true;
                 }
 
-                #[cfg(feature = "crash_reporting")]
-                sentry::with_scope(
-                    |scope| {
-                        scope.set_tag(
-                            "has_received_client_actions",
-                            self.has_received_client_actions,
-                        );
-                        scope.set_tag("error", format!("{e:?}"));
-                        scope.set_tag("is_retryable", e.is_retryable());
-                        scope.set_tag("is_online", is_online);
-                        scope.set_tag("retry_count", self.retry_count);
-                    },
-                    || {
+                // A 404 means the connected server doesn't implement the
+                // multi-agent endpoint (e.g. a local cognix-server). That's a
+                // permanent configuration issue rather than a client bug, so
+                // log a warning instead of reporting an error.
+                let endpoint_missing = matches!(
+                    e.as_ref(),
+                    AIApiError::ErrorStatus(http::StatusCode::NOT_FOUND, _)
+                );
+                if endpoint_missing {
+                    log::warn!("MultiAgent endpoint not available on server: {e:?}");
+                } else {
+                    #[cfg(feature = "crash_reporting")]
+                    sentry::with_scope(
+                        |scope| {
+                            scope.set_tag(
+                                "has_received_client_actions",
+                                self.has_received_client_actions,
+                            );
+                            scope.set_tag("error", format!("{e:?}"));
+                            scope.set_tag("is_retryable", e.is_retryable());
+                            scope.set_tag("is_online", is_online);
+                            scope.set_tag("retry_count", self.retry_count);
+                        },
+                        || {
+                            report_error!(anyhow!(e.clone()).context(format!(
+                                "MultiAgent request failed after {} retries",
+                                self.retry_count
+                            )));
+                        },
+                    );
+                    #[cfg(not(feature = "crash_reporting"))]
+                    {
                         report_error!(anyhow!(e.clone()).context(format!(
                             "MultiAgent request failed after {} retries",
                             self.retry_count
                         )));
-                    },
-                );
-                #[cfg(not(feature = "crash_reporting"))]
-                {
-                    report_error!(anyhow!(e.clone()).context(format!(
-                        "MultiAgent request failed after {} retries",
-                        self.retry_count
-                    )));
+                    }
                 }
 
                 ctx.emit(ResponseStreamEvent::ReceivedEvent(Consumable::new(event)));

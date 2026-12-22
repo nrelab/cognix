@@ -45,9 +45,9 @@ use crate::cloud_object::model::view::{CloudViewModel, Editor, EditorState};
 use crate::cloud_object::{
     CloudLinkSharing, CloudModelType, CloudObject, CloudObjectEventEntrypoint, CloudObjectLocation,
     CloudObjectSyncStatus, CreateCloudObjectResult, CreateObjectRequest, GenericCloudObject,
-    GenericServerObject, GenericStringObjectFormat, JsonObjectType, NumInFlightRequests,
-    ObjectDeleteResult, ObjectIdType, ObjectMetadataUpdateResult, ObjectPermissionsUpdateData,
-    ObjectType, Owner, Revision, RevisionAndLastEditor, ServerAIExecutionProfile, ServerAIFact,
+    GenericServerObject, GenericStringObjectFormat, JsonObjectType, ObjectDeleteResult,
+    ObjectIdType, ObjectMetadataUpdateResult, ObjectPermissionsUpdateData, ObjectType, Owner,
+    Revision, RevisionAndLastEditor, ServerAIExecutionProfile, ServerAIFact,
     ServerAmbientAgentEnvironment, ServerCloudAgentConfig, ServerCloudObject,
     ServerEnvVarCollection, ServerFolder, ServerMCPServer, ServerMetadata, ServerNotebook,
     ServerObject, ServerPermissions, ServerPreference, ServerScheduledAmbientAgent,
@@ -615,9 +615,9 @@ impl UpdateManager {
                         InitiatedBy::User,
                     )
                     .unwrap_or(object.update_object_queue_item(None));
-                object.set_pending_content_changes_status(CloudObjectSyncStatus::InFlight(
-                    NumInFlightRequests(1),
-                ));
+                // Account for the newly enqueued request without clobbering
+                // any requests already in flight.
+                object.increment_in_flight_request_count();
                 SyncQueue::handle(ctx).update(ctx, |sync_queue, ctx| {
                     sync_queue.enqueue(queue_item, ctx);
                 });
@@ -1726,8 +1726,11 @@ impl UpdateManager {
                         // will be rejected until the conflict is cleared. Note that we don't want to clear the pending status
                         // in the database as on the next app restart we want to fetch the up-to-date revision of the object
                         // for refresh in initial load.
+                        // Decrement the in-flight count for the rejected request; if other
+                        // requests are still outstanding the object stays `InFlight` and they
+                        // will transition the status when they complete.
                         notebook
-                            .set_pending_content_changes_status(CloudObjectSyncStatus::InConflict);
+                            .decrement_in_flight_request_count(CloudObjectSyncStatus::InConflict);
 
                         ctx.notify();
                     }
@@ -1846,8 +1849,11 @@ impl UpdateManager {
                         // will be rejected until the conflict is cleared. Note that we don't want to clear the pending status
                         // in the database as on the next app restart we want to fetch the up-to-date revision of the object
                         // for refresh in initial load.
+                        // Decrement the in-flight count for the rejected request; if other
+                        // requests are still outstanding the object stays `InFlight` and they
+                        // will transition the status when they complete.
                         profile
-                            .set_pending_content_changes_status(CloudObjectSyncStatus::InConflict);
+                            .decrement_in_flight_request_count(CloudObjectSyncStatus::InConflict);
 
                         ctx.notify();
                     }
@@ -1862,7 +1868,19 @@ impl UpdateManager {
             | ServerCloudObject::TemplatableMCPServer(_)
             | ServerCloudObject::AmbientAgentEnvironment(_)
             | ServerCloudObject::ScheduledAmbientAgent(_)
-            | ServerCloudObject::CloudAgentConfig(_) => {}
+            | ServerCloudObject::CloudAgentConfig(_) => {
+                // These object types don't surface conflicts, but the rejected
+                // request still completed, so its in-flight count must be
+                // decremented. Mark the object as errored so the unsynced
+                // change can be retried rather than leaving it stuck
+                // `InFlight` forever.
+                CloudModel::handle(ctx).update(ctx, |cloud_model, ctx| {
+                    if let Some(object) = cloud_model.get_mut_by_uid(uid) {
+                        object.decrement_in_flight_request_count(CloudObjectSyncStatus::Errored);
+                        ctx.notify();
+                    }
+                });
+            }
         }
     }
 

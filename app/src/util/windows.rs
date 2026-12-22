@@ -213,10 +213,7 @@ pub fn is_kaspersky_running(ctx: &mut AppContext) -> bool {
 
     let running = SystemInfo::handle(ctx).update(ctx, |system_info, _| {
         system_info.refresh_all_processes();
-        system_info
-            .processes_by_name(KASPERSKY_PROCESS_NAME)
-            .next()
-            .is_some()
+        system_info.has_process_named(KASPERSKY_PROCESS_NAME)
     });
 
     *KASPERSKY_RUNNING.get_or_init(|| running)

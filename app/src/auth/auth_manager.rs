@@ -94,8 +94,10 @@ pub struct AuthManager {
     auth_state: Arc<AuthState>,
     server_api: Arc<ServerApi>,
     auth_client: Arc<dyn AuthClient>,
-    /// A generated state token that the web app must provide back to the client.
-    pending_auth_state: Option<String>,
+    /// Generated state tokens that the web app must provide back to the client.
+    /// Multiple tokens may be outstanding at once (e.g. sign-in and sign-up
+    /// URLs generated in the same session); each is single-use.
+    pending_auth_states: VecDeque<String>,
     /// Recently consumed state tokens, used to recognize duplicate deliveries of
     /// the same auth redirect (e.g. the OS re-delivering a custom-scheme URL).
     /// Bounded so it can't grow without limit over a long session.
@@ -104,6 +106,10 @@ pub struct AuthManager {
 
 /// Maximum number of consumed auth states to remember for duplicate detection.
 const MAX_RECENTLY_CONSUMED_AUTH_STATES: usize = 8;
+
+/// Maximum number of outstanding auth states to track. Bounds memory if auth
+/// URLs are generated repeatedly without completing the flow.
+const MAX_PENDING_AUTH_STATES: usize = 8;
 
 impl AuthManager {
     /// Creates a new instance of the AuthManager. The auth state must already be initialized through
@@ -119,7 +125,7 @@ impl AuthManager {
             auth_state,
             server_api,
             auth_client,
-            pending_auth_state: None,
+            pending_auth_states: VecDeque::new(),
             recently_consumed_auth_states: VecDeque::new(),
         }
     }
@@ -135,7 +141,7 @@ impl AuthManager {
             auth_state,
             server_api: server_api.clone(),
             auth_client: server_api,
-            pending_auth_state: None,
+            pending_auth_states: VecDeque::new(),
             recently_consumed_auth_states: VecDeque::new(),
         }
     }
@@ -564,7 +570,7 @@ impl AuthManager {
         // Clear any dangling CSRF token from an auth flow that was started but never
         // completed before this logout, so it can't be replayed against the next session
         // in the same process.
-        self.pending_auth_state = None;
+        self.pending_auth_states.clear();
         self.recently_consumed_auth_states.clear();
         self.set_and_persist(None, None, ctx);
     }
@@ -778,7 +784,10 @@ impl AuthManager {
     /// Generates a unique state parameter for the authentication flow.
     fn generate_auth_state(&mut self) -> String {
         let state = Uuid::new_v4().to_string();
-        self.pending_auth_state = Some(state.clone());
+        self.pending_auth_states.push_back(state.clone());
+        while self.pending_auth_states.len() > MAX_PENDING_AUTH_STATES {
+            self.pending_auth_states.pop_front();
+        }
         state
     }
 
@@ -839,8 +848,12 @@ impl AuthManager {
     /// provided state matches; in that case the pending state is cleared so the
     /// CSRF token is single-use. A subsequent call with the same value will fail.
     fn consume_auth_state(&mut self, received_state: &str) -> bool {
-        if self.pending_auth_state.as_deref() == Some(received_state) {
-            self.pending_auth_state = None;
+        if let Some(index) = self
+            .pending_auth_states
+            .iter()
+            .position(|state| state == received_state)
+        {
+            self.pending_auth_states.remove(index);
             self.recently_consumed_auth_states
                 .push_back(received_state.to_owned());
             while self.recently_consumed_auth_states.len() > MAX_RECENTLY_CONSUMED_AUTH_STATES {

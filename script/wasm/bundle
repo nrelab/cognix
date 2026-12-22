@@ -18,6 +18,20 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 fi
 
 WORKSPACE_ROOT_DIR="$(pwd)"
+
+# The `cognix-channel-config` generator requires a directory containing one
+# JSON manifest per channel. It is not part of this repository (it holds
+# operational channel data), so look for it next to the checkout. An explicit
+# COGNIX_CHANNEL_CONFIG_DIR always wins.
+if [[ -z "${COGNIX_CHANNEL_CONFIG_DIR:-}" ]]; then
+  for candidate in "$WORKSPACE_ROOT_DIR/channel-configs" "$WORKSPACE_ROOT_DIR/../channel-configs"; do
+    if [[ -d "$candidate" ]]; then
+      export COGNIX_CHANNEL_CONFIG_DIR="$(cd "$candidate" && pwd)"
+      break
+    fi
+  done
+fi
+
 CARGO_TARGET_DIR="$WORKSPACE_ROOT_DIR/target/wasm32-unknown-unknown"
 
 # By default we build dev bundles.

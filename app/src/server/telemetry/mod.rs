@@ -340,6 +340,16 @@ impl TelemetryApi {
                 continue;
             }
 
+            // Builds without telemetry config (e.g. dev/local channels) yield
+            // destinations with empty fields; skip them rather than failing
+            // URL construction with "relative URL without a base".
+            if rudder_stack_destination.root_url.is_empty()
+                || rudder_stack_destination.write_key.is_empty()
+            {
+                log::debug!("Skipping RudderStack destination with empty root_url or write_key");
+                continue;
+            }
+
             // Note that timestamp and context are already included in the individual RudderBatchMessages
             // and these are the most important ones,
             // but we also add them to the RudderMessage::Batch wrapper.

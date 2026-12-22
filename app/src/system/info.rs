@@ -1,5 +1,6 @@
 use std::collections::VecDeque;
 use std::ffi::OsStr;
+use std::sync::{Arc, Mutex};
 
 use byte_unit::Byte;
 use chrono::{DateTime, Local, Utc};
@@ -41,9 +42,27 @@ pub enum SystemInfoEvent {
     MemoryUsageHigh,
 }
 
+/// Statistics about the current process, collected on a background thread.
+#[derive(Clone, Copy)]
+struct ProcessStats {
+    /// CPU usage since the previous refresh, normalized so that 1.0
+    /// corresponds to one fully-utilized CPU core.
+    cpu_usage: f32,
+    /// Resident memory usage, in bytes.
+    used_memory: Byte,
+    /// Total memory footprint, in bytes.  Unlike RSS, this includes memory
+    /// that has been swapped out or compressed by the OS.
+    memory_footprint: Byte,
+}
+
 pub struct SystemInfo {
     /// A structure we can use to efficiently query system information.
-    system: sysinfo::System,
+    ///
+    /// Shared with the background thread that performs periodic refreshes:
+    /// `sysinfo`'s process-table enumeration is too expensive to run on the
+    /// main thread, so refreshes happen off-thread while readers on the main
+    /// thread briefly lock to query the latest snapshot.
+    system: Arc<Mutex<sysinfo::System>>,
     /// Whether or not we've already emitted an event due to high memory usage.
     has_emitted_memory_warning_event: bool,
     /// A circular buffer storing resource usage data.
@@ -61,8 +80,9 @@ impl SystemInfo {
     /// Currently only retrieves and exposes memory usage information for the
     /// current process.
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {
-        let mut me = Self {
-            system: sysinfo::System::new(),
+        let system = Arc::new(Mutex::new(sysinfo::System::new()));
+        let me = Self {
+            system,
             has_emitted_memory_warning_event: false,
             stats: Default::default(),
             resource_usage_reporter: Default::default(),
@@ -72,11 +92,14 @@ impl SystemInfo {
         // Initialize the underlying system info.  This is necessary in order
         // for our first read of CPU stats to be accurate, as they are computed
         // as a delta between the previous refresh and now.
-        me.system.refresh_processes_specifics(
-            ProcessesToUpdate::Some(&[Self::current_pid()]),
-            false, /* refresh_dead_processes */
-            Self::refresh_kind(),
-        );
+        me.system
+            .lock()
+            .expect("system info mutex poisoned")
+            .refresh_processes_specifics(
+                ProcessesToUpdate::Some(&[Self::current_pid()]),
+                false, /* refresh_dead_processes */
+                Self::refresh_kind(),
+            );
 
         // If we're doing automated heap usage tracking, set up periodic
         // refreshes of the memory usage data.
@@ -91,8 +114,11 @@ impl SystemInfo {
 
     /// Returns the amount of memory being used by the current process, in
     /// bytes.
+    #[allow(dead_code)]
     pub fn used_memory(&self) -> Byte {
         self.system
+            .lock()
+            .expect("system info mutex poisoned")
             .process(Self::current_pid())
             .expect("current process should exist")
             .memory()
@@ -104,6 +130,7 @@ impl SystemInfo {
     /// Unlike [`used_memory`] (RSS), this includes memory that has been
     /// swapped out or compressed by the OS.  On macOS this matches the value
     /// shown by Activity Monitor.
+    #[allow(dead_code)]
     pub fn memory_footprint(&self) -> Byte {
         memory_footprint::memory_footprint_bytes().into()
     }
@@ -112,9 +139,12 @@ impl SystemInfo {
     ///
     /// If one CPU core is utilized at 100%, this will return 1.  It may return
     /// a value >1 on multi-core machines.
+    #[allow(dead_code)]
     pub fn cpu_usage(&self) -> f32 {
         let total_usage = self
             .system
+            .lock()
+            .expect("system info mutex poisoned")
             .process(Self::current_pid())
             .expect("current process should exist")
             .cpu_usage();
@@ -138,27 +168,75 @@ impl SystemInfo {
     }
 
     fn refresh(&mut self, ctx: &mut ModelContext<Self>) {
-        self.system.refresh_processes_specifics(
-            ProcessesToUpdate::Some(&[Self::current_pid()]),
-            false, /* refresh_dead_processes */
-            Self::refresh_kind(),
-        );
+        let system = Arc::clone(&self.system);
+        ctx.spawn(Self::collect_process_stats(system), |me, stats, ctx| {
+            let Some(stats) = stats else {
+                return;
+            };
+            me.apply_process_stats(stats, ctx);
+        });
+    }
+
+    /// Applies freshly collected process stats: notifies subscribers, records
+    /// the sample, and runs the memory-usage checks.
+    fn apply_process_stats(&mut self, stats: ProcessStats, ctx: &mut ModelContext<Self>) {
         ctx.emit(SystemInfoEvent::Refreshed);
 
         // Add resource usage information to our circular buffer.
         self.stats.push(Sample {
-            cpu: self.cpu_usage(),
+            cpu: stats.cpu_usage,
         });
 
-        let rss = self.used_memory();
-        let footprint = self.memory_footprint();
-        self.check_for_excessive_memory_usage(rss, footprint, ctx);
+        self.check_for_excessive_memory_usage(stats.used_memory, stats.memory_footprint, ctx);
 
         // Once we have a full buffer of statistics, consider sending a report
         // each time we store new resource usage data.
         if self.stats.is_full() {
-            self.resource_usage_reporter.maybe_send_report(ctx);
+            self.resource_usage_reporter
+                .maybe_send_report(&self.system, ctx);
         }
+    }
+
+    /// Refreshes the underlying [`sysinfo::System`] for the current process
+    /// and returns its stats.
+    ///
+    /// This must only be called from a background thread: on some platforms
+    /// `sysinfo` enumerates the entire process table even when only a single
+    /// PID is requested, which is far too expensive for the main thread.
+    fn refresh_process_stats(system: &Mutex<sysinfo::System>) -> ProcessStats {
+        let pid = Self::current_pid();
+        let mut system = system.lock().expect("system info mutex poisoned");
+        system.refresh_processes_specifics(
+            ProcessesToUpdate::Some(&[pid]),
+            false, /* refresh_dead_processes */
+            Self::refresh_kind(),
+        );
+        let process = system.process(pid);
+        ProcessStats {
+            cpu_usage: process.map_or(0., |process| process.cpu_usage()) / 100.,
+            used_memory: process.map_or(0, |process| process.memory()).into(),
+            memory_footprint: memory_footprint::memory_footprint_bytes().into(),
+        }
+    }
+
+    /// Collects current-process stats on a background thread, returning
+    /// `None` if the blocking task failed.
+    #[cfg(not(target_family = "wasm"))]
+    async fn collect_process_stats(system: Arc<Mutex<sysinfo::System>>) -> Option<ProcessStats> {
+        match tokio::task::spawn_blocking(move || Self::refresh_process_stats(&system)).await {
+            Ok(stats) => Some(stats),
+            Err(err) => {
+                log::error!("system info refresh task failed: {err}");
+                None
+            }
+        }
+    }
+
+    /// Collects current-process stats.  WASM targets are single-threaded, so
+    /// the refresh can run inline.
+    #[cfg(target_family = "wasm")]
+    async fn collect_process_stats(system: Arc<Mutex<sysinfo::System>>) -> Option<ProcessStats> {
+        Some(Self::refresh_process_stats(&system))
     }
 
     /// Checks for excessive memory usage.  This may send a telemetry event
@@ -243,19 +321,24 @@ impl SystemInfo {
 
     #[cfg_attr(not(windows), allow(dead_code))]
     pub fn refresh_all_processes(&mut self) {
-        self.system.refresh_processes_specifics(
-            ProcessesToUpdate::All,
-            true, /* remove_dead_processes */
-            Self::all_processes_refresh_kind(),
-        );
+        self.system
+            .lock()
+            .expect("system info mutex poisoned")
+            .refresh_processes_specifics(
+                ProcessesToUpdate::All,
+                true, /* remove_dead_processes */
+                Self::all_processes_refresh_kind(),
+            );
     }
 
     #[cfg_attr(not(windows), allow(dead_code))]
-    pub fn processes_by_name<'a>(
-        &'a self,
-        name: &'a str,
-    ) -> impl Iterator<Item = &'a sysinfo::Process> {
-        self.system.processes_by_name(OsStr::new(name))
+    pub fn has_process_named(&self, name: &str) -> bool {
+        self.system
+            .lock()
+            .expect("system info mutex poisoned")
+            .processes_by_name(OsStr::new(name))
+            .next()
+            .is_some()
     }
 }
 
@@ -291,7 +374,11 @@ impl ResourceUsageReporter {
     }
 
     /// Sends a resource usage report if the required conditions are met.
-    fn maybe_send_report(&mut self, ctx: &mut ModelContext<SystemInfo>) {
+    fn maybe_send_report(
+        &mut self,
+        system: &Arc<Mutex<sysinfo::System>>,
+        ctx: &mut ModelContext<SystemInfo>,
+    ) {
         if self.should_send_report() {
             // Immediately set the time at which we sent the last report, to
             // ensure we don't send two if it takes a little while to schedule
@@ -303,15 +390,21 @@ impl ResourceUsageReporter {
             // this, we'll skip the active terminal view, as it has been
             // removed from the app context temporarily in order to provide
             // mutable access to it.
-            ctx.spawn(futures::future::ready(()), |me, _, ctx| {
-                me.refresh(ctx);
-                let total_application_usage = me.used_memory();
-                me.resource_usage_reporter.send_report(
-                    total_application_usage,
-                    me.stats.iter(),
-                    ctx,
-                );
-            });
+            //
+            // The refresh itself happens on a background thread; the report is
+            // sent once the fresh stats are available.
+            let system = Arc::clone(system);
+            ctx.spawn(
+                SystemInfo::collect_process_stats(system),
+                |me, stats, ctx| {
+                    let Some(stats) = stats else {
+                        return;
+                    };
+                    me.apply_process_stats(stats, ctx);
+                    me.resource_usage_reporter
+                        .send_report(stats.used_memory, me.stats.iter(), ctx);
+                },
+            );
         }
     }
 

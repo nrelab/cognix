@@ -60,17 +60,18 @@ fi
 # Install a version of cargo-bundle that supports the --profile flag
 cargo install cargo-bundle --git=https://github.com/burtonageo/cargo-bundle --rev ae4c76e92c08774bf54ff077b1c52e3d1cd6c16d
 
-# Update brew
-brew update
-
-brew_with_lock_retry install jq
-brew_with_lock_retry install getsentry/tools/sentry-cli
-brew_with_lock_retry install clang-format
-brew_with_lock_retry install create-dmg
-brew_with_lock_retry install multitime
-brew_with_lock_retry install powershell
-brew_with_lock_retry install pkgconf
-brew_with_lock_retry install llvm
+# Install all formulae in one invocation so Homebrew's startup cost is paid
+# once instead of per package. `brew install` auto-updates itself, making a
+# separate `brew update` redundant.
+brew_with_lock_retry install \
+    jq \
+    getsentry/tools/sentry-cli \
+    clang-format \
+    create-dmg \
+    multitime \
+    powershell \
+    pkgconf \
+    llvm
 
 # Install PSScriptAnalyzer for PowerShell linting
 pwsh -Command "Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser"

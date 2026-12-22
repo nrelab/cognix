@@ -17,11 +17,16 @@ use crate::persistence::model::AgentConversation;
 pub struct RestoredAgentConversations {
     /// All conversations stored by their ID, available for restoration
     conversations: HashMap<AIConversationId, AIConversation>,
+    /// IDs of persisted conversations that failed to convert and were dropped.
+    /// Callers can delete these rows so corrupt data isn't retried (and
+    /// re-warned about) on every launch.
+    failed_conversation_ids: Vec<String>,
 }
 
 impl RestoredAgentConversations {
     pub fn new(conversations: Vec<AgentConversation>) -> Self {
         let mut conversations_by_id = HashMap::new();
+        let mut failed_conversation_ids = Vec::new();
         for conversation in conversations.into_iter() {
             let conversation_id = conversation.conversation.conversation_id.clone();
             let Some(conversation) =
@@ -30,6 +35,7 @@ impl RestoredAgentConversations {
                 log::warn!(
                     "Failed to convert persisted conversation {conversation_id} to AIConversation"
                 );
+                failed_conversation_ids.push(conversation_id);
                 continue;
             };
             conversations_by_id.insert(conversation.id(), conversation);
@@ -37,7 +43,13 @@ impl RestoredAgentConversations {
 
         Self {
             conversations: conversations_by_id,
+            failed_conversation_ids,
         }
+    }
+
+    /// IDs of persisted conversations that could not be restored.
+    pub fn failed_conversation_ids(&self) -> &[String] {
+        &self.failed_conversation_ids
     }
 
     /// Gets a reference to a restored conversation without removing it.
