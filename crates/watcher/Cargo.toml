@@ -2,11 +2,12 @@
 name = "watcher"
 version = "0.1.0"
 edition = "2024"
-authors = ["Cognix Team <info@khulnasoft.com>"]
+authors = ["Cognix Team <dev@khulnasoft.com>"]
 publish.workspace = true
 license.workspace = true
 
 [dependencies]
+cognix_errors.workspace = true
 async-channel.workspace = true
 cognixui_core.workspace = true
 log.workspace = true
