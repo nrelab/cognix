@@ -6,8 +6,7 @@ use std::thread;
 use std::time::Duration;
 
 pub mod home_watcher;
-use anyhow::Result;
-use cognixui_core::{Entity, ModelContext};
+use anyhow::{Context, Result};
 use futures::channel::oneshot;
 pub use home_watcher::{HomeDirectoryWatcher, HomeDirectoryWatcherEvent};
 use notify_debouncer_full::notify::event::{ModifyKind, RenameMode};
@@ -18,6 +17,8 @@ use notify_debouncer_full::{
     DebounceEventHandler, DebounceEventResult, DebouncedEvent, Debouncer, NoCache,
     new_debouncer_opt,
 };
+use cognix_errors::report_error;
+use cognixui_core::{Entity, ModelContext};
 
 #[derive(Debug)]
 enum BackgroundFileWatcherCommand {
@@ -43,20 +44,19 @@ impl BackgroundFileWatcher {
         debounce_duration: Duration,
         handler: WatcherEventHandler,
         rx: mpsc::Receiver<BackgroundFileWatcherCommand>,
-    ) -> Self {
+    ) -> Result<Self> {
         let debounced_watcher = new_debouncer_opt(
             debounce_duration,
             None,
             handler,
             NoCache,
             notify::Config::default(),
-        )
-        .expect("Should be able to create watcher");
+        )?;
 
-        Self {
+        Ok(Self {
             notifier: debounced_watcher,
             rx,
-        }
+        })
     }
 
     /// Listen to streamed in commands to modify the internal notifier state.
@@ -130,6 +130,20 @@ impl BulkFilesystemWatcherEvent {
     }
 }
 
+/// Validates a path before it reaches the platform watcher.
+///
+/// An empty path is not a location, and the platform backends handle it badly enough to be fatal:
+/// on macOS `notify` cannot build a CoreFoundation URL for it and then releases a null `CFError`,
+/// which traps and takes the whole process down. Rejecting it here keeps a caller's bad path from
+/// being a crash. See Sentry issue
+/// [COGNIX-CLIENT-DEV-XT3](https://nrelab.sentry.io/issues/COGNIX-CLIENT-DEV-XT3).
+fn ensure_watchable_path(path: &Path) -> Result<PathBuf> {
+    if path.as_os_str().is_empty() {
+        anyhow::bail!("the filesystem watcher cannot watch an empty path");
+    }
+    Ok(path.to_path_buf())
+}
+
 /// Model for watching for all file / folder changes under target directories.
 /// The updates are debounced with a configurable duration.
 pub struct BulkFilesystemWatcher {
@@ -146,15 +160,27 @@ impl BulkFilesystemWatcher {
         if let Err(e) = thread::Builder::new()
             .name("Bulk Filesystem Watcher".into())
             .spawn(move || {
-                let watcher = BackgroundFileWatcher::new(
+                match BackgroundFileWatcher::new(
                     debounce_duration,
                     WatcherEventHandler { tx },
                     bg_rx,
-                );
-                watcher.run();
+                ) {
+                    Ok(watcher) => watcher.run(),
+                    Err(e) => {
+                        // The thread exits, which drops `bg_rx` and the
+                        // event-channel sender. Subsequent `register_path` /
+                        // `unregister_path` calls will get `SendError` and
+                        // log a warning — the app continues without file
+                        // watching.
+                        report_error!(e.context(
+                            "Failed to create filesystem watcher, file watching will be disabled"
+                        ));
+                    }
+                }
             })
+            .context("Failed to spawn thread for background file watcher")
         {
-            log::error!("Failed to spawn thread for background file watcher {e:?}");
+            report_error!(e);
         }
         ctx.spawn_stream_local(rx, Self::handle_watcher_event, |_, _| {});
 
@@ -170,13 +196,14 @@ impl BulkFilesystemWatcher {
     /// Awaiting the future is *not* required for the path to be unregistered.
     pub fn unregister_path(&mut self, path: &Path) -> impl Future<Output = Result<()>> + use<> {
         let (tx, rx) = oneshot::channel();
-        let send_result = self.tx.send(BackgroundFileWatcherCommand::RemovePath {
-            path: path.to_path_buf(),
-            response: tx,
+        let send_result = ensure_watchable_path(path).and_then(|path| {
+            self.tx
+                .send(BackgroundFileWatcherCommand::RemovePath { path, response: tx })
+                .map_err(anyhow::Error::new)
         });
 
-        if send_result.is_err() {
-            log::warn!("Filesystem watcher thread has exited");
+        if let Err(error) = &send_result {
+            log::warn!("Failed to unregister watched path: {error:#}");
         }
 
         async move {
@@ -195,15 +222,19 @@ impl BulkFilesystemWatcher {
         recursive_mode: RecursiveMode,
     ) -> impl Future<Output = Result<()>> + use<> {
         let (tx, rx) = oneshot::channel();
-        let send_result = self.tx.send(BackgroundFileWatcherCommand::AddPath {
-            path: path.to_path_buf(),
-            filter: watch_filter,
-            response: tx,
-            recursive_mode,
+        let send_result = ensure_watchable_path(path).and_then(|path| {
+            self.tx
+                .send(BackgroundFileWatcherCommand::AddPath {
+                    path,
+                    filter: watch_filter,
+                    response: tx,
+                    recursive_mode,
+                })
+                .map_err(anyhow::Error::new)
         });
 
-        if send_result.is_err() {
-            log::warn!("Filesystem watcher thread has exited");
+        if let Err(error) = &send_result {
+            log::warn!("Failed to register watched path: {error:#}");
         }
 
         async move {
@@ -371,3 +402,7 @@ fn deduplicate_and_merge_raw_notifier_events(
 
     Ok(update)
 }
+
+#[cfg(test)]
+#[path = "lib_tests.rs"]
+mod tests;
