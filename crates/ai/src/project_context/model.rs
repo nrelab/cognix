@@ -11,6 +11,8 @@ cfg_if::cfg_if! {
         use repo_metadata::entry::{Entry, FileMetadata};
         use repo_metadata::repository::RepositorySubscriber;
         use repo_metadata::{Repository, DirectoryWatcher, RepositoryUpdate};
+        use std::sync::Arc;
+
         use ignore::gitignore::Gitignore;
         use async_channel::Sender;
 
@@ -502,7 +504,7 @@ impl ProjectContextModel {
 
         // Use build_tree to collect all files, then filter for rule files
         let mut files = Vec::<FileMetadata>::new();
-        let mut gitignores = Vec::<Gitignore>::new();
+        let mut gitignores = Vec::<Arc<Gitignore>>::new();
 
         // Collect patterns that should not be ignored
         let override_ignore_patterns: Vec<String> =

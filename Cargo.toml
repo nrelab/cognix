@@ -84,7 +84,6 @@ cognix_js = { path = "crates/cognix_js" }
 cognix_logging = { path = "crates/cognix_logging" }
 cognix_managed_secrets = { path = "crates/managed_secrets" }
 cognix_ripgrep = { path = "crates/cognix_ripgrep" }
-cognix_search_core = { path = "crates/cognix_search_core" }
 cognix_server_client = { path = "crates/cognix_server_client" }
 cognix_terminal = { path = "crates/cognix_terminal" }
 cognix_util = { path = "crates/cognix_util" }
@@ -499,6 +498,7 @@ inherits = "dev"
 opt-level = "s"
 
 [patch.crates-io]
+block = { path = "../cognix-vendor/vendor/block-0.1.6" }
 core-foundation = { git = "https://github.com/servo/core-foundation-rs", rev = "0bcad1e103ead6bd71c4e5f85598ada9508e3a82" }
 core-foundation-sys = { git = "https://github.com/servo/core-foundation-rs", rev = "0bcad1e103ead6bd71c4e5f85598ada9508e3a82" }
 core-graphics = { git = "https://github.com/servo/core-foundation-rs", rev = "0bcad1e103ead6bd71c4e5f85598ada9508e3a82" }

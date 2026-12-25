@@ -613,7 +613,7 @@ pub struct AppContext {
     /// is the fastest commonly-used hasher for this type.
     singleton_models: FxHashMap<TypeId, AnyModelHandle>,
     last_frame_position_cache: HashMap<WindowId, crate::presenter::PositionCache>,
-    pub(super) windows: HashMap<WindowId, Window>,
+    pub(super) windows: FxHashMap<WindowId, Window>,
     pub(super) ref_counts: Arc<Mutex<RefCounts>>,
     pub(super) platform_delegate: Box<dyn platform::Delegate>,
 
@@ -1686,7 +1686,7 @@ impl AppContext {
     #[cfg(not(debug_assertions))]
     pub fn register_binding_validator<T: View>(
         &mut self,
-        binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
+        _binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
     ) {
     }
 
@@ -1708,7 +1708,7 @@ impl AppContext {
     #[cfg(not(debug_assertions))]
     pub fn set_default_binding_validator(
         &mut self,
-        binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
+        _binding_validator: impl Fn(BindingLens) -> IsBindingValid + 'static,
     ) {
     }
 
@@ -3442,6 +3442,11 @@ impl AppContext {
             .handled
     }
 
+    #[cfg(any(test, feature = "test-util"))]
+    pub fn simulate_window_closed(&mut self, window_id: WindowId) -> Option<ClosedWindowData> {
+        self.handle_window_closed(window_id)
+    }
+
     fn handle_window_event(
         &mut self,
         mut event: Event,
@@ -3687,6 +3692,7 @@ impl AppContext {
                             .remove_text_frame(&key);
                     }
                 }
+                RequestedFallbackFontSource::UncachedText => {}
             }
         }
 

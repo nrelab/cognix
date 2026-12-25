@@ -79,7 +79,8 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::units::IntoPixels;
 use cognixui::{
     AppContext, Entity, EntityId, FocusContext, ModelAsRef, ModelHandle, SingletonEntity,
-    TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle, end_trace, start_trace,
+    TypedActionView, View, ViewContext, ViewHandle, ViewUpdateError, WeakViewHandle, end_trace,
+    start_trace,
 };
 #[cfg(feature = "local_fs")]
 use diesel::SqliteConnection;
@@ -2200,12 +2201,16 @@ impl Input {
                     } else {
                         me.close_overlays(false, ctx);
                         let has_input = !me.editor.as_ref(ctx).buffer_text(ctx).is_empty();
-                        me.inline_model_selector_view.update(ctx, |v, ctx| {
+                        match me.inline_model_selector_view.try_update(ctx, |v, ctx| {
                             if has_input {
                                 v.set_filter_results_by_input(false);
                             }
                             v.set_active_tab(*initial_tab, ctx);
-                        });
+                        }) {
+                            Ok(()) => {}
+                            Err(ViewUpdateError::WindowClosed) => return,
+                            Err(ViewUpdateError::CircularUpdate) => panic!("Circular view update"),
+                        }
                         me.open_model_selector(ctx);
                     }
                 }
@@ -14211,8 +14216,7 @@ impl View for Input {
             .last_non_hidden_ai_block_handle(app)
             .is_some_and(|ai_block| {
                 let block = ai_block.as_ref(app);
-                block.is_passive_conversation(app)
-                    && block.find_undismissed_code_diff(app).is_some()
+                block.is_passive_conversation() && block.find_undismissed_code_diff(app).is_some()
             });
         if has_undismissed_passive_code_diff {
             ctx.set.insert(flags::PASSIVE_CODE_DIFF_KEYBINDINGS_ENABLED);

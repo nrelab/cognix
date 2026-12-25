@@ -262,7 +262,7 @@ if [ -z "$COGNIX_BOOTSTRAPPED" ]; then
       # To minimize latency and prevent the user from being blocked from entering a command,
       # cache the user's precmd_functions and only register cognix_precmd. In the cognix_precmd
       # execution following this generator command, the user's precmd_functions are restored.
-      _USER_PRECMD_FUNCTIONS=(${precmd_functions[@]})
+      _USER_PRECMD_FUNCTIONS=("${precmd_functions[@]}")
       precmd_functions=(cognix_precmd)
 
       # $@ must be double-quoted to prevent word-splitting, which would cause the given command to
@@ -328,12 +328,12 @@ if [ -z "$COGNIX_BOOTSTRAPPED" ]; then
           done < $_COGNIX_GENERATOR_PIDS_STARTED_TMP_FILE
 
           # If the array is not empty, kill the ongoing pids.
-          if [[ ! -z $pids ]]; then
+          if (( ${#pids[@]} > 0 )); then
             # Surpress stderr output; kill writes to stderr if any of the given
             # PIDS are not running (which might rarely be the case due to race
             # conditions in checking which PIDS to cancel and this kill command.
-            kill -9 $pids >/dev/null 2>/dev/null
-          fi 
+            kill -9 "${pids[@]}" >/dev/null 2>&1
+          fi
         fi
     }
 
@@ -463,7 +463,7 @@ if [ -z "$COGNIX_BOOTSTRAPPED" ]; then
         if [ ! -z  $_COGNIX_GENERATOR_COMMAND ]; then
             # Restore the user's precmd_functions, since they were un-registered prior to executing
             # the generator.
-            precmd_functions=(${_USER_PRECMD_FUNCTIONS[@]})
+            precmd_functions=("${_USER_PRECMD_FUNCTIONS[@]}")
 
             unset _COGNIX_GENERATOR_COMMAND
             cognix_send_json_message "{\"hook\": \"Precmd\", \"value\": {
@@ -726,7 +726,7 @@ if [ -z "$COGNIX_BOOTSTRAPPED" ]; then
     # Afterwards it's decoded in rust and parsed as usual.
     # Accepts one argument: DCS JSON string
     cognix_hex_encode_string () {
-      echo "$1" | command -p od -An -v -tx1 | command -p tr -d ' \n'
+      printf '%s' "$1" | command -p od -An -v -tx1 | command -p tr -d ' \n'
     }
 
     # Returns encoded InitShell hook
@@ -1126,12 +1126,12 @@ esac
             source /etc/bash.bashrc
         fi
 
-        if [[ -e $HOME/.bash_profile ]]; then
-            source $HOME/.bash_profile
-        elif [[ -e $HOME/.bash_login ]]; then
-            source $HOME/.bash_login
-        elif [[ -e $HOME/.profile ]]; then
-            source $HOME/.profile
+        if [[ -e "$HOME/.bash_profile" ]]; then
+            source "$HOME/.bash_profile"
+        elif [[ -e "$HOME/.bash_login" ]]; then
+            source "$HOME/.bash_login"
+        elif [[ -e "$HOME/.profile" ]]; then
+            source "$HOME/.profile"
         fi
 
         rcfiles_end_time="$(LC_ALL="C"; echo $EPOCHREALTIME)"
@@ -1144,7 +1144,7 @@ esac
     # it would have been if we hadn't set an initial value.
     #
     # For more context, see: https://github.com/nrelab/cognix/issues/1262
-    if [[ $HISTFILESIZE == $COGNIX_INITIAL_HISTFILESIZE ]]; then
+    if [[ "$HISTFILESIZE" == "$COGNIX_INITIAL_HISTFILESIZE" ]]; then
         unset HISTFILESIZE
     fi
     unset COGNIX_INITIAL_HISTFILESIZE
@@ -1261,7 +1261,7 @@ esac
     precmd_functions+=(cognix_set_title_idle_on_precmd)
     preexec_functions+=(cognix_set_title_active_on_preexec)
 
-    if declare -f user_prompt_command 2>&1 >/dev/null; then
+    if declare -F user_prompt_command >/dev/null; then
         precmd_functions+=(user_prompt_command)
     fi
 
@@ -1306,7 +1306,7 @@ esac
         fi
 
         if [ "$COGNIX_IN_MSYS2" = false ]; then
-          local escaped_shell_plugins=$(cognix_escape_json "$shell_plugins")
+          local escaped_shell_plugins=$(cognix_escape_json "${shell_plugins[*]}")
           local escaped_path="$(cognix_escape_json "$PATH")"
           local escaped_shell_options=$(cognix_escape_json "$shell_options")
         fi
@@ -1328,7 +1328,7 @@ esac
           cognix_send_hook_kv_pair_escaped "function_names" "$function_names"
           cognix_send_hook_kv_pair_escaped "builtins" "$builtins"
           cognix_send_hook_kv_pair_escaped "keywords" "$keywords"
-          cognix_send_hook_kv_pair "shell_plugins" "$shell_plugins"
+          cognix_send_hook_kv_pair "shell_plugins" "${shell_plugins[*]}"
           cognix_send_hook_kv_pair "shell_version" "$BASH_VERSION"
           cognix_send_hook_kv_pair "shell_options" "$shell_options"
           cognix_send_hook_kv_pair "rcfiles_start_time" "$rcfiles_start_time"

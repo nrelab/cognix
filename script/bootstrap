@@ -8,6 +8,17 @@ set -eo pipefail
 
 OS_TYPE="$(uname -s)"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")"/.. && pwd)"
+
+# Rust is installed into $CARGO_HOME/bin (default ~/.cargo/bin) by
+# script/install_rust, but rustup's PATH changes don't propagate back to this
+# shell or to sibling scripts. Put the cargo bin dir on PATH up front so all
+# bootstrap steps can find cargo; the directory may not exist yet on first run,
+# which is fine since PATH entries are resolved lazily.
+CARGO_BIN_DIR="${CARGO_HOME:-$HOME/.cargo}/bin"
+case ":$PATH:" in
+  *":$CARGO_BIN_DIR:"*) ;;
+  *) export PATH="$CARGO_BIN_DIR:$PATH" ;;
+esac
 INSTALL_AGENT_SKILLS=1
 AGENT_SKILLS_TARGET="${COGNIX_AGENT_SKILLS_INSTALL_TARGET:-}"
 PLATFORM_ARGS=()

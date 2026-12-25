@@ -2,6 +2,7 @@ use std::sync::{Arc, OnceLock};
 
 use cognix_core::channel::Channel;
 
+mod miss_cache;
 pub mod registry;
 
 #[cfg(feature = "test-util")]

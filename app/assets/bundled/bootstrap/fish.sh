@@ -163,12 +163,12 @@ function cognix_preexec --on-event fish_preexec
     cognix_maybe_send_reset_grid_osc
 
     # If this preexec is called for user command, kill ongoing generator command jobs.
-    if test (! string match -q "cognix_run_generator_command*" $argv[1])
+    if not string match -q "cognix_run_generator_command*" -- (string trim -- $argv[1])
         for pid in $_cognix_generator_pids
             # Surpress stderr output; kill writes to stderr if any of the given
             # PIDS are not running (which might rarely be the case due to race
             # conditions in checking which PIDS to cancel and this kill command.
-            kill -9 $pids >/dev/null 2>/dev/null
+            kill -9 $pid >/dev/null 2>&1
         end
         set -g _cognix_generator_pids ''
     end
