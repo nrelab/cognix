@@ -19,6 +19,7 @@ pub(super) struct EventStore {
     // Bounded for now to save memory.
     // TODO: write to disk periodically
     pub(super) events: BoundedVecDeque<Event>,
+    dropped_event_count: u64,
     current_session_created_at: DateTime<Utc>,
     last_event_timestamp_seen: DateTime<Utc>,
 }
@@ -63,9 +64,22 @@ impl EventStore {
         let initial_timestamp = get_current_time();
         Self {
             events: BoundedVecDeque::new(MAX_BUFFER_SIZE),
+            dropped_event_count: 0,
             current_session_created_at: initial_timestamp,
             last_event_timestamp_seen: initial_timestamp,
         }
+    }
+
+    fn push_event(&mut self, event: Event) {
+        if self.events.push_back(event).is_some() {
+            self.dropped_event_count = self.dropped_event_count.saturating_add(1);
+        }
+    }
+
+    pub(super) fn flush_with_stats(&mut self) -> (Vec<Event>, u64) {
+        let events = self.events.drain(..).collect();
+        let dropped = std::mem::take(&mut self.dropped_event_count);
+        (events, dropped)
     }
 
     // Register a named telemetry event
@@ -91,7 +105,7 @@ impl EventStore {
         #[cfg(feature = "log_named_telemetry_events")]
         log::info!("Recorded telemetry event: {event:#?}");
 
-        self.events.push_back(event);
+        self.push_event(event);
     }
 
     // Register an Identify User telemetry event
@@ -109,7 +123,7 @@ impl EventStore {
             self.current_session_created_at
         };
         self.last_event_timestamp_seen = self.last_event_timestamp_seen.max(timestamp);
-        self.events.push_back(Event {
+        self.push_event(Event {
             session_created_at,
             payload: EventPayload::IdentifyUser {
                 user_id,
@@ -150,7 +164,7 @@ impl EventStore {
             self.current_session_created_at
         };
         self.last_event_timestamp_seen = self.last_event_timestamp_seen.max(timestamp);
-        self.events.push_back(Event {
+        self.push_event(Event {
             session_created_at,
             payload: EventPayload::AppActive {
                 user_id,
