@@ -1,0 +1,28 @@
+[package]
+name = "cognix_telemetry_sdk"
+version = "0.1.0"
+edition = "2024"
+authors.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Enables `CognixHttpSink`, reusing the workspace `http_client::Client`
+# (request/response hooks and `X-Cognix-*` headers).
+cognix-http-client = ["dep:http_client", "dep:reqwest"]
+test-util = ["http_client?/test-util"]
+
+[dependencies]
+cfg-if.workspace = true
+chrono.workspace = true
+futures.workspace = true
+http.workspace = true
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+http_client = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }

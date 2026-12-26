@@ -388,6 +388,14 @@ pub enum FeatureFlag {
     /// Enables sending telemetry data to a file in addition to the server
     SendTelemetryToFile,
 
+    /// Dual-writes telemetry events to both RudderStack and the first-party
+    /// `POST /telemetry/v1/batch` endpoint during migration.
+    FirstPartyTelemetryDualWrite,
+
+    /// Sends telemetry events exclusively to the first-party
+    /// `POST /telemetry/v1/batch` endpoint (replaces RudderStack).
+    FirstPartyTelemetryOnly,
+
     /// Enables multiple agent profiles in settings for managing different AI agent configurations.
     MultiProfile,
 
@@ -1045,6 +1053,7 @@ pub const DOGFOOD_FLAGS: &[FeatureFlag] = &[
     FeatureFlag::GeminiEnterprise,
     FeatureFlag::BoxDrawingGlyphs,
     FeatureFlag::CloudAgentRunners,
+    FeatureFlag::FirstPartyTelemetryDualWrite,
 ];
 
 /// Features enabled for feature preview build users (e.g.: Friends of Cognix).

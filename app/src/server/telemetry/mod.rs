@@ -11,10 +11,15 @@ use std::fs::File;
 use std::fs::OpenOptions;
 use std::future::Future;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use anyhow::Result;
 use chrono::Utc;
 use cognix_core::channel::RudderStackDestination;
+use cognix_telemetry_sdk::{
+    BatchRequest, CognixHttpSink, TelemetryAuth, TelemetryError, TelemetryRecord,
+    TelemetrySdkConfig, TelemetrySink, chunk_events,
+};
 use cognixui::telemetry::Event;
 pub use collector::*;
 pub use context::telemetry_context;
@@ -29,11 +34,14 @@ use crate::ChannelState;
 use crate::auth::UserUid;
 use crate::features::FeatureFlag;
 use crate::server::telemetry::context::AttachContext;
-use crate::server::telemetry_ext::TelemetryExt;
+use crate::server::telemetry_ext::{TelemetryExt, first_party_client_context};
 use crate::settings::PrivacySettingsSnapshot;
 
 /// Filename for file where telemetry events are written on app quit.
 const RUDDER_TELEMETRY_EVENTS_FILE_NAME: &str = "rudder_telemetry_events.json";
+
+/// Filename for first-party telemetry events persisted on app quit.
+const FIRST_PARTY_TELEMETRY_EVENTS_FILE_NAME: &str = "cognix_telemetry_events.json";
 
 /// Filepath where the Rudder events should be written on app quit.
 fn rudder_event_file_path() -> PathBuf {
@@ -42,13 +50,55 @@ fn rudder_event_file_path() -> PathBuf {
         .join(RUDDER_TELEMETRY_EVENTS_FILE_NAME)
 }
 
+/// Filepath where first-party telemetry records should be written on app quit.
+fn first_party_event_file_path() -> PathBuf {
+    cognix_core::paths::secure_state_dir()
+        .unwrap_or_else(cognix_core::paths::state_dir)
+        .join(FIRST_PARTY_TELEMETRY_EVENTS_FILE_NAME)
+}
+
+/// Returns `true` if a persisted telemetry spool file should be removed after
+/// attempting to flush it. Transient/retryable network errors preserve the file
+/// so the next startup can retry delivery; corrupt JSON or permanent 4xx errors
+/// remove the file to avoid retrying forever.
+pub(super) fn should_delete_persisted_file(result: &Result<()>) -> bool {
+    let Err(error) = result else {
+        return true;
+    };
+
+    for cause in error.chain() {
+        if let Some(telemetry_error) = cause.downcast_ref::<TelemetryError>() {
+            return !telemetry_error.is_retryable();
+        }
+        if let Some(reqwest_error) = cause.downcast_ref::<reqwest::Error>() {
+            if reqwest_error.is_timeout() {
+                return false;
+            }
+            #[cfg(not(target_family = "wasm"))]
+            if reqwest_error.is_connect() {
+                return false;
+            }
+            if let Some(status) = reqwest_error.status()
+                && (status == http::StatusCode::REQUEST_TIMEOUT
+                    || status == http::StatusCode::TOO_MANY_REQUESTS
+                    || status.is_server_error())
+            {
+                return false;
+            }
+            return true;
+        }
+    }
+
+    true
+}
+
 /// Removes all telemetry events from the app telemetry event queue.
 pub fn clear_event_queue() {
-    let _ = cognixui::telemetry::flush_events();
+    let _ = cognixui::telemetry::flush_events_with_stats();
 }
 
 pub struct TelemetryApi {
-    pub(super) client: http_client::Client,
+    pub(super) client: Arc<http_client::Client>,
 }
 
 impl Default for TelemetryApi {
@@ -59,40 +109,42 @@ impl Default for TelemetryApi {
 
 impl TelemetryApi {
     pub fn new() -> Self {
-        cfg_if::cfg_if! {
-            if #[cfg(test)] {
-                let client = http_client::Client::new_for_test();
-            } else if #[cfg(target_family = "wasm")] {
-                let client = http_client::Client::default();
-            } else {
-                use std::time::Duration;
-
-                let client = http_client::Client::from_client_builder(
-                    // We use our own http client directly instead of the Rudderstack SDK's because using
-                    // our own client gives us the ability to have universal hooks for pre/post
-                    // request/response logic.
-                    reqwest::Client::builder()
-                        // Don't allow insecure connections; they will be rejected by
-                        // the server with a 403 Forbidden.
-                        .https_only(true)
-                        // Keep idle connections in the pool for up to 55s. AWS
-                        // Application Load Balancers will drop idle connections after
-                        // 60s and the default pool idle timeout is 90s; a pool idle
-                        // timeout longer than the server timeout can lead to errors
-                        // upon trying to use an idle connection.
-                        .pool_idle_timeout(Duration::from_secs(55))
-                        .connect_timeout(Duration::from_secs(10)),
-                ).expect("Client should be constructed since we use a compatibility layer to use reqwest::Client");
-            }
-        }
-
+        let client = Arc::new(cognix_telemetry_sdk::default_http_client());
         Self { client }
     }
 
-    // Batches up telemetry events from the global queue and sends a Message to the Rudderstack API.
-    // Returns the number of events that were flushed.
-    pub async fn flush_events(&self, settings_snapshot: PrivacySettingsSnapshot) -> Result<usize> {
-        let events = cognixui::telemetry::flush_events();
+    fn first_party_sink(&self) -> Option<CognixHttpSink> {
+        let config = ChannelState::first_party_telemetry_config()?;
+        let sdk_config = TelemetrySdkConfig::new(config.endpoint_url, config.write_key);
+        match CognixHttpSink::new(self.client.clone(), sdk_config) {
+            Ok(sink) => Some(sink),
+            Err(error) => {
+                log::error!("Invalid first-party telemetry config: {error}");
+                None
+            }
+        }
+    }
+
+    fn use_first_party_only(&self) -> bool {
+        FeatureFlag::FirstPartyTelemetryOnly.is_enabled()
+            && ChannelState::first_party_telemetry_config().is_some()
+    }
+
+    fn use_first_party_dual_write(&self) -> bool {
+        FeatureFlag::FirstPartyTelemetryDualWrite.is_enabled()
+            && ChannelState::first_party_telemetry_config().is_some()
+    }
+
+    /// Drains queued telemetry events and delivers them according to the active
+    /// rollout flags (`FirstPartyTelemetryOnly`, `FirstPartyTelemetryDualWrite`,
+    /// or legacy RudderStack).
+    /// Returns the number of events that were flushed.
+    pub async fn flush_events(
+        &self,
+        settings_snapshot: PrivacySettingsSnapshot,
+        bearer_token: Option<String>,
+    ) -> Result<usize> {
+        let (events, dropped_event_count) = cognixui::telemetry::flush_events_with_stats();
         let event_count = events.len();
 
         #[cfg(not(target_family = "wasm"))]
@@ -101,17 +153,164 @@ impl TelemetryApi {
         }
 
         if ChannelState::is_release_bundle() || FeatureFlag::WithSandboxTelemetry.is_enabled() {
-            self.send_batch_messages_to_rudder(
-                events
-                    .into_iter()
-                    .map(Event::to_rudder_batch_message)
-                    .collect(),
-                settings_snapshot,
-            )
-            .await?;
+            self.dispatch_events(events, dropped_event_count, settings_snapshot, bearer_token)
+                .await?;
         }
 
         Ok(event_count)
+    }
+
+    async fn dispatch_events(
+        &self,
+        events: Vec<Event>,
+        dropped_event_count: u64,
+        settings_snapshot: PrivacySettingsSnapshot,
+        bearer_token: Option<String>,
+    ) -> Result<()> {
+        if events.is_empty() {
+            return Ok(());
+        }
+
+        if self.use_first_party_only() {
+            let records = events
+                .into_iter()
+                .map(TelemetryExt::to_telemetry_record)
+                .collect();
+            return self
+                .send_records_to_first_party(
+                    records,
+                    dropped_event_count,
+                    settings_snapshot,
+                    bearer_token,
+                )
+                .await;
+        }
+
+        if self.use_first_party_dual_write() {
+            let records = events
+                .iter()
+                .cloned()
+                .map(TelemetryExt::to_telemetry_record)
+                .collect();
+            let rudder_result = self
+                .send_batch_messages_to_rudder(
+                    events
+                        .into_iter()
+                        .map(Event::to_rudder_batch_message)
+                        .collect(),
+                    settings_snapshot,
+                )
+                .await;
+            if let Err(error) = self
+                .send_records_to_first_party(
+                    records,
+                    dropped_event_count,
+                    settings_snapshot,
+                    bearer_token,
+                )
+                .await
+            {
+                log::warn!("Shadow first-party telemetry sink failed: {error}");
+            }
+            return rudder_result;
+        }
+
+        self.send_batch_messages_to_rudder(
+            events
+                .into_iter()
+                .map(Event::to_rudder_batch_message)
+                .collect(),
+            settings_snapshot,
+        )
+        .await
+    }
+
+    /// Sends first-party [`TelemetryRecord`] batches to `POST /telemetry/v1/batch`.
+    async fn send_records_to_first_party(
+        &self,
+        mut records: Vec<TelemetryRecord>,
+        dropped_event_count: u64,
+        settings_snapshot: PrivacySettingsSnapshot,
+        bearer_token: Option<String>,
+    ) -> Result<()> {
+        if records.is_empty() {
+            return Ok(());
+        }
+
+        if settings_snapshot.should_disable_telemetry() {
+            log::info!("Not sending telemetry events because telemetry is disabled.");
+            return Ok(());
+        }
+
+        if !settings_snapshot.should_collect_ai_ugc_telemetry() {
+            records.retain(|record| !record.contains_ugc);
+        }
+
+        if records.is_empty() {
+            return Ok(());
+        }
+
+        let Some(sink) = self.first_party_sink() else {
+            return Ok(());
+        };
+
+        let auth = TelemetryAuth { bearer_token };
+        let client_context = first_party_client_context();
+        let chunks = chunk_events(
+            records,
+            sink.config().max_batch_events,
+            sink.config().max_batch_bytes,
+        )?;
+
+        let mut remaining_dropped = dropped_event_count;
+        let mut last_error: Option<TelemetryError> = None;
+
+        for chunk in chunks {
+            let batch =
+                BatchRequest::new(client_context.clone(), chunk, remaining_dropped, Utc::now());
+            remaining_dropped = 0;
+
+            if let Err(error) = sink.send_batch(&batch, &auth).await {
+                if error.is_connect() {
+                    log::warn!("Failed to send telemetry batch: {error}");
+                }
+                last_error = Some(error);
+            }
+        }
+
+        match last_error {
+            Some(error) => Err(error.into()),
+            None => Ok(()),
+        }
+    }
+
+    /// Flushes first-party telemetry records previously persisted to disk at `path`.
+    pub async fn flush_persisted_first_party_events(
+        &self,
+        path: &Path,
+        settings_snapshot: PrivacySettingsSnapshot,
+        bearer_token: Option<String>,
+    ) -> Result<()> {
+        if path.exists() {
+            let file = File::open(path)?;
+            let records: Vec<TelemetryRecord> = serde_json::from_reader(file)?;
+            // Never flush persisted UGC records even if a file was tampered with.
+            let non_ugc_records: Vec<_> = records
+                .into_iter()
+                .filter(|record| !record.contains_ugc)
+                .collect();
+            if !non_ugc_records.is_empty() {
+                self.send_records_to_first_party(
+                    non_ugc_records,
+                    0,
+                    settings_snapshot,
+                    bearer_token,
+                )
+                .await?;
+                log::info!("Successfully flushed first-party telemetry events from disk");
+            }
+        }
+        Ok(())
     }
 
     /// Flushes events directly to Rudder that were previously written into a file at `path`
@@ -149,11 +348,12 @@ impl TelemetryApi {
         max_event_count: usize,
         settings_snapshot: PrivacySettingsSnapshot,
     ) -> Result<()> {
-        self.flush_and_persist_events_at_path(
-            max_event_count,
-            settings_snapshot,
-            rudder_event_file_path(),
-        )
+        let path = if self.use_first_party_only() {
+            first_party_event_file_path()
+        } else {
+            rudder_event_file_path()
+        };
+        self.flush_and_persist_events_at_path(max_event_count, settings_snapshot, path)
     }
 
     fn flush_and_persist_events_at_path(
@@ -175,7 +375,12 @@ impl TelemetryApi {
             log::error!("More telemetry events in queue than the limit to persist")
         }
 
-        self.persist_events_at_path(&file, max_event_count, events)?;
+        if self.use_first_party_only() {
+            let records = filter_non_ugc_records(events, max_event_count);
+            serde_json::to_writer(&file, &records)?;
+        } else {
+            self.persist_events_at_path(&file, max_event_count, events)?;
+        }
 
         Ok(())
     }
@@ -207,16 +412,23 @@ impl TelemetryApi {
             .append(true)
             .open(&telemetry_file_path)?;
 
-        self.persist_events_at_path(&file, events.len(), events)
+        if self.use_first_party_only() {
+            let records = filter_non_ugc_records(events, usize::MAX);
+            serde_json::to_writer(&file, &records)?;
+            Ok(())
+        } else {
+            self.persist_events_at_path(&file, events.len(), events)
+        }
     }
 
-    /// Sends a `TelemetryEvent` to the Rudderstack API.
+    /// Sends a `TelemetryEvent` immediately using the active telemetry sink.
     pub async fn send_telemetry_event(
         &self,
         user_id: Option<UserUid>,
         anonymous_id: String,
         event: impl cognix_core::telemetry::TelemetryEvent,
         settings_snapshot: PrivacySettingsSnapshot,
+        bearer_token: Option<String>,
     ) -> Result<()> {
         let event = cognixui::telemetry::create_event(
             user_id.map(|uid| uid.as_string()),
@@ -227,7 +439,7 @@ impl TelemetryApi {
             cognixui::time::get_current_time(),
         );
 
-        self.send_telemetry_event_internal(event, settings_snapshot)
+        self.send_telemetry_event_internal(event, settings_snapshot, bearer_token)
             .await
     }
 
@@ -239,6 +451,7 @@ impl TelemetryApi {
         &self,
         event: Event,
         settings_snapshot: PrivacySettingsSnapshot,
+        bearer_token: Option<String>,
     ) -> impl Future<Output = Result<()>> + '_ {
         let work = async move {
             if settings_snapshot.should_disable_telemetry() {
@@ -257,10 +470,8 @@ impl TelemetryApi {
                 return Result::Ok(());
             }
 
-            let rudder_batch = vec![event.to_rudder_batch_message()];
-
             let result = self
-                .send_batch_messages_to_rudder(rudder_batch, settings_snapshot)
+                .dispatch_events(vec![event], 0, settings_snapshot, bearer_token)
                 .await;
 
             // This is only conditionally compiled because `is_connect` is not
@@ -270,6 +481,12 @@ impl TelemetryApi {
             #[cfg(not(target_family = "wasm"))]
             if let Err(error) = &result {
                 for cause in error.chain() {
+                    if let Some(telemetry_error) = cause.downcast_ref::<TelemetryError>()
+                        && telemetry_error.is_connect()
+                    {
+                        log::warn!("Failed to send telemetry event: {error}");
+                        return Ok(());
+                    }
                     if let Some(err) = cause.downcast_ref::<reqwest::Error>()
                         && err.is_connect()
                     {
@@ -326,7 +543,7 @@ impl TelemetryApi {
             messages_with_ugc.clear();
         }
 
-        for (messages, rudder_stack_destination) in [
+        'destinations: for (messages, rudder_stack_destination) in [
             (
                 messages_with_ugc,
                 ChannelState::rudderstack_ugc_destination(),
@@ -367,7 +584,7 @@ impl TelemetryApi {
                         && err.is_connect()
                     {
                         log::warn!("Failed to send event to RudderStack: {e}");
-                        return Ok(());
+                        continue 'destinations;
                     }
                 }
                 return Err(e);
@@ -404,6 +621,18 @@ impl TelemetryApi {
 
         Ok(())
     }
+}
+
+/// Filters and converts at most `max_event_count` most-recent events to
+/// first-party [`TelemetryRecord`]s, excluding any events marked `contains_ugc`.
+fn filter_non_ugc_records(events: Vec<Event>, max_event_count: usize) -> Vec<TelemetryRecord> {
+    events
+        .into_iter()
+        .rev()
+        .take(max_event_count)
+        .filter(|event| !event.contains_ugc)
+        .map(TelemetryExt::to_telemetry_record)
+        .collect()
 }
 
 #[cfg(test)]

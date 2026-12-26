@@ -8,7 +8,8 @@ use url::{Origin, ParseError, Url};
 use super::Channel;
 use crate::AppId;
 use crate::channel::config::{
-    ChannelConfig, CognixServerConfig, McpOAuthProviderConfig, OzConfig, RudderStackDestination,
+    ChannelConfig, CognixServerConfig, FirstPartyTelemetryConfig, McpOAuthProviderConfig, OzConfig,
+    RudderStackDestination,
 };
 use crate::features::FeatureFlag;
 
@@ -311,6 +312,17 @@ impl ChannelState {
             .and_then(|tc| tc.rudderstack_config.as_ref())
             .map(|rs| rs.ugc_destination())
             .unwrap_or_default()
+    }
+
+    /// Returns the first-party telemetry ingest configuration, if set for this channel.
+    pub fn first_party_telemetry_config() -> Option<FirstPartyTelemetryConfig> {
+        let state = CHANNEL_STATE.lock();
+
+        state
+            .config
+            .telemetry_config
+            .as_ref()
+            .and_then(|tc| tc.first_party_config.clone())
     }
 
     pub fn channel() -> Channel {
