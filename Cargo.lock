@@ -2932,6 +2932,7 @@ dependencies = [
  "cognix_multi_agent_api",
  "cognix_ripgrep",
  "cognix_server_client",
+ "cognix_telemetry_sdk",
  "cognix_terminal",
  "cognix_util",
  "cognix_web_event_bus",
@@ -3612,6 +3613,23 @@ dependencies = [
  "schemars 1.0.4",
  "serde",
  "settings_value",
+ "thiserror 2.0.17",
+ "uuid",
+]
+
+[[package]]
+name = "cognix_telemetry_sdk"
+version = "0.1.0"
+dependencies = [
+ "cfg-if",
+ "chrono",
+ "futures",
+ "http 1.1.0",
+ "http_client",
+ "log",
+ "reqwest",
+ "serde",
+ "serde_json",
  "thiserror 2.0.17",
  "uuid",
 ]

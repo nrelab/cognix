@@ -9,7 +9,10 @@ use cognix_core::{report_error, report_if_error};
 use cognixui::r#async::{FutureExt as _, Timer};
 use cognixui::{App, Entity, ModelContext, SingletonEntity};
 
-use super::{RUDDER_TELEMETRY_EVENTS_FILE_NAME, clear_event_queue, rudder_event_file_path};
+use super::{
+    RUDDER_TELEMETRY_EVENTS_FILE_NAME, clear_event_queue, first_party_event_file_path,
+    rudder_event_file_path, should_delete_persisted_file,
+};
 use crate::auth::AuthStateProvider;
 use crate::channel::ChannelState;
 use crate::features::FeatureFlag;
@@ -130,30 +133,48 @@ impl TelemetryCollector {
         }
     }
 
-    /// Sends rudderstack requests containing events persisted to disk (if telemetry is enabled).
-    /// Events may be written to disk at the end of a session prior to app termination; this
-    /// function should be called on startup to track events that were recorded at the end of the
-    /// last session and were not flushed.
+    /// Flushes persisted first-party and legacy RudderStack telemetry spool files from disk
+    /// (if telemetry is enabled). Events may be written to disk at the end of a session prior to
+    /// app termination; this function runs on startup so final-session events are not lost.
     fn flush_persisted_events_from_disk(&self, ctx: &mut ModelContext<TelemetryCollector>) {
         let privacy_settings_snapshot = PrivacySettings::as_ref(ctx).get_snapshot(ctx);
         let server_api = self.server_api.clone();
         let _ = ctx.spawn(
             async move {
+                let first_party_path = first_party_event_file_path();
+                let first_party_result = server_api
+                    .flush_persisted_first_party_events(
+                        &first_party_path,
+                        privacy_settings_snapshot,
+                    )
+                    .await
+                    .context("Failed to flush first-party telemetry events from disk");
+                let should_delete_fp = should_delete_persisted_file(&first_party_result);
+                report_if_error!(first_party_result);
+                if should_delete_fp
+                    && let Err(e) = remove_file(&first_party_path)
+                    && e.kind() != std::io::ErrorKind::NotFound
+                {
+                    cognix_core::report_error!(
+                        anyhow::anyhow!(e)
+                            .context("Failed to remove persisted first-party event file")
+                    );
+                }
+
                 let new_path = rudder_event_file_path();
                 let old_path =
                     cognix_core::paths::state_dir().join(RUDDER_TELEMETRY_EVENTS_FILE_NAME);
 
-                // Try flushing from both new and legacy locations.
+                // Try flushing legacy RudderStack spool files from both new and old locations.
                 for path in [new_path, old_path] {
-                    report_if_error!(
-                        server_api
-                            .flush_persisted_events_to_rudder(&path, privacy_settings_snapshot)
-                            .await
-                            .context("Failed to flush rudder events from disk")
-                    );
-                    // Remove the file regardless of outcome  of flushing the events to avoid the
-                    // case where we accidentally try to re-flush the events on the next app startup.
-                    if let Err(e) = remove_file(&path)
+                    let result = server_api
+                        .flush_persisted_events_to_rudder(&path, privacy_settings_snapshot)
+                        .await
+                        .context("Failed to flush rudder events from disk");
+                    let should_delete = should_delete_persisted_file(&result);
+                    report_if_error!(result);
+                    if should_delete
+                        && let Err(e) = remove_file(&path)
                         && e.kind() != std::io::ErrorKind::NotFound
                     {
                         cognix_core::report_error!(

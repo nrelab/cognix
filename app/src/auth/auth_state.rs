@@ -445,6 +445,16 @@ impl AuthState {
         credentials.as_ref()?.as_api_key().map(|s| s.to_owned())
     }
 
+    /// Returns the currently cached bearer token without triggering a network refresh.
+    /// Useful for best-effort background requests such as telemetry flushes.
+    pub fn cached_bearer_token(&self) -> Option<String> {
+        self.credentials
+            .read()
+            .as_ref()
+            .and_then(|credentials| credentials.bearer_token().bearer_token())
+            .filter(|token| !token.is_empty())
+    }
+
     /// Returns the type of principal (user or service account).
     pub fn principal_type(&self) -> Option<PrincipalType> {
         self.user.read().as_ref().map(|user| user.principal_type)

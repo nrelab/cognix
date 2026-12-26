@@ -65,3 +65,101 @@ impl RudderBatchMessage {
         }
     }
 }
+
+#[test]
+fn test_filter_non_ugc_records_excludes_ugc_and_respects_limit() {
+    let timestamp = cognixui::time::get_current_time();
+    let events = vec![
+        cognixui::telemetry::create_event(
+            Some("user".into()),
+            "anon".to_owned(),
+            "older non-ugc".into(),
+            None,
+            false,
+            timestamp,
+        ),
+        cognixui::telemetry::create_event(
+            Some("user".into()),
+            "anon".to_owned(),
+            "latest non-ugc".into(),
+            None,
+            false,
+            timestamp,
+        ),
+        cognixui::telemetry::create_event(
+            Some("user".into()),
+            "anon".to_owned(),
+            "ugc event".into(),
+            None,
+            true,
+            timestamp,
+        ),
+    ];
+
+    let records = filter_non_ugc_records(events, 2);
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0].event_name.as_deref(), Some("latest non-ugc"));
+    assert!(!records[0].contains_ugc);
+}
+
+#[test]
+fn test_should_delete_persisted_file_classification() {
+    assert!(should_delete_persisted_file(&Ok(())));
+    assert!(should_delete_persisted_file(&Err(anyhow::anyhow!(
+        TelemetryError::Permanent {
+            status: Some(http::StatusCode::BAD_REQUEST),
+            message: "bad request".to_string(),
+        }
+    ))));
+    assert!(!should_delete_persisted_file(&Err(anyhow::anyhow!(
+        TelemetryError::Retryable {
+            status: Some(http::StatusCode::TOO_MANY_REQUESTS),
+            retry_after: None,
+            message: "rate limited".to_string(),
+        }
+    ))));
+    assert!(!should_delete_persisted_file(&Err(anyhow::anyhow!(
+        TelemetryError::Connect("connection refused".to_string())
+    ))));
+}
+
+#[test]
+fn test_first_party_records_round_trip_without_ugc() {
+    VirtualFS::test(
+        "test_first_party_records_round_trip_without_ugc",
+        |dirs, _sandbox| {
+            let timestamp = cognixui::time::get_current_time();
+            let events = vec![
+                cognixui::telemetry::create_event(
+                    Some("user".into()),
+                    "anon".to_owned(),
+                    "non UGC event".into(),
+                    None,
+                    false,
+                    timestamp,
+                ),
+                cognixui::telemetry::create_event(
+                    Some("user".into()),
+                    "anon".to_owned(),
+                    "UGC event".into(),
+                    None,
+                    true,
+                    timestamp,
+                ),
+            ];
+
+            let records = filter_non_ugc_records(events, 10);
+            let file_path = dirs.root().join(FIRST_PARTY_TELEMETRY_EVENTS_FILE_NAME);
+            let file = File::create(&file_path).expect("Failed to create file");
+            serde_json::to_writer(&file, &records).expect("Failed to write records");
+
+            let loaded: Vec<TelemetryRecord> =
+                serde_json::from_reader(File::open(file_path).expect("Failed to open file"))
+                    .expect("Failed to parse records");
+
+            assert_eq!(loaded.len(), 1);
+            assert_eq!(loaded[0].event_name.as_deref(), Some("non UGC event"));
+            assert!(!loaded[0].contains_ugc);
+        },
+    );
+}

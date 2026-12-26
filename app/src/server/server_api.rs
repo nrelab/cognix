@@ -860,12 +860,19 @@ impl ServerApi {
     ) -> Result<()> {
         let user_id = self.auth_state.user_id();
         let anonymous_id = self.auth_state.anonymous_id();
+        let bearer_token = self.auth_state.cached_bearer_token();
         self.telemetry_api
-            .send_telemetry_event(user_id, anonymous_id, event, settings_snapshot)
+            .send_telemetry_event(
+                user_id,
+                anonymous_id,
+                event,
+                settings_snapshot,
+                bearer_token,
+            )
             .await
     }
 
-    /// Drains all queued [`TelemetryEvent`]s into Rudderstack requests containing the corresponding
+    /// Drains all queued [`TelemetryEvent`]s into telemetry requests containing the corresponding
     /// batch of events. Events are queued using the [`send_telemetry_from_ctx`] or
     /// [`send_telemetry_from_app_ctx`] macros. If telemetry is disabled for the user, this flushes
     /// the UI framework event queue and does nothing with them (no request is made).
@@ -875,7 +882,23 @@ impl ServerApi {
         &self,
         settings_snapshot: PrivacySettingsSnapshot,
     ) -> Result<usize> {
-        self.telemetry_api.flush_events(settings_snapshot).await
+        let bearer_token = self.auth_state.cached_bearer_token();
+        self.telemetry_api
+            .flush_events(settings_snapshot, bearer_token)
+            .await
+    }
+
+    /// Sends first-party telemetry events written to the file at `path`. This is a
+    /// no-op if telemetry is disabled.
+    pub async fn flush_persisted_first_party_events(
+        &self,
+        path: &Path,
+        settings_snapshot: PrivacySettingsSnapshot,
+    ) -> Result<()> {
+        let bearer_token = self.auth_state.cached_bearer_token();
+        self.telemetry_api
+            .flush_persisted_first_party_events(path, settings_snapshot, bearer_token)
+            .await
     }
 
     /// Sends a batched Rudder request containing events written to the file at `path`. This is a
@@ -1279,7 +1302,8 @@ impl ServerApiProvider {
                 [
                     Arc::get_mut(&mut server_api.client)
                         .expect("guaranteed there is only one copy of client"),
-                    &mut server_api.telemetry_api.client,
+                    Arc::get_mut(&mut server_api.telemetry_api.client)
+                        .expect("guaranteed there is only one copy of telemetry client"),
                 ],
                 ctx,
             );
