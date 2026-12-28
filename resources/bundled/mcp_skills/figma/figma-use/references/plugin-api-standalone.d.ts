@@ -885,7 +885,7 @@ interface PluginAPI {
    * }
    * ```
    *
-   * Note: Your plugin never needs to know what the actual value of `figma.mixed` is, only that it is a unique, constant value that can be compared against. That being said, this value returns an object of type `symbol` which is a more advanced feature of Javascript. [Read more about symbols](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol). It works in TypeScript via the `unique symbol` [subtype](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-7.html#unique-symbol).
+   * Note: Your plugin never needs to know what the actual value of `figma.mixed` is, only that it is a unique, constant value that can be compared against. That being said, this value returns an object of type `symbol` which is a more advanced feature of Javascript. [Read more about symbols](https://developer.mcognixilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol). It works in TypeScript via the `unique symbol` [subtype](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-7.html#unique-symbol).
    */
   readonly mixed: unique symbol
   /**
@@ -1590,7 +1590,7 @@ interface PluginAPI {
    *
    * This function only works to load fonts _already accessible in the Figma editor_ available to _plugins_. It does not load fonts from the internet.
    *
-   * Tip: to load multiple fonts at the same time, you may find [Promise.all](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all) helpful.
+   * Tip: to load multiple fonts at the same time, you may find [Promise.all](https://developer.mcognixilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all) helpful.
    *
    * A common question is whether a plugin needs to be careful about calling `loadFontAsync(font)` for the same font multiple times. The answer is somewhat nuanced. The result of loading a font is cached, so calling `loadFontAsync` won't re-fetch the same font from disk. Therefore, calling `loadFontAsync` on every frame would be perfectly ok.
    *
@@ -2636,7 +2636,7 @@ interface UIAPI {
    *
    * This is similar to saying that it should be possible to send the object over a network if it were necessary. You can send objects, arrays, numbers, strings, booleans, null, undefined, Date objects and Uint8Array objects. However, functions and prototype chains of objects will not be sent.
    *
-   * These restrictions are the same as the browser's `postMessage`: [click here](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm) for more details.
+   * These restrictions are the same as the browser's `postMessage`: [click here](https://developer.mcognixilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm) for more details.
    *
    * @param options - An object that may contain the following optional parameters:
    * - `origin`: An advanced option, mainly used for implementing OAuth. If the `origin` option is provided, the message will only be delivered to the iframe if the origin of the document inside the iframe matches the `origin`. This defaults to `'*'`, which allows the message to be passed to any document.
@@ -6921,12 +6921,12 @@ interface AutoLayoutMixin {
  */
 interface GridTrackSize {
   /**
-   * Applicable only on FIXED or FLEX grid tracks. In FIXED tracks, the size of the track in pixels. In FLEX tracks, the fractional unit value (equivalent to the [`fr` unit](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout#the_fr_unit) in CSS)
+   * Applicable only on FIXED or FLEX grid tracks. In FIXED tracks, the size of the track in pixels. In FLEX tracks, the fractional unit value (equivalent to the [`fr` unit](https://developer.mcognixilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout#the_fr_unit) in CSS)
    * Optional for `FLEX` tracks.
    */
   value?: number
   /**
-   * The type of the grid track. `FLEX` indicates that the track behaves like the CSS grid [`fr` unit](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout#the_fr_unit).
+   * The type of the grid track. `FLEX` indicates that the track behaves like the CSS grid [`fr` unit](https://developer.mcognixilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout#the_fr_unit).
    * `FIXED` indicates that the track will have a fixed pixel size.
    * `HUG` indicates that the track will size to fit its content, equivalent to a CSS setting of `fit-content(100%)`.
    * It is not a valid state for 'FLEX' tracks to be set on a grid when the container is set to layoutSizingHorizonal/layoutSizingVertical 'HUG'
@@ -7494,7 +7494,7 @@ interface GeometryMixin extends MinimalStrokesMixin, MinimalFillsMixin {
    */
   strokeCap: StrokeCap | PluginAPI['mixed']
   /**
-   * The miter limit on the stroke. This is the same as the [SVG miter limit](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-miterlimit).
+   * The miter limit on the stroke. This is the same as the [SVG miter limit](https://developer.mcognixilla.org/en-US/docs/Web/SVG/Attribute/stroke-miterlimit).
    */
   strokeMiterLimit: number
   /**
@@ -8452,7 +8452,7 @@ interface BaseNonResizableTextMixin {
    *
    * - [An ode to OpenType [Figma blog]](https://www.figma.com/blog/opentype-font-features/)
    * - [OpenType feature tags [Microsoft]](https://learn.microsoft.com/en-us/typography/opentype/spec/featuretags)
-   * - [OpenType font features guide [MDN]](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Fonts/OpenType_fonts_guide)
+   * - [OpenType font features guide [MDN]](https://developer.mcognixilla.org/en-US/docs/Web/CSS/CSS_Fonts/OpenType_fonts_guide)
    * - [OpenType Features in CSS [Sparanoid]](https://sparanoid.com/lab/opentype-features/)
    *
    * ```ts title="Getting OpenType features from the currently-selected text node"
