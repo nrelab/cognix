@@ -7,21 +7,19 @@
    path enforces next: runner platforms and instance shapes, and trigger filter
    keys and matchers. Its diagnostics carry `FF_*` codes with a path, line, and
    column.
-2. **Resolution and apply** validate everything that needs server state: model
+2. **Resolution and apply** run the checks that need server state: model
    IDs, environment IDs, secret names, runner names, MCP server IDs,
-   integration providers, harness model catalogues, worker-host entitlement,
+   integration providers, harness model availability, worker-host entitlement,
    and the values of Linear and Slack name aliases.
 
-There is no third layer, and deliberately no local one. A clean result from the
-endpoint means the files pass the structural and state-independent semantic
-checks. It does not mean the plan will apply. The response lists the checks it
-did not run; say so rather than overstating what was checked.
+There is deliberately no local validation layer. A clean result does not mean
+the plan will apply. Report which checks the response says it did not run.
 
 ## Running the validator
 The script lives at `scripts/validate_factory_files.py` inside this skill's
-directory; `SKILL.md` shows its resolved path. It does not parse the format. It
-selects the tree's resource files by path, refuses symlinks, submits the bytes,
-and relays what comes back.
+directory; `SKILL.md` shows its resolved path. It collects resource files and
+explicit local blueprint prompt files, refuses symlinks, and submits the bytes.
+The server validates the format and reports diagnostics.
 
 ```bash
 python3 "<skill-dir>/scripts/validate_factory_files.py" "<factory-root>"
@@ -29,11 +27,11 @@ python3 "<skill-dir>/scripts/validate_factory_files.py" "<factory-root>" --json
 ```
 
 `--server-root <url>`, `COGNIX_SERVER_ROOT`, or `COGNIX_SERVER_ROOT_URL` selects a
-local, staging, or self-hosted server, in that order of precedence. An agent
+local, staging, or self-hosted server, in that order of precedence. An Cognix
 sandbox exports its own server root under the last of those names, so a
 sandbox validates against the server it belongs to rather than production.
 
-The endpoint needs no credential; `COGNIX_API_KEY` is forwarded when the
+The commands above need no credential; `COGNIX_API_KEY` is forwarded when the
 environment already has one, which makes the request attributable inside an
 agent sandbox. If the server answers a forwarded key with 401 or 403, the
 request is retried once without it and the drop is noted on stderr, so a stale
@@ -121,8 +119,8 @@ against a registered Factory.
 The schema endpoints are unauthenticated and cacheable:
 
 ```bash
-curl -s https://app.cognix.khulnasoft.com/api/v1/factory-files/schemas
-curl -s https://app.cognix.khulnasoft.com/api/v1/factory-files/schemas/v1alpha1
+curl -s https://app.khulnasoft.com/api/v1/factory-files/schemas
+curl -s https://app.khulnasoft.com/api/v1/factory-files/schemas/v1alpha1
 ```
 
 They are ordinary JSON Schema 2020-12 documents, exact for the version they
