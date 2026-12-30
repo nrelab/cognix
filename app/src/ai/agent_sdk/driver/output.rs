@@ -186,6 +186,7 @@ pub mod text {
                                     "{uri} ({})",
                                     mime_type.as_deref().unwrap_or("text/plain")
                                 )?,
+                                _ => {}
                             }
                         }
                         Ok(())
@@ -200,14 +201,14 @@ pub mod text {
                         CallMCPToolResult::Success { result } => {
                             for content in &result.content {
                                 write!(w, "- ")?;
-                                match &content.raw {
-                                    rmcp::model::RawContent::Text(text_content) => {
+                                match content {
+                                    rmcp::model::ContentBlock::Text(text_content) => {
                                         writeln!(w, "{}", text_content.text)?;
                                     }
-                                    rmcp::model::RawContent::Image(image_content) => {
+                                    rmcp::model::ContentBlock::Image(image_content) => {
                                         writeln!(w, "{} image", image_content.mime_type)?;
                                     }
-                                    rmcp::model::RawContent::Resource(embedded_resource) => {
+                                    rmcp::model::ContentBlock::Resource(embedded_resource) => {
                                         match &embedded_resource.resource {
                                         rmcp::model::ResourceContents::TextResourceContents {
                                             uri,
@@ -224,24 +225,22 @@ pub mod text {
                                         } => {
                                             writeln!(w, "{uri} ({})", mime_type.as_deref().unwrap_or("text/plain"))?;
                                         }
+                                        _ => {}
                                     };
                                     }
-                                    rmcp::model::RawContent::Audio(audio_content) => {
+                                    rmcp::model::ContentBlock::Audio(audio_content) => {
                                         writeln!(w, "{} audio", audio_content.mime_type)?;
                                     }
-                                    rmcp::model::RawContent::ResourceLink(raw_resource) => {
-                                        let rmcp::model::RawResource {
-                                            uri,
-                                            mime_type,
-                                            name,
-                                            ..
-                                        } = raw_resource;
+                                    rmcp::model::ContentBlock::ResourceLink(resource) => {
                                         writeln!(
                                             w,
-                                            "{name}: {uri} ({})",
-                                            mime_type.as_deref().unwrap_or("unknown")
+                                            "{}: {} ({})",
+                                            resource.name,
+                                            resource.uri,
+                                            resource.mime_type.as_deref().unwrap_or("unknown")
                                         )?;
                                     }
+                                    _ => {}
                                 }
                             }
                             Ok(())

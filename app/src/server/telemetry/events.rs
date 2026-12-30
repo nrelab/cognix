@@ -338,7 +338,6 @@ impl From<rmcp::RmcpError> for MCPServerTelemetryError {
     fn from(err: rmcp::RmcpError) -> Self {
         match err {
             rmcp::RmcpError::ClientInitialize(err) => Self::Initialization(err.to_string()),
-            rmcp::RmcpError::ServerInitialize(err) => Self::Initialization(err.to_string()),
             rmcp::RmcpError::TransportCreation { error, .. } => {
                 Self::TransportError(error.to_string())
             }
@@ -353,6 +352,7 @@ impl From<rmcp::RmcpError> for MCPServerTelemetryError {
                 // The enum is marked as non-exhaustive, so we need a catch-all.
                 _ => Self::InternalError(err.to_string()),
             },
+            _ => Self::InternalError(err.to_string()),
         }
     }
 }

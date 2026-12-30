@@ -379,7 +379,7 @@ winreg = "0.55.0"
 typed-path = "0.10.0"
 streaming-iterator = "0.1.0"
 derivative = "2.2.0"
-rmcp = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536" }
+rmcp = { version = "2.1", default-features = false }
 
 # Comment this to disable building with debug symbols
 # Building with debug symbols generates a dsym which we can use to get

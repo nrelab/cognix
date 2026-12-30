@@ -94,7 +94,7 @@ difflib = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd15
 directories.workspace = true
 dirs.workspace = true
 dunce.workspace = true
-email_address = { git = "https://github.com/nrelab/cognix-vendor.git", rev = "a631bd1526947172296a3d1ea989d936b376e536" }
+email_address = "0.2.9"
 enclose = "1.1.8"
 enum-iterator.workspace = true
 event-listener = "5.4.0"
@@ -176,6 +176,7 @@ serde_urlencoded.workspace = true
 serde_with.workspace = true
 rustc-hash.workspace = true
 serde_yaml.workspace = true
+sse-stream = "0.2"
 cognix-session.workspace = true
 settings.workspace = true
 settings_value = { workspace = true, features = ["derive"] }
@@ -297,7 +298,6 @@ aws-types = "1"
 rmcp = { workspace = true, features = [
     "auth",
     "transport-streamable-http-client-reqwest",
-    "transport-sse-client-reqwest",
     "transport-child-process",
 ] }
 notify-debouncer-full.workspace = true

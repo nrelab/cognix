@@ -27,7 +27,9 @@ use super::{
     TemplatableMCPServerManagerEvent,
 };
 use crate::ai::mcp::file_based_manager::FileBasedMCPManagerEvent;
-use crate::ai::mcp::http_client::build_client_with_headers;
+use crate::ai::mcp::http_client::{
+    McpHttpClient, McpStreamableHttpClient, build_client_with_headers,
+};
 use crate::ai::mcp::parsing::resolve_json;
 use crate::ai::mcp::templatable::{CloudTemplatableMCPServer, GalleryData};
 use crate::ai::mcp::templatable_installation::VariableValue;
@@ -117,9 +119,6 @@ fn error_to_user_message(error: &rmcp::RmcpError) -> String {
         rmcp::RmcpError::ClientInitialize(err) => {
             format!("Failed to initialize client: {}", err)
         }
-        rmcp::RmcpError::ServerInitialize(err) => {
-            format!("Failed to initialize server: {}", err)
-        }
         rmcp::RmcpError::TransportCreation { error, .. } => {
             format!("Failed to establish connection: {}", error)
         }
@@ -151,6 +150,7 @@ fn error_to_user_message(error: &rmcp::RmcpError) -> String {
             }
             _ => format!("Service error: {}", err),
         },
+        _ => format!("MCP error: {error}"),
     }
 }
 
@@ -1696,8 +1696,8 @@ impl TemplatableMCPServerManager {
     }
 }
 
-type ReqwestHttpTransport = rmcp::transport::StreamableHttpClientTransport<reqwest::Client>;
-type ReqwestSseTransport = rmcp::transport::SseClientTransport<reqwest::Client>;
+type ReqwestHttpTransport =
+    rmcp::transport::StreamableHttpClientTransport<McpStreamableHttpClient>;
 
 /// Spawns a new MCP server from a given [`TransportType`].
 #[allow(clippy::result_large_err)]
@@ -1808,83 +1808,24 @@ async fn spawn_server(
             match determine_transport(server_name.clone(), &sse_server.url, &headers, auth_context)
                 .await
             {
-                // TODO: these need headers also?
-                Ok(Transport::Http(Some(client))) => {
-                    is_authenticated_transport = true;
+                Ok(auth_client) => {
+                    is_authenticated_transport = auth_client.is_some();
 
                     logger.log("[info] MCP: Using Streaming HTTP transport".to_string());
+                    let client = match auth_client {
+                        Some(client) => McpStreamableHttpClient::Auth(client),
+                        None => McpStreamableHttpClient::Plain(if headers.is_empty() {
+                            McpHttpClient::default_client()
+                        } else {
+                            McpHttpClient::new(build_client_with_headers(&headers)?)
+                        }),
+                    };
                     let transport = rmcp::transport::StreamableHttpClientTransport::with_client(
                         client,
                         rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig::with_uri(
                             sse_server.url.clone(),
                         ),
                     );
-                    let transport = TransportLoggingWrapper {
-                        transport,
-                        logger: logger.clone(),
-                    };
-                    Ok(make_client_info().into_dyn().serve(transport).await?)
-                }
-                Ok(Transport::Http(None)) => {
-                    logger.log("[info] MCP: Using Streaming HTTP transport".to_string());
-                    let transport = if headers.is_empty() {
-                        rmcp::transport::StreamableHttpClientTransport::from_uri(
-                            sse_server.url.clone(),
-                        )
-                    } else {
-                        let client = build_client_with_headers(&headers)?;
-                        rmcp::transport::StreamableHttpClientTransport::with_client(
-                            client,
-                            rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig::with_uri(
-                                sse_server.url.clone(),
-                            ),
-                        )
-                    };
-                    let transport = TransportLoggingWrapper {
-                        transport,
-                        logger: logger.clone(),
-                    };
-                    Ok(make_client_info().into_dyn().serve(transport).await?)
-                }
-                Ok(Transport::Sse(Some(client))) => {
-                    is_authenticated_transport = true;
-
-                    logger.log("[info] MCP: Using (legacy) SSE transport (due to preflight failing with a 404)".to_string());
-                    let transport = rmcp::transport::SseClientTransport::start_with_client(
-                        client,
-                        rmcp::transport::sse_client::SseClientConfig {
-                            sse_endpoint: sse_server.url.into(),
-                            ..Default::default()
-                        },
-                    )
-                    .await
-                    .map_err(rmcp::RmcpError::transport_creation::<ReqwestSseTransport>)?;
-                    let transport = TransportLoggingWrapper {
-                        transport,
-                        logger: logger.clone(),
-                    };
-                    Ok(make_client_info().into_dyn().serve(transport).await?)
-                }
-                Ok(Transport::Sse(None)) => {
-                    logger.log("[info] MCP: Using (legacy) SSE transport (due to preflight failing with a 404)".to_string());
-                    let transport = if headers.is_empty() {
-                        rmcp::transport::SseClientTransport::start(sse_server.url.clone())
-                            .await
-                            .map_err(|e| {
-                                rmcp::RmcpError::transport_creation::<ReqwestSseTransport>(e)
-                            })?
-                    } else {
-                        let client = build_client_with_headers(&headers)?;
-                        rmcp::transport::SseClientTransport::start_with_client(
-                            client,
-                            rmcp::transport::sse_client::SseClientConfig {
-                                sse_endpoint: sse_server.url.clone().into(),
-                                ..Default::default()
-                            },
-                        )
-                        .await
-                        .map_err(rmcp::RmcpError::transport_creation::<ReqwestSseTransport>)?
-                    };
                     let transport = TransportLoggingWrapper {
                         transport,
                         logger: logger.clone(),
@@ -1938,26 +1879,19 @@ async fn spawn_server(
     })
 }
 
-/// The transport to use for MCP.
-enum Transport {
-    /// The HTTP transport, with an optional authenticated client.
-    Http(Option<rmcp::transport::auth::AuthClient<reqwest::Client>>),
-    /// The SSE transport, with an optional authenticated client.
-    Sse(Option<rmcp::transport::auth::AuthClient<reqwest::Client>>),
-}
-
 /// Determines which transport to use.
 ///
 /// This sends a "preflight" InitializeRequest to the server to determine whether the
-/// server supports the HTTP transport (or needs to use the SSE transport), and if
-/// authentication is required.
+/// server supports the streamable HTTP transport and whether authentication is
+/// required. Returns `Some` authenticated client if OAuth was required, `None`
+/// otherwise.
 #[allow(clippy::result_large_err)]
 async fn determine_transport(
     server_name: String,
     url: &str,
     headers: &std::collections::HashMap<String, String>,
     auth_context: AuthContext,
-) -> Result<Transport, rmcp::RmcpError> {
+) -> Result<Option<rmcp::transport::auth::AuthClient<McpHttpClient>>, rmcp::RmcpError> {
     use reqwest::StatusCode;
 
     fn unexpected_error(status: reqwest::StatusCode) -> rmcp::RmcpError {
@@ -1965,9 +1899,18 @@ async fn determine_transport(
             "Unexpected status code: {status}"
         ))
     }
+
+    fn unsupported_transport() -> rmcp::RmcpError {
+        rmcp::RmcpError::transport_creation::<ReqwestHttpTransport>(
+            "MCP server does not support the streamable HTTP transport. \
+             Legacy SSE transport is no longer supported."
+                .to_string(),
+        )
+    }
+
     match send_initialize_request(url, headers, None).await? {
-        StatusCode::OK => Ok(Transport::Http(None)),
-        StatusCode::NOT_FOUND | StatusCode::METHOD_NOT_ALLOWED => Ok(Transport::Sse(None)),
+        StatusCode::OK => Ok(None),
+        StatusCode::NOT_FOUND | StatusCode::METHOD_NOT_ALLOWED => Err(unsupported_transport()),
         StatusCode::UNAUTHORIZED => {
             if !FeatureFlag::McpOauth.is_enabled() {
                 return Err(rmcp::RmcpError::transport_creation::<ReqwestHttpTransport>(
@@ -1983,9 +1926,9 @@ async fn determine_transport(
                 .await
                 .map_err(rmcp::RmcpError::transport_creation::<ReqwestHttpTransport>)?;
             let transport = match send_initialize_request(url, headers, Some(&client)).await? {
-                StatusCode::OK => Ok(Transport::Http(Some(client))),
+                StatusCode::OK => Ok(Some(client)),
                 StatusCode::NOT_FOUND | StatusCode::METHOD_NOT_ALLOWED => {
-                    Ok(Transport::Sse(Some(client)))
+                    Err(unsupported_transport())
                 }
                 other => Err(unexpected_error(other)),
             };
@@ -2018,7 +1961,7 @@ async fn determine_transport(
 async fn send_initialize_request(
     url: &str,
     headers: &std::collections::HashMap<String, String>,
-    auth_client: Option<&rmcp::transport::auth::AuthClient<reqwest::Client>>,
+    auth_client: Option<&rmcp::transport::auth::AuthClient<McpHttpClient>>,
 ) -> Result<reqwest::StatusCode, rmcp::RmcpError> {
     use rmcp::transport::common::http_header::{EVENT_STREAM_MIME_TYPE, JSON_MIME_TYPE};
 
@@ -2056,19 +1999,15 @@ async fn send_initialize_request(
 ///
 /// This tells the MCP server who we are and what capabilities we have.
 fn make_client_info() -> rmcp::model::ClientInfo {
-    rmcp::model::ClientInfo {
-        protocol_version: Default::default(),
-        capabilities: Default::default(),
-        client_info: rmcp::model::Implementation {
-            name: cognix_core::channel::ChannelState::app_id().to_string(),
-            version: cognix_core::channel::ChannelState::app_version()
+    rmcp::model::ClientInfo::new(
+        Default::default(),
+        rmcp::model::Implementation::new(
+            cognix_core::channel::ChannelState::app_id().to_string(),
+            cognix_core::channel::ChannelState::app_version()
                 .map(|v| v.to_string())
                 .unwrap_or_default(),
-            title: None,
-            icons: None,
-            website_url: None,
-        },
-    }
+        ),
+    )
 }
 
 /// A wrapper around a [`rmcp::transport::Transport`] that logs all requests and responses.

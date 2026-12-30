@@ -918,6 +918,10 @@ fn convert_mcp_resource_content(val: rmcp::model::ResourceContents) -> api::McpR
                 mime_type: mime_type.unwrap_or_default(),
             })),
         },
+        _ => api::McpResourceContent {
+            uri: String::new(),
+            content_type: None,
+        },
     }
 }
 
@@ -1069,17 +1073,17 @@ fn convert_mcp_tool_call_result(
             .content
             .into_iter()
             .filter_map(|content| {
-                use rmcp::model::RawContent::*;
-                match content.raw {
-                    Text(raw_text_content) => Some(result::Result::Text(result::Text {
-                        text: raw_text_content.text,
+                use rmcp::model::ContentBlock::*;
+                match content {
+                    Text(text_content) => Some(result::Result::Text(result::Text {
+                        text: text_content.text,
                     })),
-                    Image(raw_image_content) => Some(result::Result::Image(result::Image {
-                        data: raw_image_content.data.into_bytes(),
-                        mime_type: raw_image_content.mime_type,
+                    Image(image_content) => Some(result::Result::Image(result::Image {
+                        data: image_content.data.into_bytes(),
+                        mime_type: image_content.mime_type,
                     })),
-                    Resource(raw_embedded_resource) => Some(result::Result::Resource(
-                        convert_mcp_resource_content(raw_embedded_resource.resource),
+                    Resource(embedded_resource) => Some(result::Result::Resource(
+                        convert_mcp_resource_content(embedded_resource.resource),
                     )),
                     Audio(_) => {
                         log::warn!("Audio content not supported");
@@ -1087,6 +1091,10 @@ fn convert_mcp_tool_call_result(
                     }
                     ResourceLink(_) => {
                         log::warn!("Resource link content not supported");
+                        None
+                    }
+                    _ => {
+                        log::warn!("Unknown content block type");
                         None
                     }
                 }
