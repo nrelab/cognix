@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+echo "macOS cache and machine statistics:"
+
+echo "Disk usage:"
+df -h /
+
+echo "Cache directories:"
+for directory in "$HOME/Library/Caches" "$HOME/.cargo" "$HOME/.rustup"; do
+  if [[ -d "$directory" ]]; then
+    du -sh "$directory" 2>/dev/null || true
+  fi
+done
+
+echo "Memory statistics:"
+vm_stat 2>/dev/null || true
+
+echo "Machine statistics:"
+sysctl -n machdep.cpu.brand_string 2>/dev/null || true
+sysctl -n hw.memsize 2>/dev/null || true

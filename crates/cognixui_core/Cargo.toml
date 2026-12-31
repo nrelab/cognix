@@ -68,6 +68,7 @@ raw-window-handle = "0.6.2"
 resvg.workspace = true
 rstar = "0.12.2"
 rustc-hash.workspace = true
+rustls.workspace = true
 serde = { version = "1.0", features = ["derive", "rc"] }
 serde_json.workspace = true
 smallvec.workspace = true

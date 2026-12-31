@@ -95,6 +95,8 @@ impl App {
         f: impl FnOnce(App) -> F,
     ) -> T {
         log::info!("Starting test app...");
+        #[cfg(not(target_family = "wasm"))]
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let platform = Box::new(platform::test::AppDelegate::new().unwrap());
         let window_manager = Box::new(platform::test::WindowManager::new());
         let font_cache = Box::new(platform::test::FontDB);
