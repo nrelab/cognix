@@ -297,6 +297,7 @@ aws-types = "1"
 
 rmcp = { workspace = true, features = [
     "auth",
+    "reqwest-tls-no-provider",
     "transport-streamable-http-client-reqwest",
     "transport-child-process",
 ] }

@@ -136,13 +136,14 @@ impl McpHttpClient {
     /// TCP Delayed ACK on Linux when the previous response body was not
     /// fully consumed before the pool attempts to reuse the connection.
     ///
-    /// Automatic redirects are disabled so caller-supplied custom headers
-    /// cannot be replayed to a redirect target.
+    /// Redirects are followed so endpoints that answer the preflight request
+    /// with a 307/308 keep working. This client is only used for connections
+    /// without caller-supplied headers, so no custom headers can leak to a
+    /// redirect target.
     pub fn default_client() -> Self {
         Self(
             reqwest::Client::builder()
                 .pool_max_idle_per_host(0)
-                .redirect(reqwest::redirect::Policy::none())
                 .build()
                 .expect("failed to build default reqwest client"),
         )
@@ -255,33 +256,33 @@ impl StreamableHttpClient for McpHttpClient {
             .send()
             .await
             .map_err(StreamableHttpError::Client)?;
-        if response.status() == reqwest::StatusCode::UNAUTHORIZED {
-            if let Some(header) = response.headers().get(WWW_AUTHENTICATE) {
-                let header = header
-                    .to_str()
-                    .map_err(|_| {
-                        StreamableHttpError::UnexpectedServerResponse(Cow::from(
-                            "invalid www-authenticate header value",
-                        ))
-                    })?
-                    .to_string();
-                return Err(StreamableHttpError::AuthRequired(AuthRequiredError::new(
-                    header,
-                )));
-            }
-        }
-        if response.status() == reqwest::StatusCode::FORBIDDEN {
-            if let Some(header) = response.headers().get(WWW_AUTHENTICATE) {
-                let header_str = header.to_str().map_err(|_| {
+        if response.status() == reqwest::StatusCode::UNAUTHORIZED
+            && let Some(header) = response.headers().get(WWW_AUTHENTICATE)
+        {
+            let header = header
+                .to_str()
+                .map_err(|_| {
                     StreamableHttpError::UnexpectedServerResponse(Cow::from(
                         "invalid www-authenticate header value",
                     ))
-                })?;
-                let scope = extract_scope_from_header(header_str);
-                return Err(StreamableHttpError::InsufficientScope(
-                    InsufficientScopeError::new(header_str.to_string(), scope),
-                ));
-            }
+                })?
+                .to_string();
+            return Err(StreamableHttpError::AuthRequired(AuthRequiredError::new(
+                header,
+            )));
+        }
+        if response.status() == reqwest::StatusCode::FORBIDDEN
+            && let Some(header) = response.headers().get(WWW_AUTHENTICATE)
+        {
+            let header_str = header.to_str().map_err(|_| {
+                StreamableHttpError::UnexpectedServerResponse(Cow::from(
+                    "invalid www-authenticate header value",
+                ))
+            })?;
+            let scope = extract_scope_from_header(header_str);
+            return Err(StreamableHttpError::InsufficientScope(
+                InsufficientScopeError::new(header_str.to_string(), scope),
+            ));
         }
         let status = response.status();
         if matches!(
@@ -352,6 +353,15 @@ impl StreamableHttpClient for McpHttpClient {
                 match response.json::<ServerJsonRpcMessage>().await {
                     Ok(message) => Ok(StreamableHttpPostResponse::Json(message, session_id)),
                     Err(e) => {
+                        // A malformed body in response to a request would leave
+                        // the request unresolved if treated as accepted.
+                        if matches!(message, ClientJsonRpcMessage::Request(_)) {
+                            return Err(StreamableHttpError::UnexpectedServerResponse(Cow::Owned(
+                                format!(
+                                    "could not parse JSON response as ServerJsonRpcMessage: {e}"
+                                ),
+                            )));
+                        }
                         tracing::warn!(
                             "could not parse JSON response as ServerJsonRpcMessage, treating as accepted: {e}"
                         );

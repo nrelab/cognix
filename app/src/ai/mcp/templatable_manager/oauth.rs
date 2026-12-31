@@ -192,8 +192,16 @@ pub struct AuthContext {
 /// Result of OAuth callback.
 #[derive(Debug, Clone)]
 pub enum CallbackResult {
-    Success { code: String, csrf_token: String },
-    Error { error: Option<String> },
+    Success {
+        code: String,
+        csrf_token: String,
+        /// The RFC 9207 `iss` parameter returned by the authorization server,
+        /// if present.
+        issuer: Option<String>,
+    },
+    Error {
+        error: Option<String>,
+    },
 }
 
 /// Makes an authenticated client for the given authorization server.
@@ -303,19 +311,15 @@ pub async fn make_authenticated_client(
         ));
     }
 
-    // Start the authorization process with our custom redirect URI
-    oauth_state
-        .start_authorization(&[], &redirect_uri, Some("Cognix"))
-        .await?;
-
-    let OAuthState::Session(AuthorizationSession {
-        mut auth_manager, ..
-    }) = oauth_state
-    else {
-        return Err(AuthError::InternalError(
-            "OAuth state is not in the expected state".to_string(),
-        ));
-    };
+    // Discover authorization-server metadata and register/select the OAuth
+    // client ourselves. rmcp's `OAuthState::start_authorization` performs
+    // dynamic client registration while constructing the session and fails
+    // hard when the server has no registration endpoint, which would keep
+    // the static-provider fallback below (e.g. GitHub) from ever running.
+    let mut manager = AuthorizationManager::new(resource_url).await?;
+    let metadata = manager.discover_metadata().await?;
+    let issuer = metadata.issuer.clone();
+    manager.set_metadata(metadata);
 
     // With DCR (Dynamic Client Registration), we don't pass in explicit scopes; they are specified
     // during dynamic registration.
@@ -323,21 +327,12 @@ pub async fn make_authenticated_client(
     // For apps for which we have static client IDs (e.g. GitHub), we manually override scopes.
     let mut scopes: &[&str] = &[];
 
-    let config = match auth_manager
-        .register_client("Cognix", &redirect_uri, &[])
-        .await
-    {
+    let config = match manager.register_client("Cognix", &redirect_uri, &[]).await {
         Ok(config) => config,
         Err(err @ AuthError::RegistrationFailed(_)) => {
             // If we failed dynamic registration, check to see if this is an auth
             // server we have a static client ID for.
-
-            // TODO(vorporeal): adjust APIs in rmcp so that we don't need to make this redundant
-            // discover_metadata() call (as it gets made within start_authorization() but we can't
-            // look at the results).
-            let metadata = auth_manager.discover_metadata().await?;
-            let provider = metadata
-                .issuer
+            let provider = issuer
                 .as_deref()
                 .and_then(ChannelState::mcp_oauth_provider_by_issuer)
                 .ok_or(err)?;
@@ -353,11 +348,11 @@ pub async fn make_authenticated_client(
     };
 
     let client_secret = config.client_secret.clone();
-    auth_manager.configure_client(config)?;
+    manager.configure_client(config)?;
 
-    let auth_url = auth_manager.get_authorization_url(scopes).await?;
+    let auth_url = manager.get_authorization_url(scopes).await?;
     oauth_state = OAuthState::Session(AuthorizationSession::for_scope_upgrade(
-        auth_manager,
+        manager,
         auth_url.clone(),
         &redirect_uri,
     ));
@@ -394,8 +389,12 @@ pub async fn make_authenticated_client(
         .await
         .map_err(|e| AuthError::InternalError(e.to_string()))?;
 
-    let (code, csrf_token) = match &oauth_result {
-        CallbackResult::Success { code, csrf_token } => (code, csrf_token),
+    let (code, csrf_token, issuer) = match &oauth_result {
+        CallbackResult::Success {
+            code,
+            csrf_token,
+            issuer,
+        } => (code, csrf_token, issuer.as_deref()),
         CallbackResult::Error { error } => {
             return Err(AuthError::AuthorizationFailed(
                 error.as_deref().unwrap_or("unknown error").to_string(),
@@ -403,8 +402,11 @@ pub async fn make_authenticated_client(
         }
     };
 
-    // Handle the callback with the received authorization code and CSRF token.
-    oauth_state.handle_callback(code, csrf_token).await?;
+    // Handle the callback with the received authorization code, CSRF token,
+    // and optional RFC 9207 issuer (`iss`) for validation.
+    oauth_state
+        .handle_callback_with_issuer(code, csrf_token, issuer)
+        .await?;
 
     // Save the credentials to secure storage.
     let (client_id, token_response) = oauth_state.get_credentials().await?;
@@ -464,6 +466,7 @@ impl TemplatableMCPServerManager {
                 // Pass the state value through as the CSRF token; rmcp will validate it
                 // against the token it stored when generating the authorization URL.
                 csrf_token: state.to_string(),
+                issuer: query_params.get("iss").map(|i| i.to_string()),
             },
             None => CallbackResult::Error {
                 error: error.map(|e| e.to_string()),
