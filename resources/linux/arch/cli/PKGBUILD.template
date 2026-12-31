@@ -3,7 +3,7 @@ pkgver=@@VERSION@@
 pkgrel=@@RELEASE@@
 pkgdesc="The orchestration platform for cloud agents"
 arch=('@@ARCH@@')
-url="https://cognix.khulnasoft.com"
+url="https://khulnasoft.com"
 license=('custom')
 depends=(
 	'curl'
@@ -11,27 +11,19 @@ depends=(
 )
 replaces=(
 	'cognix-cli@@CHANNEL_SUFFIX@@'
-	'oz'
-	'oz-stable'
-	'oz-dev'
-	'oz-preview'
-	'oz=v0.2026.02.09.06.06.stable_00'
-	'oz=v0.2026.02.09.06.06.stable_02'
-	'oz=v0.2026.02.10.11.37.stable_00'
-	'oz=v0.2026.02.10.11.37.stable_01'
-	'oz=v0.2026.02.11.08.23.stable_00'
+	'cognix=v0.2026.02.09.06.06.stable_00'
+	'cognix=v0.2026.02.09.06.06.stable_02'
+	'cognix=v0.2026.02.10.11.37.stable_00'
+	'cognix=v0.2026.02.10.11.37.stable_01'
+	'cognix=v0.2026.02.11.08.23.stable_00'
 )
 conflicts=(
 	'cognix-cli@@CHANNEL_SUFFIX@@'
-	'oz'
-	'oz-stable'
-	'oz-dev'
-	'oz-preview'
-	'oz=v0.2026.02.09.06.06.stable_00'
-	'oz=v0.2026.02.09.06.06.stable_02'
-	'oz=v0.2026.02.10.11.37.stable_00'
-	'oz=v0.2026.02.10.11.37.stable_01'
-	'oz=v0.2026.02.11.08.23.stable_00'
+	'cognix=v0.2026.02.09.06.06.stable_00'
+	'cognix=v0.2026.02.09.06.06.stable_02'
+	'cognix=v0.2026.02.10.11.37.stable_00'
+	'cognix=v0.2026.02.10.11.37.stable_01'
+	'cognix=v0.2026.02.11.08.23.stable_00'
 )
 optdepends=(
 	'org.freedesktop.secrets: for securely storing passwords'
