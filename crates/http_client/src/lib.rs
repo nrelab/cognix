@@ -118,6 +118,23 @@ impl Default for Client {
     }
 }
 
+/// Ensures a process-default rustls crypto provider is installed.
+///
+/// reqwest is configured with `*-no-provider` rustls features in this workspace,
+/// so callers that build reqwest clients directly (outside `http_client::Client`)
+/// should call this before building.
+#[cfg(not(target_family = "wasm"))]
+pub fn ensure_rustls_crypto_provider() {
+    use std::sync::Once;
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    });
+}
+
+#[cfg(target_family = "wasm")]
+pub fn ensure_rustls_crypto_provider() {}
+
 impl Client {
     pub fn new() -> Self {
         #[cfg_attr(target_family = "wasm", expect(unused_mut))]
@@ -153,6 +170,7 @@ impl Client {
     }
 
     pub fn from_client_builder(client_builder: reqwest::ClientBuilder) -> reqwest::Result<Self> {
+        ensure_rustls_crypto_provider();
         client_builder.build().map(|client| Self {
             wrapped: client,
             before_request_sent: None,

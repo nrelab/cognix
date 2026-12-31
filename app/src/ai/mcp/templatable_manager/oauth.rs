@@ -258,7 +258,7 @@ pub async fn make_authenticated_client(
             // As such, if we have an access token for a GitHub server, we must assume it's valid.
             if provider.as_ref().is_some_and(|p| p.issuer == GITHUB_ISSUER) {
                 return Ok((
-                    AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager),
+                    AuthClient::new(McpHttpClient::new({ http_client::ensure_rustls_crypto_provider(); reqwest::Client::new() }), auth_manager),
                     false,
                 ));
             }
@@ -279,7 +279,7 @@ pub async fn make_authenticated_client(
             match auth_manager.refresh_token().await {
                 Ok(_) => {
                     return Ok((
-                        AuthClient::new(McpHttpClient::new(reqwest::Client::new()), auth_manager),
+                        AuthClient::new(McpHttpClient::new({ http_client::ensure_rustls_crypto_provider(); reqwest::Client::new() }), auth_manager),
                         false,
                     ));
                 }
@@ -430,7 +430,7 @@ pub async fn make_authenticated_client(
     install_persisting_credential_store(&mut am, client_secret, spawner, uuid).await;
 
     Ok((
-        AuthClient::new(McpHttpClient::new(reqwest::Client::new()), am),
+        AuthClient::new(McpHttpClient::new({ http_client::ensure_rustls_crypto_provider(); reqwest::Client::new() }), am),
         true,
     ))
 }
