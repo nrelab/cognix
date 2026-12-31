@@ -1696,8 +1696,7 @@ impl TemplatableMCPServerManager {
     }
 }
 
-type ReqwestHttpTransport =
-    rmcp::transport::StreamableHttpClientTransport<McpStreamableHttpClient>;
+type ReqwestHttpTransport = rmcp::transport::StreamableHttpClientTransport<McpStreamableHttpClient>;
 
 /// Spawns a new MCP server from a given [`TransportType`].
 #[allow(clippy::result_large_err)]
