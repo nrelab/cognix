@@ -603,10 +603,10 @@ impl ConversationOrTask<'_> {
                         .harness
                         .as_ref()
                         .map(|h| h.harness_type)
-                        .or(Some(Harness::Cognix))
+                        .or(Some(Harness::Oz))
                 })
             }
-            ConversationOrTask::Conversation(_) => Some(Harness::Cognix),
+            ConversationOrTask::Conversation(_) => Some(Harness::Oz),
         }
     }
 

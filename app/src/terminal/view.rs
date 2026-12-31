@@ -14171,7 +14171,7 @@ impl TerminalView {
             trigger,
             block_summary.title,
             block_summary.description,
-            Some(NotificationAgentVariant::Cognix),
+            Some(NotificationAgentVariant::Oz),
             ctx,
         );
     }

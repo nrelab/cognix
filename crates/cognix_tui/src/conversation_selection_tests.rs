@@ -24,7 +24,7 @@ fn tui_list_policy_classifies_selected_terminal_and_unavailable_entries() {
             local_conversation_id: Some(selected_id),
             has_server_token: true,
             is_cloud_agent_run: false,
-            harness: Some(Harness::Cognix),
+            harness: Some(Harness::Oz),
             status: &AgentRunDisplayStatus::ConversationSucceeded,
         },),
         AgentConversationListEntryState::Selected
@@ -35,7 +35,7 @@ fn tui_list_policy_classifies_selected_terminal_and_unavailable_entries() {
             local_conversation_id: Some(AIConversationId::new()),
             has_server_token: false,
             is_cloud_agent_run: false,
-            harness: Some(Harness::Cognix),
+            harness: Some(Harness::Oz),
             status: &AgentRunDisplayStatus::ConversationCancelled,
         },),
         AgentConversationListEntryState::Available
@@ -46,7 +46,7 @@ fn tui_list_policy_classifies_selected_terminal_and_unavailable_entries() {
             local_conversation_id: None,
             has_server_token: true,
             is_cloud_agent_run: true,
-            harness: Some(Harness::Cognix),
+            harness: Some(Harness::Oz),
             status: &AgentRunDisplayStatus::TaskInProgress,
         },),
         AgentConversationListEntryState::Unavailable
@@ -68,7 +68,7 @@ fn tui_list_policy_classifies_selected_terminal_and_unavailable_entries() {
             local_conversation_id: None,
             has_server_token: false,
             is_cloud_agent_run: true,
-            harness: Some(Harness::Cognix),
+            harness: Some(Harness::Oz),
             status: &AgentRunDisplayStatus::TaskSucceeded,
         },),
         AgentConversationListEntryState::Unavailable
@@ -87,7 +87,7 @@ fn tui_list_policy_ignores_status_for_local_task_backed_conversations() {
                 local_conversation_id: Some(AIConversationId::new()),
                 has_server_token: false,
                 is_cloud_agent_run: false,
-                harness: Some(Harness::Cognix),
+                harness: Some(Harness::Oz),
                 status: &status,
             },),
             AgentConversationListEntryState::Available
@@ -103,7 +103,7 @@ fn tui_list_policy_requires_terminal_status_for_remote_agent_runs() {
             local_conversation_id: Some(AIConversationId::new()),
             has_server_token: true,
             is_cloud_agent_run: true,
-            harness: Some(Harness::Cognix),
+            harness: Some(Harness::Oz),
             status: &AgentRunDisplayStatus::TaskInProgress,
         },),
         AgentConversationListEntryState::Unavailable
@@ -114,7 +114,7 @@ fn tui_list_policy_requires_terminal_status_for_remote_agent_runs() {
             local_conversation_id: Some(AIConversationId::new()),
             has_server_token: true,
             is_cloud_agent_run: true,
-            harness: Some(Harness::Cognix),
+            harness: Some(Harness::Oz),
             status: &AgentRunDisplayStatus::TaskSucceeded,
         },),
         AgentConversationListEntryState::Available

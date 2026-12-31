@@ -6222,7 +6222,7 @@ fn add_orchestration_child(
                 session_id.surface_id(),
                 name.to_owned(),
                 parent_conversation_id,
-                Some(Harness::Cognix),
+                Some(Harness::Oz),
                 false,
                 ctx,
             );

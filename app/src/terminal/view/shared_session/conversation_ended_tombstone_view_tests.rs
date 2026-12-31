@@ -96,7 +96,7 @@ fn conversation_values_preserved_when_task_lacks_run_time_and_credits() {
 }
 
 #[test]
-fn empty_defaults_populated_from_task_for_non_cognix() {
+fn empty_defaults_populated_from_task_for_non_oz() {
     let task = task_with_run_time_and_credits();
     let mut data = TombstoneDisplayData::default();
 
@@ -163,20 +163,20 @@ fn task_without_snapshot_leaves_harness_unset() {
 }
 
 #[test]
-fn snapshot_without_explicit_harness_defaults_to_cognix() {
+fn snapshot_without_explicit_harness_defaults_to_oz() {
     let mut task = task_with_run_time_and_credits();
     task.agent_config_snapshot = Some(AgentConfigSnapshot::default());
     let mut data = TombstoneDisplayData::default();
 
     data.enrich_from_task(task);
 
-    assert_eq!(data.harness, Some(Harness::Cognix));
+    assert_eq!(data.harness, Some(Harness::Oz));
 }
 
 #[test]
 fn snapshot_with_explicit_harness_propagates() {
     for harness in [
-        Harness::Cognix,
+        Harness::Oz,
         Harness::Claude,
         Harness::Gemini,
         Harness::Unknown,

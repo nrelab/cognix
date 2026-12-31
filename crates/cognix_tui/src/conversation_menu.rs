@@ -270,7 +270,7 @@ impl TuiConversationMenuModel {
             Vec::new()
         } else {
             let filters = AgentManagementFilters {
-                harness: HarnessFilter::Specific(Harness::Cognix),
+                harness: HarnessFilter::Specific(Harness::Oz),
                 ..Default::default()
             };
             let scope = (self.team_context_resolver)(ctx);

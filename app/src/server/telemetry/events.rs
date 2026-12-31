@@ -493,9 +493,8 @@ pub enum PluginChipTelemetryKind {
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NotificationAgentVariant {
-    /// Cognix's built-in agent.
-    #[serde(rename = "oz")]
-    Cognix,
+    /// Cognix's built-in agent (Oz).
+    Oz,
     /// A CLI agent (e.g., Claude Code, Gemini CLI, etc.).
     CLIAgent(CLIAgentType),
 }
@@ -503,7 +502,7 @@ pub enum NotificationAgentVariant {
 impl From<NotificationSourceAgent> for NotificationAgentVariant {
     fn from(agent: NotificationSourceAgent) -> Self {
         match agent {
-            NotificationSourceAgent::Cognix => Self::Cognix,
+            NotificationSourceAgent::Oz => Self::Oz,
             NotificationSourceAgent::CLI(cli_agent) => Self::CLIAgent(cli_agent.into()),
         }
     }

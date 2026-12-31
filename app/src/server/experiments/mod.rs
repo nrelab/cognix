@@ -49,8 +49,8 @@ pub enum ServerExperiment {
     PromptSuggestionsViaMaaOutOfBandExperiment,
     FreeUserNoAiControl,
     FreeUserNoAiExperiment,
-    CognixMultiHarnessControl,
-    CognixMultiHarnessExperiment,
+    OzMultiHarnessControl,
+    OzMultiHarnessExperiment,
     /// A test-only experiment.
     /// Does not correspond to a real server-side experiment.
     #[cfg(test)]
@@ -144,10 +144,10 @@ impl ServerExperiment {
             Self::FreeUserNoAiExperiment => {
                 FeatureFlag::FreeUserNoAi.set_enabled(true);
             }
-            Self::CognixMultiHarnessControl => {
+            Self::OzMultiHarnessControl => {
                 FeatureFlag::AgentHarness.set_enabled(false);
             }
-            Self::CognixMultiHarnessExperiment => {
+            Self::OzMultiHarnessExperiment => {
                 FeatureFlag::AgentHarness.set_enabled(true);
             }
             #[cfg(test)]

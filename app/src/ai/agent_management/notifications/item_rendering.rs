@@ -414,7 +414,7 @@ fn render_agent_avatar(
 ) -> Box<dyn Element> {
     let status = notification_category_to_conversation_status(category);
     let variant = match agent {
-        NotificationSourceAgent::Cognix => IconWithStatusVariant::CognixAgent {
+        NotificationSourceAgent::Oz => IconWithStatusVariant::OzAgent {
             status: Some(status),
             is_ambient: false,
         },
