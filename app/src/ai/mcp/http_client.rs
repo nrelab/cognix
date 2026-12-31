@@ -33,6 +33,7 @@ pub fn build_client_with_headers(
 ) -> Result<reqwest::Client, rmcp::RmcpError> {
     let header_map = build_header_map(headers);
 
+    http_client::ensure_rustls_crypto_provider();
     reqwest::Client::builder()
         .default_headers(header_map)
         .build()
