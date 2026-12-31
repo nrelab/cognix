@@ -2,8 +2,8 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 #include "environment.iss"
 
-#define MyAppPublisher "KhulnaSoft, Ltd."
-#define MyAppURL "https://www.cognix.khulnasoft.com/"
+#define MyAppPublisher "KhulnaSoft, Ltd"
+#define MyAppURL "https://www.khulnasoft.com/"
 #ifndef MyAppName
   #define MyAppName "CognixDev"
 #endif
@@ -28,7 +28,8 @@
   ((ReleaseChannel == "preview") ? "Preview" : \
   ((ReleaseChannel == "local") ? "Local" : \
   ((ReleaseChannel == "integration") ? "Integration" : \
-  "Unknown"))))
+  ((ReleaseChannel == "oss") ? "Oss" : \
+  "Unknown")))))
 #define AppMutexName "Local\Cognix" + ChannelPascalCase + "_SingleInstance"
 
 
@@ -69,13 +70,13 @@ UninstallDisplayIcon="{app}\icon.ico"
 CloseApplications=force
 ; For manual installs: if Cognix is running, show a dialog prompting the user to close it
 ; before Setup proceeds. Returned empty for background updates so the check is skipped.
-; TODO(andy) uncomment this after the 4/22 release
-;AppMutex={code:GetAppMutex}
+AppMutex={code:GetAppMutex}
 SetupMutex={#AppMutexName}Setup
 ; Version 1809 / Build 18362 is required for ConPTY. See https://github.com/microsoft/vscode-docs/blob/9d736b662fdde3fed17d8bc2ed70bfea4ae20636/docs/supporting/troubleshoot-terminal-launch.md?plain=1#L66/
 MinVersion=10.0.18362
 ; Tell Windows Explorer to reload the environment so that path changes take effect.
 ChangesEnvironment=true
+RedirectionGuard=no
 ; Sign the setup engine and uninstaller so that the temporary bootstrapper
 ; extracted to %TEMP% is Authenticode-signed.  This prevents Microsoft Defender
 ; ASR rule D4F940AB from blocking the installer in enterprise environments.
@@ -107,7 +108,9 @@ Source: "{#AssetsDir}\{#Arch}\dxil.dll"; DestDir: "{app}"
 Source: "{#TargetProfileDir}\resources\*"; DestDir: "{app}\resources"; Flags: ignoreversion recursesubdirs
 
 [Registry]
-Root: HKCU; Subkey: "SOFTWARE\cognix.khulnasoft.com\{#MyAppName}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "SOFTWARE\Khulnasoft.com\{#MyAppName}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "SOFTWARE\Khulnasoft.com\{#MyAppName}"; ValueType: string; ValueName: "InstallationPath"; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#MyAppExeName}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName}"; Flags: uninsdeletekey
 ; cleanup "Open Cognix Here" registry entries
 Root: HKA; Subkey: "Software\Classes\Directory\shell\{#MyAppName}"; Flags: deletekey
 Root: HKA; Subkey: "Software\Classes\Directory\Background\shell\{#MyAppName}"; Flags: deletekey
@@ -211,7 +214,19 @@ begin
         Sleep(1000);
       end
       else
+      begin
         Log('Cognix has exited; proceeding with file installation.');
+        { The minidump crash-reporter is a child process (same exe name) that
+          may outlive the main Cognix process. It holds the executable file open,
+          which causes the file-copy step to fail with "Access is denied".
+          We identify it by the "minidump-server" argument in its command line. }
+        Exec('powershell.exe',
+          '-NoProfile -NoLogo -Command "$stopError = 0; Get-CimInstance Win32_Process -Filter \"Name=''{#MyAppExeName}'' and CommandLine like ''%minidump-server%''\" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorVariable e -ErrorAction SilentlyContinue; if ($e) { $stopError = $e[0].Exception.HResult } }; exit $stopError"',
+          '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+        if ResultCode <> 0 then
+          Log('minidump-server cleanup failed (exit code: ' + IntToStr(ResultCode) + ')');
+        Sleep(500);
+      end;
     end;
   end;
 
@@ -226,9 +241,12 @@ begin
     if not DirExists(BinDir) then
       CreateDir(BinDir);
 
-    { Determine the channel-specific script name. }
+    { Determine the channel-specific script name.  These values must match
+      `Channel::cli_command_name` in the Rust source. }
 #if ReleaseChannel == "stable"
     CmdScriptName := 'cognix.cmd'
+#elif ReleaseChannel == "oss"
+    CmdScriptName := 'cognix-oss.cmd';
 #else
     CmdScriptName := 'cognix-{#ReleaseChannel}.cmd';
 #endif
