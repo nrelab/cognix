@@ -4,4 +4,4 @@
 # postrm script.
 action="$1"
 
-rm -f /usr/bin/@@BINARY_NAME@@
+rm -f /usr/bin/cognix@@CHANNEL_SUFFIX@@
