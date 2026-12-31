@@ -6,20 +6,16 @@ Summary:     The orchestration platform for cloud agents.
 Name:        cognix@@CHANNEL_SUFFIX@@
 Version:     @@VERSION@@
 Release:     @@RELEASE@@
-Vendor:      KhulnaSoft, Ltd.
-Url:         https://cognix.khulnasoft.com
-Packager:    Cognix Linux Maintainers <linux-maintainers@cognix.khulnasoft.com>
-License:     https://cognix.khulnasoft.com/terms-of-service
+Vendor:      KhulnaSoft, Ltd
+Url:         https://khulnasoft.com
+Packager:    Cognix Linux Maintainers <linux-maintainers@khulnasoft.com>
+License:     https://khulnasoft.com/terms-of-service
 Obsoletes:   cognix-cli@@CHANNEL_SUFFIX@@ < %{version}
-Obsoletes:   oz < %{version}
-Obsoletes:   oz-stable < %{version}
-Obsoletes:   oz-dev < %{version}
-Obsoletes:   oz-preview < %{version}
-Obsoletes:   oz = v0.2026.02.09.06.06.stable_00
-Obsoletes:   oz = v0.2026.02.09.06.06.stable_02
-Obsoletes:   oz = v0.2026.02.10.11.37.stable_00
-Obsoletes:   oz = v0.2026.02.10.11.37.stable_01
-Obsoletes:   oz = v0.2026.02.11.08.23.stable_00
+Obsoletes:   cognix = v0.2026.02.09.06.06.stable_00
+Obsoletes:   cognix = v0.2026.02.09.06.06.stable_02
+Obsoletes:   cognix = v0.2026.02.10.11.37.stable_00
+Obsoletes:   cognix = v0.2026.02.10.11.37.stable_01
+Obsoletes:   cognix = v0.2026.02.11.08.23.stable_00
 
 
 # The prefix specifies where the majority of the application files are,
@@ -108,7 +104,7 @@ a+UJr3b4jG5FAsCJ0bK673OrssBbVq7d04vranhd7nvdCCrAeEz1Iev84sJEpVqGIdD5WIdE/bv4fXRY
 Kdnus5Ap8pg0hiMgS5NYKaLE+AUgotkpM9fDqbf9wR8ogA4VhXDUzJNIMoqa8krb6T2QMLWkmt88/vSc
 bnS2NpW5Ag0EZck4LAEQALcdsDCJiO5rcNQG4Twa0MOxslziL3hcUXJirGzepxn6pCTrg33bd0uBgwh7
 GV2hR+jtn2JuRwLVp3HisJLbNPq861WoP/AYdR7A2AfRRRdOX8e8KvMLp9cuaefSdvkZE84pLT00HfIY
-2Dy+XEwQLPXPWIdKquDIT4b6io9c5xwbn6i6jxum35jpz9ybjl2+pTz9A8IRrTGSbHpT6GoZ9HrBTO6+
+2Dy+XEwQLPXPWIdKquDIT4b6io9c5xwbn6i6jxum35jpz9ybjl2+pTz9A8IRrTGSbHpT6GCognix9HrBTO6+
 I9srCKHb2YcgoVs7l3Ngno22XHxvUZIGHNm+aZyq4SQdsIQDtwKToNnCXC5txfWhQS67zC2trurGahUV
 j7U9OLYSAgVTUHYxhOO4FDkhBK2pemaYac1E7KwPwYBSDSiQTH8Sgab6ux6+Ia+Zvz/3oGF9B/BzVnlf
 lcA1MjL4oAp/yOyITb2fsjKtzHG/ovBxCE6HabIc5Vh0DIAjEsP7zlSlOpAzkcjG+15xU00jflAJqJb/
@@ -119,14 +115,14 @@ ACYCGwwWIQQJExZceNW3pBtCrGV/96s51g+APwUCaTyGBAUJBzW02AAKCRB/96s51g+AP1pHD/0RI8Me
 SYykz5pkGZNe3p0dhja0Tgg5Kiv26Y75ikVhd1hmjy2+71RA3jSJUC2FKpz/xyPmm+haK89KC56/FXIz
 0QpdQBqv4uRgUFvEZfCTbfS1DNsbuzNQTY38Pkt4P1dJcrQA3Oh8g10AeIYB5eNNlAUN/Bps6xM9o5TO
 nJpr3RHAlxRn4MRyQirckqBEVrABuhBM24Q+vMruNMp5PfRXf4EIXM9f/4fgm47BedbDEuuv6whQAAd/
-JlwzhiiFk1hR+7mFJCNBN7k28OZftl0UQWYnJbo0RGhp4uKckRK+YsAfLKaLts9t1cFU251SDmU+Hz3l
-0qIDJqImQv2+6eR5OZlcQShwgGhijYGAIeMRJrIyEjkYugt2+vtQY1IMQS3OzR15t9ptYEC+rHEHI6f9
+JlwzhiiFk1hR+7mFJCNBN7k28COGNIXftl0UQWYnJbo0RGhp4uKckRK+YsAfLKaLts9t1cFU251SDmU+Hz3l
+0qIDJqImQv2+6eR5COGNIXlcQShwgGhijYGAIeMRJrIyEjkYugt2+vtQY1IMQS3CognixR15t9ptYEC+rHEHI6f9
 uDQtJSlElz6+dT8cclC/2jmitnSROKzSq10FidJ+ZwJ4jDE9pFJiF+63YWNRyKC0UU4IuJYZFA1X1deG
 2ijHXpH8pXWwrCfikNsyPLvsEi9cP3FlMqM06POPKP4W4hjRQ64qZxuitqOS9YkrfWR6LIboTvE+s4aT
 PCEn7bKzTdf3/ByQckQUtlzF6KqwmolZcI0pTFcuEhrfHvKLA8IklFxm5MxywomxJtJNz7g33qcZvXXh
 YEv7aZnTYG53ly28+PE7Z/xtJi5xtdmtd5h6CrkCDQRlyThJARAA1eQgyp10B/X6Vb2LdwJQNS6YN6jw
 Ssx69TUwQ8qXz3brJmuBQ7zs0LrX7xDiQ5zoR+Q60rA2YKsvDglUYMAhDsxB4cUKH/Y61fbnyUDWSGoK
-8HgpxL+EiKHDYysMqGMke0k5ikzuJqvQtPskNJYIe93d5i3xtLlwYvR5Czqfa4bKPiGaf94J0/kBOZqR
+8HgpxL+EiKHDYysMqGMke0k5ikzuJqvQtPskNJYIe93d5i3xtLlwYvR5Czqfa4bKPiGaf94J0/kBCOGNIXqR
 HKy+dTXcZIMhFl0IqnAOt+y5tPtpBxQLrI9gQpGPDSQu6sH1Q7EAtNoFPiy6oDFHTTj5owqRokk549H3
 7REum6FnXcQM5RZZ8QS6XW9qmSF52cu8IdSciHorGBUvyuzr7oR71Ay4FIpR2uaB70iqzKwFwWXfh9lu
 UsvVCj+yRWjFCmrUc4yPW10+pOISAl8QvX72GPcH+fONvcKFfp/woHmMzv0XM0PnHpBKyUhdCQwNsl1s
@@ -149,9 +145,9 @@ FUB6ZZwXnVawSbK4jsxBEEqnsd2f3sKZDzmyoBl9XtsHHosiwczyjxmvkBNHhf0vHEMDE+sbe2j90nQP
 t8wbkpCYL0ALATXMEUYdgndO+1HuDfTWhwQKy2N1lcxVxPlH1IKG82D3KPX3cJ9cqWVN76VQU52NqPml
 i4nuMnY3VN0dWgmHKeOeRZhvAiK+owlaBv1ykp7f3HGKCz2XLbByxdeaQzK5cS/fBIXwwhDQFR4TLI2A
 0sOafJoy146E7zkTBT+jmbrrw1ZbbArc1RX6lU5vw7R831/qHaA3wX22P5sdMthh8LaKm0cvkzOMzQwO
-AljenlpfuPGBejr5s82JkN4AOz5W+w6VKGEny0Kp4CjedndKE7mG6iIbA/zXDWu/DMm7Rhkei0TrsWPz
+AljenlpfuPGBejr5s82JkN4ACognix5W+w6VKGEny0Kp4CjedndKE7mG6iIbA/zXDWu/DMm7Rhkei0TrsWPz
 eStX9QCdaf+T1uUMGtaxnbrV76Hb2EHPEa3YMn1bUJDAfUVs5+8wJ6x5QChEQQtCcd4nWVhVWnoGWziA
-39zmImytKo0uyVov+w2F6dMAOZk23ZsjCTqrSBVoDQ2HGig6N0c/V6M/l9CkcGCmLmjx10thsW3BTaBa
+39zmImytKo0uyVov+w2F6dMACOGNIXk23ZsjCTqrSBVoDQ2HGig6N0c/V6M/l9CkcGCmLmjx10thsW3BTaBa
 Qh6Vm3FbRCkKqx2FzF6lCwA=
 -----END PGP PUBLIC KEY BLOCK-----
 COGNIX_SIGNING_KEY_EOF
@@ -162,7 +158,7 @@ install_yum() {
 	REPO_FILE="$REPO_DIR/@@REPO_NAME@@.repo"
 	if [ -f "$REPO_FILE" ]; then
 		# Migrate existing repo file to use local key instead of URL.
-		sed -i 's|^gpgkey=https://releases.cognix.khulnasoft.com/linux/keys/cognix.asc$|gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-@@REPO_NAME@@|' "$REPO_FILE"
+		sed -i 's|^gpgkey=https://releases.khulnasoft.com/linux/keys/cognix.asc$|gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-@@REPO_NAME@@|' "$REPO_FILE"
 		return
 	fi
 
@@ -170,7 +166,7 @@ install_yum() {
 		cat >"$REPO_FILE" <<EOF
 [@@REPO_NAME@@]
 name=@@REPO_NAME@@
-baseurl=https://releases.cognix.khulnasoft.com/linux/rpm/@@RELEASE_CHANNEL@@
+baseurl=https://releases.khulnasoft.com/linux/rpm/@@RELEASE_CHANNEL@@
 enabled=1
 gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-@@REPO_NAME@@
@@ -184,7 +180,7 @@ install_zypp() {
 	REPO_FILE="$REPO_DIR/@@REPO_NAME@@.repo"
 	if [ -f "$REPO_FILE" ]; then
 		# Migrate existing repo file to use local key instead of URL.
-		sed -i 's|^gpgkey=https://releases.cognix.khulnasoft.com/linux/keys/cognix.asc$|gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-@@REPO_NAME@@|' "$REPO_FILE"
+		sed -i 's|^gpgkey=https://releases.khulnasoft.com/linux/keys/cognix.asc$|gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-@@REPO_NAME@@|' "$REPO_FILE"
 		return
 	fi
 
@@ -193,7 +189,7 @@ install_zypp() {
 [@@REPO_NAME@@]
 name=@@REPO_NAME@@
 type=rpm-md
-baseurl=https://releases.cognix.khulnasoft.com/linux/rpm/@@RELEASE_CHANNEL@@
+baseurl=https://releases.khulnasoft.com/linux/rpm/@@RELEASE_CHANNEL@@
 enabled=1
 autorefresh=1
 gpgcheck=1
