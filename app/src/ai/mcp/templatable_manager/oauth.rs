@@ -287,8 +287,7 @@ pub async fn make_authenticated_client(
                     log::warn!("Failed to refresh token: {e:#}");
 
                     // We didn't have a valid auth token _and_ we could not refresh it, so
-                    // we need to go through the OAuth flow again.
-                    oauth_state = OAuthState::new(resource_url, None).await?;
+                    // we need to go through the OAuth flow again below.
                 }
             }
         }
