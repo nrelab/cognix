@@ -81,7 +81,7 @@ runs:
     # crates/command-signatures-v2's build script shells out to `yarn`, and its
     # package.json pins `packageManager: yarn@4.0.1`.
     - name: Set up Node.js
-      if: ${{ inputs.is_self_hosted != 'true' && !startsWith(runner.name, 'nsc-runner') }}
+      if: ${{ inputs.is_self_hosted != 'true' }}
       uses: actions/setup-node@v4
       with:
         node-version: 20
