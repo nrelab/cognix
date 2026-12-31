@@ -21,11 +21,19 @@ cd "${REPO_ROOT}"
 : "${COGNIX_CHANNEL:?COGNIX_CHANNEL must be set (invoke via ./script/run)}"
 : "${FEATURES:?FEATURES must be set (invoke via ./script/run)}"
 
+# Resolve Cargo's actual target directory rather than assuming ./target. This
+# honors a shared CARGO_TARGET_DIR / build.target-dir (e.g. set in
+# ~/.cargo/config.toml), which is where `cargo bundle` writes the .app bundle.
+TARGET_DIR="$(cargo metadata --no-deps --format-version 1 | jq -r .target_directory)"
+if [ -z "$TARGET_DIR" ] || [ "$TARGET_DIR" = "null" ]; then
+    TARGET_DIR="${REPO_ROOT}/target"
+fi
+
 if [ "$COGNIX_CHANNEL" = "local" ]; then
-    COGNIX_APP_PATH="target/debug/bundle/osx/CognixLocal.app"
+    COGNIX_APP_PATH="${TARGET_DIR}/debug/bundle/osx/CognixLocal.app"
     COGNIX_SCHEME_NAME="cognixlocal"
 else
-    COGNIX_APP_PATH="target/debug/bundle/osx/CognixOss.app"
+    COGNIX_APP_PATH="${TARGET_DIR}/debug/bundle/osx/CognixOss.app"
     COGNIX_SCHEME_NAME="cognixoss"
 fi
 DONT_OPEN=false
@@ -58,11 +66,11 @@ while (( "$#" )); do
       shift
       ;;
     --release)
-      echo "Detected release build, pointing at release bundle under target/release/bundle"
+      echo "Detected release build, pointing at release bundle under ${TARGET_DIR}/release/bundle"
       if [ "$COGNIX_CHANNEL" = "local" ]; then
-          COGNIX_APP_PATH="target/release/bundle/osx/CognixLocal.app"
+          COGNIX_APP_PATH="${TARGET_DIR}/release/bundle/osx/CognixLocal.app"
       else
-          COGNIX_APP_PATH="target/release/bundle/osx/CognixOss.app"
+          COGNIX_APP_PATH="${TARGET_DIR}/release/bundle/osx/CognixOss.app"
       fi
       PARAMS="$PARAMS $1"
       shift
@@ -71,9 +79,9 @@ while (( "$#" )); do
       PROFILE="$2"
       shift 2
       if [ "$COGNIX_CHANNEL" = "local" ]; then
-          COGNIX_APP_PATH="target/${PROFILE}/bundle/osx/CognixLocal.app"
+          COGNIX_APP_PATH="${TARGET_DIR}/${PROFILE}/bundle/osx/CognixLocal.app"
       else
-          COGNIX_APP_PATH="target/${PROFILE}/bundle/osx/CognixOss.app"
+          COGNIX_APP_PATH="${TARGET_DIR}/${PROFILE}/bundle/osx/CognixOss.app"
       fi
       PARAMS="$PARAMS --profile $PROFILE"
       ;;
@@ -103,10 +111,10 @@ popd > /dev/null
 if [[ ",$FEATURES," =~ ",cocoa_sentry," ]]; then
   echo "Copying Sentry framework into app bundle..."
   SENTRY_FRAMEWORK="app/frameworks/dev/Sentry-Dynamic-WithARM64e.xcframework/macos-arm64_arm64e_x86_64/Sentry.framework"
+  mkdir -p "$COGNIX_APP_PATH/Contents/Frameworks"
   cp -a "$SENTRY_FRAMEWORK" "$COGNIX_APP_PATH/Contents/Frameworks/"
 fi
-echo "Adding rpath to support mac frameworks (e.g. Sentry)"
-install_name_tool -add_rpath "@executable_path/../Frameworks" "$COGNIX_APP_PATH/Contents/MacOS/$COGNIX_BIN_NAME"
+"${REPO_ROOT}/script/macos/add_framework_rpath" "$COGNIX_APP_PATH/Contents/MacOS/$COGNIX_BIN_NAME"
 
 export COGNIX_SCHEME_NAME
 export COGNIX_PLIST_PATH="$COGNIX_APP_PATH/Contents/Info.plist"
@@ -115,6 +123,8 @@ export COGNIX_PLIST_PATH="$COGNIX_APP_PATH/Contents/Info.plist"
 echo "Preparing bundled resources..."
 if [ "${GENERATE_SCHEMA:-false}" != "true" ]; then
   export SKIP_SETTINGS_SCHEMA=1
+else
+  export SETTINGS_SCHEMA_EXECUTABLE="$COGNIX_APP_PATH/Contents/MacOS/$COGNIX_BIN_NAME"
 fi
 NO_LICENSES=1 "${REPO_ROOT}/script/prepare_bundled_resources" "$COGNIX_APP_PATH/Contents/Resources" "$COGNIX_CHANNEL"
 
@@ -126,6 +136,14 @@ if [[ ",$FEATURES," =~ ",heap_usage_tracking," ]]; then
   "${REPO_ROOT}/script/prepare_bundled_pprof" "$HELPERS_DIR"
 fi
 
+if [[ ",$FEATURES," =~ ",cognix_control_cli," ]]; then
+  COGNIXCTRL_SCRIPT_PATH="$COGNIX_APP_PATH/Contents/Resources/bin/cognixctrl-$COGNIX_CHANNEL"
+  echo "Creating cognixctrl wrapper script at $COGNIXCTRL_SCRIPT_PATH..."
+  "${REPO_ROOT}/script/macos/create_cognixctrl_wrapper" \
+    "$COGNIXCTRL_SCRIPT_PATH" \
+    "../../MacOS/$COGNIX_BIN_NAME"
+fi
+
 echo "Codesigning app..."
 SIGNING_CERT="$(security find-identity -p codesigning -v | grep "Apple Development" | awk '{print $2}' | head -1)"
 codesign --force --deep --options runtime --sign "${SIGNING_CERT:--}" "$COGNIX_APP_PATH" --entitlements script/Debug-Entitlements.plist
@@ -133,10 +151,18 @@ codesign --force --deep --options runtime --sign "${SIGNING_CERT:--}" "$COGNIX_A
 if [ "$DONT_OPEN" = false ] ; then
     if  [ "$OPEN_WITH_LAUNCHD" = true ]; then
         echo "Launching with MacOS application launcher"
-        PATH="" /usr/bin/open "./$COGNIX_APP_PATH"
-        tail -f ~/Library/Logs/cognix_local.log
+        PATH="" /usr/bin/open "$COGNIX_APP_PATH"
+        if [ "$COGNIX_CHANNEL" = "local" ]; then
+            LOG_FILE=~/Library/Logs/cognix_local.log
+        elif [ "$COGNIX_CHANNEL" = "oss" ]; then
+            LOG_FILE=~/Library/Logs/cognix-oss.log
+        else
+            echo "Warning: unrecognized COGNIX_CHANNEL '$COGNIX_CHANNEL', defaulting to OSS log path" >&2
+            LOG_FILE=~/Library/Logs/cognix-oss.log
+        fi
+        tail -F "$LOG_FILE"
     else
-        echo "Opening app at ./$COGNIX_APP_PATH/Contents/MacOS/$COGNIX_BIN_NAME"
-        "./$COGNIX_APP_PATH/Contents/MacOS/$COGNIX_BIN_NAME" "${COGNIX_ARGS[@]}"
+        echo "Opening app at $COGNIX_APP_PATH/Contents/MacOS/$COGNIX_BIN_NAME"
+        "$COGNIX_APP_PATH/Contents/MacOS/$COGNIX_BIN_NAME" "${COGNIX_ARGS[@]}"
     fi
 fi
