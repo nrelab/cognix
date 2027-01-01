@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
@@ -8,6 +7,7 @@ use cognixui::elements::{
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, EventContext, View, ViewHandle};
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::buttons::{highlight, icon_button};
 

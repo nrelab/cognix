@@ -8,10 +8,10 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use instant::Instant;
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 
 use super::transition::{LifecycleAction, LifecycleInputKind, LifecyclePhase, LifecycleSnapshot};
 use crate::terminal::model::block::BlockState;

@@ -6,7 +6,6 @@
 //! shared-source queries, and snapshotting render-friendly row data.
 use std::ops::Range;
 
-use string_offset::CharOffset;
 use cognix::editor::{CodeEditorModel, CodeEditorModelEvent};
 use cognix::settings::{AISettings, AppEditorSettings, TuiTheme, TuiThemeSettings};
 use cognix::tui_export::{
@@ -21,6 +20,7 @@ use cognix_search_core::inline_menu::{InlineMenuResultsUpdate, InputDrivenInline
 use cognix_search_core::mixer::SearchMixerEvent;
 use cognixui::SingletonEntity;
 use cognixui_core::{AppContext, Entity, ModelContext, ModelHandle};
+use string_offset::CharOffset;
 
 use crate::inline_menu::{
     MAX_INLINE_MENU_ROWS, TuiInlineMenuListState, TuiInlineMenuRow, TuiInlineMenuRowStyle,

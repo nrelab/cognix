@@ -3,13 +3,13 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Result, anyhow};
+use cognix_errors::report_error;
+use cognixui_core::r#async::executor::Background;
 use futures::channel::oneshot;
 use futures::lock::Mutex as AsyncMutex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use serde_json::value::RawValue;
-use cognix_errors::report_error;
-use cognixui_core::r#async::executor::Background;
 
 use crate::transport::Transport;
 

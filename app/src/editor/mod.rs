@@ -6,11 +6,11 @@ mod view;
 use std::cmp;
 use std::ops::Range;
 
+use cognixui::AppContext;
 /// Consumers of the editor should only interface with the view.
 /// They should _not_ be able to interface with the internal
 /// details of the editor (e.g. the [`Buffer`]).
 pub use view::*;
-use cognixui::AppContext;
 
 // Re-exported for use by the `cognix_tui` TUI front-end, which needs to
 // construct and subscribe to `CodeEditorModel` in char-cell mode.

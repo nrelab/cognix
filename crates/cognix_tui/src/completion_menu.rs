@@ -2,9 +2,9 @@
 
 use std::ops::Range;
 
-use string_offset::CharOffset;
 use cognix_completer::completer::{EngineFileType, PreparedSuggestion};
 use cognixui_core::{AppContext, Entity, ModelContext, ModelHandle};
+use string_offset::CharOffset;
 
 use crate::inline_menu::{
     MAX_INLINE_MENU_ROWS, TuiInlineMenuAccepted, TuiInlineMenuHandle, TuiInlineMenuListState,

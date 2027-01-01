@@ -6,14 +6,14 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use futures::future::ready;
-#[cfg(feature = "local_fs")]
-use ignore::gitignore::Gitignore;
 use cognix_util::standardized_path::StandardizedPath;
 #[cfg(feature = "local_fs")]
 use cognixui_core::SingletonEntity;
 use cognixui_core::r#async::{BoxFuture, SpawnedFutureHandle};
 use cognixui_core::{Entity, ModelContext, ModelHandle};
+use futures::future::ready;
+#[cfg(feature = "local_fs")]
+use ignore::gitignore::Gitignore;
 
 #[cfg(feature = "local_fs")]
 use crate::watcher::DirectoryWatcher;

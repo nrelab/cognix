@@ -3,10 +3,6 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use cloud_object_models::{Argument, Workflow};
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use pathfinder_color::ColorU;
-use serde::{Deserialize, Serialize};
 use cognix_core::command::ExitCode;
 use cognix_graphql::ai::{
     RequestLimitInfo as RequestLimitInfoGraphql,
@@ -14,6 +10,10 @@ use cognix_graphql::ai::{
 };
 use cognix_graphql::mutations::generate_commands::{GenerateCommandsFailureType, GeneratedCommand};
 use cognix_terminal::model::BlockIndex;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use pathfinder_color::ColorU;
+use serde::{Deserialize, Serialize};
 
 use crate::ai::{RequestLimitInfo, RequestLimitRefreshDuration};
 use crate::server::telemetry::OpenedCognixAISource;

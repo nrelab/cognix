@@ -10,7 +10,9 @@ use cognix_editor::model::CoreEditorModel;
 use cognix_features::FeatureFlag;
 use cognixui_core::r#async::SpawnedFutureHandle;
 use cognixui_core::clipboard::ClipboardContent;
-use cognixui_core::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _};
+use cognixui_core::{
+    AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _,
+};
 
 use super::image_processing::{
     ClipboardPasteContent, classify_clipboard_content, parse_image_paths,

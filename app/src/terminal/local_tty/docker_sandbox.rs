@@ -1,10 +1,10 @@
 use std::ffi::OsStr;
 use std::path::PathBuf;
 
-use futures::FutureExt as _;
-use futures::future::BoxFuture;
 use cognix_util::path::{resolve_executable, resolve_executable_in_path};
 use cognixui::{AppContext, SingletonEntity as _};
+use futures::FutureExt as _;
+use futures::future::BoxFuture;
 
 use crate::terminal::local_shell::LocalShellState;
 /// Resolves `sbx` using the PATH captured from the user's interactive login

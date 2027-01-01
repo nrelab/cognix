@@ -1,9 +1,9 @@
-use fuzzy_match::FuzzyMatchResult;
-use itertools::Itertools;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::item::SearchItem;
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use itertools::Itertools;
 
 use super::search_item::BlockSearchItem;
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;

@@ -1,13 +1,13 @@
 use std::time::Duration;
 
 use ai::LLMId;
-use instant::Instant;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_features::FeatureFlag;
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::image_cache::ImageType;
 use cognixui_core::windowing::WindowManager;
 use cognixui_core::windowing::state::{ApplicationStage, StateEvent};
+use instant::Instant;
 
 use crate::components::feature_optout_dialog::{FeatureOptOutDialog, render_feature_optout_dialog};
 use crate::model::{
@@ -25,12 +25,9 @@ const APP_BECAME_ACTIVE_DEBOUNCE: Duration = Duration::from_secs(15);
 
 const PLAN_ACTIVATED_TOAST_DURATION: Duration = Duration::from_secs(5);
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use ui_components::{Component as _, Options as _, button};
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui_core::elements::{
     Align, CacheOption, ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Dismiss, Empty,
     Flex, Image, MainAxisAlignment, MainAxisSize, MouseStateHandle, OffsetPositioning,
@@ -45,6 +42,9 @@ use cognixui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use ui_components::{Component as _, Options as _, button};
 
 #[derive(Clone, Debug)]
 pub enum AgentOnboardingEvent {

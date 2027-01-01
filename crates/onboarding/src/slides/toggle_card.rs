@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
@@ -13,6 +12,7 @@ use cognixui_core::prelude::Align;
 use cognixui_core::presenter::EventContext;
 use cognixui_core::text_layout::TextAlignment;
 use cognixui_core::{AppContext, Element};
+use pathfinder_geometry::vector::Vector2F;
 
 pub(super) type ClickCallback = Box<dyn FnMut(&mut EventContext, &AppContext, Vector2F) + 'static>;
 pub(super) type HoverCallback =

@@ -1,7 +1,7 @@
 use std::future::Future;
 
-use futures::{StreamExt, stream};
 use cognixui::ViewHandle;
+use futures::{StreamExt, stream};
 
 use super::*;
 use crate::ai::ambient_agents::AmbientAgentTask;

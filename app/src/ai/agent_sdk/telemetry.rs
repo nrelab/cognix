@@ -1,7 +1,7 @@
-use serde_json::{Value, json};
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use cognix_features::FeatureFlag;
+use serde_json::{Value, json};
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 #[derive(Debug, EnumDiscriminants)]
 #[strum_discriminants(derive(EnumIter))]
@@ -454,7 +454,9 @@ impl TelemetryEventDesc for CliTelemetryEventDiscriminants {
             CliTelemetryEventDiscriminants::AgentCreate => "Created an agent from the Cognix CLI",
             CliTelemetryEventDiscriminants::AgentUpdate => "Updated an agent from the Cognix CLI",
             CliTelemetryEventDiscriminants::AgentDelete => "Deleted an agent from the Cognix CLI",
-            CliTelemetryEventDiscriminants::AgentSkills => "Listed agent skills from the Cognix CLI",
+            CliTelemetryEventDiscriminants::AgentSkills => {
+                "Listed agent skills from the Cognix CLI"
+            }
             CliTelemetryEventDiscriminants::EnvironmentList => {
                 "Listed cloud environments from the Cognix CLI"
             }
@@ -530,7 +532,9 @@ impl TelemetryEventDesc for CliTelemetryEventDiscriminants {
             }
             CliTelemetryEventDiscriminants::Login => "Logged in via the Cognix CLI",
             CliTelemetryEventDiscriminants::Logout => "Logged out via the Cognix CLI",
-            CliTelemetryEventDiscriminants::Whoami => "Printed current user info from the Cognix CLI",
+            CliTelemetryEventDiscriminants::Whoami => {
+                "Printed current user info from the Cognix CLI"
+            }
             CliTelemetryEventDiscriminants::ProviderSetup => "Set up a provider via the Cognix CLI",
             CliTelemetryEventDiscriminants::ProviderList => "Listed providers from the Cognix CLI",
             CliTelemetryEventDiscriminants::IntegrationCreate => {
@@ -552,8 +556,12 @@ impl TelemetryEventDesc for CliTelemetryEventDiscriminants {
                 "Downloaded an artifact from the Cognix CLI"
             }
             CliTelemetryEventDiscriminants::ApiKeyList => "Listed API keys from the Cognix CLI",
-            CliTelemetryEventDiscriminants::ApiKeyCreate => "Created an API key from the Cognix CLI",
-            CliTelemetryEventDiscriminants::ApiKeyExpire => "Expired an API key from the Cognix CLI",
+            CliTelemetryEventDiscriminants::ApiKeyCreate => {
+                "Created an API key from the Cognix CLI"
+            }
+            CliTelemetryEventDiscriminants::ApiKeyExpire => {
+                "Expired an API key from the Cognix CLI"
+            }
             CliTelemetryEventDiscriminants::ScheduleCreate => {
                 "Created a scheduled agent from the Cognix CLI"
             }

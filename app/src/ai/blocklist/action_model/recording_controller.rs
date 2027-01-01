@@ -6,10 +6,10 @@ use std::time::Duration;
 
 use ai::agent::action_result::StopRecordingResult;
 use ai_types::AIConversationId;
-use futures::channel::oneshot;
-use thiserror::Error;
 use cognix_features::FeatureFlag;
 use cognixui::{Entity, SingletonEntity};
+use futures::channel::oneshot;
+use thiserror::Error;
 
 /// Returns whether computer-use video recording is available on the current platform.
 ///

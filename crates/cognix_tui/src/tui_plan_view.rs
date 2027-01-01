@@ -4,7 +4,6 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use ai::agent::document_action_presentation::DocumentActionPresentation;
-use markdown_parser::{FormattedText, FormattedTextLine, parse_markdown_with_gfm_tables};
 use cognix::tui_export::{
     AIAgentAction, AIAgentActionType, BlocklistAIActionEvent, BlocklistAIActionModel,
 };
@@ -16,6 +15,7 @@ use cognixui_core::elements::{CrossAxisAlignment, MouseStateHandle};
 use cognixui_core::{
     AppContext, Entity, EntityId, ModelHandle, TuiView, TypedActionView, ViewContext, ViewHandle,
 };
+use markdown_parser::{FormattedText, FormattedTextLine, parse_markdown_with_gfm_tables};
 
 use crate::keybindings::plan_toggle_hint;
 use crate::tool_call_labels::{ToolCallDisplayState, tool_call_display_state};

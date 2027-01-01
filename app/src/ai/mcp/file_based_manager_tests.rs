@@ -1,14 +1,14 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::{App, Entity, ModelHandle, SingletonEntity as _};
 use repo_metadata::RepoMetadataModel;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::watcher::DirectoryWatcher;
 use settings::Setting as _;
 use uuid::Uuid;
-use cognix_features::FeatureFlag;
-use cognix_server_auth::auth_state::AuthStateProvider;
-use cognixui::{App, Entity, ModelHandle, SingletonEntity as _};
 use watcher::HomeDirectoryWatcher;
 
 use super::{
@@ -19,8 +19,10 @@ use crate::ai::mcp::file_mcp_watcher::{
     FileMCPConfigDiagnostic, FileMCPConfigDiagnosticKind, PendingScan,
 };
 use crate::ai::mcp::{FileMCPWatcher, FileMCPWatcherEvent, ParsedTemplatableMCPServerResult};
+use crate::cognix_managed_paths_watcher::{
+    CognixManagedPathsWatcher, cognix_managed_mcp_config_path,
+};
 use crate::settings::{AISettings, FocusedTerminalInfo};
-use crate::cognix_managed_paths_watcher::{CognixManagedPathsWatcher, cognix_managed_mcp_config_path};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 // Helper to initialize dependencies and return FileBasedMCPManager handle
@@ -575,7 +577,8 @@ fn tui_global_cognix_servers_start_only_after_activation() {
     let Some(cognix_mcp_config_path) = cognix_managed_mcp_config_path() else {
         return;
     };
-    let parsed = parse_mcp_json(r#"{"global-cognix": {"command": "npx", "args": ["global-cognix"]}}"#);
+    let parsed =
+        parse_mcp_json(r#"{"global-cognix": {"command": "npx", "args": ["global-cognix"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
@@ -615,7 +618,8 @@ fn test_project_scoped_servers_never_auto_spawn() {
     let repo_path = PathBuf::from("/tmp/cognix-test-repo");
     let claude_parsed =
         parse_mcp_json(r#"{"proj-claude": {"command": "npx", "args": ["proj-claude"]}}"#);
-    let cognix_parsed = parse_mcp_json(r#"{"proj-cognix": {"command": "npx", "args": ["proj-cognix"]}}"#);
+    let cognix_parsed =
+        parse_mcp_json(r#"{"proj-cognix": {"command": "npx", "args": ["proj-cognix"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
@@ -669,7 +673,8 @@ fn test_project_scoped_cloud_scan_has_detected_servers_but_empty_wait_set() {
     let repo_path = PathBuf::from("/tmp/cognix-test-cloud-repo");
     let claude_parsed =
         parse_mcp_json(r#"{"proj-claude": {"command": "npx", "args": ["proj-claude"]}}"#);
-    let cognix_parsed = parse_mcp_json(r#"{"proj-cognix": {"command": "npx", "args": ["proj-cognix"]}}"#);
+    let cognix_parsed =
+        parse_mcp_json(r#"{"proj-cognix": {"command": "npx", "args": ["proj-cognix"]}}"#);
 
     App::test((), |mut app| async move {
         let manager = setup_app(&mut app);
@@ -922,7 +927,8 @@ fn initial_global_scan_result_pending_until_watcher_signals_completion() {
     };
     let global_root = cognix_mcp_config_path.root_path;
     let project_root = PathBuf::from("/tmp/cognix-test-initial-scan-project");
-    let global_parsed = parse_mcp_json(r#"{"global-cognix": {"command": "npx", "args": ["cognix"]}}"#);
+    let global_parsed =
+        parse_mcp_json(r#"{"global-cognix": {"command": "npx", "args": ["cognix"]}}"#);
     let project_parsed =
         parse_mcp_json(r#"{"proj-cognix": {"command": "npx", "args": ["proj-cognix"]}}"#);
 

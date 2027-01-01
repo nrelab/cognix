@@ -8,12 +8,6 @@ use cloud_object_models::CloudNotebook;
 use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, ObjectType, Owner};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use futures_util::stream::AbortHandle;
-use lazy_static::lazy_static;
-use regex::Regex;
-use secret_redaction::find_secrets_in_text;
-use settings::Setting as _;
-use url::Url;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::{self, Icon};
@@ -38,6 +32,12 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, FocusContext, ModelAsRef, ModelHandle,
     SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WindowId,
 };
+use futures_util::stream::AbortHandle;
+use lazy_static::lazy_static;
+use regex::Regex;
+use secret_redaction::find_secrets_in_text;
+use settings::Setting as _;
+use url::Url;
 
 use self::details_bar::DetailsBar;
 use super::active_notebook_data::{
@@ -591,8 +591,10 @@ impl NotebookView {
                     .and_then(SyncId::into_server)
                 {
                     self.pane_configuration.update(ctx, |pane_config, ctx| {
-                        pane_config
-                            .set_shareable_object(Some(ShareableObject::CognixDriveObject(id)), ctx);
+                        pane_config.set_shareable_object(
+                            Some(ShareableObject::CognixDriveObject(id)),
+                            ctx,
+                        );
                     })
                 }
             }

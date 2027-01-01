@@ -4,10 +4,10 @@ use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
 use anyhow::{Result, anyhow};
 use chrono::{DateTime, Local, TimeDelta};
-use history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
-use session_sharing_protocol::common::ParticipantId;
 use cognix_errors::report_error;
 use cognixui::{AppContext, Entity, SingletonEntity, ViewContext};
+use history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
+use session_sharing_protocol::common::ParticipantId;
 
 use super::{AIBlockModel, AIBlockOutputStatus, OutputStatusUpdateCallback};
 use crate::ai::agent::{

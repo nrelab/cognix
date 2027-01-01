@@ -2,9 +2,9 @@
 
 use std::future::Future;
 
+use cognixui::ModelSpawner;
 use mcp::tool_call::call_tool_with_deadline;
 use uuid::Uuid;
-use cognixui::ModelSpawner;
 
 use super::TemplatableMCPServerManager;
 

@@ -2,9 +2,6 @@ use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::ServerId;
-use cynic::{MutationBuilder, QueryBuilder};
-#[cfg(test)]
-use mockall::{automock, predicate::*};
 use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::mutations::create_team::{
     CreateTeam, CreateTeamInput, CreateTeamResult, CreateTeamVariables,
@@ -53,6 +50,9 @@ use cognix_graphql::queries::get_workspaces_metadata_for_user::{
     GetWorkspacesMetadataForUser, GetWorkspacesMetadataForUserVariables, PricingInfoResult,
 };
 use cognix_server_auth::user_uid::UserUid;
+use cynic::{MutationBuilder, QueryBuilder};
+#[cfg(test)]
+use mockall::{automock, predicate::*};
 
 use super::ServerApi;
 use crate::workspaces::gql_convert::workspaces_metadata_response_from_gql;
@@ -473,22 +473,22 @@ impl TeamClient for ServerApi {
         let result = self.send_graphql_request(operation, None).await?;
 
         match result.user {
-            cognix_graphql::queries::get_discoverable_teams::UserResult::UserOutput(user_output) => {
-                Ok(DiscoveryOptions {
-                    workspaces: user_output
-                        .user
-                        .discoverable_workspaces
-                        .into_iter()
-                        .map(Into::into)
-                        .collect(),
-                    legacy_teams: user_output
-                        .user
-                        .discoverable_teams
-                        .into_iter()
-                        .map(Into::into)
-                        .collect(),
-                })
-            }
+            cognix_graphql::queries::get_discoverable_teams::UserResult::UserOutput(
+                user_output,
+            ) => Ok(DiscoveryOptions {
+                workspaces: user_output
+                    .user
+                    .discoverable_workspaces
+                    .into_iter()
+                    .map(Into::into)
+                    .collect(),
+                legacy_teams: user_output
+                    .user
+                    .discoverable_teams
+                    .into_iter()
+                    .map(Into::into)
+                    .collect(),
+            }),
             cognix_graphql::queries::get_discoverable_teams::UserResult::UserFacingError(
                 user_facing_error,
             ) => Err(anyhow!(get_user_facing_error_message(user_facing_error))),

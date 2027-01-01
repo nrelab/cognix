@@ -8,6 +8,9 @@ use std::time::Duration;
 use std::{fs, thread};
 
 use async_compat::Compat;
+use cognix_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use cognix_cli::environment_checkout::EnvironmentCheckoutArgs;
+use cognix_features::FeatureFlag;
 use command::Stdio;
 use command::blocking::Command;
 use futures::executor::block_on;
@@ -18,9 +21,6 @@ use opentelemetry_sdk::error::OTelSdkResult;
 use opentelemetry_sdk::trace::{SdkTracerProvider, SpanData, SpanExporter};
 use tempfile::TempDir;
 use tracing_subscriber::layer::SubscriberExt as _;
-use cognix_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
-use cognix_cli::environment_checkout::EnvironmentCheckoutArgs;
-use cognix_features::FeatureFlag;
 
 use super::super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutOutcome, CheckoutReport, CheckoutRequest,
@@ -2197,7 +2197,8 @@ fn execution_policy_checkout_enforces_binding_and_preparation() {
             selected.source.code_forge_instance_uid = Some("enterprise".into());
             selected.source.repo_owner = "configured".into();
             selected.source.repo_name = "original".into();
-            let mut frcognixen = fixture.request("original", Some(RepositoryHeadRef::Branch(branch)));
+            let mut frcognixen =
+                fixture.request("original", Some(RepositoryHeadRef::Branch(branch)));
             frcognixen.expected_sha = Some(sha.clone());
             frcognixen.fetch_branch_only = true;
             let mut mismatch = frcognixen.clone();

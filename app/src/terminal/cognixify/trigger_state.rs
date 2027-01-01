@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix_core::SessionId;
 use cognix_core::ui::appearance::Appearance;
 use cognix_terminal::model::BlockId;
 use cognix_terminal::shell::ShellType;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{EntityId, SingletonEntity as _, ViewContext, ViewHandle};
+use parking_lot::FairMutex;
 
 use super::success_block::CognixifySuccessBlock;
 use crate::terminal::model::terminal_model::SubshellInitializationInfo;

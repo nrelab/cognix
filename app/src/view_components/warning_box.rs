@@ -1,5 +1,4 @@
 //! A reusable warning callout component with optional action button.
-use markdown_parser::{FormattedText, FormattedTextInline, FormattedTextLine};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::icons::Icon;
@@ -12,6 +11,7 @@ use cognixui::elements::{
     Radius, Text,
 };
 use cognixui::platform::Cursor;
+use markdown_parser::{FormattedText, FormattedTextInline, FormattedTextLine};
 
 pub struct WarningBoxButtonConfig {
     pub label: String,

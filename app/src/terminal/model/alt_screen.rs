@@ -3,12 +3,6 @@ use std::io;
 use std::ops::{Range, RangeInclusive};
 use std::sync::Arc;
 
-use itertools::Itertools;
-use num_traits::Float as _;
-use parking_lot::Mutex;
-use pathfinder_color::ColorU;
-use regex_dfas::RegexDFAs;
-use vec1::Vec1;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_errors::report_error;
 use cognix_terminal::event_listener::ChannelEventListener;
@@ -31,6 +25,12 @@ use cognix_terminal::model::selection::{
 use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior, ansi};
 use cognixui::text::SelectionType;
 use cognixui::units::Lines;
+use itertools::Itertools;
+use num_traits::Float as _;
+use parking_lot::Mutex;
+use pathfinder_color::ColorU;
+use regex_dfas::RegexDFAs;
+use vec1::Vec1;
 
 use crate::terminal::event::Event as TerminalEvent;
 use crate::terminal::grid_renderer::ColorSampler;

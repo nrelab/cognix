@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIConversationAutoexecuteMode, AgentConversationListEntryState, AgentRunDisplayStatus,
     AgentViewEntryOrigin, BlocklistAIHistoryEvent, BlocklistAIHistoryModel, ConversationSelection,
@@ -10,6 +9,7 @@ use cognix::tui_export::{
 };
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
 use cognixui::{App, EntityId, ModelHandle, SingletonEntity};
+use parking_lot::FairMutex;
 
 use super::{
     ConversationListEntryContext, TuiConversationSelection, classify_conversation_list_entry,

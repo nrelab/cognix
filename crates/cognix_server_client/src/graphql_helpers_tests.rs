@@ -4,11 +4,11 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use cognix_graphql::client::{GraphQLError, RequestOptions};
+use cognix_server_auth::auth_state::AuthState;
 use cynic::{GraphQlError, GraphQlResponse};
 use futures::executor::block_on;
 use http::StatusCode;
-use cognix_graphql::client::{GraphQLError, RequestOptions};
-use cognix_server_auth::auth_state::AuthState;
 
 use super::{
     send_graphql_request, send_task_scoped_graphql_request, send_team_scoped_graphql_request,

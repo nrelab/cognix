@@ -10,6 +10,17 @@ use ai::project_context::model::{ProjectContextModel, ProjectContextModelEvent};
 use ai::workspace::{WorkspaceMetadata, WorkspaceMetadataEvent};
 use anyhow::Context;
 use chrono::Utc;
+#[cfg(feature = "local_fs")]
+use cognix_core::channel::ChannelState;
+#[cfg(feature = "local_fs")]
+use cognix_core::send_telemetry_from_ctx;
+use cognix_errors::report_if_error;
+use cognix_features::FeatureFlag;
+#[cfg(feature = "local_fs")]
+use cognix_util::{local_or_remote_path::LocalOrRemotePath, standardized_path::StandardizedPath};
+#[cfg(feature = "local_fs")]
+use cognixui::windowing::WindowManager;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use itertools::Itertools;
 use lsp::LanguageId;
 #[cfg(feature = "local_fs")]
@@ -22,17 +33,6 @@ use repo_metadata::RepoMetadataModel;
 #[cfg(feature = "local_fs")]
 use repo_metadata::repositories::{DetectedRepositories, DetectedRepositoriesEvent};
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "local_fs")]
-use cognix_core::channel::ChannelState;
-#[cfg(feature = "local_fs")]
-use cognix_core::send_telemetry_from_ctx;
-use cognix_errors::report_if_error;
-use cognix_features::FeatureFlag;
-#[cfg(feature = "local_fs")]
-use cognix_util::{local_or_remote_path::LocalOrRemotePath, standardized_path::StandardizedPath};
-#[cfg(feature = "local_fs")]
-use cognixui::windowing::WindowManager;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::ai::AIRequestUsageModel;
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};

@@ -8,6 +8,17 @@ use std::time::Duration;
 
 use anyhow::bail;
 use async_channel::Receiver;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
+use cognix_server_auth::user_uid::UserUid;
+use cognix_server_client::auth::AuthClient;
+use cognix_terminal::event_listener::ChannelEventListener;
+use cognix_terminal::model::BlockId;
+use cognixui::r#async::{SpawnedFutureHandle, Timer};
+use cognixui::{
+    Entity, ModelContext, ModelHandle, RequestState, RetryOption, SingletonEntity, WeakViewHandle,
+};
 use futures_util::stream::AbortHandle;
 use futures_util::{SinkExt, StreamExt};
 use instant::Instant;
@@ -26,17 +37,6 @@ use session_sharing_protocol::common::{
 use session_sharing_protocol::viewer::{
     DownstreamMessage, InitPayload, RoleUpdatedReason, SessionEndedReason, UpstreamMessage,
     ViewerRemovedReason,
-};
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
-use cognix_server_auth::user_uid::UserUid;
-use cognix_server_client::auth::AuthClient;
-use cognix_terminal::event_listener::ChannelEventListener;
-use cognix_terminal::model::BlockId;
-use cognixui::r#async::{SpawnedFutureHandle, Timer};
-use cognixui::{
-    Entity, ModelContext, ModelHandle, RequestState, RetryOption, SingletonEntity, WeakViewHandle,
 };
 use websocket::{Message, Sink, Stream, WebsocketMessage as _};
 

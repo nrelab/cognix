@@ -1,11 +1,11 @@
 use std::borrow::Cow;
 
+use cognix_core::SessionId;
+use cognixui_core::AssetProvider;
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use memo_map::MemoMap;
 use rand::Rng;
-use cognix_core::SessionId;
-use cognixui_core::AssetProvider;
 
 use crate::shell::ShellType;
 

@@ -10,6 +10,8 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
+use cognix_core::ui::Icon;
+use cognix_core::ui::appearance::Appearance;
 #[cfg(not(target_family = "wasm"))]
 use diesel::{QueryDsl, RunQueryDsl, SqliteConnection};
 #[cfg(not(target_family = "wasm"))]
@@ -19,8 +21,6 @@ use strum_macros::EnumIter;
 #[cfg(not(target_family = "wasm"))]
 pub use templatable_manager::McpIntegration;
 pub use templatable_manager::TemplatableMCPServerManager;
-use cognix_core::ui::Icon;
-use cognix_core::ui::appearance::Appearance;
 
 use crate::cloud_object::CloudObjectUuid;
 use crate::cloud_object::model::generic_string_model::StringModel;
@@ -66,9 +66,9 @@ pub use templatable_installation::TemplatableMCPServerInstallation;
 pub use templatable_installation::{VariableType, VariableValue};
 pub mod parsing;
 #[cfg(not(target_family = "wasm"))]
-pub use parsing::ParsedTemplatableMCPServerResult;
-#[cfg(not(target_family = "wasm"))]
 use cognix_errors::report_error;
+#[cfg(not(target_family = "wasm"))]
+pub use parsing::ParsedTemplatableMCPServerResult;
 #[cfg(not(target_family = "wasm"))]
 pub mod reconnecting_peer;
 

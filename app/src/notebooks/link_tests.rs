@@ -2,15 +2,15 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use cognix_terminal::shell::ShellType;
+use cognix_util::file_type::is_markdown_file;
+use cognix_util::path::LineAndColumnArg;
+use cognixui::{App, ModelHandle, SingletonEntity, WindowId};
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use settings::Setting as _;
 use tempfile::tempdir;
 use url::Url;
-use cognix_terminal::shell::ShellType;
-use cognix_util::file_type::is_markdown_file;
-use cognix_util::path::LineAndColumnArg;
-use cognixui::{App, ModelHandle, SingletonEntity, WindowId};
 
 use super::{LinkTarget, NotebookLinks, ResolveError, SessionSource};
 use crate::notebooks::link::LinkEvent;

@@ -6,13 +6,13 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, Once};
 
+use cognix_errors::report_error;
 use itertools::Itertools;
 use markdown_parser::{Action, FormattedText, FormattedTextFragment, FormattedTextLine, Hyperlink};
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use string_offset::{ByteOffset, CharOffset, StringRange};
 use vec1::vec1;
-use cognix_errors::report_error;
 
 use super::{Highlight, ListNumbering, Selection};
 use crate::elements::{

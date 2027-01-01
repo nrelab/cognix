@@ -1,6 +1,5 @@
 use std::collections::HashSet;
 
-use string_offset::CharOffset;
 use cognix::tui_export::Appearance;
 use cognix_editor::model::{CoreEditorModel, PlainTextEditorModel};
 use cognixui::platform::WindowStyle;
@@ -11,6 +10,7 @@ use cognixui_core::elements::tui::{
 };
 use cognixui_core::keymap::{Keystroke, Trigger};
 use cognixui_core::{App, TuiView as _, TypedActionView as _};
+use string_offset::CharOffset;
 
 use super::{TuiEditorView, TuiEditorViewAction};
 use crate::editor_element::TuiEditorAction;

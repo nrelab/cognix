@@ -1,8 +1,8 @@
-use settings::macros::define_settings_group;
-use settings::{RespectUserSyncSetting, Setting as _, SupportedPlatforms, SyncToCloud};
 use cognix_errors::report_if_error;
 use cognixui::platform::WindowBackdrop;
 use cognixui::{AppContext, SingletonEntity, WindowId};
+use settings::macros::define_settings_group;
+use settings::{RespectUserSyncSetting, Setting as _, SupportedPlatforms, SyncToCloud};
 
 define_settings_group!(WindowSettings, settings: [
     background_blur_radius: BackgroundBlurRadius {

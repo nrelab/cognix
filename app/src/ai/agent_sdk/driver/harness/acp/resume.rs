@@ -25,12 +25,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, anyhow};
+use cognixui::r#async::Timer;
+use cognixui::r#async::executor::Background;
 use futures::channel::oneshot;
 use futures::future::AbortHandle;
 use instant::Instant;
 use parking_lot::Mutex;
-use cognixui::r#async::Timer;
-use cognixui::r#async::executor::Background;
 
 use super::super::claude_transcript::{ClaudeTranscriptEnvelope, rehydrate_claude_transcript};
 use super::super::codex_transcript::{CodexTranscriptEnvelope, rehydrate_codex_transcript};

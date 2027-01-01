@@ -18,12 +18,6 @@ use chrono::{DateTime, Utc};
 use cloud_object_models::{AgentConfigSnapshot, CodeForge};
 #[cfg(not(feature = "agent_mode_evals"))]
 use cloud_objects::ids::ServerId;
-use cynic::{MutationBuilder, QueryBuilder};
-use itertools::Itertools;
-#[cfg(test)]
-use mockall::automock;
-use persistence::model::ConversationUsageMetadata;
-use prost::Message;
 use cognix_core::channel::ChannelState;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
@@ -159,6 +153,12 @@ use cognix_multi_agent_api::{ConversationData, LifecycleEventType};
 use cognix_server_client::auth::UserAuthenticationError;
 use cognix_server_client::graphql_helpers::is_auth_rejection;
 use cognix_server_client::{HttpStatusError, PresignedDownloadResponse};
+use cynic::{MutationBuilder, QueryBuilder};
+use itertools::Itertools;
+#[cfg(test)]
+use mockall::automock;
+use persistence::model::ConversationUsageMetadata;
+use prost::Message;
 
 use super::ServerApi;
 #[cfg(not(target_family = "wasm"))]
@@ -2996,7 +2996,9 @@ impl AIClient for ServerApi {
         let response = self.send_graphql_request(operation, None).await?;
 
         match response.user {
-            cognix_graphql::queries::get_request_limit_info::UserResult::UserOutput(user_output) => {
+            cognix_graphql::queries::get_request_limit_info::UserResult::UserOutput(
+                user_output,
+            ) => {
                 let request_limit_info = user_output.user.request_limit_info.into();
 
                 let workspace_allowances = user_output
@@ -3169,7 +3171,8 @@ impl AIClient for ServerApi {
         match response.user {
             cognix_graphql::queries::get_feature_model_choices::UserResult::UserOutput(
                 cognix_graphql::queries::get_feature_model_choices::UserOutput {
-                    user: cognix_graphql::queries::get_feature_model_choices::User { mut workspaces },
+                    user:
+                        cognix_graphql::queries::get_feature_model_choices::User { mut workspaces },
                 },
             ) if !workspaces.is_empty() => {
                 // This is safe (`remove()` can panic) because we ensure workspaces is non-empty
@@ -4691,7 +4694,9 @@ impl From<cognix_graphql::workspace::LlmSpec> for LLMSpec {
     }
 }
 
-impl From<cognix_graphql::queries::get_feature_model_choices::LlmUsageMetadata> for LLMUsageMetadata {
+impl From<cognix_graphql::queries::get_feature_model_choices::LlmUsageMetadata>
+    for LLMUsageMetadata
+{
     fn from(value: cognix_graphql::queries::get_feature_model_choices::LlmUsageMetadata) -> Self {
         Self {
             request_multiplier: value.request_multiplier.max(1) as usize,
@@ -4736,7 +4741,9 @@ impl From<cognix_graphql::workspace::DisableReason> for DisableReason {
         match value {
             cognix_graphql::workspace::DisableReason::AdminDisabled => DisableReason::AdminDisabled,
             cognix_graphql::workspace::DisableReason::OutOfRequests => DisableReason::OutOfRequests,
-            cognix_graphql::workspace::DisableReason::ProviderOutage => DisableReason::ProviderOutage,
+            cognix_graphql::workspace::DisableReason::ProviderOutage => {
+                DisableReason::ProviderOutage
+            }
             cognix_graphql::workspace::DisableReason::RequiresUpgrade => {
                 DisableReason::RequiresUpgrade
             }

@@ -1,5 +1,3 @@
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{
@@ -7,11 +5,15 @@ use cognixui::elements::{
     MainAxisAlignment, ParentElement as _, Radius, Shrinkable,
 };
 use cognixui::fonts::Weight;
-use cognixui::ui_components::components::{BorderStyle, Coords, UiComponent as _, UiComponentStyles};
+use cognixui::ui_components::components::{
+    BorderStyle, Coords, UiComponent as _, UiComponentStyles,
+};
 use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
 
 use crate::editor::{EditorOptions, EditorView, Event as EditorEvent, TextOptions};
 

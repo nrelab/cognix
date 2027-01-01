@@ -6,14 +6,14 @@ use ai::agent::action_result::{
     UploadArtifactResult,
 };
 use ai::skills::{ParsedSkill, SkillProvider, SkillReference, SkillScope};
-use computer_use::{Action, ScreenshotParams, Target, TargetedAction};
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::{DirectoryWatcher, RepoMetadataModel};
 use cognix_util::host_id::HostId;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::remote_path::RemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::App;
+use computer_use::{Action, ScreenshotParams, Target, TargetedAction};
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::{DirectoryWatcher, RepoMetadataModel};
 use watcher::HomeDirectoryWatcher;
 
 use super::{
@@ -22,10 +22,10 @@ use super::{
     stop_recording_card_text, usage_pill_text,
 };
 use crate::ai::skills::SkillManager;
+use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::settings::{AISettings, UsageDisplayUnit};
 use crate::test_util::billing_unit::{set_charge_unit, set_usage_display_unit};
 use crate::test_util::terminal::initialize_app_for_terminal_view;
-use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::workspaces::workspace::ChargeUnit;
 
 /// The pill shows a cents-charged viewer who prefers dollars their figure in dollars whenever a

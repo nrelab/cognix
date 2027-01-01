@@ -59,7 +59,10 @@ async fn preserves_response_trailers_and_repeated_headers() {
         .uri("/")
         .header(HOST, "ingress.invalid")
         .header("x-cognix-preview-port", app_port.to_string())
-        .header("x-cognix-preview-id", tests::preview(app_port).id.to_string())
+        .header(
+            "x-cognix-preview-id",
+            tests::preview(app_port).id.to_string(),
+        )
         .header("te", "trailers")
         .body(Full::new(Bytes::new()))
         .unwrap();

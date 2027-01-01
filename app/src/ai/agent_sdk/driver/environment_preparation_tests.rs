@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 
-use tempfile::TempDir;
 use cognix_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use tempfile::TempDir;
 
 use super::{FILE_ENV, MODE_ENV, PreparationPolicy, PreparationRepository, launch_environment};
 use crate::ai::agent_sdk::driver::environment_checkout_protocol::{CheckoutBatch, CheckoutRequest};
@@ -109,7 +109,10 @@ fn execution_policy_file_is_fresh_private_and_owned_until_drop_even_when_empty()
                 OsString::from(FILE_ENV),
                 OsString::from("/inherited/policy"),
             ),
-            (OsString::from("COGNIX_EXECUTION_ID"), OsString::from("stale")),
+            (
+                OsString::from("COGNIX_EXECUTION_ID"),
+                OsString::from("stale"),
+            ),
         ]);
         let first = launch_environment(Some(&policy), Some("task"), root.path(), &mut env)
             .unwrap()
@@ -157,7 +160,12 @@ fn execution_policy_file_is_fresh_private_and_owned_until_drop_even_when_empty()
             .is_err()
         );
         launch_environment(None, None, root.path(), &mut env).unwrap();
-        for name in [FILE_ENV, "COGNIX_EXECUTION_ID", "COGNIX_RUN_ID", "COGNIX_RUN_ID"] {
+        for name in [
+            FILE_ENV,
+            "COGNIX_EXECUTION_ID",
+            "COGNIX_RUN_ID",
+            "COGNIX_RUN_ID",
+        ] {
             assert!(env.get(OsStr::new(name)).unwrap().is_empty());
         }
         assert_eq!(env.get(OsStr::new(MODE_ENV)).unwrap(), "legacy");

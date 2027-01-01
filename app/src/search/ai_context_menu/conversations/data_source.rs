@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
-use fuzzy_match::FuzzyMatchResult;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
 
 use super::ConversationContextItem;
 use super::search_item::ConversationSearchItem;

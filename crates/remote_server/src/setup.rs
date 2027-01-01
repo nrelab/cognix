@@ -3,8 +3,8 @@ mod glibc;
 use std::time::Duration;
 
 use anyhow::anyhow;
-pub use glibc::{GlibcVersion, RemoteLibc};
 use cognix_core::channel::{Channel, ChannelState};
+pub use glibc::{GlibcVersion, RemoteLibc};
 pub const REMOTE_SERVER_ARTIFACT_VERSION_UNPINNED: &str = "unversioned";
 
 /// State machine for the remote server install → launch → initialize flow.

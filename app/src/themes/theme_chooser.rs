@@ -1,5 +1,3 @@
-use pathfinder_color::ColorU;
-use settings::Setting as _;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons;
@@ -24,6 +22,8 @@ use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, Tracked, TypedActionView,
     UpdateModel, View, ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use settings::Setting as _;
 
 use crate::appearance::AppearanceManager;
 use crate::editor::{
@@ -37,7 +37,7 @@ use crate::resource_center::{
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{ThemeSettings, respect_system_theme};
 use crate::themes::theme::{
-    RespectSystemTheme, SelectedSystemThemes, ThemeKind, CognixThemeConfig, render_preview,
+    CognixThemeConfig, RespectSystemTheme, SelectedSystemThemes, ThemeKind, render_preview,
 };
 use crate::ui_components::buttons::{close_button, icon_button};
 use crate::ui_components::window_focus_dimming::WindowFocusDimming;
@@ -800,7 +800,9 @@ impl ThemeChooser {
                 cognix_theme
                     .disabled_text_color(cognix_theme.surface_2())
                     .into(),
-                cognix_theme.main_text_color(cognix_theme.surface_2()).into(),
+                cognix_theme
+                    .main_text_color(cognix_theme.surface_2())
+                    .into(),
                 Fill::None,
             )
             .finish()

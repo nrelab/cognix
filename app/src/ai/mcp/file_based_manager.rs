@@ -2,20 +2,20 @@ use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use itertools::Itertools as _;
-use repo_metadata::repositories::DetectedRepositories;
-use uuid::Uuid;
 use cognix_features::FeatureFlag;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use itertools::Itertools as _;
+use repo_metadata::repositories::DetectedRepositories;
+use uuid::Uuid;
 
 use super::file_mcp_watcher::{FileMCPConfigDiagnostic, PendingScan};
 use super::{FileMCPWatcher, FileMCPWatcherEvent, MCPProvider, home_dir};
 use crate::ai::mcp::ParsedTemplatableMCPServerResult;
 use crate::ai::mcp::templatable_installation::TemplatableMCPServerInstallation;
+use crate::cognix_managed_paths_watcher::cognix_managed_mcp_config_path;
 use crate::settings::AISettingsChangedEvent;
 use crate::settings::ai::AISettings;
-use crate::cognix_managed_paths_watcher::cognix_managed_mcp_config_path;
 
 /// Singleton model to manage file-based MCP servers.
 #[derive(Default)]
@@ -64,7 +64,8 @@ impl Default for InitialGlobalMcpScanState {
 
 impl FileBasedMCPManager {
     pub fn new(ctx: &mut ModelContext<Self>) -> Self {
-        let defer_global_cognix_autostart = settings::settings_mode() == settings::SettingsMode::Tui;
+        let defer_global_cognix_autostart =
+            settings::settings_mode() == settings::SettingsMode::Tui;
         if FeatureFlag::FileBasedMcp.is_enabled() {
             ctx.subscribe_to_model(&FileMCPWatcher::handle(ctx), |me, _, event, ctx| {
                 me.handle_watcher_event(event, ctx);

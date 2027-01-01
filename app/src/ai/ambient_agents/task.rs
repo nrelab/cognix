@@ -3,16 +3,16 @@
 use ai_types::AmbientAgentTaskId;
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use cloud_object_models::AgentConfigSnapshot;
-use iso8601_duration::Duration as Iso8601Duration;
-use serde::{Deserialize, Serialize};
-use session_sharing_protocol::common::SessionId;
-use url::Url;
 use cognix_cli::agent::Harness;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::CognixTheme;
 use cognix_errors::report_error;
 use cognixui::color::ColorU;
 use cognixui::{SingletonEntity, View, ViewContext};
+use iso8601_duration::Duration as Iso8601Duration;
+use serde::{Deserialize, Serialize};
+use session_sharing_protocol::common::SessionId;
+use url::Url;
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::artifacts::{Artifact, deserialize_artifacts};

@@ -1,8 +1,7 @@
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::ids::SyncId;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::elements::{
     Align, Border, ChildAnchor, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox,
     Container, CornerRadius, CrossAxisAlignment, Flex, Highlight, MouseStateHandle,
@@ -16,6 +15,7 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use super::modal_body::{ImportModalBody, ImportModalBodyAction, ImportModalBodyEvent};
 use crate::cloud_object::CloudObject;

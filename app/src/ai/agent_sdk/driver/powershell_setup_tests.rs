@@ -1,12 +1,12 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use command::blocking::Command;
-use futures::future::{Either, select};
 use cognix_terminal::model::{BlockId, BlockIndex};
 use cognix_terminal::shell::ShellType;
 use cognixui::App;
 use cognixui::r#async::{FutureExt as _, Timer};
+use command::blocking::Command;
+use futures::future::{Either, select};
 
 use super::TerminalDriver;
 use crate::ai::agent_sdk::driver::environment::{ShellCommandKind, run_shell_commands};

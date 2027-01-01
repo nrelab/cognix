@@ -3,9 +3,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use cloud_object_models::CodeForge;
-use instant::Instant;
 use cognix_server_client::HttpStatusError;
 use cognixui::r#async::executor::Background;
+use instant::Instant;
 
 use super::*;
 use crate::server::server_api::ai::MockAIClient;

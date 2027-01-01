@@ -84,7 +84,10 @@ fn test_gui_config_and_mcp_paths_resolve_explicit_sources() {
         }
     }
 
-    assert_eq!(gui_mcp_config_file_path(), cognix_home_mcp_config_file_path());
+    assert_eq!(
+        gui_mcp_config_file_path(),
+        cognix_home_mcp_config_file_path()
+    );
 }
 #[test]
 fn test_cognix_home_config_dir_path() {

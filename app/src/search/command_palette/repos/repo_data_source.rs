@@ -1,9 +1,9 @@
 use ai::workspace::WorkspaceMetadata;
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
-use itertools::Itertools;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, SingletonEntity};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
+use itertools::Itertools;
 
 use super::RepoSearchItem;
 use crate::ai::persisted_workspace::PersistedWorkspace;

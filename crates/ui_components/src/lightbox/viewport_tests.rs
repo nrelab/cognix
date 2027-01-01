@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, Entity, Event, TypedActionView, View};
 use cognixui_core::event::ModifiersState;
+use pathfinder_geometry::vector::vec2f;
 
 use super::super::{
     CurrentImageState, Lightbox, LightboxImage, LightboxImageSource, Options, Params,

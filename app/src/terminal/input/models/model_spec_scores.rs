@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -8,6 +7,7 @@ use cognixui::elements::{
 use cognixui::prelude::{Align, CrossAxisAlignment};
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, SingletonEntity as _};
+use pathfinder_color::ColorU;
 
 use crate::ai::llms::LLMSpec;
 use crate::terminal::input::inline_menu::styles as inline_styles;

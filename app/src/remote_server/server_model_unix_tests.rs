@@ -6,10 +6,10 @@ use ::remote_server::proto::{
     session_scoped_request,
 };
 use async_io::Timer;
+use cognix_core::SessionId;
 use instant::Instant;
 use nix::sys::signal::kill;
 use nix::unistd::Pid;
-use cognix_core::SessionId;
 
 use super::*;
 

@@ -6,11 +6,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Result;
-use instant::Instant;
-use parking_lot::Mutex;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use rayon::prelude::*;
-use string_offset::ByteOffset;
 use cognix_completer::completer::Description;
 use cognix_errors::report_error;
 use cognixui::fonts::{Cache as FontCache, FamilyId, Properties};
@@ -21,6 +16,11 @@ use cognixui::text_layout::{
     StyleAndFont, TextAlignment, TextStyle, default_compute_baseline_position_fn,
 };
 use cognixui::{AppContext, EntityId, ModelHandle};
+use instant::Instant;
+use parking_lot::Mutex;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use rayon::prelude::*;
+use string_offset::ByteOffset;
 
 use super::model::EditorModel;
 use super::{

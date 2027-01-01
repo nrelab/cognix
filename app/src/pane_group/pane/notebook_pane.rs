@@ -3,8 +3,8 @@ use std::sync::Arc;
 use anyhow::Context;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use url::Url;
 use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle};
+use url::Url;
 
 use super::super::{DefaultSessionModeBehavior, Direction};
 use super::view::PaneView;

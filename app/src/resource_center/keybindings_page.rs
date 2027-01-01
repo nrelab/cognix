@@ -1,5 +1,3 @@
-use enum_iterator::{Sequence, all};
-use itertools::{Either, Itertools};
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{
     Align, Border, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
@@ -14,6 +12,8 @@ use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use enum_iterator::{Sequence, all};
+use itertools::{Either, Itertools};
 
 use super::section_views::{
     DESCRIPTION_FONT_SIZE, ITEM_PADDING_BOTTOM, SCROLLBAR_OFFSET, SCROLLBAR_WIDTH,

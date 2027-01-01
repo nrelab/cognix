@@ -2,9 +2,6 @@ use std::rc::Rc;
 
 use ai_types::AIConversationId;
 use cloud_objects::ids::ServerId;
-use input_classifier::InputType;
-use pathfinder_geometry::vector::vec2f;
-use serde::Serialize;
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon as CognixUIIcon;
@@ -23,6 +20,9 @@ use cognixui::{
     AppContext, Element, Entity, EventContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use input_classifier::InputType;
+use pathfinder_geometry::vector::vec2f;
+use serde::Serialize;
 
 use crate::ai::AIRequestUsageModel;
 use crate::ai::agent::api::ServerConversationToken;

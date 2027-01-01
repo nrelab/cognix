@@ -2,9 +2,9 @@ mod wrap;
 
 use std::any::Any;
 
+use cognix_errors::{ReportErrorLogMode, report_error};
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
-use cognix_errors::{ReportErrorLogMode, report_error};
 pub use wrap::*;
 
 use super::{

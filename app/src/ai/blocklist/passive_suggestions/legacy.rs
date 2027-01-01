@@ -7,16 +7,16 @@ use std::time::Duration;
 use ai::paths::host_native_absolute_path;
 use ai_types::CognixAiExecutionContext;
 use chrono::Utc;
-#[cfg(not(target_family = "wasm"))]
-use command::r#async::Command;
-use parking_lot::FairMutex;
-use serde_json::json;
 use cognix_core::safe_warn;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::BlockId;
 use cognixui::r#async::{FutureExt as AsyncFutureExt, SpawnedFutureHandle, Timer};
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+#[cfg(not(target_family = "wasm"))]
+use command::r#async::Command;
+use parking_lot::FairMutex;
+use serde_json::json;
 
 use super::static_prompt_suggestions::static_suggested_query;
 #[cfg(not(target_family = "wasm"))]

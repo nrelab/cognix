@@ -14,8 +14,6 @@ use ai::api_keys::ApiKeyManager;
 use anyhow::{Context, Result, anyhow};
 use clap::error::ErrorKind;
 use clap::{Parser, Subcommand};
-use inquire::{InquireError, Password, PasswordDisplayMode};
-use sha2::{Digest, Sha256};
 use cognix::settings::{TuiThemeSettings, TuiZeroStateSettings, TuiZeroStateSettingsChangedEvent};
 #[cfg(feature = "voice_input")]
 use cognix::settings::{TuiVoiceSettings, TuiVoiceSettingsChangedEvent};
@@ -32,6 +30,8 @@ use cognixui_core::platform::{TerminationMode, WindowStyle};
 use cognixui_core::runtime::{TuiDriverStartupError, TuiFocusPolicy, spawn_tui_driver};
 use cognixui_core::{AddWindowOptions, AppContext, ModelHandle, ViewHandle};
 use cognixui_extras::secure_storage::AppContextExt as _;
+use inquire::{InquireError, Password, PasswordDisplayMode};
+use sha2::{Digest, Sha256};
 
 use crate::clipboard::copy_to_clipboard;
 use crate::orchestration_model::TuiOrchestrationModel;

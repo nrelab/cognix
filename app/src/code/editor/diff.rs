@@ -6,12 +6,6 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use futures::stream::AbortHandle;
-use itertools::Itertools;
-use pathfinder_color::ColorU;
-use rangemap::RangeMap;
-use similar::{ChangeTag, DiffOp, TextDiff};
-use string_offset::CharOffset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
 use cognix_editor::content::edit::TemporaryBlock;
@@ -19,6 +13,12 @@ use cognix_editor::content::version::BufferVersion;
 use cognix_editor::multiline::{AnyMultilineString, LF, MultilineStr, MultilineString};
 use cognix_editor::render::model::{Decoration, LineCount, LineDecoration};
 use cognixui::{Entity, ModelContext};
+use futures::stream::AbortHandle;
+use itertools::Itertools;
+use pathfinder_color::ColorU;
+use rangemap::RangeMap;
+use similar::{ChangeTag, DiffOp, TextDiff};
+use string_offset::CharOffset;
 
 use super::super::DiffResult;
 use crate::code::editor::line::EditorLineLocation;

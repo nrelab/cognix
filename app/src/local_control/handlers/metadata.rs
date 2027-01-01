@@ -9,12 +9,12 @@ use ::local_control::protocol::{
 use ::local_control::{
     Action, ActionKind, ActionMetadata, ControlError, ErrorCode, InstanceId, PROTOCOL_VERSION,
 };
-use serde::Serialize;
-use serde_json::{Value, json};
-use settings::Setting as _;
 use cognix_core::channel::ChannelState;
 use cognix_features::FeatureFlag;
 use cognixui::{AppContext, ModelContext, SingletonEntity, ViewHandle, WindowId};
+use serde::Serialize;
+use serde_json::{Value, json};
+use settings::Setting as _;
 
 use crate::drive::settings::CognixDriveSettings;
 use crate::local_control::LocalControlBridge;

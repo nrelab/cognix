@@ -1,8 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 use std::mem;
 
-use pathfinder_color::ColorU;
-use string_offset::CharOffset;
 use cognix_core::safe_debug;
 use cognix_errors::report_error;
 use cognix_terminal::event_listener::ChannelEventListener;
@@ -11,6 +9,8 @@ use cognix_terminal::model::iterm_image::ITermImage;
 use cognix_terminal::model::kitty::{KittyAction, KittyResponse};
 use cognix_terminal::model::selection::ScrollDelta;
 use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior, ansi};
+use pathfinder_color::ColorU;
+use string_offset::CharOffset;
 
 use super::block::Block;
 use super::blocks::BlockList;

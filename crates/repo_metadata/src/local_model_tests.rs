@@ -8,13 +8,13 @@ use std::sync::Arc;
 use std::task::Poll;
 use std::time::Duration;
 
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui_core::r#async::FutureExt as _;
+use cognixui_core::{App, ModelHandle};
 use futures::channel::oneshot;
 use futures::executor::block_on;
 use ignore::gitignore::Gitignore;
 use virtual_fs::{Stub, VirtualFS};
-use cognix_util::standardized_path::StandardizedPath;
-use cognixui_core::r#async::FutureExt as _;
-use cognixui_core::{App, ModelHandle};
 #[cfg(feature = "local_fs")]
 use watcher::BulkFilesystemWatcherEvent;
 

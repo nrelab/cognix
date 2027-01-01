@@ -7,7 +7,6 @@
 //!   `Workspace::render_settings_error_banner`) when the settings file has an
 //!   error *and* the user has dismissed the workspace banner.
 //! * Otherwise, a plain bordered "Open settings file" button.
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::icons::Icon;
@@ -20,6 +19,7 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{FamilyId, Properties, Weight};
 use cognixui::platform::Cursor;
+use pathfinder_color::ColorU;
 
 use crate::WorkspaceAction;
 use crate::settings::SettingsFileError;

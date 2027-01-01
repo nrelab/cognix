@@ -12,7 +12,9 @@
 //! through [`TuiOptionSelector::handle_back`].
 use std::collections::{HashMap, HashSet};
 
-use cognix::tui_export::{OptionBadge, OptionFooter, OptionRow, OptionSnapshot, OptionSourceStatus};
+use cognix::tui_export::{
+    OptionBadge, OptionFooter, OptionRow, OptionSnapshot, OptionSourceStatus,
+};
 use cognix_search_core::inline_menu::InlineMenuSelection;
 use cognixui_core::elements::MouseStateHandle;
 use cognixui_core::elements::tui::{

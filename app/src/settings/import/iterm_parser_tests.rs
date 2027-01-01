@@ -1,10 +1,10 @@
 use async_io::block_on;
+use cognix_core::ui::theme::{CognixTheme, Fill};
+use cognixui::fonts::FontInfo;
+use cognixui::keymap::Keystroke;
 use pathfinder_color::ColorU;
 use plist::{Dictionary, Value};
 use virtual_fs::{Stub, VirtualFS};
-use cognix_core::ui::theme::{Fill, CognixTheme};
-use cognixui::fonts::FontInfo;
-use cognixui::keymap::Keystroke;
 
 use super::{ITermTheme, ITermThemeType, color_dictionary_to_coloru};
 use crate::settings::import::config::{

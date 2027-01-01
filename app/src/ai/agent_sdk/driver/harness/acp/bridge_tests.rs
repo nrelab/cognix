@@ -2,10 +2,10 @@ use std::io::Write as _;
 use std::path::Path;
 use std::time::Duration;
 
+use cognix_util::path::ShellFamily;
 use futures::executor::block_on;
 use futures::io::{AsyncBufReadExt as _, AsyncWriteExt as _, BufReader};
 use instant::Instant;
-use cognix_util::path::ShellFamily;
 
 use super::{
     BridgeEndpoint, BridgeListener, BridgeReader, BridgeStream, BridgeWriter, MAX_TOKEN_LINE,

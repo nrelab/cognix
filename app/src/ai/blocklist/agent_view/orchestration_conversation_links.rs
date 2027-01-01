@@ -1,6 +1,4 @@
 use ai_types::AIConversationId;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -14,6 +12,8 @@ use cognixui::fonts::Weight::Bold;
 use cognixui::platform::Cursor;
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, EntityId, EventContext, SingletonEntity};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::agent_conversations_model::entry::AgentConversationEntryId;
@@ -253,7 +253,9 @@ pub(crate) fn conversation_navigation_card_with_icon(
             Container::new(
                 ConstrainedBox::new(
                     Icon::ChevronRight
-                        .to_cognixui_icon(internal_colors::text_sub(theme, theme.background()).into())
+                        .to_cognixui_icon(
+                            internal_colors::text_sub(theme, theme.background()).into(),
+                        )
                         .finish(),
                 )
                 .with_height(20.)

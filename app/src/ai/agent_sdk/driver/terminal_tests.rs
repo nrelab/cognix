@@ -2,16 +2,16 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use cognix_features::FeatureFlag;
+use cognix_terminal::model::BlockId;
+use cognix_terminal::model::ansi::{Handler, PreexecValue};
+use cognixui::{App, SingletonEntity as _};
 use futures::FutureExt as _;
 use futures::channel::oneshot;
 use regex::Regex;
 use secret_redaction::set_user_and_enterprise_secret_regexes;
 use serial_test::serial;
 use session_sharing_protocol::sharer::SessionRetentionReason;
-use cognix_features::FeatureFlag;
-use cognix_terminal::model::BlockId;
-use cognix_terminal::model::ansi::{Handler, PreexecValue};
-use cognixui::{App, SingletonEntity as _};
 
 use super::{ShareSessionError, TerminalDriver, WaitingCommand};
 use crate::ai::agent_sdk::driver::AgentDriverError;

@@ -5,10 +5,10 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use chrono::TimeDelta;
+use cognixui::r#async::FutureExt as _;
 use futures::channel::oneshot;
 use futures::executor::block_on;
 use futures::{future, sink};
-use cognixui::r#async::FutureExt as _;
 
 use super::super::*;
 

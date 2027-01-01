@@ -11,11 +11,11 @@ use ai::llm_provider::LLMProvider;
 use ai_types::{AIConversationId, AmbientAgentTaskId, TaskId};
 use chrono::Local;
 use cloud_objects::ids::ServerId;
-use uuid::Uuid;
 use cognix_features::FeatureFlag;
 use cognix_graphql::ai::{AgentTaskState, PlatformErrorCode};
 use cognix_multi_agent_api::{AgentType, response_event};
 use cognixui::{App, ModelHandle, SingletonEntity, ViewHandle};
+use uuid::Uuid;
 
 use super::response_stream::{PendingResume, RecoveryBudget};
 use crate::ai::agent::{
@@ -356,11 +356,12 @@ fn input_for_query_seeds_query_mode_and_agent_from_the_base() {
             let active_session = controller.as_ref(ctx).active_session.clone();
             let task_id = TaskId::new("test-task".to_owned());
 
-            let base = BaseUserQuery::from_proto(cognix_multi_agent_api::request::input::UserQuery {
-                query: "/plan from the server".to_owned(),
-                intended_agent: AgentType::Cli.into(),
-                ..Default::default()
-            });
+            let base =
+                BaseUserQuery::from_proto(cognix_multi_agent_api::request::input::UserQuery {
+                    query: "/plan from the server".to_owned(),
+                    intended_agent: AgentType::Cli.into(),
+                    ..Default::default()
+                });
             let additional_attachments = HashMap::from([(
                 "notes.md".to_owned(),
                 AIAgentAttachment::PlainText("downloaded".to_owned()),

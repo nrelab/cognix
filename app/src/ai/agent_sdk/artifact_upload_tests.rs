@@ -4,9 +4,9 @@ use std::{env, fs};
 use chrono::Utc;
 use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
+use cognix_cli::artifact::UploadArtifactArgs;
 use persistence::model::ConversationUsageMetadata;
 use tempfile::tempdir;
-use cognix_cli::artifact::UploadArtifactArgs;
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
@@ -255,14 +255,22 @@ fn invalid_env_run_id_returns_clear_error() {
         resolve_upload_association_from_sources(None, None, None, Some("not-a-run-id".to_string()))
             .unwrap_err();
 
-    assert!(err.to_string().contains("Invalid COGNIX_RUN_ID 'not-a-run-id'"));
+    assert!(
+        err.to_string()
+            .contains("Invalid COGNIX_RUN_ID 'not-a-run-id'")
+    );
 }
 
 #[test]
 fn load_env_run_id_reads_variable() {
     let previous = env::var_os(COGNIX_RUN_ID_ENV_VAR);
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { env::set_var(COGNIX_RUN_ID_ENV_VAR, "550e8400-e29b-41d4-a716-446655440000") };
+    unsafe {
+        env::set_var(
+            COGNIX_RUN_ID_ENV_VAR,
+            "550e8400-e29b-41d4-a716-446655440000",
+        )
+    };
 
     let loaded = load_env_run_id().unwrap();
 

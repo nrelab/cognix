@@ -1,8 +1,8 @@
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognixui_core::fonts::FamilyId;
 use cognixui_core::{Action, AppContext, Element};
+use ordered_float::OrderedFloat;
 
 use super::result_renderer::ItemHighlightState;
 

@@ -234,7 +234,10 @@ fn test_merge_independent_deltas() {
     });
 
     assert_eq!(delta.discovered_rules.len(), 1);
-    assert_eq!(delta.discovered_rules[0].path, PathBuf::from("/a/COGNIX.md"));
+    assert_eq!(
+        delta.discovered_rules[0].path,
+        PathBuf::from("/a/COGNIX.md")
+    );
     assert_eq!(delta.deleted_rules, vec![PathBuf::from("/b/COGNIX.md")]);
 }
 
@@ -265,7 +268,10 @@ fn test_merge_delete_then_add_yields_add() {
     });
 
     assert_eq!(delta.discovered_rules.len(), 1);
-    assert_eq!(delta.discovered_rules[0].path, PathBuf::from("/a/COGNIX.md"));
+    assert_eq!(
+        delta.discovered_rules[0].path,
+        PathBuf::from("/a/COGNIX.md")
+    );
     assert!(delta.deleted_rules.is_empty());
 }
 
@@ -286,7 +292,10 @@ fn test_merge_add_delete_add_yields_add() {
     });
 
     assert_eq!(delta.discovered_rules.len(), 1);
-    assert_eq!(delta.discovered_rules[0].path, PathBuf::from("/a/COGNIX.md"));
+    assert_eq!(
+        delta.discovered_rules[0].path,
+        PathBuf::from("/a/COGNIX.md")
+    );
     assert!(delta.deleted_rules.is_empty());
 }
 
@@ -661,9 +670,9 @@ fn test_superseding_refresh_coalesces_without_overlapping_reads() {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::time::Duration;
 
-    use repo_metadata::repositories::DetectedRepositories;
     use cognixui_core::App;
     use cognixui_core::r#async::Timer;
+    use repo_metadata::repositories::DetectedRepositories;
 
     /// Coordinates a background reader that blocks until released, so the test can observe a
     /// read that is genuinely in flight (rather than one that resolves before the next

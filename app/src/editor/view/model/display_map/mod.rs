@@ -4,11 +4,11 @@ use std::cmp;
 use std::ops::Range;
 
 use anyhow::{Context, Result};
+use cognixui::text::point::Point;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle};
 pub use fold_map::BufferRows;
 use fold_map::FoldMap;
 use string_offset::CharOffset;
-use cognixui::text::point::Point;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle};
 
 use super::buffer::{self, Anchor, Buffer, Edit, StylizedChar, ToCharOffset, ToPoint};
 use crate::editor::soft_wrap::{self, DisplayPointAndClampDirection, SoftWrapPoint, SoftWrapState};

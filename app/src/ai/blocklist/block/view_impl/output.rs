@@ -24,12 +24,6 @@ use ai::agent::file_locations::group_file_contexts_for_display;
 use ai::paths::shell_native_absolute_path;
 use ai::skills::{ParsedSkill, SkillReference};
 use ai_types::{AIAgentActionId, AmbientAgentTaskId, TaskId};
-use indexmap::IndexMap;
-use itertools::Itertools;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use ui_components::{Component as _, Options as _, button};
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -51,6 +45,12 @@ use cognixui::ui_components::radio_buttons::{RadioButtonItem, RadioButtonLayout}
 use cognixui::{
     Action, AppContext, Element, EntityId, ModelHandle, SingletonEntity, View, ViewHandle,
 };
+use indexmap::IndexMap;
+use itertools::Itertools;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use ui_components::{Component as _, Options as _, button};
 
 use super::common::{
     ChatGPTSubscriptionActionProps, DebugFooterProps, FailedOutputProps, FindContext,

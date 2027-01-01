@@ -3,8 +3,8 @@
 
 use std::{fmt, io};
 
-use futures::future;
 use cognixui::r#async::executor::Background;
+use futures::future;
 
 #[cfg(unix)]
 mod unix;

@@ -9,24 +9,6 @@ use billing_and_usage_page::BillingAndUsagePageEvent;
 use cli_agents_page::{CLIAgentsPageAction, CLIAgentsPageEvent, CLIAgentsPageView};
 use code_editor_review_page::{EditorAndCodeReviewPageAction, EditorAndCodeReviewPageView};
 use code_indexing_page::{CodeIndexingPageAction, CodeIndexingPageEvent};
-use environments_page::EnvironmentsPageView;
-use features_page::{FeaturesPageView, FeaturesSettingsPageEvent};
-use itertools::Itertools as _;
-use keybindings::KeybindingsView;
-use knowledge_page::{KnowledgePageAction, KnowledgePageEvent, KnowledgePageView};
-use main_page::{MainPageAction, MainSettingsPageEvent, MainSettingsPageView};
-use mcp_servers_page::MCPServersSettingsPageView;
-use nav::{SettingsNavItem, SettingsUmbrella};
-use pathfinder_geometry::vector::Vector2F;
-use privacy_page::{PrivacyPageView, PrivacyPageViewEvent};
-use scripting_page::ScriptingSettingsPageView;
-use settings_file_footer::{SettingsFooterKind, SettingsFooterMouseStates, render_footer};
-use settings_page::{
-    HEADER_PADDING, MatchData, SettingsPage, SettingsPageEvent, SettingsPageMeta,
-    SettingsPageViewHandle,
-};
-use show_blocks_view::{ShowBlocksEvent, ShowBlocksView};
-use teams_page::{TeamsPageAction, TeamsPageView, TeamsPageViewEvent};
 use cognix_agent_page::{CognixAgentPageAction, CognixAgentPageEvent, CognixAgentPageView};
 use cognix_core::channel::ChannelState;
 use cognix_core::context_flag::ContextFlag;
@@ -52,6 +34,24 @@ use cognixui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView,
     UpdateView as _, View, ViewContext, ViewHandle, id,
 };
+use environments_page::EnvironmentsPageView;
+use features_page::{FeaturesPageView, FeaturesSettingsPageEvent};
+use itertools::Itertools as _;
+use keybindings::KeybindingsView;
+use knowledge_page::{KnowledgePageAction, KnowledgePageEvent, KnowledgePageView};
+use main_page::{MainPageAction, MainSettingsPageEvent, MainSettingsPageView};
+use mcp_servers_page::MCPServersSettingsPageView;
+use nav::{SettingsNavItem, SettingsUmbrella};
+use pathfinder_geometry::vector::Vector2F;
+use privacy_page::{PrivacyPageView, PrivacyPageViewEvent};
+use scripting_page::ScriptingSettingsPageView;
+use settings_file_footer::{SettingsFooterKind, SettingsFooterMouseStates, render_footer};
+use settings_page::{
+    HEADER_PADDING, MatchData, SettingsPage, SettingsPageEvent, SettingsPageMeta,
+    SettingsPageViewHandle,
+};
+use show_blocks_view::{ShowBlocksEvent, ShowBlocksView};
+use teams_page::{TeamsPageAction, TeamsPageView, TeamsPageViewEvent};
 
 use self::telemetry::SettingsTelemetryEvent;
 use crate::ai::custom_model_routers::CustomModelRouter;
@@ -87,6 +87,9 @@ mod billing_and_usage_page_v2;
 mod cli_agents_page;
 mod code_editor_review_page;
 mod code_indexing_page;
+mod cognix_agent_page;
+mod cognix_drive_page;
+mod cognixify_page;
 pub(crate) mod custom_inference_modal;
 mod custom_router_view;
 mod delete_environment_confirmation_dialog;
@@ -118,9 +121,6 @@ mod teams_page;
 mod telemetry;
 mod transfer_ownership_confirmation_modal;
 pub mod update_environment_form;
-mod cognix_agent_page;
-mod cognix_drive_page;
-mod cognixify_page;
 
 pub(crate) use admin_actions::AdminActions;
 #[cfg(feature = "tui")]
@@ -129,6 +129,7 @@ pub use billing_and_usage_page::create_discount_badge;
 #[cfg(not(target_family = "wasm"))]
 pub use cli_agents_page::cli_agent_settings_widget_id;
 pub use code_indexing_page::CodeIndexingPageView;
+pub(crate) use cognix_agent_page::custom_model_routers_widget_id;
 pub use features_page::FeaturesPageAction;
 pub use main_page::handle_experiment_change;
 pub use privacy_page::PrivacyPageAction;
@@ -137,7 +138,6 @@ pub use settings_page::{
     render_info_icon, render_input_list, render_separator,
 };
 pub use teams_page::OpenTeamsSettingsModalArgs;
-pub(crate) use cognix_agent_page::custom_model_routers_widget_id;
 
 /// Original sidebar width used when the settings-file footer is not
 /// enabled. Preserved for Preview/Stable until `FeatureFlag::SettingsFile`
@@ -455,7 +455,10 @@ pub fn settings_widget_deeplink_target(slug: &str) -> Option<(SettingsSection, &
             SettingsSection::Features,
             features_page::global_hotkey_widget_id(),
         )),
-        "custom_router" => Some((SettingsSection::CognixAgent, custom_model_routers_widget_id())),
+        "custom_router" => Some((
+            SettingsSection::CognixAgent,
+            custom_model_routers_widget_id(),
+        )),
         #[cfg(not(target_family = "wasm"))]
         "cli_agents" => Some((
             SettingsSection::ThirdPartyCLIAgents,
@@ -2737,7 +2740,8 @@ impl TypedActionView for SettingsView {
             }
             SettingsAction::CognixAgent(ai_action) => {
                 if let Some(cognix_agent_page) = self.settings_page(SettingsSection::CognixAgent)
-                    && let SettingsPageViewHandle::CognixAgent(view) = &cognix_agent_page.view_handle
+                    && let SettingsPageViewHandle::CognixAgent(view) =
+                        &cognix_agent_page.view_handle
                 {
                     view.update(ctx, |view, ctx| {
                         view.handle_action(ai_action, ctx);
@@ -2791,7 +2795,8 @@ impl TypedActionView for SettingsView {
             }
             SettingsAction::CognixDrive(cognix_drive_action) => {
                 if let Some(cognix_drive_page) = self.settings_page(SettingsSection::CognixDrive)
-                    && let SettingsPageViewHandle::CognixDrive(view) = &cognix_drive_page.view_handle
+                    && let SettingsPageViewHandle::CognixDrive(view) =
+                        &cognix_drive_page.view_handle
                 {
                     view.update(ctx, |view, ctx| {
                         view.handle_action(cognix_drive_action, ctx);

@@ -11,6 +11,8 @@ use ai::diff_validation::AIRequestedCodeDiff;
 use ai::paths::host_native_absolute_path;
 use ai_types::{AIAgentActionId, AIConversationId};
 use apply_diff_model::ApplyDiffModel;
+use cognix_core::{safe_warn, send_telemetry_from_ctx};
+use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _};
 use diff_application::DiffApplicationError;
 pub(crate) use diff_application::{FileReadResult, apply_edits};
 use futures::FutureExt;
@@ -25,8 +27,6 @@ pub use telemetry::{
     RequestFileEditsTelemetryEvent,
 };
 use vec1::{Vec1, vec1};
-use cognix_core::{safe_warn, send_telemetry_from_ctx};
-use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::BlocklistAIHistoryModel;

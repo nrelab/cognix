@@ -1,6 +1,5 @@
 use std::sync::{Arc, Mutex};
 
-use image::ImageEncoder;
 use cognixui::color::ColorU;
 use cognixui::elements::{
     ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container, Empty, Fill, Flex,
@@ -16,6 +15,7 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
     ViewHandle, WindowId,
 };
+use image::ImageEncoder;
 
 use crate::CaptureConfig;
 
@@ -215,7 +215,8 @@ impl TableSampleView {
             if auto_capture && !is_last_demo {
                 ctx.spawn(
                     async {
-                        cognixui::r#async::Timer::after(std::time::Duration::from_millis(350)).await;
+                        cognixui::r#async::Timer::after(std::time::Duration::from_millis(350))
+                            .await;
                     },
                     |_, _, ctx| {
                         ctx.dispatch_typed_action(&SampleAction::NextDemo);

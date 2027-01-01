@@ -24,13 +24,13 @@ use std::time::Duration;
 use ai::agent::action::AIAgentActionType;
 use cloud_object_models::{CloudAmbientAgentEnvironment, GithubRepo};
 use cloud_objects::ids::SyncId;
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui::AppContext;
+use cognixui::r#async::FutureExt as _;
 use command::Stdio;
 use command::r#async::Command;
 use futures::future::join_all;
 use tokio::fs as tokio_fs;
-use cognix_util::standardized_path::StandardizedPath;
-use cognixui::AppContext;
-use cognixui::r#async::FutureExt as _;
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::agent::{AIAgentAction, AIAgentOutputMessageType};

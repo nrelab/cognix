@@ -207,7 +207,8 @@ fn stores_device_fallback_before_opening_browser() {
 fn opens_only_the_current_retained_url() {
     App::test((), |mut app| async move {
         let browser_url =
-            "https://app.khulnasoft.com/device?user_code=ABCD-EFGH&source=cognix-agent-cli".to_owned();
+            "https://app.khulnasoft.com/device?user_code=ABCD-EFGH&source=cognix-agent-cli"
+                .to_owned();
         app.add_singleton_model({
             let browser_url = browser_url.clone();
             move |_| login_model(TuiLoginPhase::BrowserOpenFailed { browser_url })

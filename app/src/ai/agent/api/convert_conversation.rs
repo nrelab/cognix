@@ -24,13 +24,13 @@ use ai::agent::action_result::{
 use ai::document::{AIDocumentId, AIDocumentVersion};
 use ai::llm_id::LLMId;
 use ai::skills::{ParsedSkill, SkillPathOrigin};
-use ai_types::{AIConversationId, TaskId, CognixAiExecutionContext, CognixAiOsContext};
+use ai_types::{AIConversationId, CognixAiExecutionContext, CognixAiOsContext, TaskId};
 use chrono::{DateTime, Local, TimeZone};
-use persistence::model::AgentConversationData;
 use cognix_core::command::ExitCode;
 use cognix_multi_agent_api as api;
 use cognix_multi_agent_api::ask_user_question_result::answer_item::Answer as AskUserQuestionAnswer;
 use cognix_terminal::model::{BlockId, BlockIndex};
+use persistence::model::AgentConversationData;
 
 use crate::ai::agent::api::convert_from::{
     ConversionParams, ConvertAPIMessageToClientOutputMessage, MaybeAIAgentOutputMessage,
@@ -1546,28 +1546,28 @@ pub(crate) fn convert_tool_call_result_to_input(
         Some(ToolCallResultType::Subagent(_)) => None,
         Some(ToolCallResultType::AskUserQuestion(result)) => {
             let ask_result = match &result.result {
-                Some(cognix_multi_agent_api::ask_user_question_result::Result::Success(success)) => {
-                    AskUserQuestionResult::Success {
-                        answers: success
-                            .answers
-                            .iter()
-                            .map(|a| match &a.answer {
-                                Some(AskUserQuestionAnswer::MultipleChoice(mc)) => {
-                                    AskUserQuestionAnswerItem::Answered {
-                                        question_id: a.question_id.clone(),
-                                        selected_options: mc.selected_options.clone(),
-                                        other_text: mc.other_text.clone(),
-                                    }
+                Some(cognix_multi_agent_api::ask_user_question_result::Result::Success(
+                    success,
+                )) => AskUserQuestionResult::Success {
+                    answers: success
+                        .answers
+                        .iter()
+                        .map(|a| match &a.answer {
+                            Some(AskUserQuestionAnswer::MultipleChoice(mc)) => {
+                                AskUserQuestionAnswerItem::Answered {
+                                    question_id: a.question_id.clone(),
+                                    selected_options: mc.selected_options.clone(),
+                                    other_text: mc.other_text.clone(),
                                 }
-                                Some(AskUserQuestionAnswer::Skipped(())) | None => {
-                                    AskUserQuestionAnswerItem::Skipped {
-                                        question_id: a.question_id.clone(),
-                                    }
+                            }
+                            Some(AskUserQuestionAnswer::Skipped(())) | None => {
+                                AskUserQuestionAnswerItem::Skipped {
+                                    question_id: a.question_id.clone(),
                                 }
-                            })
-                            .collect(),
-                    }
-                }
+                            }
+                        })
+                        .collect(),
+                },
                 Some(cognix_multi_agent_api::ask_user_question_result::Result::Error(err)) => {
                     AskUserQuestionResult::Error(err.message.clone())
                 }

@@ -18,9 +18,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai::agent::action_result::{LrcActivity, LrcProcessActivity, LrcProcessState};
+use cognix_terminal::model::BlockId;
 use instant::Instant;
 use parking_lot::{FairMutex, Mutex};
-use cognix_terminal::model::BlockId;
 
 use self::sampler::Sampler;
 use crate::terminal::TerminalModel;

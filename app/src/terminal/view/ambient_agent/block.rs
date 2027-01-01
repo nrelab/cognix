@@ -3,12 +3,12 @@ mod harness_session_header;
 mod setup_command;
 mod setup_command_text;
 
+use cognixui::prelude::Container;
+use cognixui::{AppContext, Element, ModelHandle};
 pub use entry::*;
 pub use harness_session_header::*;
 pub use setup_command::*;
 pub use setup_command_text::*;
-use cognixui::prelude::Container;
-use cognixui::{AppContext, Element, ModelHandle};
 
 use super::AmbientAgentViewModel;
 use crate::ai::blocklist::block::view_impl::{

@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use cloud_object_models::Workflow;
-use itertools::Itertools;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, SingletonEntity};
+use itertools::Itertools;
 
 use super::{WorkflowIdentity, WorkflowSearchItem};
 use crate::completer::SessionContext;

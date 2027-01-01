@@ -14,6 +14,7 @@ pub mod video_recorder;
 pub use action_log::ActionLog;
 use anyhow::Context;
 pub use artifacts::ARTIFACTS_DIR_ENV_VAR;
+use cognix_errors::report_if_error;
 pub use driver::{Builder, RERUN_EXIT_CODE, RUNTIME_TAG_FAILURE_REASON, SetupFn, TestDriver};
 pub use overlay::OverlayLog;
 pub use step::{
@@ -21,7 +22,6 @@ pub use step::{
     PersistedDataMap, StepData, StepDataMap, TestStep,
 };
 pub use video_recorder::{VideoRecorder, save_captured_frame_as_png};
-use cognix_errors::report_if_error;
 
 #[macro_export]
 macro_rules! async_assert {

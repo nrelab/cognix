@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIConversationAutoexecuteMode, AgentConversationEntry, AgentConversationListEntryState,
     AgentConversationListPolicy, AgentRunDisplayStatus, AgentViewEntryOrigin,
@@ -9,6 +8,7 @@ use cognix::tui_export::{
     ConversationSelectionEvent, EnterAgentViewError, Harness, PendingQueryState, TerminalModel,
 };
 use cognixui::{AppContext, EntityId, ModelContext, SingletonEntity};
+use parking_lot::FairMutex;
 
 /// TUI-owned next-prompt conversation selection.
 pub(super) struct TuiConversationSelection {

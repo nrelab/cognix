@@ -1,8 +1,6 @@
 use std::cell::RefCell;
 
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
-use futures::channel::oneshot;
-use serde_json::json;
 use cognix::tui_export::{
     AIAgentAction, AIAgentActionResultType, AIAgentActionType, BlocklistAIActionEvent,
     SuggestNewConversationResult, queue_tui_permission_action,
@@ -13,6 +11,8 @@ use cognixui::{AddWindowOptions, App};
 use cognixui_core::elements::tui::{Color, TuiBufferExt, TuiRect};
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{TuiView as _, WindowInvalidation};
+use futures::channel::oneshot;
+use serde_json::json;
 
 use super::TuiGenericToolCallView;
 use crate::test_fixtures::{TestHostView, add_test_action_model};

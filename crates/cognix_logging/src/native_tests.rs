@@ -45,7 +45,10 @@ fn frontend_resolves_directory_and_rotation_policy() {
 
     assert_eq!(gui.log_directory, base);
     assert_eq!(gui.max_rotation, MAX_FILES_IN_GUI_ROTATION);
-    assert_eq!(tui.log_directory, PathBuf::from("/tmp/cognix-logs/cognix-cli"));
+    assert_eq!(
+        tui.log_directory,
+        PathBuf::from("/tmp/cognix-logs/cognix-cli")
+    );
     assert_eq!(tui.max_rotation, MAX_FILES_IN_CLI_ROTATION);
     assert_eq!(cli.log_directory, PathBuf::from("/tmp/cognix-logs/cognix"));
     assert_eq!(cli.max_rotation, MAX_FILES_IN_CLI_ROTATION);
@@ -283,7 +286,10 @@ fn shift_nested_chunks_only_touches_the_requested_slot() {
     shift_old_session_in_session_chunks(tmp.path(), "cognix.log", 0);
 
     assert!(tmp.path().join("cognix.log.old.1.in_session.0").is_file());
-    assert_eq!(tmp.path().join("cognix.log.old.1.in_session.0"), slot1_chunk);
+    assert_eq!(
+        tmp.path().join("cognix.log.old.1.in_session.0"),
+        slot1_chunk
+    );
 }
 
 #[test]

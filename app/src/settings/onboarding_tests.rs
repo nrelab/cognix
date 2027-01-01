@@ -5,11 +5,11 @@ use cloud_object_models::{
 };
 use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::{ServerId, SyncId};
-use onboarding::slides::{AgentAutonomy, AgentDevelopmentSettings};
-use onboarding::{SelectedSettings, UICustomizationSettings};
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{App, SingletonEntity};
+use onboarding::slides::{AgentAutonomy, AgentDevelopmentSettings};
+use onboarding::{SelectedSettings, UICustomizationSettings};
 
 use crate::LaunchMode;
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;

@@ -5,8 +5,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ::settings::Setting as _;
-use instant::Instant;
-use tempfile::TempDir;
 use cognix::settings::{
     TuiZeroStateExtrusionDepthSetting, TuiZeroStateFreezeAnimationWhenUnfocusedSetting,
     TuiZeroStateObject, TuiZeroStateObjectSetting, TuiZeroStateRotationPeriodSeconds,
@@ -24,20 +22,22 @@ use cognixui_core::elements::tui::{
 use cognixui_core::event::ModifiersState;
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{AddWindowOptions, App, AppContext, Entity, TuiView, TypedActionView};
+use instant::Instant;
+use tempfile::TempDir;
 
 use super::config::{
     AsciiArtError, AsciiArtMask, ReloadObjectOutcome, ZeroStateAnimationConfig,
     ZeroStateAnimationLoadFailure, ZeroStateShape, resolve_ascii_art_path,
 };
 use super::{
-    ActivePress, BUILT_IN_LOGO_CELL_ASPECT_RATIO, FLICK_RELEASE_VELOCITY_GAIN, LogoCell, LogoGlyph,
-    LogoProjector, LogoSurface, MAX_INTERACTIVE_RADIANS_PER_SECOND, MIN_ANIMATION_COLS,
-    MIN_ANIMATION_ROWS, MOMENTUM_SETTLE_DURATION, REPAINT_INTERVAL, CognixLogoStyles,
-    ZeroStateAnimationElement, ZeroStateInteractionHandle, configured_idle_velocity,
-    face_linger_angle, fitted_logo_size, glyph_for_tangent, idle_angle, is_ghost_stipple_cell,
-    logo_frame_at, object_frame_at, object_frame_at_angle, object_frame_at_angle_with_background,
-    object_frame_at_with_background, rotation_angle, star_count_for_size, starfield_emitter_x,
-    cognix_logo_contains,
+    ActivePress, BUILT_IN_LOGO_CELL_ASPECT_RATIO, CognixLogoStyles, FLICK_RELEASE_VELOCITY_GAIN,
+    LogoCell, LogoGlyph, LogoProjector, LogoSurface, MAX_INTERACTIVE_RADIANS_PER_SECOND,
+    MIN_ANIMATION_COLS, MIN_ANIMATION_ROWS, MOMENTUM_SETTLE_DURATION, REPAINT_INTERVAL,
+    ZeroStateAnimationElement, ZeroStateInteractionHandle, cognix_logo_contains,
+    configured_idle_velocity, face_linger_angle, fitted_logo_size, glyph_for_tangent, idle_angle,
+    is_ghost_stipple_cell, logo_frame_at, object_frame_at, object_frame_at_angle,
+    object_frame_at_angle_with_background, object_frame_at_with_background, rotation_angle,
+    star_count_for_size, starfield_emitter_x,
 };
 
 const PANEL_SIZE: TuiSize = TuiSize::new(52, 20);
@@ -512,7 +512,10 @@ fn startup_loader_falls_back_for_missing_or_invalid_art_only() {
             temp_dir.path(),
         );
 
-        assert!(matches!(config.shape.as_ref(), ZeroStateShape::BuiltInCognix));
+        assert!(matches!(
+            config.shape.as_ref(),
+            ZeroStateShape::BuiltInCognix
+        ));
         assert_eq!(config.rotation_period, Duration::from_secs(7));
         assert_eq!(config.extrusion_depth, 0.4);
         assert_eq!(

@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::appearance::Appearance;
 use cognix_terminal::model::blockgrid::BlockGrid;
 use cognix_terminal::model::grid::Dimensions;
@@ -9,6 +8,7 @@ use cognixui::elements::{
 };
 use cognixui::event::DispatchedEvent;
 use cognixui::geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::blockgrid_renderer::{BlockGridRenderer, GridRenderParams};
 use crate::settings::EnforceMinimumContrast;

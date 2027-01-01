@@ -13,15 +13,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use ai_types::AIConversationId;
 use chrono::{DateTime, Duration, FixedOffset, Local};
 use cloud_objects::ids::SyncId;
-use enum_iterator::all;
-use hex;
-use instant::Instant;
-pub use interaction_mode::*;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
-use regex_dfas::RegexDFAs;
-use secret_redaction::redact_secrets;
-pub use serialized_block::*;
 use cognix_core::SessionId;
 use cognix_core::command::ExitCode;
 use cognix_errors::report_error;
@@ -47,6 +38,15 @@ use cognix_util::path::user_friendly_path;
 use cognixui::r#async::executor::Background;
 use cognixui::record_trace_event;
 use cognixui::units::{IntoLines, Lines};
+use enum_iterator::all;
+use hex;
+use instant::Instant;
+pub use interaction_mode::*;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
+use regex_dfas::RegexDFAs;
+use secret_redaction::redact_secrets;
+pub use serialized_block::*;
 
 use super::bootstrap::BootstrapStage;
 use super::header_grid::{HeaderGrid, PromptEndPoint};
@@ -566,7 +566,9 @@ impl From<&Block> for BlockType {
 
         match block.bootstrap_stage() {
             BootstrapStage::RestoreBlocks => BlockType::Restored,
-            BootstrapStage::CognixInput | BootstrapStage::Bootstrapped => BlockType::BootstrapHidden,
+            BootstrapStage::CognixInput | BootstrapStage::Bootstrapped => {
+                BlockType::BootstrapHidden
+            }
             BootstrapStage::ScriptExecution => {
                 if block.is_empty(&TranscriptScope::Terminal) {
                     BlockType::BootstrapHidden

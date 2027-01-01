@@ -15,6 +15,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 pub use codebase_index::{CodebaseIndex, RetrievalID, SyncProgress};
+use cognix_errors::{AnyhowErrorExt, ErrorExt, register_error};
+use cognix_graphql::queries::rerank_fragments::FragmentLocationInput;
 pub use fragment_metadata::{FragmentLocation as FragmentMetadataLocation, FragmentMetadata};
 pub use merkle_tree::{ContentHash, NodeHash};
 use repo_metadata::BuildTreeError;
@@ -22,8 +24,6 @@ pub use snapshot::SnapshotStorage;
 use string_offset::ByteOffset;
 pub use sync_client::SyncTask;
 use thiserror::Error;
-use cognix_errors::{AnyhowErrorExt, ErrorExt, register_error};
-use cognix_graphql::queries::rerank_fragments::FragmentLocationInput;
 
 #[derive(Error, Debug)]
 pub enum Error {

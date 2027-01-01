@@ -1,8 +1,8 @@
-use fuzzy_match::match_indices_case_insensitive;
-use ordered_float::OrderedFloat;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, EntityId, SingletonEntity};
+use fuzzy_match::match_indices_case_insensitive;
+use ordered_float::OrderedFloat;
 
 use crate::ai::execution_profiles::ExecutionProfileId;
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;

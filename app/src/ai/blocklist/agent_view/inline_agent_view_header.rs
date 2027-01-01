@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use ai::agent::action::{AIAgentActionType, ShellCommandDelay};
-use parking_lot::FairMutex;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
@@ -9,6 +8,7 @@ use cognixui::elements::{CornerRadius, Radius};
 use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, View, ViewContext,
 };
+use parking_lot::FairMutex;
 
 use crate::ai::agent::icons;
 use crate::ai::blocklist::block::cli_controller::LongRunningCommandControlState;

@@ -9,11 +9,11 @@ use std::time::Duration;
 use anyhow::Context;
 use chrono::{DateTime, Utc};
 use cloud_object_models::AwsProviderConfig;
+use cognix_core::safe_info;
+use cognixui::{ModelSpawner, SingletonEntity};
 use futures::FutureExt as _;
 use tempfile::{Builder, TempPath};
 use vec1::Vec1;
-use cognix_core::safe_info;
-use cognixui::{ModelSpawner, SingletonEntity};
 
 use super::super::terminal::TerminalDriver;
 use super::{CloudProvider, CloudProviderSetupError, Result};

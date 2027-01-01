@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
-use serde::Serialize;
-use strum::IntoEnumIterator;
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::interval_timer::IntervalTimer;
 #[cfg(target_os = "macos")]
 use cognix_core::send_telemetry_from_ctx;
 use cognix_features::FeatureFlag;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use serde::Serialize;
+use strum::IntoEnumIterator;
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 #[cfg(target_os = "macos")]
 use super::config::HotkeyError;

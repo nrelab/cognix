@@ -22,7 +22,6 @@
 use std::ops::Range;
 use std::rc::Rc;
 
-use string_offset::CharOffset;
 use cognix::editor::CodeEditorModel;
 use cognix_editor::model::CoreEditorModel;
 use cognix_editor::render::model::{DisplayLattice, DisplayRow, DisplayRowKind};
@@ -32,6 +31,7 @@ use cognixui_core::elements::tui::{
     TuiScreenPosition, TuiSize, TuiStyle, TuiText,
 };
 use cognixui_core::{AppContext, ModelHandle};
+use string_offset::CharOffset;
 
 use crate::tui_builder::TuiUiBuilder;
 

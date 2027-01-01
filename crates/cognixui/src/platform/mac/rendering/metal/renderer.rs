@@ -6,6 +6,12 @@ use std::mem;
 use std::ptr::NonNull;
 use std::sync::Once;
 
+use cognix_errors::report_error;
+use cognixui_core::fonts::{self, RasterizedGlyph, SubpixelAlignment, canvas};
+use cognixui_core::platform::CapturedFrame;
+use cognixui_core::rendering::texture_cache::TextureCache;
+use cognixui_core::rendering::{self};
+use cognixui_core::scene::{CornerRadius, GlyphFade, GlyphKey, Icon, Image, Layer, Scene};
 use dispatch2::DispatchData;
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
@@ -22,12 +28,6 @@ use objc2_quartz_core::CAMetalDrawable;
 use pathfinder_color::{ColorF, ColorU};
 use pathfinder_geometry::rect::{RectF, RectI};
 use pathfinder_geometry::vector::{Vector2F, vec2f};
-use cognix_errors::report_error;
-use cognixui_core::fonts::{self, RasterizedGlyph, SubpixelAlignment, canvas};
-use cognixui_core::platform::CapturedFrame;
-use cognixui_core::rendering::texture_cache::TextureCache;
-use cognixui_core::rendering::{self};
-use cognixui_core::scene::{CornerRadius, GlyphFade, GlyphKey, Icon, Image, Layer, Scene};
 
 use super::frame_capture::capture_frame;
 use crate::platform::mac::rendering::renderer::Device;

@@ -44,13 +44,6 @@ use async_trait::async_trait;
 pub(crate) use bridge::run_bridge;
 use chrono::Utc;
 use cloud_object_models::{HarnessModelConfig, JSONTransportType};
-use futures::stream::FuturesUnordered;
-use futures::{FutureExt, future, pin_mut, select};
-use parking_lot::Mutex;
-use prost::Message as _;
-use serde_json::Value;
-use session_sharing_protocol::common::ParticipantId;
-use uuid::Uuid;
 use cognix_cli::agent::{Harness, HarnessTransport};
 use cognix_core::channel::ChannelState;
 use cognix_core::safe_warn;
@@ -65,6 +58,13 @@ use cognix_util::path::{EscapeChar, ShellFamily, resolve_executable};
 use cognixui::r#async::Timer;
 use cognixui::r#async::executor::Background;
 use cognixui::{ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
+use futures::stream::FuturesUnordered;
+use futures::{FutureExt, future, pin_mut, select};
+use parking_lot::Mutex;
+use prost::Message as _;
+use serde_json::Value;
+use session_sharing_protocol::common::ParticipantId;
+use uuid::Uuid;
 
 use self::attachments::AttachmentResolver;
 use self::bridge::{BridgeListener, bridge_command};
@@ -341,7 +341,9 @@ impl ThirdPartyHarness for AcpHarness {
             Harness::Codex => CLIAgent::Codex,
             Harness::Gemini => CLIAgent::Gemini,
             Harness::Antigravity => CLIAgent::Antigravity,
-            Harness::Pi | Harness::Cognix | Harness::OpenCode | Harness::Unknown => CLIAgent::Unknown,
+            Harness::Pi | Harness::Cognix | Harness::OpenCode | Harness::Unknown => {
+                CLIAgent::Unknown
+            }
         }
     }
 

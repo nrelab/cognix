@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use cloud_object_models::EnvVarValue;
+use cognix_terminal::shell::{Shell, shell_escape_single_quotes};
 use command::r#async::Command;
 use itertools::Itertools as _;
-use cognix_terminal::shell::{Shell, shell_escape_single_quotes};
 
 use super::{CommandExecutor, CommandOutput, ExecuteCommandOptions};
 use crate::env_vars::serialize_variables_for_shell;

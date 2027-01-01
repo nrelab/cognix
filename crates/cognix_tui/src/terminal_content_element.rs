@@ -19,7 +19,6 @@ use std::ops::Deref as _;
 use std::sync::Arc;
 
 use async_channel::Sender;
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     KeystrokeWithDetails, TermMode, TerminalModel, ToEscapeSequence as _, should_intercept_mouse,
     should_intercept_scroll,
@@ -37,6 +36,7 @@ use cognixui_core::elements::tui::{
     TuiScreenRect, TuiSize,
 };
 use cognixui_core::event::KeyState;
+use parking_lot::FairMutex;
 
 use crate::terminal_session_view::TuiTerminalSessionAction;
 /// Which terminal mouse reports the active process and user settings allow.

@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
-use pathfinder_color::ColorU;
 use cognix_core::ui::theme::Fill as ThemeFill;
 use cognixui_core::elements::Fill as CoreFill;
 use cognixui_core::elements::tui::Color;
+use pathfinder_color::ColorU;
 
 use super::{
     AGENT_IDENTITY_GLYPHS, agent_identity_palette, assign_agent_identity_indices, stable_hash,

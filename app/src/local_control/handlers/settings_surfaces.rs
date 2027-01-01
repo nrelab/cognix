@@ -4,11 +4,11 @@ use ::local_control::protocol::{
     ThemeListResult, ThemeStateResult, ThemeSummary,
 };
 use ::local_control::{ControlError, ErrorCode};
+use cognixui::keymap::DescriptionContext;
+use cognixui::{ModelContext, SingletonEntity};
 use serde::Serialize;
 use serde_json::{Value, json};
 use settings::Setting as _;
-use cognixui::keymap::DescriptionContext;
-use cognixui::{ModelContext, SingletonEntity};
 
 use crate::WindowSettings;
 use crate::local_control::LocalControlBridge;

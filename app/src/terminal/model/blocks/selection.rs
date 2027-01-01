@@ -3,8 +3,6 @@ use std::fmt::Debug;
 use std::mem;
 use std::ops::RangeInclusive;
 
-use sum_tree::SeekBias;
-use vec1::{Vec1, vec1};
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::grid::CellType;
@@ -13,6 +11,8 @@ use cognix_terminal::model::selection::{ExpandedSelectionRange, Selection, Selec
 use cognixui::text::{IsRect, SelectionType};
 use cognixui::units::{IntoLines as _, Lines};
 use cognixui::{AppContext, EntityId, ViewAsRef as _};
+use sum_tree::SeekBias;
+use vec1::{Vec1, vec1};
 
 use super::{
     BlockHeight, BlockHeightItem, BlockHeightSummary, BlockList, BlockListPoint, RichContentItem,
@@ -21,10 +21,10 @@ use crate::ai::blocklist::AIBlock;
 use crate::ai::blocklist::block::PendingUserQueryBlock;
 use crate::env_vars::env_var_collection_block::EnvVarCollectionBlock;
 use crate::terminal::GridType;
+use crate::terminal::cognixify::success_block::CognixifySuccessBlock;
 use crate::terminal::event::Event as TerminalEvent;
 use crate::terminal::model::block::BlockSection;
 use crate::terminal::model::terminal_model::WithinBlock;
-use crate::terminal::cognixify::success_block::CognixifySuccessBlock;
 
 /// A selection that can span multiple blocks (and thus grids). Here row is the number of lines from
 /// the top of all blocks.
@@ -991,11 +991,14 @@ impl BlockList {
                             }
 
                             if let Some(active_window_id) = app.windows().active_window()
-                                && let Some(ssh_block) = app
-                                    .view_with_id::<CognixifySuccessBlock>(active_window_id, *view_id)
+                                && let Some(ssh_block) = app.view_with_id::<CognixifySuccessBlock>(
+                                    active_window_id,
+                                    *view_id,
+                                )
                             {
                                 let cognixify_success_block = app.view(&ssh_block);
-                                if let Some(selected_text) = cognixify_success_block.selected_text() {
+                                if let Some(selected_text) = cognixify_success_block.selected_text()
+                                {
                                     selected_texts.push(selected_text);
                                 }
                             }

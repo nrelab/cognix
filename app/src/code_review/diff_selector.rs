@@ -1,6 +1,5 @@
 //! Trigger button + [`CodeReviewDiffMenu`] overlay for picking the diff
 //! target in the code review header.
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -19,6 +18,7 @@ use cognixui::{
     AppContext, Entity, FocusContext, SingletonEntity as _, TypedActionView, View, ViewContext,
     ViewHandle, id,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::code_review::diff_menu::{CodeReviewDiffMenu, CodeReviewDiffMenuEvent};
 use crate::code_review::diff_state::DiffMode;

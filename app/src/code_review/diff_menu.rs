@@ -2,7 +2,6 @@
 //! a filtered list of label-only rows with a left check slot.
 use std::cmp;
 
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -21,6 +20,7 @@ use cognixui::{
     AppContext, Entity, FocusContext, SingletonEntity as _, TypedActionView, View, ViewContext,
     ViewHandle, id,
 };
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 
 use crate::code_review::diff_selector::DiffTarget;
 use crate::code_review::diff_state::DiffMode;
@@ -331,7 +331,9 @@ impl CodeReviewDiffMenu {
 
                         let check_slot: Box<dyn Element> = if target.is_selected {
                             ConstrainedBox::new(
-                                Icon::Check.to_cognixui_icon(Fill::Solid(text_color)).finish(),
+                                Icon::Check
+                                    .to_cognixui_icon(Fill::Solid(text_color))
+                                    .finish(),
                             )
                             .with_width(CHECK_SLOT_SIZE)
                             .with_height(CHECK_SLOT_SIZE)

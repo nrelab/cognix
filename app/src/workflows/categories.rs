@@ -5,14 +5,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use cloud_object_models::Workflow;
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
-use itertools::Itertools;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{Fill as ThemeFill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill as ThemeFill};
 use cognix_editor::editor::NavigationKey;
 use cognix_workflows::workflows as global_workflows;
 use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
@@ -30,6 +28,8 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, WeakViewHandle,
 };
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
+use itertools::Itertools;
 
 use super::WorkflowSource;
 use crate::cloud_object::model::persistence::CloudModel;

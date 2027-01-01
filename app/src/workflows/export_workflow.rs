@@ -5,13 +5,13 @@ use std::str::FromStr;
 
 use cloud_object_models::{Argument, ArgumentType, EnumVariants, Workflow, WorkflowEnum};
 use cloud_objects::ids::{ClientId, SyncId};
+use cognixui::{AppContext, SingletonEntity};
 use serde::de::{self, MapAccess, Visitor};
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_yaml::Value;
 use strum::VariantNames as _;
 use strum_macros::{Display, EnumString, VariantNames};
-use cognixui::{AppContext, SingletonEntity};
 
 use crate::cloud_object::model::persistence::CloudModel;
 

@@ -1,13 +1,13 @@
 use std::ffi::CStr;
 
 use cocoa::base::id;
-use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType};
-use objc2_foundation::NSUInteger;
-use pathfinder_geometry::vector::vec2f;
 use cognixui_core::Event;
 use cognixui_core::event::{KeyEventDetails, ModifiersState};
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::keyboard::{KeyCode, PhysicalKey};
+use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType};
+use objc2_foundation::NSUInteger;
+use pathfinder_geometry::vector::vec2f;
 
 use super::keycode::{Keycode, scancode_to_physicalkey};
 use super::utils::unicode_char_to_key;

@@ -6,11 +6,11 @@ use cloud_objects::cloud_object::{
     Owner, Revision, ServerMetadata, ServerObjectGuest, ServerPermissions,
 };
 use cloud_objects::ids::ServerId;
-use input_classifier::InputType;
-use persistence::model::{ConversationUsageMetadata, PRIMARY_AGENT_CATEGORY};
 use cognix_multi_agent_api as api;
 use cognix_server_auth::user::TEST_USER_UID;
 use cognixui::{App, SingletonEntity};
+use input_classifier::InputType;
+use persistence::model::{ConversationUsageMetadata, PRIMARY_AGENT_CATEGORY};
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;

@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use remote_server::auth::RemoteServerAuthContext;
 use cognix_server_auth::auth_state::AuthState;
 use cognix_server_client::auth::AuthClient;
 use cognixui::r#async::BoxFuture;
+use remote_server::auth::RemoteServerAuthContext;
 
 /// Builds the app-wide auth context used by remote-server connections.
 pub fn server_api_auth_context(

@@ -35,12 +35,12 @@ use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail};
 use channel_versions::{ChannelVersions, ParsedVersion};
-use futures::TryStreamExt as _;
 use cognix::settings::TuiAutoupdateSettings;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::{safe_warn, send_telemetry_from_ctx};
 use cognixui::r#async::Timer;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use futures::TryStreamExt as _;
 
 use crate::telemetry::TuiAutoupdateTelemetryEvent;
 
@@ -844,10 +844,14 @@ async fn install_update(layout: InstallLayout, latest_version: String) -> Result
     blocking::unblock(move || {
         let version_dir = layout.versions_dir.join(&latest_version);
         if version_dir_state(&layout, &version_dir)? != VersionDirState::Complete {
-            bail!("Cognix Agent CLI installer did not create a complete version at {version_dir:?}");
+            bail!(
+                "Cognix Agent CLI installer did not create a complete version at {version_dir:?}"
+            );
         }
         if !current_points_at(&layout, &latest_version) {
-            bail!("Cognix Agent CLI installer did not activate expected version {latest_version:?}");
+            bail!(
+                "Cognix Agent CLI installer did not activate expected version {latest_version:?}"
+            );
         }
         prune_old_versions(&layout, &latest_version);
         Ok(UpdateOutcome::Installed {
@@ -920,7 +924,9 @@ async fn fetch_latest_version(client: &http_client::Client) -> Result<String> {
         Err(error) => {
             let releases_base_url = ChannelState::releases_base_url();
             if releases_base_url.is_empty() {
-                return Err(error.context("failed to fetch channel versions from the Cognix server"));
+                return Err(
+                    error.context("failed to fetch channel versions from the Cognix server")
+                );
             }
             log::warn!(
                 "Failed to fetch channel versions from the Cognix server ({error:#}); \

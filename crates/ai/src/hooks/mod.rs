@@ -34,9 +34,9 @@ pub use model::{
 };
 pub use notices::{HookMessenger, HookNotice, HookNoticeKind, LogOnlyMessenger};
 pub use permission::{
-    APPROVAL_UNAVAILABLE_PREFIX, DEFAULT_ASK_REASON, DEFAULT_DENY_REASON,
+    APPROVAL_UNAVAILABLE_PREFIX, CognixPermissionResult, DEFAULT_ASK_REASON, DEFAULT_DENY_REASON,
     DEFERRAL_UNSUPPORTED_DENY_REASON, DenyCause, HookPermissionPolicy, PermissionDecision,
-    PermissionFloors, REWRITE_UNSUPPORTED_DENY_REASON, RunFacts, CognixPermissionResult,
+    PermissionFloors, REWRITE_UNSUPPORTED_DENY_REASON, RunFacts,
 };
 pub use registry::{ActiveBinding, HookRegistry, HookRegistryEvent, RegistrySnapshot};
 pub use runner::{

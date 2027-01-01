@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use command::blocking::Command;
 use cognix_core::safe_warn;
+use command::blocking::Command;
 
 /// Whether opening a local file manager is useful for this process.
 ///

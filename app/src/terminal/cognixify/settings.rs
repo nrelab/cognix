@@ -1,4 +1,7 @@
 use anyhow::Result;
+use cognix_errors::report_error;
+use cognix_util::path::ShellFamily;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use lazy_static::lazy_static;
 use regex::Regex;
 use settings::macros::{maybe_define_setting, register_settings_events};
@@ -6,9 +9,6 @@ use settings::{
     ChangeEventReason, RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud,
 };
 use strum_macros::EnumIter;
-use cognix_errors::report_error;
-use cognix_util::path::ShellFamily;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::terminal::ssh::util::{SshCognixifyCommand, parse_interactive_ssh_command};
 
@@ -523,7 +523,8 @@ impl CognixifySettings {
             return true;
         }
 
-        if SshCognixifyCommand::matches(command).is_some_and(|command| command.is_ssh_like_command())
+        if SshCognixifyCommand::matches(command)
+            .is_some_and(|command| command.is_ssh_like_command())
         {
             return true;
         }

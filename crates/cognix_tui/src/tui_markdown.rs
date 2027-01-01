@@ -5,11 +5,6 @@
 //! composable TUI element tree, with an optional hook for stateful code-block
 //! child views.
 
-use markdown_parser::{
-    CodeBlockText, FormattedImage, FormattedText, FormattedTextFragment, FormattedTextInline,
-    FormattedTextLine, Hyperlink,
-};
-use unicode_width::UnicodeWidthStr;
 use cognixui_core::AppContext;
 use cognixui_core::elements::tui::{
     Modifier, TuiConstraint, TuiContainer, TuiElement, TuiFlex, TuiLayoutContext, TuiPaintContext,
@@ -17,6 +12,11 @@ use cognixui_core::elements::tui::{
     TuiSize, TuiStyle, TuiText,
 };
 use cognixui_core::elements::{CrossAxisAlignment, ListNumbering};
+use markdown_parser::{
+    CodeBlockText, FormattedImage, FormattedText, FormattedTextFragment, FormattedTextInline,
+    FormattedTextLine, Hyperlink,
+};
+use unicode_width::UnicodeWidthStr;
 
 use crate::tui_builder::TuiUiBuilder;
 mod table;

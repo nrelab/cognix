@@ -1,6 +1,4 @@
 use ai::skills::{SkillProvider, SkillReference, SkillScope};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -19,6 +17,8 @@ use cognixui::text_layout::ClipConfig;
 use cognixui::{
     AppContext, Element, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _,
 };
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::terminal::input::inline_menu::{
     InlineMenuAction, InlineMenuMessageArgs, InlineMenuType, default_navigation_message_items,

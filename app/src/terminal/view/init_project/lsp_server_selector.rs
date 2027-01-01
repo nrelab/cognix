@@ -1,6 +1,5 @@
 use std::path::PathBuf;
 
-use lsp::supported_servers::LSPServerType;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -13,6 +12,7 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::ui_components::keyboard_shortcut::KeyboardShortcut;
 use cognixui::ui_components::text::Span;
 use cognixui::{AppContext, Element, SingletonEntity, TypedActionView, ViewContext, ViewHandle};
+use lsp::supported_servers::LSPServerType;
 
 use super::{InitProjectBlockAction, InitStepBlock};
 use crate::ai::agent::icons::yellow_stop_icon;

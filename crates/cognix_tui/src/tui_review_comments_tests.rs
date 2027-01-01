@@ -30,7 +30,9 @@ fn comment(
         comment_body: body.to_owned(),
         parent_comment_id: parent_id.map(str::to_owned),
         comment_location: location,
-        html_url: Some(format!("https://github.com/cognix/cognix/pull/1#comment-{id}")),
+        html_url: Some(format!(
+            "https://github.com/cognix/cognix/pull/1#comment-{id}"
+        )),
     }
 }
 

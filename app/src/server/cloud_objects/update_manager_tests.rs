@@ -29,14 +29,14 @@ use cloud_objects::ids::{
     ClientId, FolderId, GenericStringObjectId, HashableId, ObjectUid, ServerId, ServerIdAndType,
     SyncId, ToServerId,
 };
-use futures_lite::future;
-use settings::{RespectUserSyncSetting, SyncToCloud};
 use cognix_features::FeatureFlag;
 use cognix_graphql::object_permissions::AccessLevel;
 use cognix_graphql::scalars::time::ServerTimestamp;
 use cognix_server_auth::user::TEST_USER_UID;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::{App, ModelHandle, SingletonEntity};
+use futures_lite::future;
+use settings::{RespectUserSyncSetting, SyncToCloud};
 
 use super::{GetCloudObjectResponse, InitialLoadResponse, UpdateManager};
 use crate::ASSETS;

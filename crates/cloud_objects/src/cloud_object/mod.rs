@@ -4,9 +4,6 @@ use std::str::FromStr;
 
 use anyhow::{Result, anyhow};
 use chrono::{DateTime, Utc};
-use derivative::Derivative;
-use pathfinder_geometry::vector::vec2f;
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
@@ -20,6 +17,9 @@ use cognixui_core::elements::{
     ParentAnchor, ParentElement, ParentOffsetBounds, Stack,
 };
 use cognixui_core::ui_components::components::UiComponent;
+use derivative::Derivative;
+use pathfinder_geometry::vector::vec2f;
+use serde::{Deserialize, Serialize};
 
 use crate::drive::sharing::{SharingAccessLevel, Subject, TeamKind, UserKind};
 use crate::ids::{FolderId, ServerId, SyncId};
@@ -970,7 +970,9 @@ impl TryFrom<cognix_graphql::object_permissions::ObjectPermissions> for ServerPe
 impl TryFrom<cognix_graphql::object_permissions::ObjectGuest> for ServerObjectGuest {
     type Error = anyhow::Error;
 
-    fn try_from(value: cognix_graphql::object_permissions::ObjectGuest) -> Result<Self, Self::Error> {
+    fn try_from(
+        value: cognix_graphql::object_permissions::ObjectGuest,
+    ) -> Result<Self, Self::Error> {
         let object_guest = ServerObjectGuest {
             subject: value.subject.try_into()?,
             access_level: value.access_level,
@@ -1014,7 +1016,9 @@ impl TryFrom<cognix_graphql::object_permissions::GuestSubject> for ServerGuestSu
 impl TryFrom<cognix_graphql::object_permissions::LinkSharing> for ServerLinkSharing {
     type Error = anyhow::Error;
 
-    fn try_from(value: cognix_graphql::object_permissions::LinkSharing) -> Result<Self, Self::Error> {
+    fn try_from(
+        value: cognix_graphql::object_permissions::LinkSharing,
+    ) -> Result<Self, Self::Error> {
         Ok(ServerLinkSharing {
             access_level: value.access_level,
             source: value.source.map(TryInto::try_into).transpose()?,

@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix::tui_export::TerminalModel;
 use cognixui::EntityIdMap;
 use cognixui_core::App;
 use cognixui_core::elements::tui::{TuiConstraint, TuiElement, TuiLayoutContext, TuiSize};
+use parking_lot::FairMutex;
 
 use super::AltScreenElement;
 

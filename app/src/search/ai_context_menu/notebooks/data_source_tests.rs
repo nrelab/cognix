@@ -5,11 +5,11 @@ use cloud_object_client::MockObjectClient;
 use cloud_object_models::{CloudNotebookModel, ServerNotebook};
 use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::{ServerId, SyncId};
-use settings::manager::SettingsManager;
 use cognix_search_core::data_source::Query;
 use cognix_search_core::mixer::SyncDataSource;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{App, SingletonEntity};
+use settings::manager::SettingsManager;
 
 use crate::NetworkStatus;
 use crate::cloud_object::model::persistence::CloudModel;

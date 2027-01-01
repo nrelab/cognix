@@ -3,12 +3,12 @@ use std::path::PathBuf;
 use std::pin::Pin;
 use std::time::Duration;
 
-use futures::channel::mpsc;
-use futures::{FutureExt as _, StreamExt as _};
-use virtual_fs::{Stub, VirtualFS};
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::r#async::Timer;
 use cognixui_core::{App, ModelContext};
+use futures::channel::mpsc;
+use futures::{FutureExt as _, StreamExt as _};
+use virtual_fs::{Stub, VirtualFS};
 
 use super::{
     Repository, RepositorySubscriber, RepositorySubscription, RepositoryWatchMode,

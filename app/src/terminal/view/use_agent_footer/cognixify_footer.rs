@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
     ChildView, Container, CrossAxisAlignment, Expanded, Flex, MainAxisSize, ParentElement,
 };
 use cognixui::prelude::Empty;
 use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
+use parking_lot::FairMutex;
 
 use super::{AgentFooterButtonTheme, USE_AGENT_KEYSTROKE};
 use crate::terminal::view::{PADDING_LEFT, TerminalModel};

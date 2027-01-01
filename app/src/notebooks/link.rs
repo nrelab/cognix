@@ -6,12 +6,12 @@ use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use futures_util::future::Either;
-use url::Url;
 use cognix_util::file_type::is_markdown_file;
 use cognix_util::path::{CleanPathResult, LineAndColumnArg};
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
+use futures_util::future::Either;
+use url::Url;
 
 use crate::drive::OpenCognixDriveObjectArgs;
 use crate::terminal::model::session::Session;
@@ -257,7 +257,8 @@ impl NotebookLinks {
     pub fn open(&self, link: LinkTarget, ctx: &mut ModelContext<Self>) {
         match link {
             LinkTarget::Url(url) => {
-                if let Some(CognixWebLink::DriveObject(args)) = get_item_data_from_cognix_link(&url) {
+                if let Some(CognixWebLink::DriveObject(args)) = get_item_data_from_cognix_link(&url)
+                {
                     return ctx.emit(LinkEvent::OpenCognixDriveLink {
                         open_cognix_drive_args: *args,
                     });

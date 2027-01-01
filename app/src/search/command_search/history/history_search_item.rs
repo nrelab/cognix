@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder;
 use cognix_core::ui::icons::Icon as UiIcon;
@@ -13,6 +12,7 @@ use cognixui::elements::{
 use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
+use ordered_float::OrderedFloat;
 
 use crate::search::command_search::searcher::{AcceptedHistoryItem, CommandSearchItemAction};
 use crate::terminal::HistoryEntry;

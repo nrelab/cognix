@@ -25,7 +25,6 @@ use ai::agent::action::FileEdit;
 use ai::agent::action_result::{AIAgentActionResultType, RequestFileEditsResult};
 use ai::diff_validation::{DiffDelta, DiffType};
 use ai_types::{AIAgentActionId, AIConversationId};
-use itertools::Itertools;
 use cognix::editor::{CodeEditorModel, CodeEditorModelEvent};
 use cognix::tui_export::{
     AIActionStatus, BlocklistAIActionEvent, BlocklistAIActionModel, CancellationReason,
@@ -42,6 +41,7 @@ use cognixui_core::keymap::macros::*;
 use cognixui_core::{
     AppContext, Entity, EntityId, ModelHandle, TuiView, TypedActionView, ViewContext, ViewHandle,
 };
+use itertools::Itertools;
 
 use crate::editor_element::{TuiEditorElement, TuiEditorStyles};
 use crate::keybindings::{TUI_BINDING_GROUP, is_tui_owned_binding};

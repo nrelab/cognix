@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use futures::executor::block_on;
 use cognix_core::channel::ChannelState;
 use cognix_errors::AnyhowErrorExt as _;
 use cognix_graphql::ai::PlatformErrorCode;
 use cognix_graphql::platform_error::PlatformErrorMessageFormat;
 use cognix_server_auth::auth_state::AuthState;
+use futures::executor::block_on;
 
 use super::{HttpStatusError, PresignedDownloadResponse};
 use crate::auth::AuthEvent;

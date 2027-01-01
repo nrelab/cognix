@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use lazy_static::lazy_static;
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::OperatingSystem;
+use lazy_static::lazy_static;
 
 use super::TermMode;
 use super::indexing::Point;

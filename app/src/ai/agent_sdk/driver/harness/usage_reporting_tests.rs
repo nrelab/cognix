@@ -4,13 +4,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::{TimeZone, Utc};
+use cognix_harness_usage::{CaptureDiagnostics, JsonlDiagnostics, JsonlReadStatus, extract_claude};
+use cognixui::r#async::executor::Background;
 use futures::channel::oneshot;
 use futures::executor::block_on;
 use futures::future::{self, AbortHandle};
 use tempfile::NamedTempFile;
 use uuid::Uuid;
-use cognix_harness_usage::{CaptureDiagnostics, JsonlDiagnostics, JsonlReadStatus, extract_claude};
-use cognixui::r#async::executor::Background;
 
 use super::super::pi_usage::capture_transcript_with_usage;
 use super::super::transcript_persistence::JSONL_LIMITS;

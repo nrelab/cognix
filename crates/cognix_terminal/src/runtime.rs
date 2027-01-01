@@ -1,9 +1,9 @@
 use std::cmp::max;
 
+use cognixui_core::units::{IntoPixels, Pixels};
 use ordered_float::Float;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
 use serde::{Deserialize, Serialize};
-use cognixui_core::units::{IntoPixels, Pixels};
 
 use crate::model::Side;
 

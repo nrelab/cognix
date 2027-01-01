@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use cloud_objects::ids::ApiKeyUid;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
@@ -19,7 +18,10 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::text_layout::ClipConfig;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use super::SettingsSection;
 use super::platform::{

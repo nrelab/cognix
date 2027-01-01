@@ -5,10 +5,10 @@ use cloud_objects::cloud_object::{
     GenericCloudObject, GenericServerObject, GenericStringModel, JsonObjectType,
 };
 use cloud_objects::ids::GenericStringObjectId;
+use cognix_errors::report_error;
 use handlebars::get_arguments;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use cognix_errors::report_error;
 
 use crate::{JsonModel, JsonSerializer};
 

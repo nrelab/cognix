@@ -9,11 +9,11 @@ use std::rc::Rc;
 use std::str::FromStr;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
-use pathfinder_geometry::vector::vec2f;
 use cognix_cli::agent::Harness;
 use cognix_features::FeatureFlag;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, SingletonEntity, TypedActionView, ViewContext, ViewHandle};
+use pathfinder_geometry::vector::vec2f;
 
 use super::TerminalView;
 use super::queued_prompts_panel::{

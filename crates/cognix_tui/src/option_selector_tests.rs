@@ -2,7 +2,6 @@ use std::cell::RefCell;
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use string_offset::CharOffset;
 use cognix::tui_export::{
     Appearance, OptionBadge, OptionFooter, OptionRow, OptionSnapshot, OptionSourceStatus,
 };
@@ -14,6 +13,7 @@ use cognixui_core::elements::tui::{
 };
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::{App, AppContext, TuiView as _, TypedActionView as _, ViewHandle};
+use string_offset::CharOffset;
 
 use super::{
     OptionSelectorHeader, OptionSelectorPage, SELECTOR_NAVIGATION_ACTIVE, SelectorFocusZone,

@@ -72,8 +72,14 @@ fn build_with_session(
 #[test]
 fn the_identity_variables_and_cursor_aliases_are_set() {
     let variables = build(runner(), cursor_hook());
-    assert_eq!(value_of(&variables, "COGNIX_PROJECT_DIR"), Some("/work/repo"));
-    assert_eq!(value_of(&variables, "COGNIX_VERSION"), Some("v0.2026.01.01"));
+    assert_eq!(
+        value_of(&variables, "COGNIX_PROJECT_DIR"),
+        Some("/work/repo")
+    );
+    assert_eq!(
+        value_of(&variables, "COGNIX_VERSION"),
+        Some("v0.2026.01.01")
+    );
     assert_eq!(
         value_of(&variables, "COGNIX_HOOK_PROTOCOL_VERSION"),
         Some("1")
@@ -197,7 +203,10 @@ fn a_protected_variable_inherited_from_the_host_is_replaced_or_removed() {
     ]);
     let variables = build(runner, cursor_hook());
     assert_eq!(value_of(&variables, "COGNIX_RUN_ID"), None);
-    assert_eq!(value_of(&variables, "COGNIX_PROJECT_DIR"), Some("/work/repo"));
+    assert_eq!(
+        value_of(&variables, "COGNIX_PROJECT_DIR"),
+        Some("/work/repo")
+    );
     assert_eq!(value_of(&variables, "CURSOR_TRANSCRIPT_PATH"), None);
     assert_eq!(
         value_of(&variables, "CLAUDE_PROJECT_DIR"),
@@ -233,7 +242,10 @@ fn the_hook_session_environment_is_applied_but_cannot_touch_protected_names() {
         ("TERM", "dumb"),
     ]);
     let variables = build_with_session(runner(), cursor_hook(), session_env);
-    assert_eq!(value_of(&variables, "COGNIX_PROJECT_DIR"), Some("/work/repo"));
+    assert_eq!(
+        value_of(&variables, "COGNIX_PROJECT_DIR"),
+        Some("/work/repo")
+    );
     assert_eq!(
         value_of(&variables, "COGNIX_HOOK_PROTOCOL_VERSION"),
         Some("1")

@@ -1,16 +1,16 @@
 use cloud_object_models::EnvVar;
-use itertools::Itertools;
 use cognix_core::session_id::SessionId;
 use cognix_terminal::bootstrap::{SESSION_ID_PLACEHOLDER, load_and_escape_script};
 #[cfg(feature = "local_fs")]
 use cognix_terminal::shell::ShellLaunchData;
 use cognix_terminal::shell::ShellType;
 use cognixui::{AppContext, AssetProvider, SingletonEntity};
+use itertools::Itertools;
 
 #[cfg(feature = "local_fs")]
-use super::model::session::{BootstrapSessionType, SessionInfo};
-#[cfg(feature = "local_fs")]
 use super::cognixify::settings::{PIPENV_SUBSHELL_COMMAND_REGEX, POETRY_SUBSHELL_COMMAND_REGEX};
+#[cfg(feature = "local_fs")]
+use super::model::session::{BootstrapSessionType, SessionInfo};
 use crate::env_vars::EnvVarExt;
 use crate::terminal::session_settings::SessionSettings;
 

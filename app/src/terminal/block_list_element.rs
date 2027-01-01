@@ -6,19 +6,13 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use enum_iterator::Sequence;
-use itertools::Itertools;
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
-use session_sharing_protocol::common::{ParticipantId, Selection};
-use vec1::Vec1;
 use cognix_core::SessionId;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
 use cognix_core::ui::color::Opacity;
 use cognix_core::ui::icons as UIIcon;
-use cognix_core::ui::theme::{AnsiColorIdentifier, Fill, CognixTheme};
+use cognix_core::ui::theme::{AnsiColorIdentifier, CognixTheme, Fill};
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::ansi::CursorShape;
 use cognix_terminal::model::escape_sequences::{
@@ -52,9 +46,16 @@ use cognixui::{
     AfterLayoutContext, AppContext, ClipBounds, Element, EntityId, Event, EventContext,
     LayoutContext, ModelHandle, PaintContext, SingletonEntity as _, SizeConstraint,
 };
+use enum_iterator::Sequence;
+use itertools::Itertools;
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use session_sharing_protocol::common::{ParticipantId, Selection};
+use vec1::Vec1;
 
 use super::block_list_viewport::{ClampingMode, InputMode, ScrollPosition, ViewportState};
 use super::blockgrid_renderer::{BlockGridRenderer, GridRenderParams};
+use super::cognixify::render::{draw_flag_pole, render_subshell_flag};
 use super::find::{BlockFindRenderData, TerminalFindModel};
 use super::grid_renderer::CellGlyphCache;
 use super::meta_shortcuts::handle_keystroke_despite_composing;
@@ -68,7 +69,6 @@ use super::view::{
     BLOCK_BANNER_HEIGHT, BlocklistAIRenderContext, InlineBannerId, RichContentMetadata,
     SeparatorId, SharedSessionBanners, TerminalEditor, TerminalViewRenderContext,
 };
-use super::cognixify::render::{draw_flag_pole, render_subshell_flag};
 use super::{HEIGHT_FUDGE_FACTOR_LINES, TerminalModel, heights_approx_eq};
 use crate::ai::blocklist::{ATTACH_AS_AGENT_MODE_CONTEXT_TEXT, ai_brand_color};
 use crate::ai_assistant::{AI_ASSISTANT_SVG_PATH, ASK_AI_ASSISTANT_TEXT};
@@ -80,6 +80,7 @@ use crate::settings::{
 use crate::terminal::alt_screen::{should_intercept_mouse, should_intercept_scroll};
 use crate::terminal::block_list_viewport::AutoscrollBehavior;
 use crate::terminal::blockgrid_renderer::BlockGridParams;
+use crate::terminal::cognixify::SubshellSource;
 use crate::terminal::input::inline_menu::InlineMenuPositioner;
 use crate::terminal::model::block::{Block, BlockSection, TranscriptScope};
 use crate::terminal::model::blocks::{
@@ -87,7 +88,6 @@ use crate::terminal::model::blocks::{
 };
 use crate::terminal::safe_mode_settings::get_secret_obfuscation_mode;
 use crate::terminal::view::TerminalAction;
-use crate::terminal::cognixify::SubshellSource;
 use crate::terminal::{SizeInfo, grid_renderer, should_right_click_paste};
 
 /// The number of pixels at the bottom of padding where selection scrolling is performed.

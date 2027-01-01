@@ -1,8 +1,6 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::TimeDelta;
-use futures::channel::oneshot;
-use futures::future;
 use cognix_features::FeatureFlag;
 use cognix_graphql::ai::PlatformErrorCode;
 use cognix_graphql::platform_error::PlatformErrorInfo;
@@ -10,6 +8,8 @@ use cognix_graphql::queries::execution_config::CodeForge as ConfigCodeForge;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_server_auth::user::{PrincipalType, User};
 use cognixui::App;
+use futures::channel::oneshot;
+use futures::future;
 
 use self::support::*;
 use super::*;
@@ -360,7 +360,9 @@ fn heartbeats_cover_preparation_and_status_reporting() {
                 prepared_tx
                     .send(match state {
                         PrewarmedSandboxState::Ready => Ok(7),
-                        PrewarmedSandboxState::Failed => Err(AgentDriverError::CognixDriveSyncFailed),
+                        PrewarmedSandboxState::Failed => {
+                            Err(AgentDriverError::CognixDriveSyncFailed)
+                        }
                     })
                     .unwrap();
                 assert_eq!(reports.recv().await.unwrap(), Call::Status(state));

@@ -3,8 +3,6 @@
 use std::sync::Arc;
 
 use cloud_object_models::CloudWorkflow;
-use markdown_parser::markdown_parser::CODE_BLOCK_DEFAULT_MARKDOWN_LANG;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::CHECK_SVG_PATH;
 use cognix_core::ui::color::ContrastingColor;
@@ -23,6 +21,8 @@ use cognix_util::user_input::UserInput;
 use cognixui::elements::{Border, ListIndentLevel};
 use cognixui::fonts::FamilyId;
 use cognixui::ui_components::checkbox::HOVER_BACKGROUND_COLOR;
+use markdown_parser::markdown_parser::CODE_BLOCK_DEFAULT_MARKDOWN_LANG;
+use pathfinder_color::ColorU;
 
 use crate::notebooks::editor::embedded_item::EmbeddedWorkflow;
 use crate::settings::{FontSettings, derived_notebook_font_size};

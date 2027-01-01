@@ -5,14 +5,14 @@ use ai_types::AmbientAgentTaskId;
 use anyhow::Context;
 use base64::Engine;
 use base64::engine::general_purpose;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_server_client::HttpStatusError;
 use futures::TryStreamExt as _;
 use futures::future::join_all;
 use mime_guess::from_path;
 use tokio::fs;
 use tokio_util::io::StreamReader;
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognix_server_client::HttpStatusError;
 
 use crate::ai::agent_sdk::retry::with_bounded_retry;
 use crate::ai::ambient_agents::task::{AttachmentInput, TaskAttachment};

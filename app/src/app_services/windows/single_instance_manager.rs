@@ -1,10 +1,10 @@
 use std::sync::LazyLock;
 
-use ipc::ServerBuilder;
-use parking_lot::Mutex;
 use cognix_core::channel::ChannelState;
 use cognix_errors::report_error;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use ipc::ServerBuilder;
+use parking_lot::Mutex;
 use windows::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE};
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::core::Error;

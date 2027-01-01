@@ -4,7 +4,7 @@
 //! implementations (models, slash commands, conversations) to ensure consistent
 //! visual design matching the Figma specifications.
 use cognix_core::ui::appearance::Appearance;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::color::ColorU;
 use cognixui::{AppContext, SingletonEntity};

@@ -3,14 +3,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use std::{io, thread};
 
-use instant::Instant;
-use mio::Interest;
-use parking_lot::FairMutex;
 use cognix_terminal::SizeInfo;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognix_terminal::local_tty::event_loop::{EventLoop, PTY_TOKEN, SIGNALS_TOKEN};
 use cognix_terminal::local_tty::{ChildEvent, EventedPty, EventedReadWrite, mio_channel};
 use cognix_terminal::writeable_pty::Message;
+use instant::Instant;
+use mio::Interest;
+use parking_lot::FairMutex;
 
 use crate::terminal::TerminalModel;
 

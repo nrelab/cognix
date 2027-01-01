@@ -20,6 +20,10 @@ use std::{io, str};
 
 use ansi_c_decoder::*;
 use byte_unit::{Byte, Unit as ByteUnit};
+use cognix_core::{safe_debug, safe_error, safe_warn};
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognixui_core::color::ColorU;
 pub use control_sequence_parameters::*;
 pub use dcs_hooks::*;
 pub use handler::*;
@@ -29,10 +33,6 @@ use itertools::Itertools;
 use lazy_static::lazy_static;
 use log::debug;
 use vte::{Params, Parser as VteParser, Perform as VtePerform};
-use cognix_core::{safe_debug, safe_error, safe_warn};
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognixui_core::color::ColorU;
 
 use super::kitty::parse_kitty_chunk;
 use crate::model::completions::{ShellCompletion, ShellCompletionUpdate};

@@ -4,7 +4,6 @@
 //! and need to create an environment.
 
 use cloud_objects::ids::ClientId;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::{AnsiColorIdentifier, Fill};
@@ -16,7 +15,10 @@ use cognixui::elements::{
     NewScrollable, ParentElement, Radius, Text,
 };
 use cognixui::fonts::{Properties, Weight};
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use crate::ai::ambient_agents::github_auth_url::{AuthSource, GithubAuthRedirectTarget};
 use crate::ai::blocklist::view_util::{format_dollars, usage_display_unit};

@@ -1,8 +1,8 @@
 use std::ops::Range;
 
-use regex::Regex;
 use cognix_terminal::model::escape_sequences::C0;
 use cognixui::keymap::Keystroke;
+use regex::Regex;
 
 lazy_static::lazy_static! {
     /// Matches control code values specified in hex format delimited by angle brackets, e.g. <0x1B>.

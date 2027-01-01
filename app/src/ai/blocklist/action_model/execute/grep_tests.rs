@@ -1,5 +1,5 @@
-use secret_redaction::regexes::FIREBASE_AUTH_DOMAIN;
 use cognix_terminal::shell::ShellType;
+use secret_redaction::regexes::FIREBASE_AUTH_DOMAIN;
 
 use super::*;
 

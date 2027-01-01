@@ -13,9 +13,6 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, GenericStringObjectId, SyncId};
-use lazy_static::lazy_static;
-use settings::manager::SettingsManager;
-use settings::{Setting as _, SyncToCloud};
 use cognix_core::r#async::debounce;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_core::user_preferences::GetUserPreferences;
@@ -24,6 +21,9 @@ use cognix_server_auth::auth_state::AuthState;
 use cognixui::r#async::Timer;
 use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use cognixui_extras::user_preferences::toml_backed::TomlBackedUserPreferences;
+use lazy_static::lazy_static;
+use settings::manager::SettingsManager;
+use settings::{Setting as _, SyncToCloud};
 
 use super::PrivacySettings;
 use super::ai::{CustomEndpoints, ExecutionProfiles};

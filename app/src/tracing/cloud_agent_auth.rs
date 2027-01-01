@@ -27,21 +27,22 @@ use async_compat::Compat;
 use async_trait::async_trait;
 use base64::Engine as _;
 use chrono::{DateTime, Utc};
+use cognix_managed_secrets::client::{IdentityTokenOptions, TaskIdentityToken};
+use cognixui::r#async::{FutureExt as _, Timer};
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use futures_util::stream::AbortHandle;
 use http::header::{AUTHORIZATION, HeaderValue};
 use instant::Instant;
 use opentelemetry_http::{Bytes, HttpClient, HttpError, Request, Response};
 use opentelemetry_sdk::trace::SdkTracerProvider;
 use serde::{Deserialize, Serialize};
-use cognix_managed_secrets::client::{IdentityTokenOptions, TaskIdentityToken};
-use cognixui::r#async::{FutureExt as _, Timer};
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::server::server_api::managed_secrets::AppManagedSecretsClient;
 
 /// The environment variables form the immutable dispatch-time authentication bootstrap.
 pub(super) const CLOUD_AGENT_OTLP_TOKEN: &str = "COGNIX_CLOUD_AGENT_OTLP_TOKEN";
-pub(super) const CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT: &str = "COGNIX_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT";
+pub(super) const CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT: &str =
+    "COGNIX_CLOUD_AGENT_OTLP_TOKEN_EXPIRES_AT";
 const COGNIX_RUN_ID: &str = "COGNIX_RUN_ID";
 const PREWARMED_SANDBOX_ID: &str = "COGNIX_PREWARMED_SANDBOX_ID";
 /// The collector audience and requested lifetime are fixed by the cloud-agent trace contract.

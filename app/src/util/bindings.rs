@@ -3,11 +3,6 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use enum_iterator::{Sequence, all};
-use fuzzy_match::match_indices_case_insensitive;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use regex::Regex;
 use cognixui::actions::StandardAction;
 use cognixui::keymap::{
     BindingDescription, BindingId, BindingLens, CustomTag, DescriptionContext, EditableBindingLens,
@@ -15,6 +10,11 @@ use cognixui::keymap::{
 };
 use cognixui::platform::OperatingSystem;
 use cognixui::{Action, AppContext, SingletonEntity};
+use enum_iterator::{Sequence, all};
+use fuzzy_match::match_indices_case_insensitive;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use regex::Regex;
 
 use crate::keyboard::{UserDefinedKeybinding, remove_custom_keybinding, write_custom_keybinding};
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};

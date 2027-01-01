@@ -6,9 +6,6 @@ use std::sync::Arc;
 
 use cloud_object_models::CloudAmbientAgentEnvironment;
 use cloud_objects::ids::{ClientId, HashableId, ServerId, SyncId};
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
-use instant::Instant;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::MIN_FONT_SIZE;
 use cognix_core::ui::icons::Icon;
@@ -34,6 +31,9 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle, WindowId,
 };
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
+use instant::Instant;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::cloud_object::CloudObjectLookup as _;
 use crate::cloud_object::model::generic_string_model::StringModel;
@@ -777,10 +777,13 @@ impl DisplayChipMenu {
         let image_key = format!("env-sidecar:{}:image", data.id);
 
         let icon = |icon: Icon| {
-            ConstrainedBox::new(icon.to_cognixui_icon(Fill::Solid(label_text_color)).finish())
-                .with_width(ENV_SIDE_CAR_ICON_SIZE)
-                .with_height(ENV_SIDE_CAR_ICON_SIZE)
-                .finish()
+            ConstrainedBox::new(
+                icon.to_cognixui_icon(Fill::Solid(label_text_color))
+                    .finish(),
+            )
+            .with_width(ENV_SIDE_CAR_ICON_SIZE)
+            .with_height(ENV_SIDE_CAR_ICON_SIZE)
+            .finish()
         };
 
         let label_text = |text: &str| {

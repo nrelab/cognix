@@ -3,7 +3,6 @@ use std::sync::Arc;
 use cloud_objects::cloud_object::ObjectIdType;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -17,6 +16,7 @@ use cognixui::presenter::ChildView;
 use cognixui::ui_components::button::ButtonTooltipPosition;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity, ViewContext, ViewHandle};
+use serde::{Deserialize, Serialize};
 
 use super::BlockType;
 use super::embedded_item::EmbeddedWorkflow;

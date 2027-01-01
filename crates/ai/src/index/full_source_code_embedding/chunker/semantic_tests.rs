@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use languages::language_by_filename;
 use cognix_util::standardized_path::StandardizedPath;
+use languages::language_by_filename;
 
 use super::*;
 

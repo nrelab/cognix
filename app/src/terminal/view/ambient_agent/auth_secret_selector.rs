@@ -2,7 +2,6 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use pathfinder_geometry::vector::vec2f;
 use cognix_cli::agent::Harness;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -17,6 +16,7 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::auth_secret_types::auth_secret_types_for_harness;
 use crate::ai::cloud_agent_settings::{AuthSecretPreference, CloudAgentSettings};

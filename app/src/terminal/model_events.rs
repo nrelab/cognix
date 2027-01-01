@@ -291,7 +291,10 @@ impl ModelEventDispatcher {
             }
             Event::ExitShell { session_id } => ModelEvent::ExitShell { session_id },
             Event::LifecycleRecovery(record) => {
-                cognix_core::send_telemetry_from_ctx!(LifecycleTelemetryEvent::Recovery(record), ctx);
+                cognix_core::send_telemetry_from_ctx!(
+                    LifecycleTelemetryEvent::Recovery(record),
+                    ctx
+                );
                 return;
             }
             _ => return,

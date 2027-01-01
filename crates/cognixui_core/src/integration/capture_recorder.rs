@@ -3,10 +3,10 @@ use std::sync::{Arc, Mutex};
 
 #[cfg(feature = "integration_tests")]
 use anyhow::Context as _;
-use image::ImageEncoder;
-use instant::Instant;
 #[cfg(feature = "integration_tests")]
 use cognix_errors::report_error;
+use image::ImageEncoder;
+use instant::Instant;
 
 use crate::platform::CapturedFrame;
 

@@ -2,7 +2,9 @@ use anyhow::Result;
 use clap::Parser;
 use cognix_cli::WorkerCommand;
 use cognix_core::AppId;
-use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig};
+use cognix_core::channel::{
+    Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig,
+};
 
 #[derive(Debug, Default, Parser, Clone)]
 #[command(name = "cognix-integration")]

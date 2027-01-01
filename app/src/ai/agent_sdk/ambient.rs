@@ -8,9 +8,6 @@ use anyhow::{Context as _, anyhow};
 use bytes::Bytes;
 use cloud_object_models::{AgentConfigSnapshot, HarnessConfig};
 use cloud_objects::ids::{ServerId, SyncId};
-use comfy_table::Cell;
-use futures::{StreamExt, future};
-use serde::{Deserialize, Serialize};
 use cognix_cli::agent::{Harness, OutputFormat, Prompt, RunCloudArgs};
 use cognix_cli::json_filter::JsonOutput;
 use cognix_cli::scope::TeamSelection;
@@ -27,6 +24,9 @@ use cognix_server_client::HttpStatusError;
 use cognixui::r#async::{Spawnable, Timer};
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use comfy_table::Cell;
+use futures::{StreamExt, future};
+use serde::{Deserialize, Serialize};
 
 use super::common::{EnvironmentChoice, ResolveConfigurationError, parse_ambient_task_id};
 use crate::ServerApiProvider;
@@ -982,7 +982,10 @@ impl AmbientAgentRunner {
             table.add_row(vec![header]);
 
             // Cognix webapp link
-            table.add_row(vec![format!("Cognix: {cognix_root_url}/runs/{}", task.task_id)]);
+            table.add_row(vec![format!(
+                "Cognix: {cognix_root_url}/runs/{}",
+                task.task_id
+            )]);
 
             // Title (wrapped, single cell)
             if !task.title.is_empty() {

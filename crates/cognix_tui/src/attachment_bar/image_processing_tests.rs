@@ -2,8 +2,8 @@ use std::path::Path;
 
 use base64::Engine as _;
 use base64::engine::general_purpose;
-use futures_lite::future::block_on;
 use cognixui_core::clipboard::{ClipboardContent, ImageData};
+use futures_lite::future::block_on;
 
 use super::{
     ClipboardPasteContent, MAX_IMAGE_SIZE_BYTES, classify_clipboard_content, parse_image_paths,

@@ -1,8 +1,8 @@
-use settings::Setting as _;
 use cognix_terminal::model::BlockIndex;
 use cognixui::integration::{AssertionCallback, AssertionOutcome};
 use cognixui::units::{IntoPixels, Lines};
 use cognixui::{AppContext, SingletonEntity, WindowId, async_assert, async_assert_eq};
+use settings::Setting as _;
 
 use crate::integration_testing::terminal::util::ExpectedOutput;
 use crate::integration_testing::view_getters::{

@@ -29,6 +29,7 @@ mod tui_ask_question_view;
 mod tui_builder;
 mod ui;
 
+mod cognixing_indicator;
 mod completion_menu;
 mod conversation_menu;
 mod conversation_selection;
@@ -87,7 +88,6 @@ mod tui_shell_command_view;
 mod usage;
 #[cfg(feature = "voice_input")]
 mod voice_input;
-mod cognixing_indicator;
 mod zero_state;
 mod zero_state_animation;
 

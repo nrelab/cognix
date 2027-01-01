@@ -71,7 +71,8 @@ impl crate::Recorder for Recorder {
         })?;
         let size_bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
 
-        let completion_status = if std::env::var_os("COGNIX_MOCK_RECORDING_STOPPED_EARLY").is_some() {
+        let completion_status = if std::env::var_os("COGNIX_MOCK_RECORDING_STOPPED_EARLY").is_some()
+        {
             RecordingCompletionStatus::StoppedEarly
         } else {
             RecordingCompletionStatus::Completed

@@ -1,7 +1,6 @@
 use cloud_object_models::{AIFact, AIMemory, CloudAIFactModel, SuggestedLoggingId};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, GenericStringObjectId, SyncId};
-use pathfinder_color::ColorU;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -11,6 +10,7 @@ use cognixui::elements::{Align, ChildView, Container, ParentElement, SavePositio
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
 
 use super::suggested_agent_mode_workflow_modal::SuggestedAgentModeWorkflowAndId;
 use super::suggested_rule_modal::SuggestedRuleAndId;

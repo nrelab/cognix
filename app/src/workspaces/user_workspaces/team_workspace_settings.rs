@@ -19,13 +19,13 @@ use ai::llm_id::LLMId;
 use ai::llm_provider::LLMProvider;
 use cloud_object_models::AgentModeCommandExecutionPredicate;
 use cloud_objects::ids::ServerId;
-use regex::Regex;
-use settings::Setting;
 #[cfg(not(target_family = "wasm"))]
 use cognix_cli::scope::{ObjectScope, TeamSelection};
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, Entity, SingletonEntity, ViewContext, WeakViewHandle, WindowId};
+use regex::Regex;
+use settings::Setting;
 
 #[cfg(not(target_family = "wasm"))]
 use super::SoleTeamError;

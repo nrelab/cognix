@@ -1,6 +1,6 @@
-use persistence::model::Command;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::test_util::mock_blockgrid;
+use persistence::model::Command;
 
 use super::*;
 use crate::terminal::model::test_utils::create_test_block_with_grids;

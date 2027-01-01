@@ -1,8 +1,5 @@
 use std::sync::Arc;
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting as _;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
@@ -16,6 +13,9 @@ use cognixui::text_layout::ClipConfig;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting as _;
 
 use crate::ai::blocklist::inline_action::orchestration_controls::ORCHESTRATION_COGNIX_WORKER_HOST;
 use crate::ai::cloud_agent_settings::CloudAgentSettings;

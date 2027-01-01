@@ -1,8 +1,5 @@
 use std::time::Duration;
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use uuid::Uuid;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
@@ -17,6 +14,9 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
     WindowId,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use uuid::Uuid;
 
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
 use crate::terminal::view::TerminalAction;

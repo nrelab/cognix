@@ -1,6 +1,5 @@
 mod header_revamp;
 
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
@@ -15,6 +14,7 @@ use cognixui::platform::Cursor;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, ModelHandle, ViewHandle};
+use pathfinder_geometry::vector::vec2f;
 
 use crate::code_review::code_review_view::{
     CONTENT_TOP_MARGIN, CodeReviewAction, CodeReviewHeaderFields, CodeReviewView, LoadedState,
@@ -437,7 +437,9 @@ impl CodeReviewHeader {
                     .build()
                     .finish()
             })
-            .with_tooltip_position(cognixui::ui_components::button::ButtonTooltipPosition::AboveLeft)
+            .with_tooltip_position(
+                cognixui::ui_components::button::ButtonTooltipPosition::AboveLeft,
+            )
             .build()
             .on_click(|ctx, _, _| {
                 ctx.dispatch_typed_action(CodeReviewAction::AddDiffSetAsContext(

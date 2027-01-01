@@ -4,12 +4,12 @@ use std::path::PathBuf;
 
 use anyhow::anyhow;
 use cloud_object_models::NotebookId;
-use ui_components::lightbox::{LightboxImage, LightboxImageSource};
 use cognix_errors::report_error;
 use cognix_multi_agent_api as api;
 use cognixui::SingletonEntity;
 #[cfg(feature = "local_fs")]
 use cognixui::platform::SaveFilePickerConfiguration;
+use ui_components::lightbox::{LightboxImage, LightboxImageSource};
 
 #[cfg(feature = "local_fs")]
 use crate::ai::artifact_download::default_download_filename;

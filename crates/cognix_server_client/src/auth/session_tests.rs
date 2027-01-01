@@ -1,9 +1,6 @@
 use std::sync::{Arc, Barrier};
 
 use chrono::Utc;
-use futures::executor::block_on;
-use futures::future::{AbortHandle, Abortable, join_all};
-use mockito::Matcher;
 use cognix_core::channel::ChannelState;
 use cognix_errors::AnyhowErrorExt as _;
 use cognix_server_auth::auth_state::AuthState;
@@ -11,6 +8,9 @@ use cognix_server_auth::credentials::{
     AuthToken, Credentials, FirebaseToken, LoginToken, RefreshToken,
 };
 use cognix_server_auth::user::FirebaseAuthTokens;
+use futures::executor::block_on;
+use futures::future::{AbortHandle, Abortable, join_all};
+use mockito::Matcher;
 
 use super::{AuthEvent, AuthSession, UserAuthenticationError, parse_retry_after};
 

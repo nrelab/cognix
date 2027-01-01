@@ -1,8 +1,8 @@
 use cloud_object_models::CloudNotebook;
-use itertools::Itertools;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, SingletonEntity};
+use itertools::Itertools;
 
 use super::notebook_search_item::NotebookSearchItem;
 use crate::cloud_object::model::persistence::CloudModel;

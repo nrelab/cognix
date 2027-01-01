@@ -1,8 +1,8 @@
 use std::cmp::Ordering;
 
 use cloud_objects::ids::ServerId;
-use serde::{Deserialize, Serialize};
 use cognix_server_auth::user_uid::UserUid;
+use serde::{Deserialize, Serialize};
 
 use super::workspace::{BillingMetadata, EmailInvite, TeamSettings, WorkspaceUid};
 use crate::ai::llms::ModelsByFeature;

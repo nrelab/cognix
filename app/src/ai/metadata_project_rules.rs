@@ -1,7 +1,7 @@
 use ai::project_context::model::ProjectRuleContents;
-use futures::future::{BoxFuture, FutureExt as _};
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::AppContext;
+use futures::future::{BoxFuture, FutureExt as _};
 
 use super::remote_context_files::read_remote_text_file_contents;
 

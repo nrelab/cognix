@@ -1,9 +1,9 @@
 use cloud_object_models::{AIFact, CloudAIFactModel};
 use cloud_objects::ids::GenericStringObjectId;
-use fuzzy_match::FuzzyMatchResult;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
 
 use super::search_item::RuleSearchItem;
 use crate::cloud_object::CloudObject;

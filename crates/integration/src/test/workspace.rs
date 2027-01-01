@@ -3,9 +3,6 @@
 use std::fs;
 use std::time::Duration;
 
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use settings::Setting as _;
 use cognix::cmd_or_ctrl_shift;
 use cognix::integration_testing::clipboard::assert_clipboard_contains_string;
 use cognix::integration_testing::command_palette::assert_command_palette_is_closed;
@@ -44,6 +41,9 @@ use cognixui_core::windowing::WindowManager;
 use cognixui_core::{
     EntityId, SingletonEntity, TypedActionView, WindowId, async_assert, async_assert_eq,
 };
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use settings::Setting as _;
 
 use super::new_builder;
 use crate::Builder;

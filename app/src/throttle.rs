@@ -1,10 +1,10 @@
 use std::time::Duration;
 use std::{pin, task};
 
+use cognixui::r#async::Timer;
 use futures_lite::{Stream, ready};
 use pin::Pin;
 use task::{Context, Poll};
-use cognixui::r#async::Timer;
 
 pub struct Throttle<S> {
     period: Duration,

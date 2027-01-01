@@ -6,9 +6,9 @@ use ai::hooks::test_util::{ScriptedRunner, test_binding, test_binding_id, test_s
 use ai::hooks::{
     DenyCause, HookAsker, HookBoundary, HookNoticeKind, HookOnAsk, HookReason, HookVerdict,
 };
-use futures::executor::block_on;
 use cognix_core::execution_mode::ExecutionMode;
 use cognixui::App;
+use futures::executor::block_on;
 
 use super::*;
 use crate::ai::blocklist::BlocklistAIHistoryModel;
@@ -853,8 +853,8 @@ mod floors {
 
     use ai::agent::action::FileEdit;
     use ai::hooks::PermissionFloors;
-    use tempfile::TempDir;
     use cognixui::App;
+    use tempfile::TempDir;
 
     use super::*;
     use crate::ai::blocklist::hooks::test_utils::{

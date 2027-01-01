@@ -1,7 +1,5 @@
 use cloud_object_models::CloudWorkflow;
 use cloud_objects::ids::SyncId;
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
@@ -14,6 +12,8 @@ use cognixui::text_layout::ClipConfig;
 use cognixui::{
     AppContext, Element, Entity, ModelContext, ModelHandle, SingletonEntity as _, WindowId,
 };
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::persistence::CloudModel;

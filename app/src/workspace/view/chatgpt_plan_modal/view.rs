@@ -1,7 +1,3 @@
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use serde_json::Value;
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use cognix_core::ui::appearance::Appearance;
@@ -17,6 +13,10 @@ use cognixui::keymap::FixedBinding;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use serde_json::Value;
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 use crate::ai::llms::CHATGPT_USAGE_URL;
 use crate::view_components::action_button::{ActionButton, ActionButtonTheme, ButtonSize};

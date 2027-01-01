@@ -4,8 +4,6 @@ use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt as _;
 
-use settings::Setting as _;
-use version_compare::Cmp;
 use cognix::cmd_or_ctrl_shift;
 use cognix::integration_testing::input::{
     input_contains_string, input_editor_is_focused, input_editor_is_not_focused, input_is_empty,
@@ -30,6 +28,8 @@ use cognix_terminal::shell::{self, ShellType};
 use cognixui_core::clipboard::ClipboardContent;
 use cognixui_core::integration::{AssertionCallback, TestStep};
 use cognixui_core::{ViewHandle, async_assert, async_assert_eq};
+use settings::Setting as _;
+use version_compare::Cmp;
 
 use super::{Builder, new_builder};
 use crate::util::{ShellRcType, write_all_rc_files_for_test, write_rc_files_for_test};

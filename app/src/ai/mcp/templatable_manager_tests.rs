@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
+use cognixui::App;
 use futures_util::stream::AbortHandle;
 use mcp::oauth::CallbackResult;
 use mcp::refreshable_headers::RefreshableHeaders;
 use url::Url;
 use uuid::Uuid;
-use cognixui::App;
 
 use super::{SpawnedServerInfo, TemplatableMCPServerManager};
 use crate::ai::mcp::builtin;
@@ -99,7 +99,10 @@ fn prewarmed_mcp_replacement_cancels_pending_spawns_and_retains_file_servers() {
         manager.read(&app, |manager, _| {
             assert!(manager.spawned_servers.is_empty());
             assert!(manager.reconnectable_ephemeral_installations.is_empty());
-            assert_eq!(manager.runtime_environment["COGNIX_API_KEY"], "assigned-key");
+            assert_eq!(
+                manager.runtime_environment["COGNIX_API_KEY"],
+                "assigned-key"
+            );
         });
     });
 }

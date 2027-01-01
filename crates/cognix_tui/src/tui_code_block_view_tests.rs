@@ -1,10 +1,10 @@
-use futures::channel::oneshot;
 use cognix::tui_export::Appearance;
 use cognixui::platform::WindowStyle;
 use cognixui::{AddWindowOptions, App};
 use cognixui_core::elements::tui::{TuiBufferExt, TuiRect};
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{TuiView, ViewHandle};
+use futures::channel::oneshot;
 
 use super::{
     MAX_CODE_LINES, MAX_HIGHLIGHT_BYTES, TRUNCATION_NOTICE, TuiCodeBlockPayload, TuiCodeBlockView,

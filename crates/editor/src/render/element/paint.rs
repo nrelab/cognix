@@ -2,14 +2,14 @@
 
 use std::ops::Range;
 
-use string_offset::CharOffset;
-use vim::vim::VimMode;
 use cognix_core::ui::appearance::DEFAULT_UI_FONT_SIZE;
 use cognixui_core::PaintContext;
 use cognixui_core::elements::{CornerRadius, Point, Radius};
 use cognixui_core::geometry::rect::RectF;
 use cognixui_core::geometry::vector::{Vector2F, vec2f};
 use cognixui_core::text_layout::{Line, PaintStyleOverride, TextFrame};
+use string_offset::CharOffset;
+use vim::vim::VimMode;
 
 use crate::editor::TextDecoration;
 use crate::render::layout::line_height;

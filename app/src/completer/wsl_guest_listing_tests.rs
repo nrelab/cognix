@@ -4,14 +4,14 @@ use std::collections::HashSet;
 use std::iter::FromIterator;
 use std::sync::Arc;
 
-use typed_path::{TypedPath, TypedPathBuf};
-#[cfg(unix)]
-use virtual_fs::{Stub, VirtualFS};
 #[cfg(unix)]
 use cognix_completer::completer::EngineDirEntry;
 use cognix_completer::signatures::CommandRegistry;
 use cognix_terminal::shell::ShellType;
 use cognixui::App;
+use typed_path::{TypedPath, TypedPathBuf};
+#[cfg(unix)]
+use virtual_fs::{Stub, VirtualFS};
 
 use crate::completer::SessionContext;
 use crate::terminal::model::session::command_executor::testing::TestCommandExecutor;
@@ -43,8 +43,9 @@ fn test_list_entries_follows_symlinks_and_succeeds() {
                 let cwd = TypedPathBuf::from(dirs.tests().to_string_lossy().as_bytes());
                 let ctx = test_session_context(test_wsl_like_session(), cwd.clone(), &app);
 
-                let entries = cognixui::r#async::block_on(super::list_entries(&ctx, &cwd.to_path()))
-                    .expect("guest listing should succeed against a real local shell");
+                let entries =
+                    cognixui::r#async::block_on(super::list_entries(&ctx, &cwd.to_path()))
+                        .expect("guest listing should succeed against a real local shell");
 
                 let mut entries = HashSet::<EngineDirEntry>::from_iter(entries);
                 // TODO(CORE-2000): The ls script we use to list entries adds a spurious "."

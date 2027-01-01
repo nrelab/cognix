@@ -1,7 +1,7 @@
 use ai::api_keys::ApiKeyManager;
 use anyhow::Context as _;
-use uuid::Uuid;
 use cognixui::{ModelContext, SingletonEntity as _};
+use uuid::Uuid;
 
 use crate::cognix_managed_paths_watcher::{
     CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, repository_update_touches_path,

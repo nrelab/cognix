@@ -4,8 +4,6 @@ use std::time::Duration;
 
 use chrono::Local;
 use cloud_object_models::Workflow;
-use itertools::Itertools;
-use ordered_float::OrderedFloat;
 use cognix_core::SessionId;
 use cognix_core::command::ExitCode;
 use cognix_core::ui::appearance::Appearance;
@@ -21,6 +19,8 @@ use cognixui::r#async::Timer;
 use cognixui::elements::Empty;
 use cognixui::{App, AppContext, Element, SingletonEntity};
 use cognixui_core::r#async::BoxFuture;
+use itertools::Itertools;
+use ordered_float::OrderedFloat;
 
 use super::*;
 use crate::ai::blocklist::AIQueryHistoryOutputStatus;

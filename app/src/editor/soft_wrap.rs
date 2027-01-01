@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use anyhow::anyhow;
-use parking_lot::Mutex;
 use cognixui::text::point::Point;
 use cognixui::text_layout;
+use parking_lot::Mutex;
 
 use crate::editor::view::DisplayPoint;
 

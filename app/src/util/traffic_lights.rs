@@ -22,9 +22,9 @@ use linux_only::*;
 
 #[cfg(target_os = "windows")]
 mod windows_only {
+    pub(super) use cognix_core::ui::theme;
     pub(super) use pathfinder_color::ColorU;
     pub(super) use pathfinder_geometry::vector::vec2f;
-    pub(super) use cognix_core::ui::theme;
 
     pub(super) const WINDOWS_BRIGHT_RED: ColorU = ColorU {
         r: 232,

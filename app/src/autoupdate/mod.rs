@@ -14,7 +14,6 @@ use std::time::Duration;
 use ::channel_versions::{ParsedVersion, VersionInfo};
 use anyhow::{Context as _, Result, anyhow};
 use chrono::{DateTime, FixedOffset, NaiveDate};
-use rand::Rng as _;
 use cognix_core::channel::Channel;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_core::send_telemetry_from_ctx;
@@ -26,6 +25,7 @@ use cognixui::platform::TerminationMode;
 use cognixui::windowing::state::ApplicationStage;
 use cognixui::windowing::{self, WindowManager};
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, ViewContext};
+use rand::Rng as _;
 
 pub use self::changelog::get_current_changelog;
 use self::channel_versions::fetch_channel_versions;

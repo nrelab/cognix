@@ -1,7 +1,5 @@
 use ai_types::AIConversationId;
 use chrono::{DateTime, Local};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
@@ -14,6 +12,8 @@ use cognixui::prelude::{Align, CrossAxisAlignment, Flex, MainAxisAlignment, Main
 use cognixui::scene::{CornerRadius, Radius};
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::conversation_status_ui::{STATUS_ELEMENT_PADDING, render_status_element};

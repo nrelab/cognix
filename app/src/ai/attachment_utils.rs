@@ -4,9 +4,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use session_sharing_protocol::common::AgentAttachment;
 use cognix_core::safe_warn;
 use cognix_errors::report_error;
+use session_sharing_protocol::common::AgentAttachment;
 
 /// Max file attachment size is 10 MB.
 pub(crate) const MAX_ATTACHMENT_SIZE_BYTES: usize = 10 * 1024 * 1024;

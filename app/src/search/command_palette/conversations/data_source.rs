@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use ai_types::AIConversationId;
-use itertools::Itertools;
 use cognix_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity};
+use itertools::Itertools;
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::conversation_navigation::ConversationNavigationData;

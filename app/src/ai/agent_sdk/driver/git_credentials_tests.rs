@@ -182,7 +182,10 @@ fn setup_git_identity_overrides_default_for_commits() -> Result<()> {
         configure_git_credentials(&[])?;
         ensure_default_git_identity();
         let baseline = global_git_identity();
-        assert_eq!(baseline, Some(("Cognix".into(), "agent@khulnasoft.com".into())));
+        assert_eq!(
+            baseline,
+            Some(("Cognix".into(), "agent@khulnasoft.com".into()))
+        );
         init_repo(home);
         configure_repository_git_identity_if_unset(home, GITHUB_HOST, baseline.clone());
         run_git_config("user.name", "Customer");

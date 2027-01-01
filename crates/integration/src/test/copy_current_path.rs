@@ -1,4 +1,3 @@
-use regex::Regex;
 use cognix::integration_testing::clipboard::assert_clipboard_contains_string;
 use cognix::integration_testing::command_palette::open_command_palette_and_run_action;
 use cognix::integration_testing::step::new_step_with_default_assertions;
@@ -8,6 +7,7 @@ use cognix::integration_testing::view_getters::{pane_group_view, workspace_view}
 use cognix::workspace::WorkspaceAction;
 use cognixui_core::integration::{AssertionOutcome, TestStep};
 use cognixui_core::{App, async_assert_eq};
+use regex::Regex;
 
 use super::{Builder, new_builder};
 use crate::util::write_all_rc_files_for_test;

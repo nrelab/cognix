@@ -3,9 +3,9 @@ use std::path::PathBuf;
 use std::sync::mpsc::SyncSender;
 
 use chrono::Utc;
-use persistence::model::Project;
 use cognix_errors::report_error;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use persistence::model::Project;
 
 use crate::persistence::ModelEvent;
 

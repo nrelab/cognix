@@ -42,9 +42,9 @@ impl TerminalView {
         is_cloud_mode: bool,
         ctx: &mut ViewContext<Self>,
     ) -> Self {
-        use pathfinder_geometry::vector::vec2f;
         use cognix_terminal::event_listener::ChannelEventListener;
         use cognixui::units::{IntoPixels as _, Pixels};
+        use pathfinder_geometry::vector::vec2f;
 
         use crate::server::server_api::ServerApiProvider;
         use crate::terminal::BlockPadding;

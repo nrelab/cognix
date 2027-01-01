@@ -6,11 +6,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::{Context, Poll};
 
 use async_executor::LocalExecutor;
+use cognix_errors::report_error;
 use futures::future::{BoxFuture, LocalBoxFuture};
 use futures::{Future, FutureExt};
 use futures_util::future::{AbortHandle, Abortable};
 use tracing::Instrument as _;
-use cognix_errors::report_error;
 
 use crate::r#async::executor::Error;
 use crate::platform;

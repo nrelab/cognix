@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 use cognix_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::keymap::{BindingId, DescriptionContext};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 
 use crate::search::action::search_item::MatchedBinding;
 use crate::search::binding_source::BindingSource;
@@ -183,13 +183,13 @@ mod full_text_searcher {
     use std::collections::HashMap;
     use std::sync::Arc;
 
-    use fuzzy_match::FuzzyMatchResult;
     use cognix_search_core::data_source::QueryResult;
     use cognix_search_core::define_search_schema;
     use cognix_search_core::searcher::{
         DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR, SimpleFullTextSearcher,
     };
     use cognixui::keymap::{BindingId, DescriptionContext};
+    use fuzzy_match::FuzzyMatchResult;
 
     use crate::search::action::data_source::{ActionSearcher, SearcherAction, is_excluded_binding};
     use crate::search::action::search_item::MatchedBinding;

@@ -1,9 +1,9 @@
 pub mod inactivity_modal;
 use async_channel::Sender;
-use inactivity_modal::InactivityModal;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::elements::MouseStateHandle;
 use cognixui::{SingletonEntity, ViewContext, ViewHandle};
+use inactivity_modal::InactivityModal;
 
 use crate::terminal::TerminalView;
 use crate::terminal::shared_session::settings::SharedSessionSettings;

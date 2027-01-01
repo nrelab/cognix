@@ -4,14 +4,14 @@ use std::sync::Arc;
 
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::ids::SyncId;
-use futures_util::stream::AbortHandle;
-use markdown_parser::markdown_parser::parse_markdown_to_raw_text;
 use cognix_core::{safe_debug, safe_warn};
 use cognix_errors::report_error;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{
     Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakViewHandle, WindowId,
 };
+use futures_util::stream::AbortHandle;
+use markdown_parser::markdown_parser::parse_markdown_to_raw_text;
 
 use super::CloudNotebook;
 use super::notebook::NotebookView;

@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -11,6 +10,7 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{Element, ViewHandle};
+use pathfinder_geometry::vector::vec2f;
 
 use crate::view_components::action_button::ActionButton;
 

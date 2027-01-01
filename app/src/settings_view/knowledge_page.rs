@@ -4,7 +4,6 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use ::settings::ToggleableSetting as _;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
 use cognixui::elements::{
@@ -16,6 +15,7 @@ use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
     Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, id,
 };
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use super::ai_shared::{render_ai_setting_description, render_ai_setting_toggle, styles};
 use super::settings_page::{
@@ -23,7 +23,9 @@ use super::settings_page::{
     SettingsWidget, render_full_pane_width_ai_button,
 };
 use super::{SettingsAction, SettingsSection, ToggleSettingActionPair, flags};
-use crate::settings::{AISettings, MemoryEnabled, RuleSuggestionsEnabled, CognixDriveContextEnabled};
+use crate::settings::{
+    AISettings, CognixDriveContextEnabled, MemoryEnabled, RuleSuggestionsEnabled,
+};
 use crate::util::bindings;
 
 const PAGE_TITLE: &str = "Knowledge";

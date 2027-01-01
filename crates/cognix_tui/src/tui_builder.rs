@@ -10,18 +10,18 @@ use std::f32::consts::TAU;
 #[cfg(feature = "voice_input")]
 use std::time::Duration;
 
-use pathfinder_color::ColorU;
 use cognix::tui_export::Appearance;
 use cognix_core::ui::color::Opacity;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{ColorScheme, Fill as ThemeFill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, ColorScheme, Fill as ThemeFill};
 use cognixui::SingletonEntity;
 use cognixui_core::AppContext;
 use cognixui_core::elements::tui::{
     Color, Modifier, TuiElement, TuiEventContext, TuiStyle, tui_collapsible,
 };
 use cognixui_core::elements::{Fill as CoreFill, MouseStateHandle};
+use pathfinder_color::ColorU;
 
 use crate::orchestrated_agent_identity_styling::{AgentIdentity, agent_identity_palette};
 use crate::tab_bar::TuiTabBarStyles;
@@ -204,7 +204,9 @@ impl TuiUiBuilder {
 
     /// Theme-blue link text, matching linked filenames in tool-call headers.
     pub(crate) fn link_text_style(&self) -> TuiStyle {
-        TuiStyle::default().fg(cell_color(ThemeFill::Solid(self.cognix_theme.ansi_fg_blue())))
+        TuiStyle::default().fg(cell_color(ThemeFill::Solid(
+            self.cognix_theme.ansi_fg_blue(),
+        )))
     }
 
     pub(crate) fn cloud_run_mark_styles(&self) -> CloudRunMarkStyles {
@@ -407,7 +409,9 @@ impl TuiUiBuilder {
     /// Style in the shell-mode accent color (the same blue the GUI uses for
     /// `!` shell mode).
     pub(crate) fn shell_mode_accent_style(&self) -> TuiStyle {
-        TuiStyle::default().fg(cell_color(ThemeFill::Solid(self.cognix_theme.ansi_fg_blue())))
+        TuiStyle::default().fg(cell_color(ThemeFill::Solid(
+            self.cognix_theme.ansi_fg_blue(),
+        )))
     }
 
     /// The cognixing indicator's base fill: Lilac-200 in dark themes and

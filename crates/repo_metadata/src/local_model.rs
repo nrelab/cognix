@@ -12,12 +12,12 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use futures::channel::oneshot;
-use futures::future::{self, BoxFuture, FutureExt as _};
 use cognix_core::{safe_warn, send_telemetry_from_ctx};
 use cognix_util::sync::Condition;
 use cognixui_core::ModelHandle;
 use cognixui_core::r#async::{FutureId, SpawnedFutureHandle};
+use futures::channel::oneshot;
+use futures::future::{self, BoxFuture, FutureExt as _};
 
 /// Represents either a file or directory in a repository.
 #[derive(Debug, Clone)]
@@ -68,8 +68,8 @@ cfg_if::cfg_if! {
     }
 }
 
-use ignore::gitignore::Gitignore;
 use cognixui_core::ModelContext;
+use ignore::gitignore::Gitignore;
 
 use crate::file_tree_store::{
     FileTreeDirectoryEntryState, FileTreeEntry, FileTreeEntryState, FileTreeFileMetadata,

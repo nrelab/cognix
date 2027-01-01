@@ -1,10 +1,6 @@
 use std::marker::PhantomData;
 use std::rc::Rc;
 
-use markdown_parser::{
-    FormattedText, FormattedTextFragment, FormattedTextInline, FormattedTextLine,
-};
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognixui::elements::{
@@ -19,6 +15,10 @@ use cognixui::{
     Action, AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
+use markdown_parser::{
+    FormattedText, FormattedTextFragment, FormattedTextInline, FormattedTextLine,
+};
+use pathfinder_geometry::vector::Vector2F;
 
 const CLOSE_BUTTON_DIAMETER: f32 = 20.;
 const INNER_MARGIN: f32 = 12.;

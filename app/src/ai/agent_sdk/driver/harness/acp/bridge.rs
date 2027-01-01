@@ -34,11 +34,11 @@ use std::time::Duration;
 
 use anyhow::{Context as _, Result, anyhow};
 use async_io::Async;
+use cognix_util::path::ShellFamily;
 use futures::FutureExt as _;
 use futures::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
 use rand::RngCore as _;
 use serde::{Deserialize, Serialize};
-use cognix_util::path::ShellFamily;
 
 const LAUNCH_FILE_NAME: &str = "launch.json";
 #[cfg(unix)]

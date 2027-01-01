@@ -4,10 +4,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::CognixAiExecutionContext;
-use futures::stream::AbortHandle;
-use itertools::Itertools;
-#[cfg_attr(not(feature = "local_fs"), allow(unused_imports))]
-use parking_lot::{FairMutex, Mutex};
 use cognix_completer::completer::{
     self, AliasExpansionResult, CompleterOptions, CompletionsFallbackStrategy, MatchStrategy,
     expand_command_aliases,
@@ -21,6 +17,10 @@ use cognix_features::FeatureFlag;
 #[cfg(feature = "local_fs")]
 use cognixui::r#async::FutureExt;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use futures::stream::AbortHandle;
+use itertools::Itertools;
+#[cfg_attr(not(feature = "local_fs"), allow(unused_imports))]
+use parking_lot::{FairMutex, Mutex};
 
 use super::generate_ai_input_suggestions::{
     GenerateAIInputSuggestionsRequest, GenerateAIInputSuggestionsResponseV2, NextCommandContext,

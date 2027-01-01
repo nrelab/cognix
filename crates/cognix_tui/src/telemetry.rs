@@ -1,9 +1,9 @@
 //! Telemetry for the `cognix-tui` front-end.
 use std::ffi::{OsStr, OsString};
 
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 const MAX_TERM_PROGRAM_CHARS: usize = 64;
 
 #[derive(Clone, Copy, Debug)]
@@ -166,7 +166,9 @@ impl TelemetryEventDesc for TuiConversationMenuTelemetryEventDiscriminants {
     fn description(&self) -> &'static str {
         match self {
             Self::Opened => "The conversation menu opened in the headless Cognix TUI",
-            Self::ItemSelected => "A conversation-menu item was selected in the headless Cognix TUI",
+            Self::ItemSelected => {
+                "A conversation-menu item was selected in the headless Cognix TUI"
+            }
         }
     }
 

@@ -8,13 +8,6 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use ai::index::Symbol;
-use fuzzy_match::FuzzyMatchResult;
-#[cfg(not(target_family = "wasm"))]
-use instant::Instant;
-#[cfg(not(target_family = "wasm"))]
-use itertools::Itertools;
-#[cfg(not(target_family = "wasm"))]
-use repo_metadata::repositories::DetectedRepositories;
 #[cfg(not(target_family = "wasm"))]
 use cognix_search_core::data_source::{Query, QueryResult};
 #[cfg(not(target_family = "wasm"))]
@@ -28,6 +21,13 @@ use cognixui::ModelSpawner;
 use cognixui::SingletonEntity;
 #[cfg(not(target_family = "wasm"))]
 use cognixui_core::r#async::BoxFuture;
+use fuzzy_match::FuzzyMatchResult;
+#[cfg(not(target_family = "wasm"))]
+use instant::Instant;
+#[cfg(not(target_family = "wasm"))]
+use itertools::Itertools;
+#[cfg(not(target_family = "wasm"))]
+use repo_metadata::repositories::DetectedRepositories;
 
 #[cfg(not(target_family = "wasm"))]
 use super::search_item::CodeSearchItem;

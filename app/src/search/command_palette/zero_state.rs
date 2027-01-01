@@ -1,7 +1,6 @@
 mod items;
 use std::collections::HashMap;
 
-pub use items::Items;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
@@ -11,6 +10,7 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     WindowId,
 };
+pub use items::Items;
 
 use crate::drive::settings::CognixDriveSettings;
 use crate::search::command_palette::FilterChipRenderer;

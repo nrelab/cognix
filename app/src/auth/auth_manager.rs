@@ -5,11 +5,6 @@ use std::time::Duration;
 
 use ai::api_keys::{ApiKeyManager, ChatGPTConnectFailure};
 use anyhow::{Result, anyhow};
-use futures::future::Either;
-use settings::Setting as _;
-#[cfg(target_family = "wasm")]
-use url::Url;
-use uuid::Uuid;
 use cognix_core::channel::ChannelState;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::{report_error, report_if_error};
@@ -30,6 +25,11 @@ use cognix_server_client::auth::{
 use cognixui::r#async::Timer;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel};
+use futures::future::Either;
+use settings::Setting as _;
+#[cfg(target_family = "wasm")]
+use url::Url;
+use uuid::Uuid;
 
 use super::auth_view_modal::{AuthRedirectPayload, AuthViewVariant};
 use super::user_properties::UserProperties;

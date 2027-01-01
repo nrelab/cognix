@@ -13,11 +13,11 @@ use std::sync::{Arc, OnceLock};
 
 use ai_types::AmbientAgentTaskId;
 use base64::Engine as _;
+use cognix_core::safe_warn;
 use futures::io::AsyncReadExt as _;
 use mime_guess::mime;
 use session_sharing_protocol::common::AgentAttachment;
 use url::Url;
-use cognix_core::safe_warn;
 
 use super::protocol::{ContentBlock, EmbeddedResource, PromptCapabilities};
 use crate::ai::attachment_utils::{

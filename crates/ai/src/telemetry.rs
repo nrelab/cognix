@@ -1,11 +1,11 @@
 use std::time::Duration;
 
-use serde::Serialize;
-use serde_json::{Value, json};
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::register_telemetry_event;
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use cognix_features::FeatureFlag;
+use serde::Serialize;
+use serde_json::{Value, json};
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 #[cfg_attr(not(feature = "local_fs"), allow(dead_code))]
 #[derive(Clone, EnumDiscriminants)]

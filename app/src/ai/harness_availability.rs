@@ -2,8 +2,6 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use cloud_objects::ids::ServerId;
-use instant::Instant;
-use serde::{Deserialize, Serialize};
 use cognix_cli::agent::Harness;
 use cognix_core::user_preferences::GetUserPreferences;
 use cognix_errors::report_error;
@@ -12,6 +10,8 @@ use cognix_managed_secrets::ManagedSecretValue;
 use cognix_managed_secrets::client::SecretOwner;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{Entity, ModelContext, RequestState, SingletonEntity};
+use instant::Instant;
+use serde::{Deserialize, Serialize};
 
 use crate::ai::harness_display;
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};

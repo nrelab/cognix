@@ -1,7 +1,7 @@
 use anyhow::anyhow;
-use serde_json::json;
 use cognix_core::telemetry::TelemetryEvent as _;
 use cognix_server_client::auth::UserAuthenticationError;
+use serde_json::json;
 
 use super::{
     AbandonmentPhase, AuthenticationAttempt, AuthenticationEntrypoint, AuthenticationFailureReason,

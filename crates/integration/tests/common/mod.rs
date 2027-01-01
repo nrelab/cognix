@@ -1,8 +1,8 @@
 use std::env;
 use std::process::Stdio;
 
-use command::blocking::Command;
 use cognixui_core::integration::RERUN_EXIT_CODE;
+use command::blocking::Command;
 
 const MAX_TEST_RUNS: usize = 10;
 

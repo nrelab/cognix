@@ -1,8 +1,6 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::MinimumAllowedContrast;
 use cognix_core::ui::color::{ContrastingColor, coloru_with_opacity};
@@ -24,6 +22,8 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, EventContext, FocusContext, Gradient,
     SingletonEntity as _, TypedActionView, View, ViewContext,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::settings_view::keybindings::{KeybindingChangedEvent, KeybindingChangedNotifier};
 use crate::terminal::input::{MenuPositioning, MenuPositioningProvider};
@@ -845,7 +845,9 @@ impl View for ActionButton {
                 row.add_child(
                     Container::new(
                         ConstrainedBox::new(
-                            Icon::ChevronDown.to_cognixui_icon(text_color.into()).finish(),
+                            Icon::ChevronDown
+                                .to_cognixui_icon(text_color.into())
+                                .finish(),
                         )
                         .with_width(icon_size)
                         .with_height(icon_size)

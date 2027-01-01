@@ -11,11 +11,6 @@ use std::time::Duration;
 use anyhow::anyhow;
 use chrono::{DateTime, Utc};
 use cloud_object_models::{JSONMCPServer, JSONTransportType};
-use futures::channel::{mpsc, oneshot};
-use futures::future::{self, BoxFuture};
-use futures::{FutureExt as _, StreamExt as _};
-use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
-use uuid::Uuid;
 use cognix_graphql::client::GraphQLError;
 use cognix_graphql::mutations::create_managed_mcp_client_config::{
     CreateManagedMcpClientConfigOutput, ManagedMcpTransportKind,
@@ -25,6 +20,11 @@ use cognix_server_client::HttpStatusError;
 use cognix_server_client::graphql_helpers::is_auth_rejection;
 use cognixui::r#async::{FutureExt as _, Timer};
 use cognixui::{ModelSpawner, SingletonEntity};
+use futures::channel::{mpsc, oneshot};
+use futures::future::{self, BoxFuture};
+use futures::{FutureExt as _, StreamExt as _};
+use mcp::refreshable_headers::{RefreshableHeaders, RejectionHandler};
+use uuid::Uuid;
 
 use super::AgentDriver;
 use crate::ai::mcp::TemplatableMCPServerInstallation;

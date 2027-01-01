@@ -8,11 +8,11 @@ use cloud_object_models::{
     ActionPermission, AgentModeCommandExecutionPredicate, WriteToPtyPermission,
 };
 use cloud_objects::ids::ServerId;
-use uuid::Uuid;
 use cognix_core::execution_mode::ExecutionMode;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_util::path::EscapeChar;
 use cognixui::{App, EntityId, ModelHandle, SingletonEntity};
+use uuid::Uuid;
 
 use super::{BlocklistAIHistoryModel, BlocklistAIPermissions};
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;

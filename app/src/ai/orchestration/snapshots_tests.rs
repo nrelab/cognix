@@ -10,8 +10,8 @@ use cognixui::App;
 use super::{
     AUTH_SECRET_INHERIT_LABEL, AuthSecretNamesInput, DEFAULT_MODEL_LABEL, HarnessEntryInput,
     ModelChoiceInput, OptionBadge, OptionFooter, OptionSourceStatus, build_api_key_snapshot,
-    build_environment_snapshot, build_harness_snapshot, build_host_snapshot,
-    build_non_cognix_model_snapshot, build_cognix_model_snapshot, build_runner_snapshot,
+    build_cognix_model_snapshot, build_environment_snapshot, build_harness_snapshot,
+    build_host_snapshot, build_non_cognix_model_snapshot, build_runner_snapshot,
     environment_snapshot,
 };
 use crate::ai::local_harness_setup::LocalHarnessSetupState;
@@ -290,7 +290,10 @@ fn host_snapshot_orders_default_cognix_connected_recent() {
     );
 
     let ids: Vec<&str> = snapshot.rows.iter().map(|r| r.id.as_str()).collect();
-    assert_eq!(ids, vec!["team-default", "cognix", "worker-1", "recent-host"]);
+    assert_eq!(
+        ids,
+        vec!["team-default", "cognix", "worker-1", "recent-host"]
+    );
     assert_eq!(snapshot.rows[0].badge, Some(OptionBadge::Default));
     assert_eq!(snapshot.rows[2].badge, Some(OptionBadge::Connected));
     assert_eq!(snapshot.rows[3].badge, Some(OptionBadge::Recent));

@@ -15,6 +15,12 @@ use std::rc::Rc;
 use std::str;
 
 use anyhow::{Result, anyhow};
+use cognixui::color::ColorU;
+use cognixui::text::point::Point;
+use cognixui::text::words::is_default_word_boundary;
+use cognixui::text::{BufferIndex, TextBuffer};
+use cognixui::text_layout::TextStyle;
+use cognixui::{Entity, ModelContext};
 use itertools::Itertools;
 use lazy_static::lazy_static;
 #[cfg(test)]
@@ -25,12 +31,6 @@ use sum_tree::{self, Cursor, FilterCursor, SeekBias, SumTree};
 use time::{Global, Lamport};
 use undo::{LocalUndoStack, UndoHistory};
 use vec1::{Vec1, vec1};
-use cognixui::color::ColorU;
-use cognixui::text::point::Point;
-use cognixui::text::words::is_default_word_boundary;
-use cognixui::text::{BufferIndex, TextBuffer};
-use cognixui::text_layout::TextStyle;
-use cognixui::{Entity, ModelContext};
 /// The public interfaces that we expose to the model.
 /// This should be a very limited set of APIs and should
 /// not expose the internal details of the buffer.

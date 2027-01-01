@@ -1,6 +1,8 @@
 use std::io::Write as _;
 
 use anyhow::Context;
+use cognix_cli::agent::OutputFormat;
+use cognix_cli::json_filter::{JqFilter, JsonOutput};
 use comfy_table::modifiers::UTF8_ROUND_CORNERS;
 use comfy_table::presets::UTF8_FULL;
 use comfy_table::{Cell, ContentArrangement, Table};
@@ -11,8 +13,6 @@ use jaq_all::fmts::write::Writer;
 use jaq_json::{Val, write as jaq_write};
 use serde::Serialize;
 use tabwriter::TabWriter;
-use cognix_cli::agent::OutputFormat;
-use cognix_cli::json_filter::{JqFilter, JsonOutput};
 
 pub fn standard_table() -> Table {
     let mut table = Table::new();

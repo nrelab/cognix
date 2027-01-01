@@ -3,8 +3,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
-use parking_lot::FairMutex;
-use string_offset::CharOffset;
 use cognix::tui_export::{
     AIAgentAction, AIAgentActionType, Appearance, TerminalModel, queue_tui_permission_action,
 };
@@ -18,6 +16,8 @@ use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{
     App, AppContext, EntityIdMap, TuiView, TypedActionView, ViewHandle, WindowInvalidation,
 };
+use parking_lot::FairMutex;
+use string_offset::CharOffset;
 
 use super::{
     ShellCommandViewState, TuiShellCommandView, TuiShellCommandViewAction, TuiShellCommandViewEvent,

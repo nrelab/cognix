@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use cognixui::{Entity, ModelContext, SingletonEntity};
 use input_classifier::{HeuristicClassifier, InputClassifier};
 #[cfg(any(
     feature = "nld_classifier_v1",
@@ -7,7 +8,6 @@ use input_classifier::{HeuristicClassifier, InputClassifier};
     feature = "nld_classifier_v3"
 ))]
 use input_classifier::{OnnxClassifier, OnnxModel};
-use cognixui::{Entity, ModelContext, SingletonEntity};
 
 pub struct InputClassifierModel {
     pub classifier: Arc<dyn InputClassifier>,

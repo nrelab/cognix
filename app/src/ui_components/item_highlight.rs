@@ -1,10 +1,10 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::Element;
 use cognixui::elements::{CornerRadius, MouseState, Radius};
+use pathfinder_color::ColorU;
 
 /// Shared item highlight state for left-panel style lists (file tree, global search results,
 /// cognix drive rows, etc.).

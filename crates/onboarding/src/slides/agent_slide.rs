@@ -1,6 +1,4 @@
 use ai::LLMId;
-use pathfinder_color::ColorU;
-use ui_components::{Component as _, Options as _, button};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -21,6 +19,8 @@ use cognixui_core::ui_components::components::{UiComponent as _, UiComponentStyl
 use cognixui_core::{
     AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
 };
+use pathfinder_color::ColorU;
+use ui_components::{Component as _, Options as _, button};
 
 use super::OnboardingSlide;
 use super::two_line_button::{TwoLineButtonSpec, render_two_line_button};

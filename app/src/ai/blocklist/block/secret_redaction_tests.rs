@@ -1,11 +1,11 @@
+use cognixui::elements::Text;
+use cognixui::fonts::FamilyId;
 use regex::Regex;
 use secret_redaction::{
     SecretLevel, find_secrets_in_text, merge_sorted_ranges_with_levels,
     set_user_and_enterprise_secret_regexes,
 };
 use serial_test::serial;
-use cognixui::elements::Text;
-use cognixui::fonts::FamilyId;
 
 use super::*;
 

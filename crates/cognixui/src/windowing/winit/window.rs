@@ -12,12 +12,12 @@ use std::sync::Arc;
 use std::sync::LazyLock;
 
 use anyhow::{Context as _, Result};
+use cognix_errors::report_error;
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
-use cognix_errors::report_error;
 use wgpu::rwh::HasDisplayHandle;
 use wgpu::{AdapterInfo, CompositeAlphaMode};
 #[cfg(windows)]

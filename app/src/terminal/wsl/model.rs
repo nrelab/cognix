@@ -1,8 +1,8 @@
-use itertools::Itertools as _;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::report_error;
 use cognixui::{Entity, ModelContext, SingletonEntity};
 use cognixui_extras::user_preferences::registry_backed::KEY_NOT_FOUND_ERR;
+use itertools::Itertools as _;
 use windows_registry::CURRENT_USER;
 use windows_result::Error as WindowsError;
 

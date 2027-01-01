@@ -5,10 +5,6 @@ use std::sync::Arc;
 
 use ai::diff_validation::DiffType;
 #[cfg(not(target_family = "wasm"))]
-use futures::FutureExt;
-#[cfg(not(target_family = "wasm"))]
-use futures::{channel::oneshot, future::Shared};
-#[cfg(not(target_family = "wasm"))]
 use cognix_files::FileModel;
 use cognix_util::file::FileId;
 #[cfg(not(target_family = "wasm"))]
@@ -18,6 +14,10 @@ use cognix_util::standardized_path::StandardizedPath;
 use cognixui::SingletonEntity;
 use cognixui::elements::ChildView;
 use cognixui::{AppContext, Element, Entity, TypedActionView, View, ViewContext, ViewHandle};
+#[cfg(not(target_family = "wasm"))]
+use futures::FutureExt;
+#[cfg(not(target_family = "wasm"))]
+use futures::{channel::oneshot, future::Shared};
 
 use super::diff_viewer::{DiffViewer, DisplayMode};
 use super::editor::NavBarBehavior;

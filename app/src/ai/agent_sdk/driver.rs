@@ -11,22 +11,14 @@ use std::time::{Duration, SystemTime};
 
 use ai::agent::action_result::{AIAgentActionResultType, RequestFileEditsResult};
 use ai::llm_id::LLMId;
-use ai::skills::{ParsedSkill, ReferencedSkillSource, COGNIX_SKILL_DIRS_ENV, parse_skills_dirs_env};
+use ai::skills::{
+    COGNIX_SKILL_DIRS_ENV, ParsedSkill, ReferencedSkillSource, parse_skills_dirs_env,
+};
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use anyhow::{Context as _, anyhow};
 use chrono::{DateTime, Utc};
 use cloud_object_models::{CloudAmbientAgentEnvironment, HarnessModelConfig};
 use cloud_objects::ids::{ServerId, SyncId};
-use computer_use::RecordingFinalizeReason as FinalizeReason;
-use futures::FutureExt as _;
-use futures::channel::oneshot;
-use futures::future::{self, Either, FusedFuture};
-use itertools::Itertools as _;
-use oneshot::{Canceled, Receiver};
-use session_sharing_protocol::sharer::SessionRetentionReason;
-use tempfile::TempDir;
-use tracing::Instrument as _;
-use uuid::Uuid;
 use cognix_cli::agent::{Harness, HarnessTransport, OutputFormat};
 use cognix_cli::mcp::MCPSpec;
 use cognix_cli::share::ShareRequest;
@@ -45,6 +37,16 @@ use cognixui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, ModelSpawner, SingletonEntity,
     ViewUpdateError,
 };
+use computer_use::RecordingFinalizeReason as FinalizeReason;
+use futures::FutureExt as _;
+use futures::channel::oneshot;
+use futures::future::{self, Either, FusedFuture};
+use itertools::Itertools as _;
+use oneshot::{Canceled, Receiver};
+use session_sharing_protocol::sharer::SessionRetentionReason;
+use tempfile::TempDir;
+use tracing::Instrument as _;
+use uuid::Uuid;
 
 use self::gateway::{GatewayProtocol, ResolvedGateway};
 use crate::ai::agent::conversation::ConversationStatus;
@@ -263,9 +265,11 @@ pub(crate) const COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV: &str =
     "COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY";
 /// Optional root directory for the per-session Claude message-listener state
 /// that Cognix and the Claude hook scripts share.
-pub(crate) const COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV: &str = "COGNIX_MESSAGE_LISTENER_STATE_ROOT";
+pub(crate) const COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV: &str =
+    "COGNIX_MESSAGE_LISTENER_STATE_ROOT";
 /// Cognix-branded name for the same state root, injected alongside the `COGNIX_` one.
-pub(crate) const COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV: &str = "COGNIX_MESSAGE_LISTENER_STATE_ROOT";
+pub(crate) const COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV: &str =
+    "COGNIX_MESSAGE_LISTENER_STATE_ROOT";
 // Keep exporting the legacy `COGNIX_PARENT_*` names to child hooks until the
 // external Claude plugin has fully migrated to the canonical
 // `COGNIX_MESSAGE_LISTENER_*` names.
@@ -2340,8 +2344,9 @@ impl AgentDriver {
                     .spawn(|me, _| me.snapshot_disabled)
                     .await
                     .unwrap_or(true);
-                let snapshot_allowed =
-                    FeatureFlag::CognixHandoff.is_enabled() && task_id.is_some() && !snapshot_disabled;
+                let snapshot_allowed = FeatureFlag::CognixHandoff.is_enabled()
+                    && task_id.is_some()
+                    && !snapshot_disabled;
                 // Dropping `run_internal` bypasses `run_harness`'s final-save path. Normal completion
                 // already finished these saves inside `run_harness`. If the harness completed normally,
                 // we don't want to force-terminate and re-save its state here.

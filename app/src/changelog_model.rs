@@ -3,13 +3,13 @@ use std::fmt;
 use std::sync::Arc;
 
 use channel_versions::{Changelog, MarkdownSection};
-use itertools::Itertools;
-use markdown_parser::{FormattedText, parse_markdown};
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_features::{FeatureFlag, PREVIEW_FLAGS};
 use cognixui::assets::asset_cache::{AssetCache, AssetSource};
 use cognixui::image_cache::ImageType;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use itertools::Itertools;
+use markdown_parser::{FormattedText, parse_markdown};
 
 use crate::autoupdate::{self};
 use crate::server::server_api::ServerApi;

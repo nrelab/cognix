@@ -1,5 +1,3 @@
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use settings::Setting as _;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_if_error;
@@ -15,6 +13,8 @@ use cognixui::fonts::Weight;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use settings::Setting as _;
 
 use crate::context_chips::prompt::Prompt;
 use crate::server::telemetry::{PromptChoice, TelemetryEvent};
@@ -66,8 +66,7 @@ impl OnboardingPromptBlock {
         const LINE_TWO: &str =
             "Cognix works with many custom prompts like oh-my-zsh, Starship, Powerlevel10K. ";
         const LINK_TEXT: &str = "Learn more";
-        const LINK_DESTINATION: &str =
-            "https://docs.khulnasoft.com/terminal/appearance/prompt#custom-prompt-compatibility-table";
+        const LINK_DESTINATION: &str = "https://docs.khulnasoft.com/terminal/appearance/prompt#custom-prompt-compatibility-table";
 
         Flex::column()
             .with_children([

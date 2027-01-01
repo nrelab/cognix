@@ -1,10 +1,10 @@
 use std::fmt::{Display, Formatter};
 
+use cognixui::ModelContext;
 use enum_iterator::{Sequence, all};
 use serde::{Deserialize, Serialize};
 use settings::macros::define_settings_group;
 use settings::{RespectUserSyncSetting, Setting as _, SupportedPlatforms, SyncToCloud};
-use cognixui::ModelContext;
 
 #[derive(
     Clone,

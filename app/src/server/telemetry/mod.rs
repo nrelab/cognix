@@ -14,6 +14,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 use chrono::Utc;
+use cognix_core::channel::RudderStackDestination;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::user_uid::UserUid;
+use cognixui::telemetry::Event;
 pub use collector::*;
 pub use context::telemetry_context;
 pub use events::*;
@@ -22,11 +27,6 @@ use rudder_message::{
     Batch as RudderBatch, BatchMessage as RudderBatchMessageWithMetadata,
     BatchMessageItem as RudderBatchMessage, Message as RudderMessage,
 };
-use cognix_core::channel::RudderStackDestination;
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognix_server_auth::user_uid::UserUid;
-use cognixui::telemetry::Event;
 
 use crate::ChannelState;
 use crate::server::telemetry::context::AttachContext;

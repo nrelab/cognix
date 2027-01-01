@@ -7,6 +7,8 @@ use ai::skills::{
     home_skills_path, parse_skill, parse_skill_content_at_location,
 };
 use async_channel::Sender;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 use futures::future::BoxFuture;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::repository::{Repository, SubscriberId};
@@ -14,8 +16,6 @@ use repo_metadata::{
     DirectoryWatcher, RepoMetadataModel, RepositoryIdentifier, RepositoryUpdate,
     RepositoryWatchMode,
 };
-use cognix_util::local_or_remote_path::LocalOrRemotePath;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 use watcher::{BulkFilesystemWatcherEvent, HomeDirectoryWatcher, HomeDirectoryWatcherEvent};
 
 use super::subscribers::{
@@ -30,8 +30,8 @@ use crate::ai::remote_context_files::{
     REMOTE_CONTEXT_MAX_BATCH_BYTES, REMOTE_CONTEXT_MAX_FILE_BYTES, read_remote_text_file_contents,
 };
 use crate::cognix_managed_paths_watcher::{
-    CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, filter_repository_update_by_prefix,
-    cognix_managed_skill_dirs,
+    CognixManagedPathsWatcher, CognixManagedPathsWatcherEvent, cognix_managed_skill_dirs,
+    filter_repository_update_by_prefix,
 };
 
 #[derive(Debug, PartialEq)]

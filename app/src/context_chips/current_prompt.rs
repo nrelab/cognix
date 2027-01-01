@@ -3,9 +3,6 @@ use std::hash::{Hash as _, Hasher as _};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use futures::{FutureExt as _, pin_mut};
-use itertools::Itertools;
-use parking_lot::FairMutex;
 use cognix_completer::completer::CommandExitStatus;
 use cognix_core::r#async::debounce;
 use cognix_core::user_preferences::GetUserPreferences;
@@ -16,6 +13,9 @@ use cognixui::{
     AppContext, Entity, EntityId, ModelAsRef, ModelContext, ModelHandle, SingletonEntity,
     ViewHandle, WeakModelHandle,
 };
+use futures::{FutureExt as _, pin_mut};
+use itertools::Itertools;
+use parking_lot::FairMutex;
 
 use super::context_chip::{
     ChipAvailability, ChipFingerprintInput, ChipRuntimeCapabilities, ContextChip, Environment,
@@ -32,7 +32,7 @@ use crate::code_review::github_repo_model::{GitHubRepoEvent, GitHubRepoModel};
 use crate::context_chips::display_chip::GitLineChanges;
 use crate::editor::EditorView;
 use crate::menu::{MenuItem, MenuItemFields};
-use crate::settings::{AISettings, AISettingsChangedEvent, InputSettings, CognixPromptSeparator};
+use crate::settings::{AISettings, AISettingsChangedEvent, CognixPromptSeparator, InputSettings};
 use crate::terminal::event::BlockType;
 use crate::terminal::model::block::{Block, BlockMetadata};
 use crate::terminal::model::session::{ExecuteCommandOptions, Session, Sessions, SessionsEvent};

@@ -3,15 +3,15 @@ use std::fs;
 
 use async_io::Async;
 use base64::Engine as _;
+use cognix_cli::agent::HarnessTransport;
+use cognix_terminal::shell::ShellType;
+use cognixui::App;
+use cognixui::r#async::FutureExt as _;
 use futures::io::{AsyncBufReadExt as _, AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader};
 use serde_json::json;
 use static_assertions::assert_not_impl_any;
 use tempfile::TempDir;
 use url::Url;
-use cognix_cli::agent::HarnessTransport;
-use cognix_terminal::shell::ShellType;
-use cognixui::App;
-use cognixui::r#async::FutureExt as _;
 
 use super::attachments::ResolvedFile;
 use super::protocol::{ContentBlock, EnvVariable, HttpHeader, PromptCapabilities};

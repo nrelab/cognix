@@ -1,7 +1,7 @@
-use settings::{Setting, SyncToCloud};
 use cognixui::{App, SingletonEntity};
+use settings::{Setting, SyncToCloud};
 
-use super::{EnableSshWrapper, UseSshTmuxWrapper, CognixifySettings};
+use super::{CognixifySettings, EnableSshWrapper, UseSshTmuxWrapper};
 use crate::test_util::settings::initialize_settings_for_tests;
 
 #[test]

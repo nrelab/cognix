@@ -1,9 +1,9 @@
-use serde::{Deserialize, Serialize};
-use settings::Setting as _;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, SingletonEntity};
+use serde::{Deserialize, Serialize};
+use settings::Setting as _;
 
 use crate::settings::AISettings;
 use crate::workspace::tab_settings::TabSettings;

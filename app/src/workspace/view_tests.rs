@@ -3,6 +3,12 @@ use std::sync::Arc;
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
 use ai::project_context::model::ProjectContextModel;
+use cognix_editor::editor::NavigationKey;
+#[cfg(feature = "local_fs")]
+use cognix_files::FileModel;
+use cognix_terminal::local_tty::spawner::PtySpawner;
+use cognixui::platform::WindowStyle;
+use cognixui::{AddSingletonModel, App, ViewHandle};
 use pane_group::{NotebookPane, PaneState, SplitPaneState, TerminalPaneId};
 #[cfg(feature = "local_fs")]
 use repo_metadata::CanonicalizedPath;
@@ -15,12 +21,6 @@ use session_sharing_protocol::common::SessionId;
 use tempfile::TempDir;
 use terminal::shared_session::permissions_manager::SessionPermissionsManager;
 use terminal::view::ActiveSessionState;
-use cognix_editor::editor::NavigationKey;
-#[cfg(feature = "local_fs")]
-use cognix_files::FileModel;
-use cognix_terminal::local_tty::spawner::PtySpawner;
-use cognixui::platform::WindowStyle;
-use cognixui::{AddSingletonModel, App, ViewHandle};
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
@@ -46,6 +46,7 @@ use crate::ai::restored_conversations::RestoredAgentConversations;
 use crate::ai::skills::SkillManager;
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::cloud_object::model::view::CloudViewModel;
+use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::context_chips::prompt::Prompt;
 use crate::editor::Event;
 use crate::gpu_state::GPUState;
@@ -86,7 +87,6 @@ use crate::undo_close::UndoCloseSettings;
 use crate::user_config::tab_configs_dir;
 #[cfg(windows)]
 use crate::util::traffic_lights::windows::RendererState;
-use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::workflows::local_workflows::LocalWorkflows;
 use crate::workspaces::team_tester::TeamTesterStatus;
 use crate::workspaces::update_manager::TeamUpdateManager;
@@ -5503,10 +5503,10 @@ mod simplified_wasm_tab_bar {
     use chrono::Utc;
     use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
     use cloud_objects::ids::ServerId;
-    use persistence::model::ConversationUsageMetadata;
-    use uuid::Uuid;
     use cognix_server_auth::user::TEST_USER_UID;
     use cognixui::{AppContext, View, ViewContext};
+    use persistence::model::ConversationUsageMetadata;
+    use uuid::Uuid;
 
     use super::*;
     use crate::ai::agent::api::ServerConversationToken;

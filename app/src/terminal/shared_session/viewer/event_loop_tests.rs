@@ -1,9 +1,5 @@
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
-use session_sharing_protocol::common::{
-    OrderedTerminalEvent, OrderedTerminalEventType, Scrollback, ScrollbackBlock, WindowSize,
-};
 use cognix_core::command::ExitCode;
 use cognix_features::FeatureFlag;
 use cognix_terminal::event_listener::ChannelEventListener;
@@ -11,6 +7,10 @@ use cognix_terminal::model::BlockId;
 use cognixui::platform::WindowStyle;
 use cognixui::units::Lines;
 use cognixui::{App, SingletonEntity, ViewHandle};
+use parking_lot::FairMutex;
+use session_sharing_protocol::common::{
+    OrderedTerminalEvent, OrderedTerminalEventType, Scrollback, ScrollbackBlock, WindowSize,
+};
 
 use crate::ai::blocklist::{BlocklistAIHistoryModel, QueuedQueryModel};
 use crate::terminal::TerminalView;

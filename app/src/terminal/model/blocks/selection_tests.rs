@@ -1,7 +1,7 @@
-use float_cmp::assert_approx_eq;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognix_terminal::model::ansi::{self, Handler as _, PreexecValue};
 use cognixui::App;
+use float_cmp::assert_approx_eq;
 
 use super::*;
 use crate::terminal::model::blocks::insert_block;

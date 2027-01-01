@@ -1,9 +1,9 @@
 use ai::skills::{SkillProvider, SkillReference, SkillScope};
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
-use ordered_float::OrderedFloat;
 use cognix_core::ui::icons::Icon;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{AppContext, EntityId, SingletonEntity as _};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
+use ordered_float::OrderedFloat;
 
 use crate::ai::skills::SkillManager;
 use crate::terminal::cli_agent_sessions::{CLIAgentInputState, CLIAgentSessionsModel};

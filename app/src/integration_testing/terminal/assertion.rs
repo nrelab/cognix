@@ -1,6 +1,3 @@
-use pathfinder_geometry::rect::RectF;
-use regex::Regex;
-use settings::Setting as _;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::grid::grid_handler::TermMode;
 use cognix_util::path::user_friendly_path;
@@ -8,6 +5,9 @@ use cognixui::integration::{AssertionCallback, AssertionOutcome};
 use cognixui::units::Lines;
 use cognixui::windowing::WindowManager;
 use cognixui::{App, SingletonEntity, ViewHandle, WindowId, async_assert, async_assert_eq};
+use pathfinder_geometry::rect::RectF;
+use regex::Regex;
+use settings::Setting as _;
 
 use super::util::ExpectedOutput;
 use crate::integration_testing::view_getters::{

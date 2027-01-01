@@ -4,8 +4,6 @@ use std::cmp::Ordering;
 use std::io::Write as _;
 
 use anyhow::anyhow;
-use comfy_table::Cell;
-use serde::Serialize;
 use cognix_cli::SortOrderArg;
 use cognix_cli::agent::{
     AgentCreateArgs, AgentDeleteArgs, AgentGetArgs, AgentListArgs, AgentSortByArg, AgentUpdateArgs,
@@ -14,6 +12,8 @@ use cognix_cli::agent::{
 use cognix_cli::json_filter::JsonOutput;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use comfy_table::Cell;
+use serde::Serialize;
 
 use super::output::TableFormat;
 use crate::server::server_api::ServerApiProvider;

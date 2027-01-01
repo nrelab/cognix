@@ -1,10 +1,10 @@
 //! Data source for the inline conversation menu.
 use std::collections::HashSet;
 
-use ordered_float::OrderedFloat;
 use cognix_search_core::data_source::{Query, QueryFilter, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, ModelHandle, SingletonEntity};
+use ordered_float::OrderedFloat;
 
 use crate::AgentConversationsModel;
 use crate::ai::agent_conversations_model::{

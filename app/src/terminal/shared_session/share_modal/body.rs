@@ -2,7 +2,6 @@ use std::default::Default;
 use std::sync::Arc;
 
 use byte_unit::Byte;
-use parking_lot::FairMutex;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
 use cognixui::elements::{
@@ -15,6 +14,7 @@ use cognixui::ui_components::radio_buttons::{
     RadioButtonItem, RadioButtonLayout, RadioButtonStateHandle,
 };
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use parking_lot::FairMutex;
 
 use super::style::{self, BUTTON_GAP, MODAL_MARGIN};
 use crate::ai::blocklist::BlocklistAIHistoryModel;

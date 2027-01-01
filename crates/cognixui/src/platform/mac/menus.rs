@@ -5,6 +5,12 @@ use std::ffi::c_void;
 use std::rc::Rc;
 
 use cocoa::base::{id, nil};
+use cognixui_core::actions::StandardAction;
+use cognixui_core::keymap::Keystroke;
+use cognixui_core::platform::menu::{
+    ItemTriggeredCallback, Menu, MenuBar, MenuItem, MenuItemProperties, MenuItemPropertyChanges,
+    UpdateMenuItemCallback,
+};
 use lazy_static::lazy_static;
 use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::Sel;
@@ -20,12 +26,6 @@ use objc2_app_kit::{
     NSUpArrowFunctionKey,
 };
 use objc2_foundation::{NSInteger, NSString, ns_string};
-use cognixui_core::actions::StandardAction;
-use cognixui_core::keymap::Keystroke;
-use cognixui_core::platform::menu::{
-    ItemTriggeredCallback, Menu, MenuBar, MenuItem, MenuItemProperties, MenuItemPropertyChanges,
-    UpdateMenuItemCallback,
-};
 
 use super::app::callback_dispatcher;
 

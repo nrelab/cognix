@@ -1,5 +1,5 @@
-use secret_redaction::set_user_and_enterprise_secret_regexes;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use secret_redaction::set_user_and_enterprise_secret_regexes;
 
 use crate::server::telemetry::secret_redaction::update_telemetry_secrets_regex;
 use crate::settings::{CustomSecretRegex, PrivacySettings, PrivacySettingsChangedEvent};

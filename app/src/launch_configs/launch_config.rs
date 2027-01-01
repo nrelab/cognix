@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use serde::{Deserialize, Deserializer, Serialize};
 use cognix_core::ui::theme::AnsiColorIdentifier;
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::app_state::{
     AppState, LeafContents, PaneNodeSnapshot, SplitDirection as StateSplitDirection,

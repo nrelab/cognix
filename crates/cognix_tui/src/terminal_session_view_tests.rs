@@ -8,9 +8,6 @@ use ai::LLMProvider;
 use ai::api_keys::ApiKeyManager;
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use chrono::NaiveDate;
-use instant::Instant;
-use string_offset::CharOffset;
-use tempfile::TempDir;
 #[cfg(feature = "voice_input")]
 use cognix::settings::TuiVoiceSettings;
 use cognix::settings::{
@@ -25,16 +22,17 @@ use cognix::tui_export::{
     AIAgentOutputMessage, AIAgentOutputMessageType, AIAgentTodo, AIAgentTodoList, AIBlockModel,
     AIBlockOutputStatus, AIConversationAutoexecuteMode, AIRequestType, AgentViewEntryOrigin,
     AskUserQuestionItem, AskUserQuestionOption, AskUserQuestionType, BlockPadding,
-    BlocklistAIHistoryEvent, BlocklistAIHistoryModel, ChargeUnit, ConversationStatus,
-    ConversationUsageTotals, Harness, InputTypeAutoDetectionSource, LLMId, LLMPreferences,
-    LinkedWorkflowData, LongRunningCommandControlState, MessageId, OutputStatusUpdateCallback,
-    ParsedSlashCommandInput, PtyIntent, PtyIntentEvent, ResolvedTeamScope, ServerOutputId, Session,
-    Shared, SizeInfo, SizeUpdate, SlashCommandDataSource as _, SlashCommandKind, TranscriptScope,
-    TuiMcpAction, TuiMcpServerId, TuiOnboardingMarker, TuiOnboardingMarkers,
-    TuiUpArrowHistoryItemKind, UserTakeOverReason, UserWorkspaces, CognixConfig,
-    CognixConfigUpdateEvent, export_conversation_markdown, forkable_tui_conversation_for_test,
-    queue_tui_permission_action, register_tui_session_view_test_singletons,
-    set_tui_default_team_admin_for_test, set_tui_workspace_teams_for_test, slash_commands,
+    BlocklistAIHistoryEvent, BlocklistAIHistoryModel, ChargeUnit, CognixConfig,
+    CognixConfigUpdateEvent, ConversationStatus, ConversationUsageTotals, Harness,
+    InputTypeAutoDetectionSource, LLMId, LLMPreferences, LinkedWorkflowData,
+    LongRunningCommandControlState, MessageId, OutputStatusUpdateCallback, ParsedSlashCommandInput,
+    PtyIntent, PtyIntentEvent, ResolvedTeamScope, ServerOutputId, Session, Shared, SizeInfo,
+    SizeUpdate, SlashCommandDataSource as _, SlashCommandKind, TranscriptScope, TuiMcpAction,
+    TuiMcpServerId, TuiOnboardingMarker, TuiOnboardingMarkers, TuiUpArrowHistoryItemKind,
+    UserTakeOverReason, UserWorkspaces, export_conversation_markdown,
+    forkable_tui_conversation_for_test, queue_tui_permission_action,
+    register_tui_session_view_test_singletons, set_tui_default_team_admin_for_test,
+    set_tui_workspace_teams_for_test, slash_commands,
 };
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::ui::appearance::Appearance;
@@ -61,6 +59,9 @@ use cognixui_core::platform::keyboard::KeyCode;
 use cognixui_core::presenter::tui::{TuiFrame, TuiPresenter};
 use cognixui_core::telemetry::{EventPayload, flush_events};
 use cognixui_core::{App, AppContext, TuiView, TypedActionView, ViewContext, WindowInvalidation};
+use instant::Instant;
+use string_offset::CharOffset;
+use tempfile::TempDir;
 
 use super::statusline::{
     ContextWindowUsage, FooterSegment, FooterSegments, format_context_window_usage,
@@ -999,7 +1000,13 @@ fn auto_approve_controls_retain_independent_mouse_state() {
         ));
         view.read(&app, |view, _| {
             assert!(view.footer_auto_approve_mouse.lock().unwrap().is_clicked());
-            assert!(!view.cognixing_auto_approve_mouse.lock().unwrap().is_clicked());
+            assert!(
+                !view
+                    .cognixing_auto_approve_mouse
+                    .lock()
+                    .unwrap()
+                    .is_clicked()
+            );
         });
         assert!(
             dispatch_session_event(
@@ -1013,7 +1020,13 @@ fn auto_approve_controls_retain_independent_mouse_state() {
         );
         view.read(&app, |view, _| {
             assert!(!view.footer_auto_approve_mouse.lock().unwrap().is_clicked());
-            assert!(!view.cognixing_auto_approve_mouse.lock().unwrap().is_clicked());
+            assert!(
+                !view
+                    .cognixing_auto_approve_mouse
+                    .lock()
+                    .unwrap()
+                    .is_clicked()
+            );
         });
 
         assert!(dispatch_session_event(
@@ -1025,7 +1038,12 @@ fn auto_approve_controls_retain_independent_mouse_state() {
         ));
         view.read(&app, |view, _| {
             assert!(!view.footer_auto_approve_mouse.lock().unwrap().is_clicked());
-            assert!(view.cognixing_auto_approve_mouse.lock().unwrap().is_clicked());
+            assert!(
+                view.cognixing_auto_approve_mouse
+                    .lock()
+                    .unwrap()
+                    .is_clicked()
+            );
         });
         assert!(
             dispatch_session_event(

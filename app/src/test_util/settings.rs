@@ -39,9 +39,9 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
     is_sandboxed: bool,
     is_headless: bool,
 ) {
-    use settings::manager::SettingsManager;
     use cognix_core::execution_mode::AppExecutionMode;
     use cognix_core::semantic_selection::SemanticSelection;
+    use settings::manager::SettingsManager;
 
     use crate::ai::cloud_agent_settings::CloudAgentSettings;
     use crate::drive::settings::CognixDriveSettings;
@@ -57,6 +57,7 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
         VimBannerSettings, init_and_register_user_preferences,
     };
     use crate::terminal::BlockListSettings;
+    use crate::terminal::cognixify::settings::CognixifySettings;
     use crate::terminal::general_settings::GeneralSettings;
     use crate::terminal::keys_settings::KeysSettings;
     use crate::terminal::ligature_settings::LigatureSettings;
@@ -64,7 +65,6 @@ pub fn initialize_settings_for_tests_with_mode_and_headlessness(
     use crate::terminal::session_settings::SessionSettings;
     use crate::terminal::settings::TerminalSettings;
     use crate::terminal::shared_session::settings::SharedSessionSettings;
-    use crate::terminal::cognixify::settings::CognixifySettings;
     use crate::undo_close::UndoCloseSettings;
     use crate::user_config::CognixConfig;
     use crate::window_settings::WindowSettings;

@@ -1,8 +1,8 @@
 use chrono::{DateTime, FixedOffset, Utc};
-use serde::{Deserialize, Serialize};
 use cognix_graphql::mutations::share_block::DisplaySetting as GqlDisplaySetting;
 use cognix_terminal::model::grid::Dimensions as _;
 use cognix_terminal::model::secrets::ObfuscateSecrets;
+use serde::{Deserialize, Serialize};
 
 use crate::terminal::model::block::{Block as ClientBlock, BlockTime};
 

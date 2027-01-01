@@ -1,6 +1,6 @@
 use cloud_objects::ids::ServerId;
-use session_sharing_protocol::common::ProfileData;
 use cognix_server_auth::user_uid::UserUid;
+use session_sharing_protocol::common::ProfileData;
 
 /// Public struct for storing all the UserProfile data that's fed in from either sqlite or the server.
 #[derive(Clone, Debug, PartialEq, Eq)]

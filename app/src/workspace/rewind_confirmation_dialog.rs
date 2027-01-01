@@ -1,5 +1,4 @@
 use ai_types::AIConversationId;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::icons::Icon;
@@ -18,6 +17,7 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::{
     AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewContext,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::agent::AIAgentExchangeId;
 use crate::ui_components::dialog::{Dialog, dialog_styles};

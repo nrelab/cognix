@@ -1,14 +1,14 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use markdown_parser::FormattedTable;
-use pathfinder_color::ColorU;
-use string_offset::CharOffset;
-use sum_tree::SumTree;
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::fonts::FamilyId;
 use cognixui_core::text_layout::{CaretPosition, TextFrame};
 use cognixui_core::units::IntoPixels;
+use markdown_parser::FormattedTable;
+use pathfinder_color::ColorU;
+use string_offset::CharOffset;
+use sum_tree::SumTree;
 
 use crate::content::text::{BufferBlockStyle, CodeBlockType, table_cell_offset_maps};
 use crate::render::model::location::{HitTestBlockType, HitTestOptions, WrapDirection};

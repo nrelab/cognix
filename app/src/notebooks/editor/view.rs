@@ -4,15 +4,14 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use cloud_objects::ids::SyncId;
-use markdown_parser::{FormattedText, parse_html, parse_markdown};
-use pathfinder_geometry::vector::vec2f;
-use string_offset::CharOffset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::ICON_DIMENSIONS;
 use cognix_editor::content::anchor::Anchor;
 use cognix_editor::content::text::{BufferTextStyle, CodeBlockType, TextStyles};
 use cognix_editor::content::version::BufferVersion;
-use cognix_editor::editor::{EmbeddedItemModel, NavigationKey, RunnableCommandModel, TextDecoration};
+use cognix_editor::editor::{
+    EmbeddedItemModel, NavigationKey, RunnableCommandModel, TextDecoration,
+};
 use cognix_editor::model::{CoreEditorModel, RichTextEditorModel};
 use cognix_editor::render::element::{
     DisplayOptions, DisplayStateHandle, RichTextAction, RichTextElement, VerticalExpansionBehavior,
@@ -50,6 +49,9 @@ use cognixui::{
     AppContext, BlurContext, CursorInfo, Element, Entity, FocusContext, ModelHandle,
     SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WeakViewHandle, windowing,
 };
+use markdown_parser::{FormattedText, parse_html, parse_markdown};
+use pathfinder_geometry::vector::vec2f;
+use string_offset::CharOffset;
 
 use super::block_insertion_menu::{BlockInsertionMenuState, BlockInsertionSource};
 use super::find_bar::{FindBar, FindBarEvent, FindBarState};
@@ -3211,15 +3213,21 @@ impl TypedActionView for RichTextEditorView {
             EditorViewAction::CutLineLeft => ActionAccessibilityContent::Custom(
                 AccessibilityContent::new_without_help("Cut line left", CognixA11yRole::UserAction),
             ),
-            EditorViewAction::CutLineRight => ActionAccessibilityContent::Custom(
-                AccessibilityContent::new_without_help("Cut line right", CognixA11yRole::UserAction),
-            ),
+            EditorViewAction::CutLineRight => {
+                ActionAccessibilityContent::Custom(AccessibilityContent::new_without_help(
+                    "Cut line right",
+                    CognixA11yRole::UserAction,
+                ))
+            }
             EditorViewAction::CutWordLeft => ActionAccessibilityContent::Custom(
                 AccessibilityContent::new_without_help("Cut word left", CognixA11yRole::UserAction),
             ),
-            EditorViewAction::CutWordRight => ActionAccessibilityContent::Custom(
-                AccessibilityContent::new_without_help("Cut word right", CognixA11yRole::UserAction),
-            ),
+            EditorViewAction::CutWordRight => {
+                ActionAccessibilityContent::Custom(AccessibilityContent::new_without_help(
+                    "Cut word right",
+                    CognixA11yRole::UserAction,
+                ))
+            }
 
             EditorViewAction::ShowCharacterPalette => {
                 ActionAccessibilityContent::Custom(AccessibilityContent::new_without_help(
@@ -3281,9 +3289,12 @@ impl TypedActionView for RichTextEditorView {
                 format!("Change code block language to {code_block_type}"),
                 CognixA11yRole::UserAction,
             )),
-            EditorViewAction::CopyTextToClipboard { .. } => ActionAccessibilityContent::Custom(
-                AccessibilityContent::new_without_help("Copy code block", CognixA11yRole::UserAction),
-            ),
+            EditorViewAction::CopyTextToClipboard { .. } => {
+                ActionAccessibilityContent::Custom(AccessibilityContent::new_without_help(
+                    "Copy code block",
+                    CognixA11yRole::UserAction,
+                ))
+            }
             EditorViewAction::ToggleTaskList(_) => {
                 // TODO(ben): Is it useful to include the text and/or on/off state here?
                 ActionAccessibilityContent::Custom(AccessibilityContent::new_without_help(

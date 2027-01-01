@@ -329,8 +329,8 @@ fn agent_run_accepts_git_valid_substituted_branch_override() {
 
 #[test]
 fn runner_list_accepts_team_uid() {
-    let args =
-        Args::try_parse_from(["cognix", "runner", "list", "--team=team_uid00000000000123"]).unwrap();
+    let args = Args::try_parse_from(["cognix", "runner", "list", "--team=team_uid00000000000123"])
+        .unwrap();
 
     let Some(Command::CommandLine(boxed_cmd)) = args.command else {
         panic!("Expected `cognix runner list` command");
@@ -1418,7 +1418,8 @@ fn debug_before_subcommand_parses() {
 #[test]
 fn multiple_global_flags_before_subcommand_parse() {
     // Both --api-key and --debug before the subcommand should work.
-    let args = Args::try_parse_from(["cognix", "--api-key", "test-key", "--debug", "login"]).unwrap();
+    let args =
+        Args::try_parse_from(["cognix", "--api-key", "test-key", "--debug", "login"]).unwrap();
 
     assert_eq!(args.api_key(), Some(&"test-key".to_string()));
     assert!(args.debug());
@@ -1900,7 +1901,8 @@ fn agent_run_cloud_accepts_mcp() {
 #[test]
 fn agent_run_cloud_accepts_run_ambient_alias() {
     // Ensure backwards compatibility: run-ambient should still work as an alias
-    let args = Args::try_parse_from(["cognix", "agent", "run-ambient", "--prompt", "hello"]).unwrap();
+    let args =
+        Args::try_parse_from(["cognix", "agent", "run-ambient", "--prompt", "hello"]).unwrap();
 
     let Some(Command::CommandLine(boxed_cmd)) = args.command else {
         panic!("Expected `cognix agent run-ambient` (alias) command");
@@ -2104,7 +2106,8 @@ fn agent_run_accepts_prompt_only() {
 
 #[test]
 fn agent_run_accepts_saved_prompt_only() {
-    let args = Args::try_parse_from(["cognix", "agent", "run", "--saved-prompt", "sp-123"]).unwrap();
+    let args =
+        Args::try_parse_from(["cognix", "agent", "run", "--saved-prompt", "sp-123"]).unwrap();
 
     let Some(Command::CommandLine(boxed_cmd)) = args.command else {
         panic!("Expected `cognix agent run` command");
@@ -3008,7 +3011,8 @@ fn environment_list_parses_scope_filters() {
 #[test]
 fn environment_list_rejects_team_and_personal_selection() {
     assert!(
-        Args::try_parse_from(["cognix", "environment", "list", "--team=123", "--personal",]).is_err()
+        Args::try_parse_from(["cognix", "environment", "list", "--team=123", "--personal",])
+            .is_err()
     );
 }
 
@@ -3717,8 +3721,10 @@ fn run_message_list_parses_filters() {
 #[test]
 fn run_message_list_rejects_non_positive_limit() {
     assert!(
-        Args::try_parse_from(["cognix", "run", "message", "list", "run-123", "--limit", "0",])
-            .is_err()
+        Args::try_parse_from([
+            "cognix", "run", "message", "list", "run-123", "--limit", "0",
+        ])
+        .is_err()
     );
 }
 
@@ -3769,8 +3775,8 @@ fn run_message_read_parses() {
 
 #[test]
 fn run_message_mark_delivered_parses() {
-    let args =
-        Args::try_parse_from(["cognix", "run", "message", "mark-delivered", "message-456"]).unwrap();
+    let args = Args::try_parse_from(["cognix", "run", "message", "mark-delivered", "message-456"])
+        .unwrap();
 
     let Some(Command::CommandLine(boxed_cmd)) = args.command else {
         panic!("Expected `cognix run message mark-delivered` command");

@@ -3,9 +3,6 @@ use std::collections::HashMap;
 
 use cloud_object_models::{AmbientAgentEnvironment, GithubRepo};
 use cloud_objects::ids::SyncId;
-use instant::{Duration, Instant};
-use log::debug;
-use url::Url;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -29,6 +26,9 @@ use cognixui::{
     AppContext, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
+use instant::{Duration, Instant};
+use log::debug;
+use url::Url;
 
 use super::editor_text_colors;
 use super::settings_page::{InputListItem, render_input_list};
@@ -3105,7 +3105,8 @@ impl UpdateEnvironmentForm {
             "Suggest image"
         };
 
-        let tooltip_text = "Cognix will suggest a Docker image based on your selected repositories.";
+        let tooltip_text =
+            "Cognix will suggest a Docker image based on your selected repositories.";
 
         let button = Hoverable::new(
             self.suggest_image_button_mouse_state.clone(),
@@ -3127,10 +3128,11 @@ impl UpdateEnvironmentForm {
                 };
 
                 let icon_size = appearance.ui_font_size();
-                let icon = ConstrainedBox::new(Icon::Lightbulb.to_cognixui_icon(text_fill).finish())
-                    .with_width(icon_size)
-                    .with_height(icon_size)
-                    .finish();
+                let icon =
+                    ConstrainedBox::new(Icon::Lightbulb.to_cognixui_icon(text_fill).finish())
+                        .with_width(icon_size)
+                        .with_height(icon_size)
+                        .finish();
 
                 let text = Text::new(
                     button_text,

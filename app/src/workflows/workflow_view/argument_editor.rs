@@ -1,8 +1,6 @@
 use std::cmp::Ordering;
 
 use cloud_object_models::Workflow;
-use itertools::Itertools;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_editor::editor::NavigationKey;
@@ -15,6 +13,8 @@ use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity as _, ViewContext, ViewHandle};
+use itertools::Itertools;
+use pathfinder_color::ColorU;
 
 use super::alias_argument_selector::{AliasArgumentSelector, AliasArgumentSelectorEvent};
 use super::{

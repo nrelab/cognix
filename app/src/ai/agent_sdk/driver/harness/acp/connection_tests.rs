@@ -3,13 +3,13 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::task::{Context, Poll};
 
+use cognixui::r#async::executor::Background;
 use futures::channel::{mpsc, oneshot};
 use futures::executor::block_on;
 use futures::io::{AsyncBufReadExt as _, AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader};
 use futures::{FutureExt as _, StreamExt as _, future, join};
 use parking_lot::Mutex;
 use serde_json::{Value, json};
-use cognixui::r#async::executor::Background;
 
 use super::{AcpConnection, AgentRequestHandler, MAX_RENDERED_DATA_CHARS, Notifications, RpcError};
 

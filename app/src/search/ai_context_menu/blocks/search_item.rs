@@ -1,6 +1,4 @@
 use chrono::{DateTime, Local};
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::command::ExitCode;
 use cognix_core::ui::appearance::Appearance;
 use cognix_search_core::item::SearchItem;
@@ -11,6 +9,8 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;
 use crate::search::ai_context_menu::styles;

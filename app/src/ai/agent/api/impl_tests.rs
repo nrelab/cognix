@@ -4,8 +4,8 @@ use cognix_multi_agent_api as api;
 use cognix_util::host_id::HostId;
 
 use super::{
-    api_keys_with_cognix_credit_fallback_setting, get_supported_cli_agent_tools, get_supported_tools,
-    supports_orchestration_v2,
+    api_keys_with_cognix_credit_fallback_setting, get_supported_cli_agent_tools,
+    get_supported_tools, supports_orchestration_v2,
 };
 use crate::ai::agent::api::RequestParams;
 use crate::ai::blocklist::SessionContext;

@@ -9,17 +9,17 @@ use std::future::Future;
 
 #[cfg(not(target_family = "wasm"))]
 use ::remote_server::manager::RemoteServerManager;
+use cognix_core::SessionId;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
+use cognixui::AppContext;
+#[cfg(not(target_family = "wasm"))]
+use cognixui::SingletonEntity;
 #[cfg(not(target_family = "wasm"))]
 use futures::future::Either;
 use futures::future::ready;
 #[cfg(not(target_family = "wasm"))]
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::repositories::RepoDetectionSource;
-use cognix_core::SessionId;
-use cognix_util::local_or_remote_path::LocalOrRemotePath;
-use cognixui::AppContext;
-#[cfg(not(target_family = "wasm"))]
-use cognixui::SingletonEntity;
 
 /// Describes whether the active session is local or remote.
 pub enum RepoDetectionSessionType {

@@ -4,9 +4,9 @@ use std::time::Duration;
 use anyhow::Result;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use vec1::Vec1;
 use cognix_graphql::managed_secrets::{ManagedSecret, ManagedSecretConfig, ManagedSecretType};
 use cognix_graphql::queries::task_secrets::ManagedSecretValue;
+use vec1::Vec1;
 
 pub struct TaskStartupSecrets {
     pub secrets: HashMap<String, ManagedSecretValue>,

@@ -1,7 +1,7 @@
-use serde::{Deserialize, Serialize};
 use cognix_graphql::scalars::time::ServerTimestamp;
 use cognixui_core::AppContext;
 use cognixui_extras::secure_storage::{self, AppContextExt};
+use serde::{Deserialize, Serialize};
 
 use super::{AnonymousUserType, FirebaseAuthTokens, PersonalObjectLimits, UserMetadata};
 use crate::UserUid;

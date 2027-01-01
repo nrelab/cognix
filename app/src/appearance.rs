@@ -1,11 +1,13 @@
-use settings::Setting as _;
 #[cfg(target_os = "macos")]
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::ui::appearance::Appearance;
 #[cfg(target_family = "wasm")]
 use cognix_web_event_bus::{CognixEvent, emit_event};
 use cognixui::fonts::FamilyId;
-use cognixui::{AddSingletonModel, AppContext, AssetProvider, Entity, ModelContext, SingletonEntity};
+use cognixui::{
+    AddSingletonModel, AppContext, AssetProvider, Entity, ModelContext, SingletonEntity,
+};
+use settings::Setting as _;
 
 #[cfg(target_os = "macos")]
 mod macos_app_icon {
@@ -17,9 +19,9 @@ mod macos_app_icon {
     pub use crate::settings::app_icon::{AppIcon, AppIconSettings, AppIconSettingsChangedEvent};
 }
 use anyhow::anyhow;
+use cognix_core::ui::theme::CognixTheme;
 #[cfg(target_os = "macos")]
 use macos_app_icon::*;
-use cognix_core::ui::theme::CognixTheme;
 
 use crate::ASSETS;
 use crate::settings::{
@@ -371,7 +373,8 @@ fn get_or_load_font_family(font_name: &str, ctx: &mut AppContext) -> Option<Fami
     cognixui::fonts::Cache::handle(ctx).update(ctx, |font_cache, _| {
         match font_cache.get_or_load_system_font(font_name) {
             Ok(family) => {
-                let font_id = font_cache.select_font(family, cognixui::fonts::Properties::default());
+                let font_id =
+                    font_cache.select_font(family, cognixui::fonts::Properties::default());
 
                 // Validate that the font contains the `m` glyph since this is assumed in
                 // various parts of the code. We already do this when surfacing fonts in the font

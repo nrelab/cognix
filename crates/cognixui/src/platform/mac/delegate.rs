@@ -4,10 +4,6 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use cocoa::base::{BOOL, NO, YES, id, nil};
-use objc2::{MainThreadMarker, msg_send};
-use objc2_app_kit::{NSApplication, NSCursor, NSRequestUserAttentionType};
-use objc2_av_foundation::{AVAuthorizationStatus, AVCaptureDevice, AVMediaTypeAudio};
-use objc2_foundation::NSUInteger;
 use cognixui_core::accessibility::AccessibilityContent;
 use cognixui_core::clipboard::InMemoryClipboard;
 use cognixui_core::keymap::Keystroke;
@@ -20,6 +16,10 @@ use cognixui_core::platform::{
     SendNotificationErrorCallback, TerminationMode,
 };
 use cognixui_core::{ApplicationBundleInfo, WindowId, platform};
+use objc2::{MainThreadMarker, msg_send};
+use objc2_app_kit::{NSApplication, NSCursor, NSRequestUserAttentionType};
+use objc2_av_foundation::{AVAuthorizationStatus, AVCaptureDevice, AVMediaTypeAudio};
+use objc2_foundation::NSUInteger;
 
 use super::app::create_native_platform_modal;
 use super::keycode::{Keycode, modifier_code};
@@ -403,7 +403,9 @@ impl platform::Delegate for AppDelegate {
             // SAFETY: the closure runs on the main dispatch queue.
             let mtm = unsafe { MainThreadMarker::new_unchecked() };
             let app = NSApplication::sharedApplication(mtm);
-            let app_delegate = app.delegate().expect("the cognix app always has a delegate");
+            let app_delegate = app
+                .delegate()
+                .expect("the cognix app always has a delegate");
             let value: BOOL = if visible { YES } else { NO };
             // `setDockIconVisible:` is a custom cognix app-delegate selector.
             // SAFETY: messaging the app delegate on the main thread.

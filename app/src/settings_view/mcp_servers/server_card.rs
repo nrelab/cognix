@@ -1,6 +1,4 @@
 use cloud_object_models::{CloudTemplatableMCPServer, MCPServerState};
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::external_product_icon::ExternalProductIcon;
 use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
@@ -21,6 +19,8 @@ use cognixui::ui_components::chip::Chip;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
 
 use crate::ai::mcp::TemplatableMCPServerManager;
 use crate::cloud_object::{CloudObject, CloudObjectUuidLookup as _};

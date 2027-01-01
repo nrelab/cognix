@@ -5,7 +5,6 @@ use std::sync::Arc;
 
 use cloud_object_models::{CloudWorkflow, WorkflowId};
 use cloud_objects::ids::{HashableId, ToServerId};
-use string_offset::{ByteOffset, CharOffset};
 use cognix_completer::ParsedTokensSnapshot;
 use cognix_completer::signatures::CommandRegistry;
 use cognix_completer::util::parse_current_commands_and_tokens;
@@ -24,7 +23,10 @@ use cognixui::elements::{
 use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::UiComponent;
-use cognixui::{AppContext, Element, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
+use cognixui::{
+    AppContext, Element, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity,
+};
+use string_offset::{ByteOffset, CharOffset};
 
 use super::embedded_item::EmbeddedWorkflow;
 use super::keys::{NotebookKeybindings, custom_action_to_display};

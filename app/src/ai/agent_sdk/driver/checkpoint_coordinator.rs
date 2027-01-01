@@ -21,14 +21,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::AmbientAgentTaskId;
+use cognixui::r#async::executor::Background;
+use cognixui::r#async::{FutureExt as _, Timer};
+use cognixui::{ModelSpawner, SingletonEntity};
 use futures::FutureExt as _;
 use futures::future::BoxFuture;
 use instant::Instant;
 use rand::Rng as _;
 use tokio::sync::{mpsc, oneshot};
-use cognixui::r#async::executor::Background;
-use cognixui::r#async::{FutureExt as _, Timer};
-use cognixui::{ModelSpawner, SingletonEntity};
 
 use super::AgentDriver;
 use super::snapshot::{self, CheckpointResult, DeclarationsWriterHandle};

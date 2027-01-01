@@ -1,8 +1,8 @@
 use anyhow::Context as _;
 use cloud_object_models::TemplatableMCPServer;
-use serde_json::{Map, Value};
 use cognix_cli::mcp::MCPSpec;
 use cognix_features::FeatureFlag;
+use serde_json::{Map, Value};
 
 /// Build the `mcp_servers` map to send to the public ambient-agent API.
 ///
@@ -148,9 +148,12 @@ fn validate_server_config(server_name: &str, config: &Value) -> anyhow::Result<(
     }
 
     if has_cognix_id {
-        let cognix_id = obj.get("cognix_id").and_then(Value::as_str).ok_or_else(|| {
-            anyhow::anyhow!("MCP server '{server_name}' field 'cognix_id' must be a string")
-        })?;
+        let cognix_id = obj
+            .get("cognix_id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| {
+                anyhow::anyhow!("MCP server '{server_name}' field 'cognix_id' must be a string")
+            })?;
 
         // A cognix_id is either a managed MCP server UUID or, behind
         // `FeatureFlag::WellKnownMcpIds`, a well-known id (e.g. "linear").

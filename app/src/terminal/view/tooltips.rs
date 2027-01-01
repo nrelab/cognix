@@ -1,6 +1,5 @@
 //! Grid tooltips for the terminal view
 
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_terminal::model::secrets::{ObfuscateSecrets, Secret};
 use cognixui::elements::{
@@ -8,6 +7,7 @@ use cognixui::elements::{
     PositionedElementOffsetBounds, Stack,
 };
 use cognixui::{AppContext, Element, EventContext};
+use pathfinder_geometry::vector::vec2f;
 
 use super::{GridHighlightedLink, TerminalAction, TerminalView};
 use crate::terminal::TerminalModel;
@@ -41,8 +41,8 @@ fn open_in_cognix_tooltip(
     mouse_state: MouseStateHandle,
     app: &AppContext,
 ) -> Option<GridTooltipLink> {
-    use settings::Setting as _;
     use cognixui::SingletonEntity;
+    use settings::Setting as _;
 
     use crate::settings::CodeSettings;
     use crate::util::file::external_editor::EditorSettings;

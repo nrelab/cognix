@@ -1,5 +1,3 @@
-use input_classifier::InputType;
-use settings::Setting;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_features::FeatureFlag;
@@ -8,6 +6,8 @@ use cognixui::elements::{
     ParentElement, Radius, SavePosition, Stack,
 };
 use cognixui::{AppContext, SingletonEntity};
+use input_classifier::InputType;
+use settings::Setting;
 
 use super::Input;
 use super::common::{

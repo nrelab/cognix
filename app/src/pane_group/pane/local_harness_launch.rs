@@ -5,10 +5,10 @@ use std::sync::Arc;
 
 use ai_types::AmbientAgentTaskId;
 use cloud_object_models::{AgentConfigSnapshot, HarnessConfig, HarnessModelConfig};
-use shell_words::quote as shell_quote;
-use uuid::Uuid;
 use cognix_cli::agent::{Harness, HarnessTransport};
 use cognix_terminal::shell::ShellType;
+use shell_words::quote as shell_quote;
+use uuid::Uuid;
 
 use crate::ai::agent_sdk::driver::AgentDriverError;
 use crate::ai::agent_sdk::driver::harness::claude_code::prepare_claude_environment_config;

@@ -5,9 +5,9 @@
 
 use std::time::Duration;
 
-use futures::stream::AbortHandle;
 use cognixui::r#async::Timer;
 use cognixui::{Entity, ModelContext};
+use futures::stream::AbortHandle;
 
 const DEFAULT_PING_FREQUENCY: Duration = Duration::from_secs(5);
 const DEFAULT_IDLE_TIMEOUT: Duration = Duration::from_secs(30);

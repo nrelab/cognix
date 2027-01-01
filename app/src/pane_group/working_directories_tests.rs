@@ -4,10 +4,10 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
 
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::watcher::DirectoryWatcher;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{App, EntityId};
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
 
 use super::PaneGroupRepositoryRoots;
 use crate::pane_group::WorkingDirectoriesModel;

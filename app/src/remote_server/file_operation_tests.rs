@@ -9,10 +9,10 @@ use ::remote_server::proto::{
 };
 use ::remote_server::protocol::RequestId;
 use ai::project_context::model::ProjectContextModel;
-use lsp::LspManagerModel;
-use prost::Message;
 use cognix_files::FileModel;
 use cognixui::{App, ModelHandle};
+use lsp::LspManagerModel;
+use prost::Message;
 
 use super::ServerModel;
 use crate::code::global_buffer_model::GlobalBufferModel;

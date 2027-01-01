@@ -4,8 +4,6 @@ use cloud_object_models::{
 use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, Owner};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use secret_redaction::{SecretLevel, find_secrets_in_text_with_levels};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::icons::Icon;
 use cognix_errors::report_error;
@@ -26,6 +24,8 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, FocusContext, ModelAsRef, ModelHandle,
     SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, WindowId, id,
 };
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use secret_redaction::{SecretLevel, find_secrets_in_text_with_levels};
 
 use super::command_dialog::EnvVarCommandDialog;
 use super::menus::Menus;
@@ -1305,9 +1305,11 @@ impl View for EnvVarCollectionView {
                             self.breadcrumbs.clone(),
                             appearance,
                             |ctx, _, breadcrumb| {
-                                ctx.dispatch_typed_action(EnvVarCollectionAction::ViewInCognixDrive(
-                                    breadcrumb.kind.into_item_id(),
-                                ));
+                                ctx.dispatch_typed_action(
+                                    EnvVarCollectionAction::ViewInCognixDrive(
+                                        breadcrumb.kind.into_item_id(),
+                                    ),
+                                );
                             },
                         ))
                         .with_horizontal_margin(CORE_HORIZONATAL_MARGIN)

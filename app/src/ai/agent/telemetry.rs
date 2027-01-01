@@ -1,7 +1,7 @@
 use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
-use serde::Serialize;
 use cognixui::{AppContext, SingletonEntity};
+use serde::Serialize;
 
 use super::{AIAgentCitation, AIAgentExchangeId, ServerOutputId};
 use crate::CloudModel;

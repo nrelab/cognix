@@ -1,5 +1,3 @@
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_search_core::item::{IconLocation, SearchItem};
 use cognix_search_core::result_renderer::ItemHighlightState;
@@ -8,6 +6,8 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 // Import CodeSymbol from the data_source module
 use super::data_source::CodeSymbol;

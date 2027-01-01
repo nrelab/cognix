@@ -1,6 +1,6 @@
 use ai_types::AIConversationId;
-use uuid::Uuid;
 use cognixui::{App, EntityId, ModelHandle};
+use uuid::Uuid;
 
 use super::*;
 use crate::ai::agent::conversation::ConversationStatus;

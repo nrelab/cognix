@@ -1,11 +1,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use futures::FutureExt as _;
-use vec1::vec1;
 use cognix_managed_secrets::client::IdentityTokenOptions;
 use cognix_server_client::iap::IapIdentityTokenMinter;
 use cognixui::r#async::BoxFuture;
+use futures::FutureExt as _;
+use vec1::vec1;
 
 use crate::server::server_api::managed_secrets::AppManagedSecretsClient;
 

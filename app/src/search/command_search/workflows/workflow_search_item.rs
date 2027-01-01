@@ -2,7 +2,6 @@ use std::sync::Arc;
 
 use cloud_object_models::{CloudWorkflowModel, Workflow};
 use cloud_objects::ids::SyncId;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_search_core::item::SearchItem;
@@ -14,6 +13,7 @@ use cognixui::elements::{
 use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
+use ordered_float::OrderedFloat;
 
 use crate::search::command_search::searcher::{AcceptedWorkflow, CommandSearchItemAction};
 use crate::search::workflows::fuzzy_match::FuzzyMatchWorkflowResult;

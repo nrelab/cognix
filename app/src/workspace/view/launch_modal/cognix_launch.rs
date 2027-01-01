@@ -1,10 +1,10 @@
 use asset_macro::bundled_or_fetched_asset;
-use markdown_parser::{FormattedTextFragment, FormattedTextLine};
-use onboarding::OnboardingIntention;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::icons::Icon;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::{AppContext, SingletonEntity};
+use markdown_parser::{FormattedTextFragment, FormattedTextLine};
+use onboarding::OnboardingIntention;
 
 use super::{CTAButton, CheckboxConfig, LaunchModalEvent, Slide};
 use crate::ai::ambient_agents::telemetry::{CloudAgentTelemetryEvent, CloudModeEntryPoint};

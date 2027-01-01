@@ -1,10 +1,10 @@
 use std::sync::{Arc, Mutex};
 
 use async_broadcast::Receiver;
+use cognixui_core::r#async::executor::Background;
 use futures_lite::StreamExt;
 use instant::{Duration, Instant};
 use parking_lot::FairMutex;
-use cognixui_core::r#async::executor::Background;
 
 /// We want to measure throughput as bytes / sec.
 const PTY_THROUGHPUT_TIME_INTERVAL: Duration = Duration::from_secs(1);

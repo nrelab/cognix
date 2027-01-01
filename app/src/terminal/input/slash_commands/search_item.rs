@@ -1,4 +1,3 @@
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognix_search_core::item::{SearchItem, SearchItemDetail};
@@ -7,6 +6,7 @@ use cognixui::elements::{Expanded, Highlight, Icon, ParentElement, Shrinkable};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::{ConstrainedBox, Container, CrossAxisAlignment, Empty, Flex, Text};
 use cognixui::{AppContext, Element, SingletonEntity};
+use ordered_float::OrderedFloat;
 
 use super::{AcceptSlashCommandOrSavedPrompt, InlineItem};
 use crate::ai::blocklist::agent_view::shortcuts::render_keystroke_with_color_overrides;

@@ -4,10 +4,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use cognixui_core::r#async::{FutureExt as _, executor};
 use dashmap::DashMap;
 use futures::channel::oneshot;
 use futures::io::{AsyncRead, AsyncWrite};
-use cognixui_core::r#async::{FutureExt as _, executor};
 
 use crate::codebase_index_proto::{
     RemoteCodebaseIndexStatus, proto_to_codebase_index_status_updated,
@@ -26,12 +26,12 @@ use crate::repo_metadata_proto::{proto_snapshot_to_update, proto_to_repo_metadat
 
 #[cfg(not(target_family = "wasm"))]
 mod remote_server_log;
-#[cfg(not(target_family = "wasm"))]
-pub use remote_server_log::RemoteServerLog;
 use cognix_core::{SessionId, safe_error, safe_warn};
 use cognix_errors::report_error;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::r#async::TransportStream;
+#[cfg(not(target_family = "wasm"))]
+pub use remote_server_log::RemoteServerLog;
 
 use crate::protocol::{self, ProtocolError, RequestId};
 

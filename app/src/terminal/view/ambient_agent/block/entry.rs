@@ -1,5 +1,4 @@
 use ai_types::AmbientAgentTaskId;
-use settings::Setting;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
@@ -16,6 +15,7 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakModelHandle,
 };
+use settings::Setting;
 
 use super::super::{AmbientAgentViewModelEvent, Status};
 use crate::ai::agent::conversation::ConversationStatus;

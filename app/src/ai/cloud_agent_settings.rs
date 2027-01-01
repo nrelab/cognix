@@ -6,10 +6,10 @@
 use std::collections::HashMap;
 
 use cloud_objects::ids::SyncId;
-use settings::macros::define_settings_group;
-use settings::{Setting as _, SupportedPlatforms, SyncToCloud};
 use cognix_cli::agent::Harness;
 use cognix_errors::report_if_error;
+use settings::macros::define_settings_group;
+use settings::{Setting as _, SupportedPlatforms, SyncToCloud};
 
 use crate::workspaces::user_workspaces::TeamScope;
 

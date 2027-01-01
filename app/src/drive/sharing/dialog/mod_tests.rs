@@ -3,9 +3,9 @@ use cloud_object_models::{CloudWorkflow, CloudWorkflowModel, Workflow};
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use session_sharing_protocol::common::SessionId;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::{App, SingletonEntity, TypedActionView, ViewHandle};
+use session_sharing_protocol::common::SessionId;
 
 use super::{SharingDialog, SharingDialogAction, SharingDialogMode};
 use crate::cloud_object::model::persistence::CloudModel;

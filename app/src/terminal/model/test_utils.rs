@@ -9,7 +9,6 @@ use std::collections::HashMap;
 use std::io::sink;
 use std::sync::Arc;
 
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::command::ExitCode;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognix_terminal::model::ansi::{
@@ -17,7 +16,9 @@ use cognix_terminal::model::ansi::{
     PromptMetadata,
 };
 use cognix_terminal::model::image_map::StoredImageMetadata;
-use cognix_terminal::model::iterm_image::{ITermImage, ITermImageDimensionUnit, ITermImageMetadata};
+use cognix_terminal::model::iterm_image::{
+    ITermImage, ITermImageDimensionUnit, ITermImageMetadata,
+};
 use cognix_terminal::model::kitty::{
     KittyAction, KittyImage, KittyImageMetadata, KittyPixelDataFormat, KittyPlacementData,
     KittyTransmissionMedium, StoreAndDisplay, StoreOnly,
@@ -25,6 +26,7 @@ use cognix_terminal::model::kitty::{
 use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognix_terminal::model::{BlockId, BlockIndex};
 use cognixui::r#async::executor::Background;
+use pathfinder_geometry::vector::Vector2F;
 
 use super::TerminalModel;
 use super::block::{Block, BlockSize};

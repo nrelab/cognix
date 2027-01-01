@@ -10,15 +10,6 @@ use ai::llm_id::LLMId;
 use ai_types::{AIAgentActionId, TaskId};
 use chrono::Local;
 use cloud_object_models::{Argument, ArgumentType, Workflow};
-use fuzzy_match::FuzzyMatchResult;
-use repo_metadata::RepoMetadataModel;
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::watcher::DirectoryWatcher;
-use session_sharing_protocol::common::{ParticipantId, Role};
-use smol_str::SmolStr;
-use unindent::Unindent;
-#[cfg(feature = "voice_input")]
-use voice_input::VoiceInputToggledFrom;
 use cognix_completer::completer::{
     EngineFileType, Match, MatchStrategy, MatchedSuggestion, PathSeparators, Priority, Suggestion,
     SuggestionResults, SuggestionType,
@@ -41,6 +32,15 @@ use cognixui::platform::WindowStyle;
 use cognixui::text::SelectionType;
 use cognixui::text::point::Point;
 use cognixui::{App, ReadModel, UpdateView, WindowId};
+use fuzzy_match::FuzzyMatchResult;
+use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
+use session_sharing_protocol::common::{ParticipantId, Role};
+use smol_str::SmolStr;
+use unindent::Unindent;
+#[cfg(feature = "voice_input")]
+use voice_input::VoiceInputToggledFrom;
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
@@ -64,6 +64,7 @@ use crate::ai::skills::SkillManager;
 use crate::auth::auth_manager::AuthManager;
 use crate::changelog_model::ChangelogModel;
 use crate::cloud_object::model::persistence::CloudModel;
+use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::context_chips::prompt::Prompt;
 use crate::editor::{DisplayPoint, EditorAction, TextStyleOperation};
 use crate::input_suggestions::{HistoryOrder, Item};
@@ -115,7 +116,6 @@ use crate::terminal::view::inline_banner::ByoLlmAuthBannerSessionState;
 use crate::terminal::writeable_pty::command_history::update_command_history;
 use crate::test_util::assert_eventually;
 use crate::test_util::settings::initialize_settings_for_tests;
-use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::workspace::{ActiveSession, OneTimeModalModel, ToastStack, WorkspaceRegistry};
 use crate::workspaces::team::Team;
 use crate::workspaces::team_tester::TeamTesterStatus;

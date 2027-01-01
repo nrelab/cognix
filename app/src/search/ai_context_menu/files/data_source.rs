@@ -3,15 +3,15 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use cognix_search_core::data_source::{Query, QueryResult};
+use cognix_search_core::mixer::DataSourceRunErrorWrapper;
+use cognixui::{AppContext, SingletonEntity};
+use cognixui_core::r#async::BoxFuture;
 use futures_lite::future::yield_now;
 use fuzzy_match::FuzzyMatchResult;
 use itertools::Itertools;
 #[cfg(feature = "local_fs")]
 use repo_metadata::repositories::DetectedRepositories;
-use cognix_search_core::data_source::{Query, QueryResult};
-use cognix_search_core::mixer::DataSourceRunErrorWrapper;
-use cognixui::{AppContext, SingletonEntity};
-use cognixui_core::r#async::BoxFuture;
 
 use super::search_item::FileSearchItem;
 #[cfg(feature = "local_fs")]

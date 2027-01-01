@@ -2,9 +2,6 @@ use std::collections::HashSet;
 use std::future::Future;
 use std::path::{Path, PathBuf};
 
-use futures::future::{Either, ready};
-#[cfg(test)]
-use virtual_fs::{Stub, VirtualFS};
 use cognix_util::host_id::HostId;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::remote_path::{RemoteNavigationResult, RemotePath};
@@ -12,6 +9,9 @@ use cognix_util::standardized_path::StandardizedPath;
 #[cfg(test)]
 use cognixui_core::r#async::FutureId;
 use cognixui_core::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use futures::future::{Either, ready};
+#[cfg(test)]
+use virtual_fs::{Stub, VirtualFS};
 
 use crate::{DirectoryWatcher, Repository};
 

@@ -5,9 +5,6 @@ use std::io::{self, IsTerminal as _};
 use anyhow::{Result, anyhow};
 use chrono::{DateTime, Utc};
 use cloud_objects::ids::ApiKeyUid;
-use comfy_table::Cell;
-use inquire::{Confirm, InquireError, Select};
-use serde::Serialize;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::api_key::{
     ApiKeyCommand, ApiKeyExpirationArgs, ApiKeySortByArg, CreateApiKeyArgs, ExpireApiKeyArgs,
@@ -21,6 +18,9 @@ use cognix_graphql::queries::api_keys::ApiKeyProperties;
 use cognix_graphql::scalars::Time;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use comfy_table::Cell;
+use inquire::{Confirm, InquireError, Select};
+use serde::Serialize;
 
 use super::output::{self, TableFormat};
 use crate::ServerApiProvider;

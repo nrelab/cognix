@@ -1,7 +1,5 @@
 //! SearchItem implementation for user query menu items.
 
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
@@ -13,6 +11,8 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::scene::{CornerRadius, Radius};
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::ai::agent::AIAgentExchangeId;
 use crate::terminal::input::inline_menu::styles::{

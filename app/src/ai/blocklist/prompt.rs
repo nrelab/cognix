@@ -3,9 +3,9 @@
 //! The AI prompt relays important information to the user including the underlying model powering
 //! AI, indication of any context attached to the query, and a button for starting a new conversation.
 
-use pathfinder_color::ColorU;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
+use pathfinder_color::ColorU;
 
 use crate::Appearance;
 use crate::view_components::action_button::{ActionButtonTheme, NakedTheme};

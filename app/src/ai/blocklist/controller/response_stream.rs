@@ -6,8 +6,6 @@ use std::time::Duration;
 use ai::agent::convert::ConvertToAPITypeError;
 use ai_types::AIConversationId;
 use chrono::{DateTime, Local, TimeDelta};
-use futures::channel::oneshot;
-use uuid::Uuid;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::report_error;
 #[cfg(not(target_family = "wasm"))]
@@ -15,6 +13,8 @@ use cognix_multi_agent_api as maa_api;
 use cognix_multi_agent_api::response_event;
 use cognixui::r#async::Timer;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use futures::channel::oneshot;
+use uuid::Uuid;
 
 use crate::ai::agent::api::{self, generate_multi_agent_output};
 use crate::ai::agent::{AIIdentifiers, CancellationReason};

@@ -3,12 +3,12 @@ use std::os::unix::prelude::*;
 use std::process::Child;
 use std::sync::Arc;
 
+use cognix_cli::TerminalServerArgs;
+use cognix_errors::report_error;
 use itertools::Itertools;
 use mio::Interest;
 use parking_lot::Mutex;
 use signal_hook_mio::v1_0::Signals;
-use cognix_cli::TerminalServerArgs;
-use cognix_errors::report_error;
 
 use super::{RECV_SOCKET_FILENO, SEND_SOCKET_FILENO, api, logging, protocol};
 use crate::event::ObservedExitStatus;

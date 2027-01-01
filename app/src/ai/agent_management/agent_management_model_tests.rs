@@ -1,8 +1,8 @@
 use ai_types::AIConversationId;
-use settings::Setting as _;
 use cognix_errors::report_if_error;
 use cognix_features::FeatureFlag;
 use cognixui::{App, EntityId, ModelHandle, SingletonEntity};
+use settings::Setting as _;
 
 use super::AgentNotificationsModel;
 use crate::BlocklistAIHistoryModel;

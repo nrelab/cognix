@@ -10,12 +10,12 @@ use ai::agent::action_result::{
 };
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use async_channel::unbounded;
-use futures::channel::oneshot;
-use futures_lite::future::poll_once;
-use parking_lot::FairMutex;
 use cognix_terminal::event::ObservedExitStatus;
 use cognix_terminal::model::{BlockId, BlockIndex};
 use cognixui::{App, EntityId, ModelHandle};
+use futures::channel::oneshot;
+use futures_lite::future::poll_once;
+use parking_lot::FairMutex;
 
 use super::{
     ActionResult, AnyActionExecution, BlockSelector, ExecuteActionInput, ShellCommandExecutor,

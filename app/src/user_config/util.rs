@@ -6,17 +6,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use cloud_object_models::Workflow;
+use cognix_core::ui::theme::CognixTheme;
 use itertools::Itertools;
 use serde::de::DeserializeOwned;
 use walkdir::{DirEntry, WalkDir};
-use cognix_core::ui::theme::CognixTheme;
 
 use crate::ai::custom_model_routers::{
     CustomModelRouter, ModelConfigError, parse_model_config_yaml,
 };
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::tab_configs::{TabConfig, TabConfigError};
-use crate::themes::theme::{ThemeKind, CognixThemeConfig};
+use crate::themes::theme::{CognixThemeConfig, ThemeKind};
 
 const CONFIG_FILE_SUFFIXES: &[&str] = &[".yaml", ".yml"];
 const TOML_CONFIG_FILE_SUFFIX: &str = ".toml";

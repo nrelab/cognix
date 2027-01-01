@@ -1,7 +1,4 @@
 use ai_types::AIConversationId;
-use ordered_float::OrderedFloat;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::color::coloru_with_opacity;
@@ -18,6 +15,9 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::button::ButtonTooltipPosition;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Gradient, SingletonEntity};
+use ordered_float::OrderedFloat;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;
 use crate::search::command_palette::conversations::search::MatchedConversation;

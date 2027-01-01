@@ -7,15 +7,15 @@ use std::time::Duration;
 use anyhow::anyhow;
 use async_channel;
 use chrono::{DateTime, Utc};
+use cognix_core::safe_error;
+use cognix_errors::report_error;
+use cognixui_core::{Entity, ModelContext, ModelHandle};
 use futures::stream::AbortHandle;
 use ignore::gitignore::Gitignore;
 use instant::Instant;
 use repo_metadata::Repository;
 #[cfg(feature = "local_fs")]
 use repo_metadata::entry::{BudgetExceededBehavior, IgnoredPathStrategy};
-use cognix_core::safe_error;
-use cognix_errors::report_error;
-use cognixui_core::{Entity, ModelContext, ModelHandle};
 
 use super::fragment_metadata::{
     FragmentMetadata, LeafToFragmentMetadata, LeafToFragmentMetadataUpdates,

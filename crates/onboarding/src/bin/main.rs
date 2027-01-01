@@ -4,17 +4,10 @@ use std::borrow::Cow;
 
 use ai::LLMId;
 use anyhow::Result;
-use onboarding::slides::OnboardingModelInfo;
-use onboarding::{
-    AgentOnboardingEvent, AgentOnboardingView, MockTelemetryContextProvider, OfferVariant,
-    SelectedSettings,
-};
-use pathfinder_color::ColorU;
-use rust_embed::RustEmbed;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::{
-    AnsiColor, AnsiColors, Details, Fill, Image, TerminalColors, CognixTheme,
+    AnsiColor, AnsiColors, CognixTheme, Details, Fill, Image, TerminalColors,
 };
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::elements::{
@@ -27,6 +20,13 @@ use cognixui_core::{
     AddWindowOptions, AppContext, AssetProvider, Element, Entity, SingletonEntity as _,
     TypedActionView, View, ViewContext, ViewHandle, platform,
 };
+use onboarding::slides::OnboardingModelInfo;
+use onboarding::{
+    AgentOnboardingEvent, AgentOnboardingView, MockTelemetryContextProvider, OfferVariant,
+    SelectedSettings,
+};
+use pathfinder_color::ColorU;
+use rust_embed::RustEmbed;
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "../../app/assets"]

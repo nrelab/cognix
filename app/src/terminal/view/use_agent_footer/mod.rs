@@ -23,8 +23,6 @@ use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use ::settings::Setting;
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::{
@@ -46,6 +44,8 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
 
 use super::{RichContentInsertionPosition, TerminalAction, TerminalView};
 use crate::ai::blocklist::block::cli_controller::CLISubagentEvent;
@@ -1307,7 +1307,8 @@ impl UseAgentToolbar {
     pub(in crate::terminal) fn notify_and_notify_children(&mut self, ctx: &mut ViewContext<Self>) {
         ctx.notify();
         self.agent_input_footer.update(ctx, |_, ctx| ctx.notify());
-        self.cognixify_footer_view.update(ctx, |_, ctx| ctx.notify());
+        self.cognixify_footer_view
+            .update(ctx, |_, ctx| ctx.notify());
         self.button.update(ctx, |_, ctx| ctx.notify());
         self.give_control_back_button
             .update(ctx, |_, ctx| ctx.notify());

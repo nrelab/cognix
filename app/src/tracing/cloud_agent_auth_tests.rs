@@ -1,11 +1,11 @@
 use chrono::TimeDelta;
-use opentelemetry::trace::{Span as _, Tracer as _, TracerProvider as _};
-use opentelemetry_sdk::error::OTelSdkResult;
-use opentelemetry_sdk::trace::{SpanData, SpanExporter};
 #[cfg(not(feature = "skip_login"))]
 use cognix_server_auth::auth_state::AuthStateProvider;
 #[cfg(not(feature = "skip_login"))]
 use cognix_server_auth::credentials::Credentials;
+use opentelemetry::trace::{Span as _, Tracer as _, TracerProvider as _};
+use opentelemetry_sdk::error::OTelSdkResult;
+use opentelemetry_sdk::trace::{SpanData, SpanExporter};
 
 use super::*;
 #[cfg(not(feature = "skip_login"))]

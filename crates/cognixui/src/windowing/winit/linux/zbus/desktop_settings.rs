@@ -4,8 +4,8 @@
 use std::ops::Deref as _;
 use std::time::Duration;
 
-use futures::StreamExt as _;
 use cognix_errors::report_error;
+use futures::StreamExt as _;
 use winit::event_loop::EventLoopProxy;
 use zbus::{proxy, zvariant};
 

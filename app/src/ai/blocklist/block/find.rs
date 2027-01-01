@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
+use cognixui::SingletonEntity;
 use itertools::Itertools;
 use regex::RegexBuilder;
-use cognixui::SingletonEntity;
 
 use super::{AIBlock, TextLocation};
 use crate::ai::agent::{AIAgentTextSection, MessageId};

@@ -7,9 +7,6 @@ use cloud_object_models::{
     AIExecutionProfile, ActionPermission, AgentModeCommandExecutionPredicate, RunAgentsPermission,
     WriteToPtyPermission,
 };
-use itertools::Itertools;
-use regex::Regex;
-use thousands::Separable;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -25,6 +22,9 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
+use itertools::Itertools;
+use regex::Regex;
+use thousands::Separable;
 
 use crate::ai::blocklist::BlocklistAIPermissions;
 use crate::ai::execution_profiles::model_menu_items::{

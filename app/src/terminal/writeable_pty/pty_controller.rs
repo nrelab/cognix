@@ -4,8 +4,6 @@ use std::sync::Arc;
 
 use ai::agent::action::AIAgentPtyWriteMode;
 use async_channel::{Receiver, Sender};
-use parking_lot::FairMutex;
-use thiserror::Error;
 use cognix_completer::meta::Span;
 #[cfg(feature = "local_fs")]
 use cognix_errors::report_error;
@@ -20,6 +18,8 @@ use cognix_terminal::writeable_pty::Message;
 use cognix_util::path::ShellFamily;
 use cognixui::r#async::block_on;
 use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use parking_lot::FairMutex;
+use thiserror::Error;
 
 use crate::SessionSettings;
 #[cfg(not(target_family = "wasm"))]
@@ -441,7 +441,9 @@ impl<T: EventLoopSender> PtyController<T> {
             let chunks: Vec<Vec<u8>> = bytes.chunks(CHUNK_SIZE).map(|c| c.to_vec()).collect();
             for (i, chunk) in chunks.into_iter().enumerate() {
                 ctx.spawn(
-                    cognixui::r#async::Timer::after(std::time::Duration::from_millis(i as u64 * 50)),
+                    cognixui::r#async::Timer::after(std::time::Duration::from_millis(
+                        i as u64 * 50,
+                    )),
                     move |me, _, ctx| me.write_bytes(chunk, ctx),
                 );
             }

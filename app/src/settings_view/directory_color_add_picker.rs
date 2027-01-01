@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 use ai::index::full_source_code_embedding::manager::{
     CodebaseIndexManager, CodebaseIndexManagerEvent,
 };
-use settings::Setting;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons;
 use cognix_util::path::user_friendly_path;
@@ -16,6 +15,7 @@ use cognixui::platform::Cursor;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use settings::Setting;
 
 use crate::ai::persisted_workspace::{PersistedWorkspace, PersistedWorkspaceEvent};
 use crate::view_components::action_button::{ActionButton, SecondaryTheme};

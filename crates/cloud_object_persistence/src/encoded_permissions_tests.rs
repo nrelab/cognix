@@ -3,9 +3,9 @@ use cloud_objects::drive::sharing::{
     LinkSharingSubjectType, SharingAccessLevel, Subject, TeamKind, UserKind,
 };
 use cloud_objects::ids::ServerId;
+use cognix_server_auth::user_uid::UserUid;
 use lazy_static::lazy_static;
 use session_sharing_protocol::common::{InputReplicaId, ProfileData};
-use cognix_server_auth::user_uid::UserUid;
 
 use super::{decode_guests, encode_guests};
 

@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use ai::document::{AIDocumentId, AIDocumentVersion};
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
@@ -19,6 +18,7 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity as _, TypedActionView,
     View, ViewContext, ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::agent::icons::todo_list_icon;
 use crate::ai::agent::todos::popup::{AgentTodosPopupEvent, AgentTodosPopupView};

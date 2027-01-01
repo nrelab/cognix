@@ -1,9 +1,6 @@
 use chrono::{DateTime, Utc};
 use cloud_object_models::{AgentConfigSnapshot, CloudScheduledAmbientAgent, ScheduledAmbientAgent};
 use cloud_objects::ids::{ServerId, SyncId};
-use comfy_table::Cell;
-use futures::future;
-use serde::Serialize;
 use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::schedule::{
@@ -13,6 +10,9 @@ use cognix_cli::schedule::{
 use cognix_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, SingletonEntity};
+use comfy_table::Cell;
+use futures::future;
+use serde::Serialize;
 
 use super::common::{EnvironmentChoice, ResolveConfigurationError};
 use super::output::{self, TableFormat};

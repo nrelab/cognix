@@ -1,7 +1,7 @@
-use fuzzy_match::FuzzyMatchResult;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
 
 use super::search_item::WorkflowSearchItem;
 use crate::cloud_object::CloudModelType;

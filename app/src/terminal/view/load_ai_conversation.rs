@@ -9,10 +9,6 @@ use ai::agent::action_result::{
 };
 use ai::document::DEFAULT_PLANNING_DOCUMENT_TITLE;
 use ai_types::AIConversationId;
-use itertools::Itertools;
-use persistence::model::AgentConversationData;
-use prost::Message;
-use vec1::Vec1;
 use cognix_core::channel::ChannelState;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
@@ -20,6 +16,10 @@ use cognix_multi_agent_api as api;
 use cognix_terminal::model::BlockIndex;
 use cognixui::units::IntoPixels;
 use cognixui::{EntityId, ModelHandle, SingletonEntity, ViewContext};
+use itertools::Itertools;
+use persistence::model::AgentConversationData;
+use prost::Message;
+use vec1::Vec1;
 
 use super::DEFAULT_AI_BLOCK_HEIGHT;
 use super::blocklist_filter::exchanges_for_blocklist;

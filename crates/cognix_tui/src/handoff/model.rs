@@ -11,8 +11,6 @@ use std::sync::Arc;
 
 use ai_types::AIConversationId;
 use chrono::Local;
-use futures::channel::oneshot;
-use parking_lot::FairMutex;
 use cognix::settings::{AISettings, PrivacySettings, PrivacySettingsChangedEvent};
 use cognix::tui_export::{
     AISettingsChangedEvent, AttachmentInput, BlocklistAIContextModel, BlocklistAIController,
@@ -21,10 +19,12 @@ use cognix::tui_export::{
     HandoffPrepareInput, HandoffRestoration, HandoffSurface, LLMId, LLMPreferences,
     LLMPreferencesEvent, OptionRow, OptionSnapshot, OptionSourceStatus, PendingCloudLaunch,
     PendingHandoff, ServerApiProvider, SnapshotUploadTarget, TerminalModel, UserWorkspaces,
-    UserWorkspacesEvent, execute_handoff, handoff_dispatch_error, cognix_model_snapshot,
+    UserWorkspacesEvent, cognix_model_snapshot, execute_handoff, handoff_dispatch_error,
     prepare_handoff, suggest_handoff_environment,
 };
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _};
+use futures::channel::oneshot;
+use parking_lot::FairMutex;
 
 /// Editable selector pages in their handoff configuration order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,9 +1,9 @@
 //! Shared projection of cloud environments for GUI and TUI consumers.
 
 use cloud_objects::ids::SyncId;
-use settings::Setting as _;
 use cognix_errors::report_if_error;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity as _};
+use settings::Setting as _;
 
 use super::CloudAmbientAgentEnvironment;
 use crate::ai::cloud_agent_settings::CloudAgentSettings;

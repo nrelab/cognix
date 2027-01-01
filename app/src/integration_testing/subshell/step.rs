@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use regex::Regex;
 use cognixui::integration::{AssertionOutcome, TestStep};
 use cognixui::{async_assert, async_assert_eq};
+use regex::Regex;
 
 use super::util::{remote_server_ssh_command, remote_server_user_host, ssh_command, user_host};
 use crate::integration_testing::step::assert_no_pending_model_events;

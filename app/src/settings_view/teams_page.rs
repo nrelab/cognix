@@ -5,11 +5,6 @@ use std::sync::Arc;
 
 use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::ServerId;
-use email_address::EmailAddress;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
@@ -36,6 +31,11 @@ use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
+use email_address::EmailAddress;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use super::SettingsSection;
 use super::admin_actions::AdminActions;

@@ -1,8 +1,5 @@
 //! A docked panel showing locally received usage and timing metadata for one agent turn.
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use thousands::Separable;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
@@ -12,6 +9,9 @@ use cognixui::elements::{
 };
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use thousands::Separable;
 
 use super::render_context_window_usage_icon;
 use crate::ai::agent::request_metadata::{

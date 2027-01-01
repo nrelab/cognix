@@ -4,11 +4,11 @@ use std::time::Duration;
 
 use ai::agent::action_result::{RecordingStopped, StopRecordingResult};
 use ai_types::AIConversationId;
-use computer_use::RecordingFinalizeReason as FinalizeReason;
-use futures::channel::oneshot;
 use cognix_features::FeatureFlag;
 use cognixui::r#async::Timer;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use computer_use::RecordingFinalizeReason as FinalizeReason;
+use futures::channel::oneshot;
 
 use super::recording_controller::{
     ActiveRecording, FinalizationClaim, FinalizedRecording, RecordingController,

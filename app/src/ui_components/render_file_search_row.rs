@@ -14,7 +14,6 @@
 
 use std::path::Path;
 
-use fuzzy_match::FuzzyMatchResult;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognix_search_core::result_renderer::ItemHighlightState;
@@ -24,6 +23,7 @@ use cognixui::elements::{
 use cognixui::fonts::{Properties, Weight};
 use cognixui::text_layout::{ClipConfig, ClipDirection, ClipStyle};
 use cognixui::{AppContext, Element, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
 
 use crate::search::ai_context_menu::safe_truncate;
 

@@ -7,18 +7,18 @@ use ai_types::{AIConversationId, AmbientAgentTaskId};
 use chrono::{DateTime, Local, Utc};
 use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
-use itertools::Itertools;
-use persistence::model::{
-    AgentConversation, AgentConversationData, AgentConversationRecord, AgentConversationSummary,
-    PersistedAutoexecuteMode,
-};
-use uuid::Uuid;
 use cognix_cli::agent::Harness;
 use cognix_core::SessionId;
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_terminal::model::BlockId;
 use cognixui::{App, EntityId, ModelHandle};
+use itertools::Itertools;
+use persistence::model::{
+    AgentConversation, AgentConversationData, AgentConversationRecord, AgentConversationSummary,
+    PersistedAutoexecuteMode,
+};
+use uuid::Uuid;
 
 use super::{
     AIConversationMetadata, AIQueryHistoryOutputStatus, BeginConversationRenameError,
@@ -4786,7 +4786,8 @@ fn user_queries_in_tasks(tasks: &[cognix_multi_agent_api::Task]) -> Vec<String> 
     let mut queries = Vec::new();
     for task in tasks {
         for message in &task.messages {
-            if let Some(cognix_multi_agent_api::message::Message::UserQuery(uq)) = &message.message {
+            if let Some(cognix_multi_agent_api::message::Message::UserQuery(uq)) = &message.message
+            {
                 queries.push(uq.query.clone());
             }
         }
@@ -5479,7 +5480,9 @@ fn restore_and_find_exchange(
 /// Wires up the sqlite sender the fork path requires. Returns the receiver,
 /// which the caller must keep alive so the bounded channel stays open (a
 /// dropped receiver makes the fork's persist `send` fail).
-fn install_mock_model_event_sender(app: &mut cognixui::App) -> std::sync::mpsc::Receiver<ModelEvent> {
+fn install_mock_model_event_sender(
+    app: &mut cognixui::App,
+) -> std::sync::mpsc::Receiver<ModelEvent> {
     let (sender, receiver) = std::sync::mpsc::sync_channel(8);
     let mut global_resource_handles = GlobalResourceHandles::mock(app);
     global_resource_handles.model_event_sender = Some(sender);

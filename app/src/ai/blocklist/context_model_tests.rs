@@ -6,9 +6,6 @@
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
-#[cfg(feature = "local_fs")]
-use repo_metadata::DirectoryWatcher;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
 use cognix_features::FeatureFlag;
 use cognix_terminal::event_listener::ChannelEventListener;
@@ -17,6 +14,9 @@ use cognix_terminal::model::BlockId;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::r#async::executor::Background;
 use cognixui::{App, EntityId, ModelHandle, SingletonEntity};
+use parking_lot::FairMutex;
+#[cfg(feature = "local_fs")]
+use repo_metadata::DirectoryWatcher;
 
 use super::{BlocklistAIContextModel, PendingAttachment, PendingFile};
 use crate::ai::agent::{AIAgentContext, ImageContext};

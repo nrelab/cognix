@@ -1,11 +1,11 @@
 use std::ops::Not;
 
+use cognixui::AppContext;
+use cognixui::clipboard::ClipboardContent;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use settings::macros::define_settings_group;
 use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
-use cognixui::AppContext;
-use cognixui::clipboard::ClipboardContent;
 
 #[derive(
     Debug,

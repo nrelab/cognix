@@ -8,9 +8,9 @@ mod resize;
 use std::cmp::min;
 use std::ops::{Index, IndexMut, Range};
 
-use serde::{Deserialize, Serialize};
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
+use serde::{Deserialize, Serialize};
 
 use crate::model::ansi::{CharsetIndex, StandardCharset};
 use crate::model::cell::{Cell, Flags};

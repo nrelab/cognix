@@ -13,10 +13,6 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ai::agent::action::{AIAgentActionType, ShellCommandDelay};
-use itertools::Itertools;
-use markdown_parser::{FormattedText, FormattedTextInline, TableAlignment};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
@@ -48,6 +44,10 @@ use cognixui::text_layout::{ClipConfig, TextAlignment, TextStyle};
 use cognixui::ui_components::button::Button;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{Action, AppContext, Element, EventContext, SingletonEntity, View, ViewHandle};
+use itertools::Itertools;
+use markdown_parser::{FormattedText, FormattedTextInline, TableAlignment};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use super::output::LinkActionConstructors;
 use super::{add_highlights_to_rich_text, add_highlights_to_text};

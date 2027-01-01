@@ -3,11 +3,11 @@
 //! Uses the shared [`ChipConfigurator`] with `LeftRightZones` layout to let users
 //! drag/drop chips between left, right, and unused banks.
 
-use settings::Setting as _;
 use cognix_core::ui::appearance::AppearanceEvent;
 use cognix_errors::report_if_error;
 use cognixui::keymap::FixedBinding;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use settings::Setting as _;
 
 use super::toolbar_item::AgentToolbarItemKind;
 use crate::Appearance;

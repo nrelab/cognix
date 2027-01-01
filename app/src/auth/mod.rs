@@ -16,10 +16,6 @@ pub mod web_handoff;
 use ::settings::{Setting, SettingsManager, ToggleableSetting};
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
 pub use auth_manager::AuthManager;
-use itertools::Itertools;
-pub use login_failure_notification::LoginFailureReason;
-#[cfg(feature = "tui")]
-use url::Url;
 use cognix_core::channel::ChannelState;
 use cognix_core::user_preferences::GetUserPreferences as _;
 use cognix_errors::{report_error, report_if_error};
@@ -28,6 +24,10 @@ use cognix_features::FeatureFlag;
 use cognix_web_event_bus::{CognixEvent, emit_event};
 use cognixui::modals::{AlertDialogWithCallbacks, ModalButton};
 use cognixui::{AppContext, SingletonEntity};
+use itertools::Itertools;
+pub use login_failure_notification::LoginFailureReason;
+#[cfg(feature = "tui")]
+use url::Url;
 
 use crate::ai::agent_conversations_model::AgentConversationsModel;
 use crate::ai::blocklist::BlocklistAIHistoryModel;

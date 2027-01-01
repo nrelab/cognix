@@ -2,7 +2,6 @@ use std::path::PathBuf;
 
 use ai::diff_validation::{DiffDelta, DiffType};
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
-use futures::channel::oneshot;
 use cognix::editor::{CodeEditorModel, CodeEditorModelEvent};
 use cognix::tui_export::{
     AIAgentAction, AIAgentActionType, DiffSessionType, FileDiff, RegisteredDiffStorage,
@@ -17,6 +16,7 @@ use cognixui_core::elements::tui::{Modifier, TuiBufferExt, TuiRect};
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{TuiView, ViewHandle};
+use futures::channel::oneshot;
 
 use super::{
     FILE_EDITS_PERMISSION_ACTIVE, SectionKey, SectionStates, ToolCallDisplayState,

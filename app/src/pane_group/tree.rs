@@ -1,8 +1,6 @@
 use std::collections::HashSet;
 use std::{fmt, iter, mem};
 
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::theme::CognixTheme;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
@@ -14,6 +12,8 @@ use cognixui::elements::{
 };
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, EntityId, ViewContext};
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::Vector2F;
 
 use super::{ActivationReason, PaneGroup, PaneId};
 use crate::app_state;

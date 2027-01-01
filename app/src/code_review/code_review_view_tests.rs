@@ -3,8 +3,6 @@ use std::sync::Arc;
 
 use ai::agent::action::InsertReviewComment;
 use chrono::Local;
-use lsp::LspManagerModel;
-use repo_metadata::repositories::DetectedRepositories;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::render::element::VerticalExpansionBehavior;
@@ -14,6 +12,8 @@ use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::elements::{Empty, MouseStateHandle};
 use cognixui::platform::WindowStyle;
 use cognixui::{App, ViewHandle};
+use lsp::LspManagerModel;
+use repo_metadata::repositories::DetectedRepositories;
 
 use super::*;
 use crate::NotebookKeybindings;

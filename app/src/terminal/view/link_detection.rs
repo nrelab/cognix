@@ -1,11 +1,11 @@
 use std::ops::Deref;
 
-use serde::{Serialize, Serializer};
 use cognix_terminal::model::grid::grid_handler::Link;
 use cognix_terminal::model::index::Point;
 use cognix_terminal::model::secrets::RespectObfuscatedSecrets;
 use cognixui::ViewContext;
 use cognixui::platform::Cursor;
+use serde::{Serialize, Serializer};
 
 use crate::terminal::TerminalModel;
 use crate::terminal::model::terminal_model::{WithinBlock, WithinModel};

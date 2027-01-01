@@ -2,9 +2,6 @@ use std::io;
 use std::sync::Arc;
 
 use async_channel::Receiver;
-use futures_util::SinkExt;
-use parking_lot::FairMutex;
-use serde::Serialize;
 use cognix_errors::report_error;
 use cognix_terminal::bootstrap::init_shell_script_for_shell;
 use cognix_terminal::event_listener::ChannelEventListener;
@@ -12,6 +9,9 @@ use cognix_terminal::model::ansi::Processor;
 use cognix_terminal::shell::ShellType;
 use cognix_terminal::writeable_pty::Message as EventLoopMessage;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use futures_util::SinkExt;
+use parking_lot::FairMutex;
+use serde::Serialize;
 use websocket::{Message, Sink, Stream, WebSocket, WebsocketMessage as _};
 
 use crate::terminal::session_settings::SessionSettings;

@@ -2,9 +2,6 @@
 
 use ai::agent::action_result::{AIAgentActionResultType, SendMessageToAgentResult};
 use ai_types::{AIAgentActionId, AIConversationId};
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
@@ -17,6 +14,9 @@ use cognixui::elements::{
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, Element, SingletonEntity};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use super::WithContentItemSpacing;
 use super::common::render_scrollable_collapsible_content;

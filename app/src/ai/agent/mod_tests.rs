@@ -6,10 +6,10 @@ use ai::agent::action_result::{AnyFileContent, FileContext};
 use ai_types::{CognixAiExecutionContext, CognixAiOsContext};
 use anyhow::anyhow;
 use chrono::{Local, TimeZone, Utc};
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use cognix_editor::render::model::LineCount;
 use cognix_multi_agent_api::{FileContent, FileContentLineRange};
 use cognix_terminal::shell::ShellType;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use crate::ai::agent::{
     AIAgentAttachment, AIAgentContext, AIAgentOutput, AIAgentOutputMessage,
@@ -155,7 +155,9 @@ fn chatgpt_subscription_error_maps_known_actions_and_drops_unknown_kinds() {
             },
             Action {
                 label: "Continue with Cognix credits".to_string(),
-                kind: Some(Kind::ContinueWithCognixCredits(ContinueWithCognixCredits {})),
+                kind: Some(Kind::ContinueWithCognixCredits(
+                    ContinueWithCognixCredits {},
+                )),
             },
         ],
     });
@@ -254,7 +256,9 @@ fn chatgpt_subscription_error_maps_open_url_action_and_includes_link_in_text() {
             },
             Action {
                 label: "Continue with Cognix credits".to_string(),
-                kind: Some(Kind::ContinueWithCognixCredits(ContinueWithCognixCredits {})),
+                kind: Some(Kind::ContinueWithCognixCredits(
+                    ContinueWithCognixCredits {},
+                )),
             },
         ],
     });

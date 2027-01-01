@@ -1,8 +1,5 @@
 use std::sync::Arc;
 
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
@@ -15,6 +12,9 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::keymap::{DescriptionContext, Keystroke};
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, Element, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
+use pathfinder_color::ColorU;
 
 use crate::drive::DriveObjectType;
 use crate::drive::cloud_object_styling::cognix_drive_icon_color;

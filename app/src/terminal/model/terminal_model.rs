@@ -7,13 +7,6 @@ use std::sync::Arc;
 use ai_types::AmbientAgentTaskId;
 use async_channel::Sender;
 use base64::Engine;
-use itertools::Either;
-use serde::Serialize;
-use session_sharing_protocol::common::{
-    AICommandMetadata, OrderedTerminalEventType, ParticipantId,
-};
-use session_sharing_protocol::sharer::SessionSourceType;
-use string_offset::CharOffset;
 use cognix_completer::meta::Span;
 use cognix_core::SessionId;
 use cognix_core::command::ExitCode;
@@ -58,6 +51,13 @@ use cognixui::AppContext;
 use cognixui::assets::asset_cache::Asset;
 use cognixui::r#async::executor::Background;
 use cognixui::image_cache::ImageType;
+use itertools::Either;
+use serde::Serialize;
+use session_sharing_protocol::common::{
+    AICommandMetadata, OrderedTerminalEventType, ParticipantId,
+};
+use session_sharing_protocol::sharer::SessionSourceType;
+use string_offset::CharOffset;
 
 use super::super::{AltScreen, BlockList};
 use super::block::{
@@ -2544,7 +2544,9 @@ impl TerminalModel {
         match ssh::util::check_ssh_login_state(&block_output) {
             SshLoginState::LastLogin | SshLoginState::PromptDetected => {
                 self.event_proxy
-                    .send_app_event(Event::DetectedEndOfSshLogin(SshLoginStatus::ReadyToCognixify));
+                    .send_app_event(Event::DetectedEndOfSshLogin(
+                        SshLoginStatus::ReadyToCognixify,
+                    ));
 
                 ssh_login_state.notification_state = SshLoginNotificationState::Completed;
             }

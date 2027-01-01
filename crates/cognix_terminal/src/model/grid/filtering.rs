@@ -2,9 +2,9 @@ use std::cmp::{max, min};
 use std::ops::{Range, RangeInclusive};
 use std::sync::Arc;
 
+use cognix_errors::report_error;
 use itertools::Itertools as _;
 use regex_dfas::RegexDFAs;
-use cognix_errors::report_error;
 
 use super::GridHandler;
 use crate::model::grid::displayed_output::{DisplaySource, DisplayedOutput, DisplayedRows};

@@ -1,11 +1,11 @@
 use std::time::SystemTime;
 
 use ai::api_keys::{ApiKeyManager, ChatGPTConnection, ChatGPTConnectionStatus};
-use futures::FutureExt;
-use settings::Setting as _;
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{App, SingletonEntity, WindowId};
+use futures::FutureExt;
+use settings::Setting as _;
 
 use super::{
     AISettings, AuthManager, AuthManagerEvent, CloudPreferencesSyncer, FEATURE_INTROS,

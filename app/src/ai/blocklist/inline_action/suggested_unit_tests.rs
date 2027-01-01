@@ -2,9 +2,6 @@ use std::sync::Arc;
 
 use ::settings::ToggleableSetting;
 use ai_types::AIAgentActionId;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use rand::distributions::Alphanumeric;
-use rand::{Rng as _, thread_rng};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -19,6 +16,9 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
 };
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use rand::distributions::Alphanumeric;
+use rand::{Rng as _, thread_rng};
 
 use crate::TelemetryEvent;
 use crate::ai::agent::AIIdentifiers;

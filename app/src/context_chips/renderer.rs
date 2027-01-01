@@ -1,7 +1,5 @@
 //! The renderer for a single context chip.
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons;
 use cognix_core::ui::theme::Fill;
@@ -13,6 +11,8 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{Action, Element};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use super::context_chip::ContextChip;
 use super::display_chip::{chip_container, udi_font_size};

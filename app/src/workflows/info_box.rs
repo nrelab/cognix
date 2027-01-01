@@ -5,7 +5,6 @@ use ::settings::Setting;
 use cloud_object_client::ObjectActionType;
 use cloud_object_models::Argument;
 use cloud_objects::ids::SyncId;
-use string_offset::CharOffset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::icons;
@@ -29,6 +28,7 @@ use cognixui::{
     AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use string_offset::CharOffset;
 
 use super::command_parser::{
     WorkflowArgumentIndex, WorkflowDisplayData, compute_workflow_display_data,

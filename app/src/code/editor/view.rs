@@ -6,13 +6,6 @@ use std::ops::Range;
 use std::path::Path;
 
 use ai::diff_validation::DiffDelta;
-use lazy_static::lazy_static;
-use num_traits::SaturatingSub;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting as _;
-use string_offset::CharOffset;
-use vec1::{Vec1, vec1};
-use vim::vim::{Direction, InsertPosition, VimMode, VimModel, VimState, VimSubscriber};
 use cognix_core::platform::SessionPlatform;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::{
@@ -53,6 +46,13 @@ use cognixui::{
     AppContext, BlurContext, CursorInfo, Element, Entity, FocusContext, ModelHandle,
     SingletonEntity, View, ViewContext, ViewHandle, WeakViewHandle, WindowId,
 };
+use lazy_static::lazy_static;
+use num_traits::SaturatingSub;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting as _;
+use string_offset::CharOffset;
+use vec1::{Vec1, vec1};
+use vim::vim::{Direction, InsertPosition, VimMode, VimModel, VimState, VimSubscriber};
 
 use crate::code::editor::EditorReviewComment;
 use crate::code::editor::comment_editor::{CommentEditor, CommentEditorEvent};

@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use virtual_fs::{Stub, VirtualFS};
 use cognix_features::FeatureFlag;
 use cognix_terminal::shell::ShellType;
+use virtual_fs::{Stub, VirtualFS};
 
 use super::*;
 

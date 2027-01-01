@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, anyhow};
 use cloud_object_models::{HarnessModelConfig, JSONTransportType};
-use serde_json::{Map, Value, json};
-use tempfile::{Builder, NamedTempFile, TempDir};
 use cognix_core::safe_info;
 use cognix_managed_secrets::ManagedSecretValue;
+use serde_json::{Map, Value, json};
+use tempfile::{Builder, NamedTempFile, TempDir};
 
 use super::super::gateway::{GatewayLaunchConfig, GatewayProtocol, ResolvedGateway};
 use super::json_utils::{read_json_file_or_default, write_json_file};

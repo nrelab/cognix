@@ -1,6 +1,5 @@
 use std::collections::HashSet;
 
-use itertools::{Either, Itertools};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
@@ -18,6 +17,7 @@ use cognixui::{
     Action, AppContext, Element, Entity, FocusContext, ModelContext, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, ViewHandle,
 };
+use itertools::{Either, Itertools};
 
 use crate::editor::{
     AutosuggestionLocation, AutosuggestionType, EditorView, Event as EditorEvent,
@@ -907,7 +907,9 @@ impl<T: Action + Clone> View for SearchBar<T> {
             let magnifying_glass = Container::new(
                 ConstrainedBox::new(
                     Icon::Search
-                        .to_cognixui_icon(internal_colors::text_sub(theme, theme.surface_2()).into())
+                        .to_cognixui_icon(
+                            internal_colors::text_sub(theme, theme.surface_2()).into(),
+                        )
                         .finish(),
                 )
                 .with_height(size)

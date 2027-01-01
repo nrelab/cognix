@@ -10,10 +10,6 @@ use ai::skills::{
     read_skills_for_skills_dirs, resolve_skills_dirs,
 };
 use cloud_object_models::{GithubRepo, SourceRepo};
-use futures::future::join_all;
-use itertools::Itertools as _;
-use repo_metadata::local_model::IndexedRepoState;
-use repo_metadata::{RepoMetadataModel, RepositoryIdentifier};
 use cognix_cli::agent::Harness;
 use cognix_cli::mcp::MCPSpec;
 use cognix_cli::skill::SkillSpec;
@@ -23,6 +19,10 @@ use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_terminal::shell::ShellType;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{Entity, ModelSpawner, SingletonEntity};
+use futures::future::join_all;
+use itertools::Itertools as _;
+use repo_metadata::local_model::IndexedRepoState;
+use repo_metadata::{RepoMetadataModel, RepositoryIdentifier};
 
 use super::environment::{
     FACTORY_REPO_CLONE_URL_ENV_VAR, FACTORY_REPO_DIR_ENV_VAR,

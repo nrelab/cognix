@@ -2,7 +2,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
-use cognix::tui_export::{AIAgentAction, AIAgentActionType, Appearance, queue_tui_permission_action};
+use cognix::tui_export::{
+    AIAgentAction, AIAgentActionType, Appearance, queue_tui_permission_action,
+};
 use cognixui::platform::WindowStyle;
 use cognixui::{AddWindowOptions, App, WindowInvalidation};
 use cognixui_core::elements::tui::{TuiBufferExt, TuiElement, TuiRect, TuiText};

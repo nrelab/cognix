@@ -5,9 +5,9 @@ use super::*;
 fn startup_drains_batches_only_after_acceptance_without_blocking_followups() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use serde_json::json;
     use cognix_core::channel::ChannelState;
     use cognixui::{App, SingletonEntity};
+    use serde_json::json;
 
     use crate::server::server_api::ServerApiProvider;
     use crate::test_util::terminal::initialize_app_for_terminal_view;
@@ -247,9 +247,9 @@ fn agent_wake_prompt() -> ExternalHarnessPrompt {
 fn startup_and_wake_drain_pending_inputs_chronologically_with_batch_ack_retries() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use serde_json::json;
     use cognix_core::channel::ChannelState;
     use cognixui::{App, SingletonEntity};
+    use serde_json::json;
 
     use crate::server::server_api::ServerApiProvider;
     use crate::test_util::terminal::initialize_app_for_terminal_view;
@@ -556,9 +556,9 @@ fn empty_pending_inputs_startup_and_wake_submit_no_prompt_or_ack() {
 fn m1_fallback_uses_message_only_endpoints_when_session_lifecycle_disabled() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use serde_json::json;
     use cognix_core::channel::ChannelState;
     use cognixui::{App, SingletonEntity};
+    use serde_json::json;
 
     use crate::server::server_api::ServerApiProvider;
     use crate::test_util::terminal::initialize_app_for_terminal_view;

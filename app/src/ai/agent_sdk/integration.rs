@@ -1,4 +1,3 @@
-use futures::future;
 use cognix_cli::GlobalOptions;
 use cognix_cli::integration::{CreateIntegrationArgs, IntegrationCommand, UpdateIntegrationArgs};
 use cognix_cli::provider::ProviderType;
@@ -8,6 +7,7 @@ use cognix_graphql::queries::get_oauth_connect_tx_status::OauthConnectTxStatus;
 use cognix_graphql::queries::get_simple_integrations::SimpleIntegrationsOutput;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use futures::future;
 
 use super::common::{EnvironmentChoice, ResolveConfigurationError};
 use super::integration_output;

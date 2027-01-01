@@ -1,6 +1,6 @@
-use serde::{Deserialize, Serialize};
 use cognix_cli::agent::RepositoryIdentity;
 use cognix_core::ui::icons::Icon;
+use serde::{Deserialize, Serialize};
 
 use super::{ParsedSkill, SkillProvider, SkillReference, SkillScope};
 

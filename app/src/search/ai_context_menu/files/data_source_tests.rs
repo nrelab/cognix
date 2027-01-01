@@ -3,9 +3,6 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use repo_metadata::RepoMetadataModel;
-use repo_metadata::repositories::DetectedRepositories;
-use tempfile::tempdir;
 use cognix_search_core::data_source::Query;
 use cognix_search_core::item::SearchItem;
 use cognix_search_core::mixer::AsyncDataSource;
@@ -14,6 +11,9 @@ use cognixui::elements::Empty;
 use cognixui::platform::WindowStyle;
 use cognixui::windowing::WindowManager;
 use cognixui::{App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View};
+use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
+use tempfile::tempdir;
 
 use crate::search::ai_context_menu::files::data_source::{
     FileSnapshot, file_data_source_for_pwd, fuzzy_match_files,
@@ -438,8 +438,8 @@ fn test_directory_search_support() {
 
 #[test]
 fn test_directory_action_type() {
-    use fuzzy_match::FuzzyMatchResult;
     use cognix_search_core::item::SearchItem;
+    use fuzzy_match::FuzzyMatchResult;
 
     use crate::search::ai_context_menu::files::search_item::FileSearchItem;
     use crate::search::ai_context_menu::mixer::AIContextMenuSearchableAction;

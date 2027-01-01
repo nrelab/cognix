@@ -1,9 +1,9 @@
 use cloud_objects::ids::ServerId;
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognixui::elements::MouseStateHandle;
 use cognixui::{AppContext, EntityId, SingletonEntity, ViewContext, ViewHandle, WindowId};
+use serde::{Deserialize, Serialize};
 
 use super::OneTimeModalModel;
 use crate::menu::{MenuItem, MenuItemFields};

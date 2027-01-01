@@ -1,9 +1,9 @@
 use cloud_object_models::{ActionPermission, WriteToPtyPermission};
+use cognix_errors::report_if_error;
+use cognixui::{AppContext, SingletonEntity as _};
 use onboarding::slides::{AgentAutonomy, AgentDevelopmentSettings};
 use onboarding::{SelectedSettings, SessionDefault, UICustomizationSettings};
 use settings::Setting as _;
-use cognix_errors::report_if_error;
-use cognixui::{AppContext, SingletonEntity as _};
 
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;
 use crate::drive::settings::CognixDriveSettings;

@@ -6,7 +6,6 @@ use super::*;
 
 #[test]
 fn pill_bar_scrollable_finite_under_capped_drag_preview() {
-    use pathfinder_geometry::vector::vec2f;
     use cognixui::elements::new_scrollable::{NewScrollable, SingleAxisConfig};
     use cognixui::elements::{
         ClippedScrollStateHandle, ConstrainedBox, Container, CrossAxisAlignment, Fill, Flex,
@@ -16,6 +15,7 @@ fn pill_bar_scrollable_finite_under_capped_drag_preview() {
     use cognixui::{
         App, Element, Entity, Presenter, TypedActionView, View, ViewContext, WindowInvalidation,
     };
+    use pathfinder_geometry::vector::vec2f;
 
     // Mirror of `PaneView::DRAG_PREVIEW_HEADER_MAX_WIDTH`; kept local so the test
     // documents the finite cap the fix relies on.
@@ -134,9 +134,9 @@ fn pill_bar_scrollable_finite_under_capped_drag_preview() {
 #[test]
 fn pill_bar_data_layer_finds_restored_children_before_pane_creation() {
     use chrono::Utc;
+    use cognixui::App;
     use persistence::model::{AgentConversation, AgentConversationData, AgentConversationRecord};
     use uuid::Uuid;
-    use cognixui::App;
 
     use crate::ai::blocklist::BlocklistAIHistoryModel;
     use crate::ai::blocklist::orchestration_topology::descendant_conversation_ids_in_spawn_order;
@@ -493,8 +493,8 @@ fn drill_down_anchor_matches_root_anchoring_at_depth_one() {
 #[test]
 fn breadcrumbs_resolve_token_only_parent_linkage_after_restore() {
     use chrono::Utc;
-    use persistence::model::{AgentConversation, AgentConversationData, AgentConversationRecord};
     use cognixui::App;
+    use persistence::model::{AgentConversation, AgentConversationData, AgentConversationRecord};
 
     use crate::ai::blocklist::BlocklistAIHistoryModel;
 
@@ -631,11 +631,11 @@ fn breadcrumbs_resolve_token_only_parent_linkage_after_restore() {
 fn conversation_server_token_assignment_rerenders_the_pill_bar() {
     use std::sync::Arc;
 
-    use parking_lot::FairMutex;
     use cognix_terminal::event_listener::ChannelEventListener;
     use cognixui::App;
     use cognixui::r#async::executor::Background;
     use cognixui::platform::WindowStyle;
+    use parking_lot::FairMutex;
 
     use crate::ai::blocklist::agent_view::{AgentViewEntryOrigin, EphemeralMessageModel};
     use crate::terminal::TerminalModel;

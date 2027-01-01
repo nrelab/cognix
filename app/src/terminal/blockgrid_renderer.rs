@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::ops::{Neg, RangeInclusive};
 
-use pathfinder_color::ColorU;
 use cognix_core::ui::theme::CognixTheme;
 use cognix_terminal::model::ansi::{CursorShape, CursorStyle};
 use cognix_terminal::model::blockgrid::{BlockGrid, CursorDisplayPoint};
@@ -14,6 +13,7 @@ use cognixui::fonts::{FamilyId, Properties, Weight};
 use cognixui::geometry::rect::RectF;
 use cognixui::geometry::vector::{Vector2F, vec2f};
 use cognixui::{AppContext, Element, EntityId, PaintContext};
+use pathfinder_color::ColorU;
 
 use crate::settings::EnforceMinimumContrast;
 use crate::terminal::grid_renderer::{CellGlyphCache, render_cursor, render_grid};

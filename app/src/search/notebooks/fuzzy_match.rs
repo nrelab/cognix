@@ -1,12 +1,12 @@
 use cloud_object_models::CloudNotebook;
 use cloud_objects::ids::SyncId;
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_error;
 use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{Highlight, Text};
 use cognixui::{AppContext, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::cloud_object::CloudObject;
 use crate::notebooks::manager::NotebookManager;

@@ -45,25 +45,6 @@ use base64::Engine as _;
 use cloud_object_client::ObjectActionType;
 use cloud_object_models::{CloudAmbientAgentEnvironment, EnumVariants};
 use cloud_objects::ids::SyncId;
-#[cfg(feature = "local_fs")]
-use diesel::SqliteConnection;
-use futures::FutureExt as _;
-use futures::stream::AbortHandle;
-use input_classifier::InputType;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use ordered_float::Float;
-use parking_lot::FairMutex;
-#[cfg(feature = "local_fs")]
-use parking_lot::Mutex;
-use regex::Regex;
-use serde::{Deserialize, Serialize};
-use serde_json::json;
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
-use settings::{Setting as _, ToggleableSetting};
-use string_offset::{ByteOffset, CharOffset};
-use vec1::Vec1;
-use vim::vim::{VimHandler, VimMode};
 use cognix_cli::agent::Harness;
 use cognix_completer::completer::{
     self, CompleterOptions, CompletionContext, CompletionsFallbackStrategy, Description,
@@ -122,11 +103,31 @@ use cognixui::{
     TypedActionView, View, ViewContext, ViewHandle, ViewUpdateError, WeakViewHandle, end_trace,
     start_trace,
 };
+#[cfg(feature = "local_fs")]
+use diesel::SqliteConnection;
+use futures::FutureExt as _;
+use futures::stream::AbortHandle;
+use input_classifier::InputType;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use ordered_float::Float;
+use parking_lot::FairMutex;
+#[cfg(feature = "local_fs")]
+use parking_lot::Mutex;
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
+use settings::{Setting as _, ToggleableSetting};
+use string_offset::{ByteOffset, CharOffset};
+use vec1::Vec1;
+use vim::vim::{VimHandler, VimMode};
 
 use self::decorations::InputBackgroundJobOptions;
 pub use self::handoff_compose::{HandoffComposeState, HandoffComposeStateEvent};
 use super::alias::is_expandable_alias;
 use super::block_list_viewport::InputMode;
+use super::cognixify::SubshellSource;
 use super::event::{BlockCompletedEvent, BlockType, UserBlockCompleted};
 use super::ligature_settings::LigatureSettings;
 use super::model::block::{AgentInteractionMetadata, BlockMetadata, BlocklistEnvVarMetadata};
@@ -157,7 +158,6 @@ use super::view::queued_prompts_panel::{QueuedPromptsPanelEvent, QueuedPromptsPa
 use super::view::{
     ExecuteCommandEvent, PADDING_LEFT as TERMINAL_VIEW_PADDING_LEFT, SyncInputType, TerminalAction,
 };
-use super::cognixify::SubshellSource;
 use super::{
     History, HistoryEntry, SizeInfo, TerminalModel, UpArrowHistoryConfig, prompt,
     should_right_click_paste,
@@ -1582,7 +1582,10 @@ enum CompletionSources {
 
 impl CompletionSources {
     fn resolve(cognix_completions_enabled: bool, native_shell_completions_eligible: bool) -> Self {
-        match (cognix_completions_enabled, native_shell_completions_eligible) {
+        match (
+            cognix_completions_enabled,
+            native_shell_completions_eligible,
+        ) {
             (true, true) => Self::CognixThenNative,
             (true, false) => Self::CognixOnly,
             (false, true) => Self::NativeOnly,
@@ -1622,7 +1625,10 @@ fn resolve_completion_sources(
         && !buffer_text_is_multiline // For now, don't use native shell completions for multi-line commands.
         && !is_ai_input;
 
-    CompletionSources::resolve(cognix_completions_enabled, native_shell_completions_eligible)
+    CompletionSources::resolve(
+        cognix_completions_enabled,
+        native_shell_completions_eligible,
+    )
 }
 
 /// Builds [`SuggestionResults`] from a shell's native-completions reply.
@@ -4338,7 +4344,11 @@ impl Input {
             // (e.g. after reordering) -- passing `query_id` through dispatches that exact row
             // instead of whatever currently happens to be at the head.
             self.ai_controller.update(ctx, |controller, ctx| {
-                controller.dispatch_queued_cognix_agent_prompt(conversation_id, Some(query_id), ctx);
+                controller.dispatch_queued_cognix_agent_prompt(
+                    conversation_id,
+                    Some(query_id),
+                    ctx,
+                );
             });
             return;
         }
@@ -11084,7 +11094,8 @@ impl Input {
                             // the completions finish quickly, since that causes a jittery UX.
                             let _ = ctx.spawn(
                                 async move {
-                                    cognixui::r#async::Timer::after(Duration::from_millis(750)).await;
+                                    cognixui::r#async::Timer::after(Duration::from_millis(750))
+                                        .await;
                                     old_buffer_text_original
                                 },
                                 move |input, old_buffer_text_original, ctx| {
@@ -11681,8 +11692,8 @@ impl Input {
                                     .and_then(BlockMetadata::current_working_directory)
                                     .and_then(|pwd| {
                                         // Find git repo and construct absolute path
-                                        use repo_metadata::repositories::DetectedRepositories;
                                         use cognix_util::local_or_remote_path::LocalOrRemotePath;
+                                        use repo_metadata::repositories::DetectedRepositories;
                                         let git_repo_path = DetectedRepositories::as_ref(ctx)
                                             .get_root_for_path(&LocalOrRemotePath::Local(
                                                 Path::new(pwd).to_path_buf(),

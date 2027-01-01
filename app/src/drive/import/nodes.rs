@@ -7,8 +7,6 @@ use anyhow::Result;
 use async_recursion::async_recursion;
 use cloud_object_models::{Workflow, WorkflowEnum};
 use cloud_objects::ids::ClientId;
-use futures_lite::StreamExt;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -21,6 +19,8 @@ use cognixui::elements::{
 };
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
+use futures_lite::StreamExt;
+use pathfinder_color::ColorU;
 
 use super::modal_body::{BASE_INDENT, IMPORT_FONT_SIZE, INDENT_MARGIN, ImportModalBodyAction};
 use crate::drive::DriveObjectType;

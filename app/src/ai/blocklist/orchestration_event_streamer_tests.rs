@@ -3,12 +3,12 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use ai::llm_id::LLMId;
-use http::StatusCode;
-use mockall::predicate::eq;
 use cognix_multi_agent_api::agent_event::lifecycle_event::{
     Blocked, Cancelled, Detail, Errored, Failed,
 };
 use cognixui::App;
+use http::StatusCode;
+use mockall::predicate::eq;
 
 use super::*;
 use crate::ai::agent::conversation::{

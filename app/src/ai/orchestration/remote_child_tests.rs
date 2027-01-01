@@ -3,8 +3,8 @@ use std::path::PathBuf;
 use ai::agent::action::StartAgentExecutionMode;
 use ai::skills::{SkillReference, parse_skill};
 use anyhow::anyhow;
-use tempfile::TempDir;
 use cognixui::{App, SingletonEntity as _};
+use tempfile::TempDir;
 
 use super::{
     CloudAgentStartupAuthFlow, CloudAgentStartupBlocker, CloudAgentStartupFailure,

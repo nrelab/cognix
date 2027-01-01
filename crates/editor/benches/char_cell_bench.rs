@@ -3,9 +3,9 @@ use std::hint::black_box;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
+use cognix_editor::render::model::CharCellState;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 use string_offset::CharOffset;
-use cognix_editor::render::model::CharCellState;
 
 struct CountingAllocator;
 

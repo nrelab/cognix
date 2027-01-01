@@ -5,12 +5,12 @@ use ai::skills::{
     provider_parent_directory_for_skills_root, read_skills,
 };
 use anyhow::Error;
-use repo_metadata::{RepoMetadataModel, RepositoryIdentifier};
-use walkdir::{DirEntry, WalkDir};
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::remote_path::RemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::AppContext;
+use repo_metadata::{RepoMetadataModel, RepositoryIdentifier};
+use walkdir::{DirEntry, WalkDir};
 
 use crate::cognix_managed_paths_watcher::cognix_managed_skill_dirs;
 

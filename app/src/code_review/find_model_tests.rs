@@ -1,8 +1,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use repo_metadata::repositories::DetectedRepositories;
-use string_offset::CharOffset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::render::element::VerticalExpansionBehavior;
@@ -11,6 +9,8 @@ use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::elements::Empty;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, Element as _, ModelHandle, SingletonEntity, ViewHandle};
+use repo_metadata::repositories::DetectedRepositories;
+use string_offset::CharOffset;
 
 use super::*;
 use crate::NotebookKeybindings;

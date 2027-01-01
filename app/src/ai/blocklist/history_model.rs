@@ -8,12 +8,6 @@ use ai::skills::SkillPathOrigin;
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use anyhow::anyhow;
 use chrono::{DateTime, Local, NaiveDateTime};
-#[cfg(feature = "local_fs")]
-use diesel::SqliteConnection;
-use itertools::Itertools as _;
-use persistence::model::{AgentConversation, AgentConversationData};
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 use cognix_cli::agent::Harness;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
@@ -25,6 +19,12 @@ use cognix_multi_agent_api::response_event::stream_finished::{
 };
 use cognix_terminal::model::BlockId;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+#[cfg(feature = "local_fs")]
+use diesel::SqliteConnection;
+use itertools::Itertools as _;
+use persistence::model::{AgentConversation, AgentConversationData};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use super::RequestInput;
 use super::controller::response_stream::ResponseStreamId;
@@ -53,11 +53,11 @@ use crate::server::server_api::ServerApiProvider;
 use crate::terminal::view::blocklist_filter;
 
 mod conversation_loader;
+use cognix_errors::report_error;
 pub use conversation_loader::{
     CLIAgentConversation, CloudConversationData,
     convert_persisted_conversation_to_ai_conversation_with_metadata, load_conversation_from_server,
 };
-use cognix_errors::report_error;
 
 /// Mirrors [`crate::persistence::agent::MAX_PERSISTED_CONVERSATION_COUNT`].
 /// Moot at steady state because the disk-side prune already keeps the
@@ -2027,7 +2027,8 @@ impl BlocklistAIHistoryModel {
             autoexecute_override: Some(conversation.autoexecute_override().into()),
             last_event_sequence: None,
             pinned: false,
-            use_cognix_credits_instead_of_chatgpt: conversation.use_cognix_credits_instead_of_chatgpt(),
+            use_cognix_credits_instead_of_chatgpt: conversation
+                .use_cognix_credits_instead_of_chatgpt(),
         };
 
         let forked_conversation_id = AIConversationId::new();
@@ -3702,7 +3703,9 @@ fn reconcile_dangling_tool_calls_in_forked_task(
                             tool_call_id: tool_call_id.clone(),
                             context: None,
                             result: Some(
-                                cognix_multi_agent_api::message::tool_call_result::Result::Cancel(()),
+                                cognix_multi_agent_api::message::tool_call_result::Result::Cancel(
+                                    (),
+                                ),
                             ),
                         },
                     )),

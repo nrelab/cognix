@@ -3,12 +3,12 @@ use std::rc::Rc;
 use std::sync::{Arc, Weak};
 use std::{error, fmt};
 
-use parking_lot::FairMutex;
 use cognix::tui_export::{BlocklistAIInputModel, CLISubagentController, TerminalModel};
 use cognixui_core::keymap::Context;
 use cognixui_core::{
     AppContext, Entity, ModelContext, ModelHandle, ViewHandle, WeakModelHandle, WeakViewHandle,
 };
+use parking_lot::FairMutex;
 
 use super::{
     AUTO_APPROVE_TOGGLE_BINDING_NAME, BlockingInputSource,

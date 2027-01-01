@@ -1,6 +1,6 @@
 use ai::llm_id::LLMId;
-use url::Url;
 use cognixui::App;
+use url::Url;
 
 use super::*;
 use crate::ai::llms::{AvailableLLMs, LLMInfo, LLMPreferences, ModelsByFeature};

@@ -7,16 +7,16 @@ use ai::document::{AIDocumentId, AIDocumentVersion};
 use ai::skills::SkillPathOrigin;
 use ai_types::TaskId;
 use anyhow::Context as _;
-use field_mask::{FieldMaskError, FieldMaskOperation};
-use helper::{MessageExt, SubagentExt, ToolCallExt};
-use itertools::Itertools;
-use prost_types::FieldMask;
-use uuid::Uuid;
 use cognix_errors::report_error;
 use cognix_multi_agent_api::message::Message;
 use cognix_multi_agent_api::message::tool_call::subagent::Metadata;
 use cognix_multi_agent_api::{self as api};
 use cognix_terminal::model::BlockId;
+use field_mask::{FieldMaskError, FieldMaskOperation};
+use helper::{MessageExt, SubagentExt, ToolCallExt};
+use itertools::Itertools;
+use prost_types::FieldMask;
+use uuid::Uuid;
 
 use super::api::convert_conversation::convert_tool_call_result_to_input;
 use super::api::{

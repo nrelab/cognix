@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use ai_types::AIConversationId;
 use chrono::{Local, TimeZone};
-use prost_types::Timestamp;
 use cognix_multi_agent_api as api;
 use cognix_terminal::model::BlockIndex;
+use prost_types::Timestamp;
 
 use super::{find_block_indices_for_exchange_timestamps, prepare_conversation_block_restoration};
 use crate::ai::agent::conversation::AIConversation;
@@ -391,7 +391,8 @@ fn conversation_with_dirs(initial: &str, latest: &str) -> AIConversation {
 
 #[test]
 fn conversation_tracks_initial_and_latest_working_directory() {
-    let conversation = conversation_with_dirs("/home/user/code/cognix", "/home/user/code/cognix/wt");
+    let conversation =
+        conversation_with_dirs("/home/user/code/cognix", "/home/user/code/cognix/wt");
 
     assert_eq!(
         conversation.initial_working_directory().as_deref(),
@@ -405,7 +406,8 @@ fn conversation_tracks_initial_and_latest_working_directory() {
 
 #[test]
 fn forked_startup_working_directory_uses_latest_directory() {
-    let conversation = conversation_with_dirs("/home/user/code/cognix", "/home/user/code/cognix/wt");
+    let conversation =
+        conversation_with_dirs("/home/user/code/cognix", "/home/user/code/cognix/wt");
 
     let restoration = ConversationRestorationInNewPaneType::Forked {
         conversation,

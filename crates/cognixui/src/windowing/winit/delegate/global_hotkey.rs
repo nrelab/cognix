@@ -4,10 +4,10 @@ use std::str::FromStr;
 use std::sync::Arc;
 use std::thread;
 
+use cognix_errors::report_error;
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 use parking_lot::Mutex;
-use cognix_errors::report_error;
 use winit::event_loop::EventLoopProxy;
 
 use crate::keymap;

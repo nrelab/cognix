@@ -5,11 +5,11 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use command::r#async::Command;
-use enum_iterator::{all, cardinality};
 use cognix_errors::report_error;
 use cognix_util::path::LineAndColumnArg;
 use cognixui::AppContext;
+use command::r#async::Command;
+use enum_iterator::{all, cardinality};
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 use winreg::{HKEY, RegKey};
 

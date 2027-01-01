@@ -3,9 +3,9 @@
 
 use ai::agent::AIAgentCitation;
 use cloud_object_models::{CloudNotebookModel, EnvVarCollection, EnvVarValue};
-use markdown_parser::{FormattedTextLine, parse_markdown};
 use cognix_terminal::shell::ShellType;
 use cognixui::{AppContext, SingletonEntity};
+use markdown_parser::{FormattedTextLine, parse_markdown};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::env_vars::{EnvVarCollectionExt, EnvVarExt};

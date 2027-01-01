@@ -6,10 +6,10 @@ use std::sync::OnceLock;
 
 use anyhow::Result;
 use chrono::Local;
-use log::LevelFilter;
 use cognix_core::channel::ChannelState;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
+use log::LevelFilter;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 

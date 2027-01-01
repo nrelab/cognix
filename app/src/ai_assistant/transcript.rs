@@ -1,7 +1,3 @@
-use markdown_parser::CodeBlockText;
-use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::AnimatedButtonOptions;
@@ -22,6 +18,10 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, WeakViewHandle,
 };
+use markdown_parser::CodeBlockText;
+use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use super::AI_ASSISTANT_SVG_PATH;
 use super::panel::{HEADER_HEIGHT, HEXAGON_ALERT_SVG_PATH};
@@ -32,7 +32,7 @@ use super::utils::{
     render_prepared_response_button, render_request_limit_info, save_as_workflow_position_id,
 };
 use crate::ai::AIRequestUsageModel;
-use crate::server::telemetry::{SaveAsWorkflowModalSource, TelemetryEvent, CognixAIActionType};
+use crate::server::telemetry::{CognixAIActionType, SaveAsWorkflowModalSource, TelemetryEvent};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 const TRANSCRIPT_POSITION_ID: &str = "ai_assistant::transcript";

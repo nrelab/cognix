@@ -10,7 +10,6 @@ use ai::skills::SkillReference;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use cloud_object_models::{AgentConfigSnapshot, HarnessAuthSecretsConfig, HarnessConfig};
-use prost::Message as _;
 use cognix_cli::agent::Harness;
 #[cfg(not(target_family = "wasm"))]
 use cognix_cli::skill::SkillSpec;
@@ -18,6 +17,7 @@ use cognix_multi_agent_api as multi_agent_api;
 #[cfg(not(target_family = "wasm"))]
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{AppContext, SingletonEntity as _};
+use prost::Message as _;
 
 use crate::ChannelState;
 use crate::ai::agent::UserQueryMode;

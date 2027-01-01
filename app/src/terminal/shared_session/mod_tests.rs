@@ -1,8 +1,5 @@
 use std::sync::Arc;
 
-use serde_json::Value;
-use session_sharing_protocol::common::{Scrollback, ScrollbackBlock};
-use url::Url;
 use cognix_core::channel::ChannelState;
 use cognix_core::command::ExitCode;
 use cognix_features::FeatureFlag;
@@ -11,6 +8,9 @@ use cognix_terminal::model::BlockId;
 use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognixui::r#async::executor::Background;
 use cognixui::units::Lines;
+use serde_json::Value;
+use session_sharing_protocol::common::{Scrollback, ScrollbackBlock};
+use url::Url;
 
 use super::{SharedSessionScrollbackType, decode_scrollback};
 use crate::assert_lines_approx_eq;

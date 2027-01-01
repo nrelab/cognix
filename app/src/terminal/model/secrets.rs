@@ -1,6 +1,6 @@
+use cognixui::EntityId;
 use secret_redaction::SecretLevel;
 use string_offset::StringRange;
-use cognixui::EntityId;
 
 use crate::ai::blocklist::block::TextLocation;
 #[derive(Clone, Debug)]

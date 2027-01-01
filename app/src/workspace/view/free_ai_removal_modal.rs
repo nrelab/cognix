@@ -1,7 +1,3 @@
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use serde_json::{Value, json};
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use cognix_core::ui::appearance::Appearance;
@@ -19,6 +15,10 @@ use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use serde_json::{Value, json};
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 use crate::settings_view::SettingsSection;
 use crate::workspace::WorkspaceAction;

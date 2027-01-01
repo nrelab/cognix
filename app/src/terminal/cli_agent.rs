@@ -7,11 +7,6 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 use ai::skills::SkillProvider;
-use enum_iterator::Sequence;
-use markdown_parser::parse_markdown;
-use pathfinder_color::ColorU;
-use serde::{Deserialize, Serialize};
-use smol_str::SmolStr;
 use cognix_cli::agent::Harness;
 use cognix_completer::parsers::simple::{all_parsed_commands, top_level_command};
 use cognix_core::ui::icons::Icon;
@@ -19,6 +14,11 @@ use cognix_editor::content::buffer::Buffer;
 use cognix_editor::content::markdown::MarkdownStyle;
 use cognix_util::path::EscapeChar;
 use cognixui::{AppContext, SingletonEntity};
+use enum_iterator::Sequence;
+use markdown_parser::parse_markdown;
+use pathfinder_color::ColorU;
+use serde::{Deserialize, Serialize};
+use smol_str::SmolStr;
 
 use crate::ai::agent::{AgentReviewCommentBatch, DiffSetHunk};
 use crate::ai::blocklist::CLAUDE_ORANGE;

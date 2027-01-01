@@ -10,11 +10,6 @@ use ai::index::full_source_code_embedding::manager::{
 };
 use ai::project_context::model::{ProjectContextModel, ProjectContextModelEvent};
 use ai::workspace::WorkspaceMetadata;
-use lsp::supported_servers::LSPServerType;
-use lsp::{LspManagerModel, LspManagerModelEvent, LspServerModel, LspState};
-use pathfinder_color::ColorU;
-#[cfg(not(target_family = "wasm"))]
-use remote_server::codebase_index_proto::{RemoteCodebaseIndexState, RemoteCodebaseIndexStatus};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -39,6 +34,11 @@ use cognixui::{
     Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WindowId, id,
 };
+use lsp::supported_servers::LSPServerType;
+use lsp::{LspManagerModel, LspManagerModelEvent, LspServerModel, LspState};
+use pathfinder_color::ColorU;
+#[cfg(not(target_family = "wasm"))]
+use remote_server::codebase_index_proto::{RemoteCodebaseIndexState, RemoteCodebaseIndexStatus};
 
 use super::settings_page::{
     MatchData, PageType, SettingsPageMeta, SettingsPageViewHandle, SettingsWidget,

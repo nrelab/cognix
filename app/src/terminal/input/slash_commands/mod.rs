@@ -11,9 +11,6 @@ use ai::skills::SkillReference;
 use ai_types::AIConversationId;
 pub use cloud_mode_v2_view::{CloudModeV2SlashCommandView, Section as CloudModeV2Section};
 use cloud_objects::ids::SyncId;
-pub use data_source::*;
-pub use mixer::{SlashCommandMixer, build_slash_command_mixer, slash_command_query};
-pub use view::{CloseReason, InlineSlashCommandView, SlashCommandsEvent};
 #[cfg(not(target_family = "wasm"))]
 use cognix_cli::agent::Harness;
 use cognix_core::send_telemetry_from_ctx;
@@ -25,6 +22,9 @@ use cognix_features::FeatureFlag;
 use cognix_util::path::{CleanPathResult, LineAndColumnArg, expand_session_home};
 use cognixui::clipboard::ClipboardContent;
 use cognixui::{AppContext, SingletonEntity, ViewContext};
+pub use data_source::*;
+pub use mixer::{SlashCommandMixer, build_slash_command_mixer, slash_command_query};
+pub use view::{CloseReason, InlineSlashCommandView, SlashCommandsEvent};
 
 use crate::TelemetryEvent;
 #[cfg(not(target_family = "wasm"))]
@@ -1165,7 +1165,8 @@ impl Input {
 
                 if !conversation_is_cloud_cognix_for_slash_command(conversation_id, ctx) {
                     show_error_toast(
-                        "/continue-locally is only available for cloud Cognix conversations".to_owned(),
+                        "/continue-locally is only available for cloud Cognix conversations"
+                            .to_owned(),
                         ctx,
                     );
                     return true;

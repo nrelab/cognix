@@ -9,7 +9,6 @@ use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
 use chrono::{Duration, Local};
 use cloud_objects::ids::ServerId;
-use settings::manager::SettingsManager;
 use cognix_cli::agent::Harness;
 use cognix_core::SessionId;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
@@ -17,6 +16,7 @@ use cognix_core::ui::appearance::Appearance;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_terminal::shell::{Shell, ShellType};
 use cognixui::{AppContext, ModelContext, ModelHandle, SingletonEntity as _};
+use settings::manager::SettingsManager;
 
 use crate::LaunchMode;
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;

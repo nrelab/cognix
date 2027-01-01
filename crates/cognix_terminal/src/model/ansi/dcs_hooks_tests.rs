@@ -237,7 +237,8 @@ fn precmd_hook_without_completion_metadata_is_prompt_only() {
 fn sourced_rc_file_hook_parses_frcognixen_snippet_format() {
     // This literal payload shape ships inside user RC files, so it must keep
     // parsing forever.
-    let json = r#"{"hook": "SourcedRcFileForCognix", "value": {"shell": "zsh", "uname": "Darwin"}}"#;
+    let json =
+        r#"{"hook": "SourcedRcFileForCognix", "value": {"shell": "zsh", "uname": "Darwin"}}"#;
     let DProtoHook::SourcedRcFileForCognix { value } =
         serde_json::from_str::<DProtoHook>(json).unwrap()
     else {

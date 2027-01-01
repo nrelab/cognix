@@ -7,11 +7,6 @@ use std::time::Duration;
 
 use ::remote_server::manager::RemoteServerManager;
 use bimap::BiMap;
-use futures_util::stream::AbortHandle;
-use lsp::types::TextDocumentContentChangeEvent;
-use lsp::{LspManagerModel, LspServerLogLevel, LspServerModel};
-use string_offset::{ByteOffset, CharOffset};
-use vec1::vec1;
 use cognix_core::safe_error;
 use cognix_editor::content::buffer::{Buffer, ToBufferCharOffset};
 use cognix_editor::content::diff::{TextDiff, text_diff};
@@ -26,6 +21,11 @@ use cognix_util::remote_path::RemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::r#async::Timer;
 use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
+use futures_util::stream::AbortHandle;
+use lsp::types::TextDocumentContentChangeEvent;
+use lsp::{LspManagerModel, LspServerLogLevel, LspServerModel};
+use string_offset::{ByteOffset, CharOffset};
+use vec1::vec1;
 
 use super::buffer_location::SyncClock;
 

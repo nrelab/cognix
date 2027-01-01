@@ -12,9 +12,6 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail, ensure};
 use chrono::{DateTime, TimeDelta, Utc};
 use cloud_object_models::SourceRepo;
-use command::blocking::Command;
-use futures::FutureExt as _;
-use instant::Instant;
 use cognix_graphql::ai::PlatformErrorCode;
 use cognix_graphql::client::GraphQLError;
 use cognix_graphql::queries::task_restricted_git_credentials::{
@@ -23,6 +20,9 @@ use cognix_graphql::queries::task_restricted_git_credentials::{
 };
 use cognix_server_client::HttpStatusError;
 use cognixui::r#async::Timer;
+use command::blocking::Command;
+use futures::FutureExt as _;
+use instant::Instant;
 
 use super::{
     GIT_CREDENTIALS_BOOTSTRAP_BACKOFF, GIT_CREDENTIALS_REFRESH_INTERVAL, GITHUB_HOST,

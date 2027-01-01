@@ -7,13 +7,13 @@ use ai::skills::SkillReference;
 use ai_types::AmbientAgentTaskId;
 #[cfg(feature = "local_fs")]
 use cloud_object_models::UserProfileWithUID;
-use settings::Setting;
 use cognix_core::channel::ChannelState;
 use cognix_server_auth::user_uid::UserUid;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 #[cfg(feature = "local_fs")]
 use cognix_util::path::LineAndColumnArg;
 use cognixui::{App, SingletonEntity};
+use settings::Setting;
 
 use super::{
     AIBlockEvent, CollapsibleElementState, CollapsibleExpansionState, UserAvatarInfo,

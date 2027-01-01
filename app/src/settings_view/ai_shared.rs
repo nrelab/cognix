@@ -11,7 +11,6 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use settings::Setting;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
@@ -22,6 +21,7 @@ use cognixui::elements::{
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{Action, AppContext, SingletonEntity, View, ViewContext, ViewHandle};
+use settings::Setting;
 
 use super::SettingsAction;
 use super::settings_page::{

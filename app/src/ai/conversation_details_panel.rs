@@ -10,10 +10,6 @@ use cloud_object_models::{
     AmbientAgentEnvironment, CloudAmbientAgentEnvironment, NotebookId, UserProfileWithUID,
 };
 use cloud_objects::ids::{ServerId, SyncId};
-use instant::Instant;
-use parking_lot::RwLock;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_cli::agent::Harness;
 use cognix_cli::skill::SkillSpec;
 use cognix_core::channel::ChannelState;
@@ -40,6 +36,10 @@ use cognixui::ui_components::components::UiComponent;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use instant::Instant;
+use parking_lot::RwLock;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::agent::api::ServerConversationToken;
 #[cfg(not(target_family = "wasm"))]
@@ -1910,10 +1910,15 @@ impl ConversationDetailsPanel {
         let theme = appearance.theme();
         let ui_font_size = appearance.ui_font_size();
 
-        let icon = ConstrainedBox::new(platform.icon().to_cognixui_icon(theme.foreground()).finish())
-            .with_width(PLATFORM_ICON_SIZE)
-            .with_height(PLATFORM_ICON_SIZE)
-            .finish();
+        let icon = ConstrainedBox::new(
+            platform
+                .icon()
+                .to_cognixui_icon(theme.foreground())
+                .finish(),
+        )
+        .with_width(PLATFORM_ICON_SIZE)
+        .with_height(PLATFORM_ICON_SIZE)
+        .finish();
 
         let label = Text::new(
             platform.summary(),

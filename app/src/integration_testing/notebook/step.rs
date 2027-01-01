@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::{ClientId, SyncId};
-use string_offset::CharOffset;
 use cognix_editor::model::CoreEditorModel;
 use cognixui::integration::TestStep;
 use cognixui::windowing::WindowManager;
 use cognixui::{App, SingletonEntity, ViewHandle, WindowId, async_assert};
+use string_offset::CharOffset;
 
 use crate::cloud_object::Space;
 use crate::cloud_object::model::persistence::CloudModel;

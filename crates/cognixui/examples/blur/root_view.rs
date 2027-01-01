@@ -1,6 +1,6 @@
-use pathfinder_color::ColorU;
 use cognixui::elements::Rect;
 use cognixui::{AppContext, Element, Entity, TypedActionView, View};
+use pathfinder_color::ColorU;
 
 pub struct BlurredView {}
 

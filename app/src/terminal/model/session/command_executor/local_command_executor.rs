@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use command::r#async::Command;
-use parking_lot::Mutex;
 use cognix_core::safe_warn;
 use cognix_terminal::shell::{Shell, ShellType};
+use command::r#async::Command;
+use parking_lot::Mutex;
 
 use super::{CommandExecutor, CommandOutput, ExecuteCommandOptions};
 

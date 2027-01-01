@@ -1,9 +1,9 @@
 use cloud_objects::ids::ServerId;
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use cognix_features::FeatureFlag;
 use serde::Serialize;
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use cognix_features::FeatureFlag;
 
 /// The entry point through which Cloud Mode was entered.
 #[derive(Clone, Copy, Debug, Serialize)]

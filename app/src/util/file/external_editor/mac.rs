@@ -1,15 +1,15 @@
 use std::fmt::Write;
 use std::path::Path;
 
+use cognix_core::AppId;
+use cognix_core::channel::ChannelState;
+use cognix_errors::report_error;
+use cognixui::ApplicationBundleInfo;
 use command::r#async::Command;
 use instant::Instant;
 use objc2::rc::{Retained, autoreleasepool};
 use objc2_app_kit::NSWorkspace;
 use objc2_foundation::{NSBundle, NSString, NSURL};
-use cognix_core::AppId;
-use cognix_core::channel::ChannelState;
-use cognix_errors::report_error;
-use cognixui::ApplicationBundleInfo;
 
 use super::*;
 

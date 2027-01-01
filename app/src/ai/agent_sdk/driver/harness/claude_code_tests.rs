@@ -3,10 +3,10 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
+use cognix_cli::{COGNIX_HARNESS_ENV, COGNIX_PARENT_RUN_ID_ENV, COGNIX_RUN_ID_ENV};
 use mockall::predicate::eq;
 use tempfile::TempDir;
 use uuid::Uuid;
-use cognix_cli::{COGNIX_HARNESS_ENV, COGNIX_PARENT_RUN_ID_ENV, COGNIX_RUN_ID_ENV};
 
 use super::*;
 use crate::ai::agent_events::{AgentMessageEventMetadata, MessageHydrator};
@@ -277,7 +277,10 @@ fn serialize_claude_mcp_config_preserves_factory_mcp_auth() {
     let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
     let server = &parsed["mcpServers"]["cognix-factory"];
     assert_eq!(server["type"], "http");
-    assert_eq!(server["url"], "https://app.khulnasoft.com/api/v1/mcp/factory");
+    assert_eq!(
+        server["url"],
+        "https://app.khulnasoft.com/api/v1/mcp/factory"
+    );
     assert_eq!(server["headers"]["Authorization"], "Bearer wk-test-key");
 }
 
@@ -863,7 +866,12 @@ fn prepare_local_wake_command_rehydrates_transcript_with_self_managed_listener()
     // TODO: Audit that the environment access only happens in single-threaded code.
     unsafe { std::env::set_var("CLAUDE_CONFIG_DIR", claude_config_dir.path()) };
     // TODO: Audit that the environment access only happens in single-threaded code.
-    unsafe { std::env::set_var(COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV, bridge_state_root.path()) };
+    unsafe {
+        std::env::set_var(
+            COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV,
+            bridge_state_root.path(),
+        )
+    };
 
     let session_id = Uuid::new_v4();
     let remote = ClaudeWakeRemoteContext {

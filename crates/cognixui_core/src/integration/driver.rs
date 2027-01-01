@@ -20,9 +20,9 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
 use anyhow::Context as _;
+use cognix_errors::report_error;
 use futures::{Future, FutureExt};
 use instant::{Duration, Instant};
-use cognix_errors::report_error;
 
 use crate::r#async::FutureExt as _;
 #[cfg(feature = "integration_tests")]

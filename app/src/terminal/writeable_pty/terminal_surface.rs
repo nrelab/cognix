@@ -2,7 +2,6 @@ use std::borrow::Cow;
 
 use ai::agent::action::AIAgentPtyWriteMode;
 use async_channel::Sender;
-use uuid::Uuid;
 use cognix_completer::meta::Span;
 #[cfg(unix)]
 use cognix_terminal::model::BlockIndex;
@@ -11,6 +10,7 @@ use cognix_terminal::shell::ShellLaunchData;
 #[cfg(unix)]
 use cognixui::AppContext;
 use cognixui::{Entity, ViewContext};
+use uuid::Uuid;
 
 use crate::server::telemetry::CloudAgentShellRecoveryFailureClass;
 use crate::terminal::SizeUpdate;

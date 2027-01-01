@@ -1,12 +1,12 @@
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use cynic::QueryBuilder;
-#[cfg(test)]
-use mockall::automock;
 use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::queries::tui_onboarding_markers::{
     TuiOnboardingMarkers, TuiOnboardingMarkersResult, TuiOnboardingMarkersVariables,
 };
+use cynic::QueryBuilder;
+#[cfg(test)]
+use mockall::automock;
 
 use super::ServerApi;
 

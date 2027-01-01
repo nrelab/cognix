@@ -2,9 +2,9 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use cloud_object_models::{MCPServer, TransportType};
+use cognix_graphql::platform_error::PlatformErrorInfo;
 use futures::executor::block_on;
 use futures::future::{self, Either};
-use cognix_graphql::platform_error::PlatformErrorInfo;
 
 use super::tests::{response, validated_response, with_home};
 use super::*;

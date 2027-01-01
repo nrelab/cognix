@@ -1,8 +1,8 @@
 use ai_types::AIConversationId;
 use chrono::NaiveDate;
-use diesel_migrations::MigrationHarness;
 use cognix_multi_agent_api::message::messages_received_from_agents::ReceivedMessage;
 use cognix_multi_agent_api::run_agents::GitHubCommitAttribution;
+use diesel_migrations::MigrationHarness;
 
 use super::*;
 use crate::ai::agent::conversation::AIConversation;

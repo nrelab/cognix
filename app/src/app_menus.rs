@@ -3,11 +3,6 @@ use std::fs::File;
 use std::path::PathBuf;
 
 use ai::workspace::WorkspaceMetadata;
-use csv::Writer;
-use enclose::enclose;
-use itertools::Itertools;
-use settings::Setting as _;
-use settings::manager::SettingsManager;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::features::runtime_flags_menu_items;
 use cognix_errors::{report_error, report_if_error};
@@ -21,6 +16,11 @@ use cognixui::platform::menu::{
 };
 use cognixui::windowing::WindowManager;
 use cognixui::{AppContext, SingletonEntity};
+use csv::Writer;
+use enclose::enclose;
+use itertools::Itertools;
+use settings::Setting as _;
+use settings::manager::SettingsManager;
 
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::auth;

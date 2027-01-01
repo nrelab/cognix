@@ -2,9 +2,6 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use settings::Setting as _;
 use cognix_completer::completer::TopLevelCommandCaseSensitivity;
 use cognix_completer::parsers::classify_command;
 use cognix_completer::parsers::hir::{Command, Expression};
@@ -14,6 +11,9 @@ use cognix_errors::report_if_error;
 use cognix_util::path::EscapeChar;
 use cognixui::accessibility::{AccessibilityContent, ActionAccessibilityContent, CognixA11yRole};
 use cognixui::{SingletonEntity, ViewContext};
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use settings::Setting as _;
 
 use super::{Event, InlineBannerItem, InlineBannerType, TerminalView};
 #[cfg(feature = "local_fs")]

@@ -5,7 +5,6 @@
 //!
 //! Separated into its own module so the two codepaths are easy to distinguish.
 
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
 use cognixui::elements::{
@@ -14,6 +13,7 @@ use cognixui::elements::{
     ParentOffsetBounds, Shrinkable, Stack,
 };
 use cognixui::{Element, ViewHandle};
+use pathfinder_geometry::vector::vec2f;
 
 use super::CodeReviewHeader;
 use crate::code_review::code_review_view::{

@@ -7,12 +7,12 @@ use ai::agent::orchestration_config::{
     OrchestrationConfig, OrchestrationConfigStatus, OrchestrationExecutionMode,
 };
 use ai_types::AIConversationId;
-use serde::Serialize;
-use serde_json::{Value, json};
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::send_telemetry_from_app_ctx;
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use cognixui::AppContext;
+use serde::Serialize;
+use serde_json::{Value, json};
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 use crate::ai::orchestration::OrchestrationConfigState;
 

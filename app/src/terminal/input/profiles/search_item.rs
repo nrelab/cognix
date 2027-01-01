@@ -1,5 +1,3 @@
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
@@ -10,6 +8,8 @@ use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::prelude::CrossAxisAlignment;
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, SingletonEntity as _};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::ai::execution_profiles::ExecutionProfileId;
 use crate::terminal::input::inline_menu::styles as inline_styles;

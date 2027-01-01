@@ -6,6 +6,12 @@ use std::ops::{Add, AddAssign, BitXor, BitXorAssign, Range, Sub, SubAssign};
 use std::sync::{Arc, OnceLock};
 
 use arrayvec::ArrayString;
+use cognix_features::FeatureFlag;
+use cognixui_core::AppContext;
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::fonts::{Properties, Style, Weight};
+use cognixui_core::text::BlockHeaderSize as HeaderSize;
+use cognixui_core::text::point::Point;
 use enum_iterator::Sequence;
 use lazy_static::lazy_static;
 use markdown_parser::markdown_parser::{
@@ -21,12 +27,6 @@ use rand::Rng;
 use serde::{Deserialize, Serialize};
 use string_offset::{ByteOffset, CharOffset, impl_offset};
 use sum_tree::{Cursor, SeekBias, SumTree};
-use cognix_features::FeatureFlag;
-use cognixui_core::AppContext;
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::fonts::{Properties, Style, Weight};
-use cognixui_core::text::BlockHeaderSize as HeaderSize;
-use cognixui_core::text::point::Point;
 
 use super::buffer::Buffer;
 use super::core::CursorType;

@@ -2,6 +2,13 @@ use std::collections::{HashMap, HashSet};
 use std::iter;
 
 use asset_cache::AssetCacheExt as _;
+use cognix_core::ui::color::coloru_with_opacity;
+use cognix_server_auth::user_uid::UserUid;
+use cognix_terminal::model::{BlockId, BlockIndex};
+use cognixui::assets::asset_cache::{AssetCache, AssetState};
+use cognixui::r#async::SpawnedFutureHandle;
+use cognixui::image_cache::ImageType;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 use futures::future::BoxFuture;
 use futures_util::future::join_all;
 use itertools::{Either, Itertools};
@@ -13,13 +20,6 @@ use session_sharing_protocol::common::{
     InputReplicaId, ParticipantId, ParticipantInfo, ParticipantList, ParticipantPresenceUpdate,
     PresenceUpdate, ProfileData, Role, RoleRequestId, Selection,
 };
-use cognix_core::ui::color::coloru_with_opacity;
-use cognix_server_auth::user_uid::UserUid;
-use cognix_terminal::model::{BlockId, BlockIndex};
-use cognixui::assets::asset_cache::{AssetCache, AssetState};
-use cognixui::r#async::SpawnedFutureHandle;
-use cognixui::image_cache::ImageType;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
 
 use crate::editor::{CursorColors, PeerSelectionData};
 use crate::terminal::model::blocks::BlockList;

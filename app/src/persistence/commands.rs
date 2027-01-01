@@ -1,7 +1,7 @@
 use anyhow::Result;
+use cognix_core::command::ExitCode;
 use diesel::sqlite::SqliteConnection;
 use diesel::{ExpressionMethods, QueryDsl, RunQueryDsl};
-use cognix_core::command::ExitCode;
 
 use crate::terminal::ShellHost;
 

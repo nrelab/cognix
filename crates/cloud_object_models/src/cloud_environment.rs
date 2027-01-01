@@ -5,9 +5,9 @@ use cloud_objects::cloud_object::{
     GenericCloudObject, GenericServerObject, GenericStringModel, JsonObjectType,
 };
 use cloud_objects::ids::GenericStringObjectId;
+use cognix_cli::agent::{RepositoryForge, validate_repository_host};
 use serde::{Deserialize, Serialize};
 use url::Url;
-use cognix_cli::agent::{RepositoryForge, validate_repository_host};
 
 use crate::{JsonModel, JsonSerializer};
 

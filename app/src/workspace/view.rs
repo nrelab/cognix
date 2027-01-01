@@ -60,27 +60,6 @@ use cloud_object_models::{CloudEnvVarCollection, CloudNotebook, CloudWorkflow, W
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType, ObjectType, Owner};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ObjectUid, ServerId, SyncId};
-#[cfg(target_os = "macos")]
-use command::blocking::Command;
-use futures::Future;
-use instant::Instant;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use onboarding::DeferredOnboardingTutorial;
-pub(crate) use onboarding::OnboardingTutorial;
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::rect::RectF;
-#[cfg(feature = "local_fs")]
-use repo_metadata::RemoteRepositoryIdentifier;
-#[cfg(feature = "local_fs")]
-use repo_metadata::repositories::DetectedRepositories;
-#[cfg(all(target_os = "macos", feature = "crash_reporting"))]
-use sentry::protocol::{Attachment, AttachmentType};
-use serde_json;
-use session_sharing_protocol::common::SessionId as SharedSessionId;
-#[cfg(target_family = "wasm")]
-use url::Url;
 use cognix_cli::agent::Harness;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::context_flag::ContextFlag;
@@ -140,6 +119,27 @@ use cognixui::{
     AppContext, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity, TypedActionView,
     UpdateModel, UpdateView, View, ViewAsRef, ViewContext, ViewHandle, WeakViewHandle, WindowId,
 };
+#[cfg(target_os = "macos")]
+use command::blocking::Command;
+use futures::Future;
+use instant::Instant;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use onboarding::DeferredOnboardingTutorial;
+pub(crate) use onboarding::OnboardingTutorial;
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::rect::RectF;
+#[cfg(feature = "local_fs")]
+use repo_metadata::RemoteRepositoryIdentifier;
+#[cfg(feature = "local_fs")]
+use repo_metadata::repositories::DetectedRepositories;
+#[cfg(all(target_os = "macos", feature = "crash_reporting"))]
+use sentry::protocol::{Attachment, AttachmentType};
+use serde_json;
+use session_sharing_protocol::common::SessionId as SharedSessionId;
+#[cfg(target_family = "wasm")]
+use url::Url;
 
 use self::vertical_tabs::telemetry::{VerticalTabsDisplayOption, VerticalTabsTelemetryEvent};
 use self::vertical_tabs::{
@@ -345,10 +345,10 @@ use crate::server::network_log_pane_manager::NetworkLogPaneManager;
 use crate::server::server_api::ai::AIClient;
 use crate::server::server_api::{ServerApi, ServerApiProvider, ServerTime};
 use crate::server::telemetry::{
-    AddTabWithShellSource, AnonymousUserSignupEntrypoint, CloseTarget, EnvVarTelemetryMetadata,
-    FileTreeSource, KnowledgePaneEntrypoint, LaunchConfigUiLocation,
+    AddTabWithShellSource, AnonymousUserSignupEntrypoint, CloseTarget, CognixDriveSource,
+    EnvVarTelemetryMetadata, FileTreeSource, KnowledgePaneEntrypoint, LaunchConfigUiLocation,
     MCPServerCollectionPaneEntrypoint, NotificationsTurnedOnSource, OpenedCognixAISource,
-    PaletteSource, SharingDialogSource, TabRenameEvent, TierLimitHitEvent, CognixDriveSource,
+    PaletteSource, SharingDialogSource, TabRenameEvent, TierLimitHitEvent,
 };
 use crate::session_management::{SessionNavigationData, SessionSource, TabNavigationData};
 use crate::settings::cloud_preferences::CloudPreferencesSettings;
@@ -398,6 +398,7 @@ use crate::terminal::block_list_viewport::InputMode;
 #[cfg(not(target_family = "wasm"))]
 use crate::terminal::cli_agent_sessions::plugin_manager::{PluginModalKind, plugin_manager_for};
 use crate::terminal::cli_agent_sessions::{CLIAgentSessionsModel, CLIAgentSessionsModelEvent};
+use crate::terminal::cognixify::settings::CognixifySettings;
 use crate::terminal::enable_auto_reload_modal::{
     EnableAutoReloadModal, EnableAutoReloadModalEvent,
 };
@@ -438,7 +439,6 @@ use crate::terminal::view::{
     AgentOnboardingVersion, ConversationRestorationInNewPaneType, LeftPanelTargetView,
     NOTIFICATIONS_TROUBLESHOOT_URL, OnboardingVersion, SyncEvent, SyncInputType, TerminalAction,
 };
-use crate::terminal::cognixify::settings::CognixifySettings;
 use crate::terminal::{self, BlockListSettings, TerminalModel, TerminalView};
 use crate::themes::theme::{RespectSystemTheme, ThemeKind};
 use crate::themes::theme_chooser::{ThemeChooser, ThemeChooserEvent, ThemeChooserMode};
@@ -530,7 +530,7 @@ use crate::workspace::view::free_ai_removal_modal::{
     FreeAiRemovalModalVariant,
 };
 use crate::workspace::view::global_search::view::GlobalSearchEntryFocus;
-use crate::workspace::view::launch_modal::{LaunchModal, LaunchModalEvent, CognixLaunchSlide};
+use crate::workspace::view::launch_modal::{CognixLaunchSlide, LaunchModal, LaunchModalEvent};
 use crate::workspace::view::left_panel::{
     LeftPanelAction, LeftPanelEvent, LeftPanelView, ToolPanelView,
 };
@@ -2825,19 +2825,22 @@ impl Workspace {
     /// `SettingsErrorsCleared` to update the workspace settings-error banner
     /// and mirror the state into the settings pane for its nav-rail footer.
     fn subscribe_to_settings_errors(ctx: &mut ViewContext<Self>) {
-        ctx.subscribe_to_model(&CognixConfig::handle(ctx), |me, _, event, ctx| match event {
-            CognixConfigUpdateEvent::SettingsErrors(error) => {
-                me.settings_file_error = Some(error.clone());
-                me.sync_settings_error_state_into_settings_pane(ctx);
-                ctx.notify();
-            }
-            CognixConfigUpdateEvent::SettingsErrorsCleared => {
-                me.settings_file_error = None;
-                me.sync_settings_error_state_into_settings_pane(ctx);
-                ctx.notify();
-            }
-            _ => {}
-        });
+        ctx.subscribe_to_model(
+            &CognixConfig::handle(ctx),
+            |me, _, event, ctx| match event {
+                CognixConfigUpdateEvent::SettingsErrors(error) => {
+                    me.settings_file_error = Some(error.clone());
+                    me.sync_settings_error_state_into_settings_pane(ctx);
+                    ctx.notify();
+                }
+                CognixConfigUpdateEvent::SettingsErrorsCleared => {
+                    me.settings_file_error = None;
+                    me.sync_settings_error_state_into_settings_pane(ctx);
+                    ctx.notify();
+                }
+                _ => {}
+            },
+        );
     }
 
     /// Mirrors the current settings-file error and banner-dismissal state into the settings pane's
@@ -8510,7 +8513,11 @@ impl Workspace {
 
     /// Opens the Cognix Drive object identified by `uid` in a new pane
     /// if it has a pane representation.
-    fn open_cognix_drive_object_in_new_pane(&mut self, uid: &ObjectUid, ctx: &mut ViewContext<Self>) {
+    fn open_cognix_drive_object_in_new_pane(
+        &mut self,
+        uid: &ObjectUid,
+        ctx: &mut ViewContext<Self>,
+    ) {
         let Some(object) = CloudModel::as_ref(ctx).get_by_uid(uid) else {
             return;
         };
@@ -15221,9 +15228,11 @@ impl Workspace {
         F: FnOnce(&mut DrivePanel, &mut ViewContext<DrivePanel>),
     {
         self.left_panel_view.update(ctx, |left_panel, ctx| {
-            left_panel.cognix_drive_view().update(ctx, |cognix_drive, ctx| {
-                update_fn(cognix_drive, ctx);
-            });
+            left_panel
+                .cognix_drive_view()
+                .update(ctx, |cognix_drive, ctx| {
+                    update_fn(cognix_drive, ctx);
+                });
         });
     }
 
@@ -16540,18 +16549,20 @@ impl Workspace {
                         true,
                     ),
                     ObjectType::Workflow => self.view_in_and_focus_cognix_drive(
-                        CognixDriveItemId::Object(CloudObjectTypeAndId::Workflow(SyncId::ServerId(
-                            server_id,
-                        ))),
+                        CognixDriveItemId::Object(CloudObjectTypeAndId::Workflow(
+                            SyncId::ServerId(server_id),
+                        )),
                         ctx,
                     ),
                     ObjectType::GenericStringObject(GenericStringObjectFormat::Json(
                         JsonObjectType::EnvVarCollection,
                     )) => self.view_in_and_focus_cognix_drive(
-                        CognixDriveItemId::Object(CloudObjectTypeAndId::from_generic_string_object(
-                            GenericStringObjectFormat::Json(JsonObjectType::EnvVarCollection),
-                            SyncId::ServerId(server_id),
-                        )),
+                        CognixDriveItemId::Object(
+                            CloudObjectTypeAndId::from_generic_string_object(
+                                GenericStringObjectFormat::Json(JsonObjectType::EnvVarCollection),
+                                SyncId::ServerId(server_id),
+                            ),
+                        ),
                         ctx,
                     ),
                     ObjectType::Folder => self.view_in_and_focus_cognix_drive(
@@ -18051,7 +18062,9 @@ impl Workspace {
         ctx.focus_self();
         ctx.notify();
         self.set_selected_object(
-            Some(CognixDriveItemId::Object(workflow.cloud_object_type_and_id())),
+            Some(CognixDriveItemId::Object(
+                workflow.cloud_object_type_and_id(),
+            )),
             ctx,
         );
     }
@@ -20092,8 +20105,11 @@ impl Workspace {
             .with_child(
                 Container::new(
                     ConstrainedBox::new(
-                        CognixUiIcon::new(icons::Icon::AiAssistant.into(), *AI_ASSISTANT_LOGO_COLOR)
-                            .finish(),
+                        CognixUiIcon::new(
+                            icons::Icon::AiAssistant.into(),
+                            *AI_ASSISTANT_LOGO_COLOR,
+                        )
+                        .finish(),
                     )
                     .with_width(16.)
                     .with_height(16.)
@@ -21197,7 +21213,9 @@ impl Workspace {
                 .finish()
             })
             .on_click(|ctx, _, _| {
-                ctx.dispatch_typed_action(WorkspaceAction::OpenLink("https://khulnasoft.com".to_owned()));
+                ctx.dispatch_typed_action(WorkspaceAction::OpenLink(
+                    "https://khulnasoft.com".to_owned(),
+                ));
             })
             .with_cursor(Cursor::PointingHand)
             .finish();
@@ -22144,7 +22162,10 @@ impl Workspace {
         Align::new(hoverable.finish()).finish()
     }
 
-    fn render_legacy_cognix_ai_entrypoint_button(&self, appearance: &Appearance) -> Box<dyn Element> {
+    fn render_legacy_cognix_ai_entrypoint_button(
+        &self,
+        appearance: &Appearance,
+    ) -> Box<dyn Element> {
         let (icon, action, label) = (
             icons::Icon::AiAssistant,
             WorkspaceAction::ClickedAIAssistantIcon,
@@ -22663,11 +22684,14 @@ impl Workspace {
         let text_color = theme.main_text_color(Fill::Solid(bg_color)).into_solid();
 
         // Left side: alert icon + bold heading + regular description, all inline.
-        let icon =
-            ConstrainedBox::new(Icon::AlertCircle.to_cognixui_icon(text_color.into()).finish())
-                .with_width(16.)
-                .with_height(16.)
-                .finish();
+        let icon = ConstrainedBox::new(
+            Icon::AlertCircle
+                .to_cognixui_icon(text_color.into())
+                .finish(),
+        )
+        .with_width(16.)
+        .with_height(16.)
+        .finish();
 
         let ui_font_family = appearance.ui_font_family();
         const BANNER_FONT_SIZE: f32 = 12.;
@@ -25664,7 +25688,9 @@ impl TypedActionView for Workspace {
             #[cfg(all(enable_crash_recovery, target_os = "linux"))]
             DismissWaylandCrashRecoveryBannerAndOpenLink => {
                 self.dismiss_workspace_banner(ctx, &WorkspaceBanner::WaylandCrashRecovery);
-                ctx.open_url("https://docs.khulnasoft.com/terminal/more-features/linux#native-wayland");
+                ctx.open_url(
+                    "https://docs.khulnasoft.com/terminal/more-features/linux#native-wayland",
+                );
             }
             FixInAgentMode { query } => {
                 self.active_tab_pane_group().update(ctx, |pane_group, ctx| {
@@ -26148,7 +26174,9 @@ impl TypedActionView for Workspace {
                         .did_check_to_trigger_opencognix_launch_modal
                         .set_value(false, ctx)
                     {
-                        log::warn!("Failed to reset OpenCognix launch modal dismissed setting: {e}");
+                        log::warn!(
+                            "Failed to reset OpenCognix launch modal dismissed setting: {e}"
+                        );
                     }
                 });
                 let new_value = *GeneralSettings::as_ref(ctx)
@@ -26455,8 +26483,8 @@ impl TypedActionView for Workspace {
             }
             ToggleCognixDrive => {
                 if CognixDriveSettings::is_cognix_drive_enabled(ctx) {
-                    let is_showing =
-                        self.left_panel_view.as_ref(ctx).active_view() == ToolPanelView::CognixDrive;
+                    let is_showing = self.left_panel_view.as_ref(ctx).active_view()
+                        == ToolPanelView::CognixDrive;
                     self.toggle_left_panel_view(&LeftPanelAction::CognixDrive, is_showing, ctx);
                 }
             }

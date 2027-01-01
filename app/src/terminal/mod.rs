@@ -1,17 +1,17 @@
 pub use block_list_element::GridType;
+use cognix_terminal::SizeInfo;
 use model::alt_screen::AltScreen;
 use model::blocks::BlockList;
 pub use model::terminal_model::TerminalModel;
 use ordered_float::Float;
-use cognix_terminal::SizeInfo;
 mod package_installers;
+use cognixui::geometry::vector::Vector2F;
+use cognixui::units::Lines;
+use cognixui::{AppContext, SingletonEntity, WindowId};
 pub use history::{
     History, HistoryEntry, HistoryEvent, LinkedWorkflowData, ShellHost, UpArrowHistoryConfig,
 };
 pub use view::{Event, TerminalView};
-use cognixui::geometry::vector::Vector2F;
-use cognixui::units::Lines;
-use cognixui::{AppContext, SingletonEntity, WindowId};
 mod block_list_settings;
 
 mod alias;
@@ -71,11 +71,11 @@ mod shell_launch_state;
 pub mod shell_recovery;
 pub mod universal_developer_input;
 
+pub mod cognixify;
 pub mod ssh;
 pub mod terminal_manager;
 mod terminal_size_element;
 pub mod view;
-pub mod cognixify;
 mod waterfall_gap_element;
 mod writeable_pty;
 #[cfg(feature = "tui")]

@@ -14,14 +14,14 @@ use std::{io, mem};
 
 use base64::Engine as _;
 use bounded_vec_deque::BoundedVecDeque;
-use pathfinder_geometry::vector::Vector2F;
-use rand::Rng;
-use tab_stops::TabStops;
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 use cognix_core::channel::ChannelState;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognixui_core::image_cache::{FitType, resize_dimensions};
+use pathfinder_geometry::vector::Vector2F;
+use rand::Rng;
+use tab_stops::TabStops;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use super::{AbsolutePoint, FullGridClearBehavior, GridHandler, PerformResetGridChecks, TermMode};
 use crate::event::Event;

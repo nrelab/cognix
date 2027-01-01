@@ -13,6 +13,9 @@ use cloud_object_models::MCPServerState;
 #[cfg(not(target_family = "wasm"))]
 use cloud_object_models::{StaticEnvVar, TransportType};
 #[cfg(not(target_family = "wasm"))]
+use cognixui::ModelSpawner;
+use cognixui::{Entity, SingletonEntity};
+#[cfg(not(target_family = "wasm"))]
 use diesel::SqliteConnection;
 use futures_util::stream::AbortHandle;
 use mcp::TemplatableMCPServerInfo;
@@ -27,9 +30,6 @@ use parking_lot::Mutex;
 #[cfg(not(target_family = "wasm"))]
 use simple_logger::SimpleLogger;
 use uuid::Uuid;
-#[cfg(not(target_family = "wasm"))]
-use cognixui::ModelSpawner;
-use cognixui::{Entity, SingletonEntity};
 
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::agent_sdk::driver::git_credentials::restricted::{

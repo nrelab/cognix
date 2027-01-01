@@ -1,8 +1,8 @@
-use futures::executor::block_on;
-use mockito::{Matcher, Server};
 use cognix_core::channel::ChannelState;
 use cognix_server_client::HttpStatusError;
 use cognix_server_client::base_client::{AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGENT_ID_HEADER};
+use futures::executor::block_on;
+use mockito::{Matcher, Server};
 
 use super::{HarnessSupportClient, MediaArtifactLink, MediaArtifactLinks, ServerApi};
 use crate::ai::artifacts::Artifact;

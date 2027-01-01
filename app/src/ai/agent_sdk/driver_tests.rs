@@ -14,20 +14,12 @@ use ai::skills::{SkillDescriptor, SkillReference, SkillScope};
 use ai_types::{AIConversationId, AmbientAgentTaskId, TaskId};
 use chrono::Local;
 use cloud_object_models::{CodeForge, GithubRepo, SourceRepo};
-use command::blocking::Command as ProcessCommand;
-use futures::channel::oneshot;
-use futures::executor::block_on;
-use futures::poll;
-use mockito::Matcher;
-use repo_metadata::{DirectoryWatcher, RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
-use serde_json::json;
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
-use tempfile::TempDir;
 use cognix_cli::agent::{Harness, HarnessTransport};
 use cognix_cli::skill::SkillSpec;
 use cognix_cli::{
-    COGNIX_CLI_ENV, COGNIX_HARNESS_ENV, COGNIX_PARENT_RUN_ID_ENV, COGNIX_RUN_ID_ENV, SERVER_ROOT_URL_OVERRIDE_ENV,
-    SESSION_SHARING_SERVER_URL_OVERRIDE_ENV, WS_SERVER_URL_OVERRIDE_ENV,
+    COGNIX_CLI_ENV, COGNIX_HARNESS_ENV, COGNIX_PARENT_RUN_ID_ENV, COGNIX_RUN_ID_ENV,
+    SERVER_ROOT_URL_OVERRIDE_ENV, SESSION_SHARING_SERVER_URL_OVERRIDE_ENV,
+    WS_SERVER_URL_OVERRIDE_ENV,
 };
 use cognix_core::channel::ChannelState;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
@@ -39,14 +31,23 @@ use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::r#async::Timer;
 use cognixui::{App, SingletonEntity as _};
+use command::blocking::Command as ProcessCommand;
+use futures::channel::oneshot;
+use futures::executor::block_on;
+use futures::poll;
+use mockito::Matcher;
+use repo_metadata::{DirectoryWatcher, RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
+use serde_json::json;
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
+use tempfile::TempDir;
 
 use super::{
-    AgentDriver, AgentDriverError, AgentRunPrompt, CLIAgentSessionStatus, DebugWindowController,
-    HarnessIdleAction, IdleTimeoutSender, LEGACY_COGNIX_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV,
-    LEGACY_COGNIX_PARENT_STATE_ROOT_ENV, COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
-    COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV, PendingNativeStart, PlatformErrorCode, PluginInstallError,
-    SDKConversationOutputStatus, COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV, build_secret_env_vars,
-    debug_turn_task_state, harness_idle_action_for_conversation_status,
+    AgentDriver, AgentDriverError, AgentRunPrompt, CLIAgentSessionStatus,
+    COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV,
+    DebugWindowController, HarnessIdleAction, IdleTimeoutSender,
+    LEGACY_COGNIX_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV, LEGACY_COGNIX_PARENT_STATE_ROOT_ENV,
+    PendingNativeStart, PlatformErrorCode, PluginInstallError, SDKConversationOutputStatus,
+    build_secret_env_vars, debug_turn_task_state, harness_idle_action_for_conversation_status,
     idle_window_for_cli_session_status, idle_window_for_terminal_status,
     setup_failure_status_update, terminal_status_log_outcome,
 };
@@ -1268,7 +1269,9 @@ fn task_env_vars_include_parent_run_id_when_present() {
         Some(&OsString::from("claude"))
     );
     assert_eq!(
-        env_vars.get(&OsString::from(COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV)),
+        env_vars.get(&OsString::from(
+            COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV
+        )),
         Some(&OsString::from("1"))
     );
     assert_eq!(
@@ -1336,7 +1339,9 @@ fn task_env_vars_omit_parent_run_id_when_absent() {
         env_vars.get(&OsString::from(COGNIX_HARNESS_ENV)),
         Some(&OsString::from("cognix"))
     );
-    assert!(!env_vars.contains_key(&OsString::from(COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV)));
+    assert!(!env_vars.contains_key(&OsString::from(
+        COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV
+    )));
     assert!(!env_vars.contains_key(&OsString::from(
         LEGACY_COGNIX_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV
     )));
@@ -1355,7 +1360,9 @@ fn task_env_vars_enable_external_parent_listener_for_claude_runs_without_parent_
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440002".parse().unwrap();
     let env_vars = task_env_vars(Some(&task_id), None, Harness::Claude);
     assert_eq!(
-        env_vars.get(&OsString::from(COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV)),
+        env_vars.get(&OsString::from(
+            COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV
+        )),
         Some(&OsString::from("1"))
     );
     assert_eq!(
@@ -3172,7 +3179,10 @@ fn conversation_with_in_progress_mock_stream(
 
 /// Drives `stream` through a successful `Init` + `Finished(Done)` completion via the
 /// real controller subscription, matching a parent turn finishing normally.
-fn complete_mock_stream_successfully(app: &mut App, stream: &cognixui::ModelHandle<ResponseStream>) {
+fn complete_mock_stream_successfully(
+    app: &mut App,
+    stream: &cognixui::ModelHandle<ResponseStream>,
+) {
     stream.update(app, |stream, ctx| {
         stream.emit_response_event_for_test(
             cognix_multi_agent_api::ResponseEvent {

@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use settings::Setting as _;
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::subshell::util::ssh_command;
 use cognix::integration_testing::subshell::{
@@ -18,6 +17,7 @@ use cognixui_core::integration::{AssertionOutcome, TestStep};
 use cognixui_core::windowing::WindowManager;
 use cognixui_core::windowing::state::ApplicationStage;
 use cognixui_core::{UpdateModel, async_assert};
+use settings::Setting as _;
 
 use super::{Builder, new_builder};
 use crate::util::skip_if_powershell_core_2303;

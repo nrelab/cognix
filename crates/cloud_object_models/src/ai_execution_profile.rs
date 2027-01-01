@@ -5,11 +5,11 @@ use cloud_objects::cloud_object::{
     GenericCloudObject, GenericServerObject, GenericStringModel, JsonObjectType,
 };
 use cloud_objects::ids::GenericStringObjectId;
+use cognix_core::channel::ChannelState;
+use cognix_features::FeatureFlag;
 use lazy_static::lazy_static;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use cognix_core::channel::ChannelState;
-use cognix_features::FeatureFlag;
 
 use crate::{JsonModel, JsonSerializer};
 

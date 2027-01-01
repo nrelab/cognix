@@ -7,12 +7,12 @@ use std::{fs, io};
 
 use anyhow::{Result, anyhow, bail};
 use channel_versions::VersionInfo;
+use cognix_core::channel::{Channel, ChannelState};
+use cognixui::AppContext;
 use command::blocking::Command;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use tempfile::TempPath;
-use cognix_core::channel::{Channel, ChannelState};
-use cognixui::AppContext;
 
 use super::{DownloadReady, release_assets_directory_url};
 use crate::server::telemetry::TelemetryEvent;
@@ -171,8 +171,11 @@ pub(super) fn check_and_report_update_errors(ctx: &mut AppContext) {
     }
 
     // Fired when the mutex polling loop timed out and a force-kill was attempted.
-    let has_mutex_timeout =
-        memchr::memmem::find(&contents_lowercase, b"cognix mutex still held after timeout").is_some();
+    let has_mutex_timeout = memchr::memmem::find(
+        &contents_lowercase,
+        b"cognix mutex still held after timeout",
+    )
+    .is_some();
     if has_mutex_timeout {
         crate::send_telemetry_sync_from_app_ctx!(TelemetryEvent::AutoupdateMutexTimeout, ctx);
     }

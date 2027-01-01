@@ -5,14 +5,14 @@ use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use rangemap::RangeSet;
-use string_offset::CharOffset;
 use cognix_features::FeatureFlag;
 use cognixui_core::assets::asset_cache::{AssetCache, AssetSource, AssetState};
 use cognixui_core::fonts::{Properties, Style, Weight};
 use cognixui_core::image_cache::ImageType;
 use cognixui_core::text_layout::{StyleAndFont, TextStyle};
 use cognixui_core::{App, SingletonEntity};
+use rangemap::RangeSet;
+use string_offset::CharOffset;
 
 use super::{
     BlockLocation, LayOutArgs, LayoutTask, MAX_LAYOUT_CONTENT_CHARS_PER_PARALLEL_CHUNK,
@@ -93,8 +93,9 @@ fn test_highlight_urls() {
 #[test]
 fn test_highlight_urls_unicode() {
     let test_runs = vec![StyledBufferRun {
-        run: "This (not https://example.com) is a 🔥 link about a 🇨🇦 🏡:\u{a0}https://khulnasoft.com"
-            .to_string(),
+        run:
+            "This (not https://example.com) is a 🔥 link about a 🇨🇦 🏡:\u{a0}https://khulnasoft.com"
+                .to_string(),
         text_styles: Default::default(),
         block_style: BufferBlockStyle::PlainText,
     }];
@@ -143,7 +144,8 @@ fn test_links_not_auto_highlighted() {
         },
         StyledBufferRun {
             run: "http://example.com".to_string(),
-            text_styles: TextStylesWithMetadata::default().link("https://khulnasoft.com".to_string()),
+            text_styles: TextStylesWithMetadata::default()
+                .link("https://khulnasoft.com".to_string()),
             block_style: BufferBlockStyle::PlainText,
         },
         StyledBufferRun {
@@ -215,7 +217,8 @@ fn test_text_around_link_not_auto_highlighted() {
         },
         StyledBufferRun {
             run: "alink".to_string(),
-            text_styles: TextStylesWithMetadata::default().link("https://khulnasoft.com".to_string()),
+            text_styles: TextStylesWithMetadata::default()
+                .link("https://khulnasoft.com".to_string()),
             block_style: BufferBlockStyle::PlainText,
         },
         StyledBufferRun {

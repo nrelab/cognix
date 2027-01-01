@@ -8,8 +8,6 @@ use ai::agent::action::{
 };
 use ai::document::AIDocumentId;
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
-use markdown_parser::parse_markdown;
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIActionStatus, AIAgentAction, AIAgentActionResult, AIAgentActionResultType, AIAgentActionType,
     AIAgentExchangeId, AIAgentInput, AIAgentOutput, AIAgentOutputMessage, AIAgentOutputMessageType,
@@ -37,6 +35,8 @@ use cognixui_core::elements::{Fill as CoreFill, MouseStateHandle};
 use cognixui_core::event::ModifiersState;
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{App, AppContext, EntityId, EntityIdMap, TuiView, ViewContext, ViewHandle};
+use markdown_parser::parse_markdown;
+use parking_lot::FairMutex;
 
 use super::{
     CollapsibleSectionStates, TuiAIBlock, TuiAIBlockAction, TuiAIBlockEvent, TuiAIBlockSection,

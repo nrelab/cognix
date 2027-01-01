@@ -1,8 +1,6 @@
 use std::sync::Arc;
 
 use ai::llm_id::LLMId;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting as _;
 use cognix_cli::agent::Harness;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -17,6 +15,8 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting as _;
 
 use crate::ai::blocklist::agent_view::agent_input_footer::AgentInputButtonTheme;
 use crate::ai::cloud_agent_settings::CloudAgentSettings;

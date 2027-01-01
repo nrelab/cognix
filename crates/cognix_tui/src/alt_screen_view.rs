@@ -15,7 +15,6 @@
 
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix::tui_export::{TermMode, TerminalModel};
 use cognix_terminal::model::grid::Dimensions as _;
 use cognixui_core::AppContext;
@@ -23,6 +22,7 @@ use cognixui_core::elements::tui::{
     TuiConstraint, TuiElement, TuiLayoutContext, TuiPaintContext, TuiPaintSurface, TuiScreenPoint,
     TuiScreenPosition, TuiSize,
 };
+use parking_lot::FairMutex;
 
 use crate::terminal_block::render_grid_handler;
 

@@ -3,9 +3,6 @@ use std::fs;
 use std::path::Path;
 
 use ai::skills::{ParsedSkill, SkillProvider, SkillReference, SkillScope, get_provider_for_path};
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::{DirectoryWatcher, RepoMetadataModel};
-use tempfile::TempDir;
 use cognix_core::channel::ChannelState;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
 use cognix_features::FeatureFlag;
@@ -14,11 +11,14 @@ use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::remote_path::RemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::App;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::{DirectoryWatcher, RepoMetadataModel};
+use tempfile::TempDir;
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
-use crate::settings::AISettings;
 use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
+use crate::settings::AISettings;
 
 // ============================================================================
 // Tests for get_skills_for_working_directory subdirectory scoping

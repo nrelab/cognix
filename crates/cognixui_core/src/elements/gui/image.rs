@@ -4,12 +4,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context as _;
+use cognix_errors::report_error;
 use instant::Instant;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, Vector2I, vec2f};
-use cognix_errors::report_error;
 
 use super::{CornerRadius, Element, Point};
 use crate::assets::asset_cache::{AssetCache, AssetSource, AssetState};

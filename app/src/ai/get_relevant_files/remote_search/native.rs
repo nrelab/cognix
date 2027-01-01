@@ -18,9 +18,9 @@ use ::remote_server::proto::{
 use ai::agent::action_result::{
     AnyFileContent, FileContext, SearchCodebaseFailureReason, SearchCodebaseResult,
 };
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 use itertools::Itertools;
 use string_offset::ByteOffset;
-use cognixui::{AppContext, ModelContext, SingletonEntity};
 
 use crate::ai::blocklist::SessionContext;
 use crate::ai::codebase_auto_indexing::{

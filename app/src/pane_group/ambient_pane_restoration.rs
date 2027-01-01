@@ -1,8 +1,8 @@
 use ai_types::AmbientAgentTaskId;
-use session_sharing_protocol::common::SessionId;
-use uuid::Uuid;
 use cognix_errors::report_error;
 use cognixui::{SingletonEntity, ViewContext, ViewHandle};
+use session_sharing_protocol::common::SessionId;
+use uuid::Uuid;
 
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent_conversations_model::{

@@ -1,7 +1,6 @@
 use std::borrow::Cow;
 use std::rc::Rc;
 
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -13,6 +12,7 @@ use cognixui::elements::{
 use cognixui::fonts::FamilyId;
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, Element, EventContext, SingletonEntity};
+use pathfinder_color::ColorU;
 
 use crate::ai::blocklist::inline_action::inline_action_icons::icon_size;
 use crate::view_components::compactible_action_button::{

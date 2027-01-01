@@ -1,5 +1,4 @@
 use chrono::{Local, TimeZone};
-use uuid::Uuid;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::external_product_icon::ExternalProductIcon;
 use cognix_core::ui::icons::Icon;
@@ -16,6 +15,7 @@ use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use uuid::Uuid;
 
 use crate::ai::mcp::{Author, MCPServerUpdate};
 use crate::settings_view::mcp_servers::style::{

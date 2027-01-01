@@ -1,6 +1,6 @@
 use cloud_object_models::HarnessModelConfig;
-use serde_json::json;
 use cognix_cli::agent::Harness;
+use serde_json::json;
 
 use super::super::protocol::AcpAdvertisedSetting;
 use super::{AcpHarness, ConfigMethod, active_model, find_supported_setting_id};

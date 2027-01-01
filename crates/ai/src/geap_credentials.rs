@@ -15,11 +15,11 @@
 use std::time::{Duration, SystemTime};
 
 use chrono::{DateTime, Local};
-#[cfg(not(target_family = "wasm"))]
-use futures::channel::oneshot;
 use cognix_core::ui::Icon;
 use cognix_multi_agent_api as api;
 use cognixui_core::ModelContext;
+#[cfg(not(target_family = "wasm"))]
+use futures::channel::oneshot;
 
 use crate::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
 

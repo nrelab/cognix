@@ -238,10 +238,10 @@ mod hooks {
     use ai::hooks::test_util::{ScriptedRunner, test_binding, test_source_id};
     use ai::hooks::{APPROVAL_UNAVAILABLE_PREFIX, HookBoundary, HookNoticeKind, HookRegistry};
     use ai_types::AIConversationId;
-    use parking_lot::FairMutex;
     use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
     use cognix_multi_agent_api::{self as api};
     use cognixui::{App, ModelHandle, SingletonEntity as _};
+    use parking_lot::FairMutex;
 
     use super::super::{
         BlocklistAIActionExecutor, BlocklistAIActionExecutorEvent, NotExecutedReason,
@@ -826,8 +826,8 @@ mod hooks {
 
         use ai::hooks::test_util::worker_source;
         use ai::hooks::{HookRegistry, HookSourceKind, HookSourcePolicy, load_explicit_sources};
-        use tempfile::TempDir;
         use cognixui::{App, SingletonEntity};
+        use tempfile::TempDir;
 
         use super::super::super::{NotExecutedReason, TryExecuteResult};
         use super::{build_executor, reason_of, shapes, try_execute};

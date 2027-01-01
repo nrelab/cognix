@@ -6,14 +6,14 @@ use std::io::{self, Read};
 use std::path::Path;
 use std::sync::Arc;
 
-use serde::Deserialize;
-use serde_json as json;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognix_terminal::model::ansi;
 use cognix_terminal::model::grid::{Dimensions, GridStorage};
 use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognix_terminal::shell::{ShellName, ShellType};
 use cognixui::r#async::executor::Background;
+use serde::Deserialize;
+use serde_json as json;
 
 use crate::terminal::color::Colors;
 use crate::terminal::model::block::BlockSize;

@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::ContrastingColor;
 use cognix_core::ui::color::blend::Blend;
@@ -8,6 +7,7 @@ use cognix_core::ui::theme::Fill;
 use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::Element;
 use cognixui::elements::{Align, ConstrainedBox, Container, Empty};
+use pathfinder_color::ColorU;
 
 /// Helper function to render an icon for any search item within the command palette with consistent
 /// styling.

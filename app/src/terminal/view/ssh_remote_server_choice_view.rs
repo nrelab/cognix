@@ -16,7 +16,6 @@
 //!
 //! Dismissing the block (on click of either option, or when the session is
 //! deregistered) is the parent's responsibility.
-use settings::Setting;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::{SessionId, send_telemetry_from_ctx};
 use cognix_errors::report_error;
@@ -30,6 +29,7 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use settings::Setting;
 
 use crate::Appearance;
 use crate::ai::blocklist::block::keyboard_navigable_buttons::{
@@ -39,7 +39,7 @@ use crate::ai::blocklist::inline_action::inline_action_header::{
     HeaderConfig, INLINE_ACTION_HORIZONTAL_PADDING,
 };
 use crate::server::telemetry::TelemetryEvent;
-use crate::terminal::cognixify::settings::{SshExtensionInstallMode, CognixifySettings};
+use crate::terminal::cognixify::settings::{CognixifySettings, SshExtensionInstallMode};
 
 const PROMPT_BORDER_RADIUS: f32 = 8.;
 
@@ -178,7 +178,9 @@ impl SshRemoteServerChoiceView {
                 "Manage Cognixify settings".into(),
                 None,
                 Some(Box::new(|ctx| {
-                    ctx.dispatch_typed_action(SshRemoteServerChoiceViewAction::OpenCognixifySettings);
+                    ctx.dispatch_typed_action(
+                        SshRemoteServerChoiceViewAction::OpenCognixifySettings,
+                    );
                 })),
                 self.manage_settings_mouse_state.clone(),
             )

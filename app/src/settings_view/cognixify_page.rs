@@ -2,10 +2,6 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt::Display;
 
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use regex::Regex;
-use settings::{Setting, ToggleableSetting};
-use strum::IntoEnumIterator;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
@@ -22,6 +18,10 @@ use cognixui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use regex::Regex;
+use settings::{Setting, ToggleableSetting};
+use strum::IntoEnumIterator;
 
 use super::settings_page::{
     Category, CategoryHeader, HEADER_FONT_SIZE, HEADER_PADDING, LocalOnlyIconState, MatchData,
@@ -33,8 +33,8 @@ use super::{SettingsAction, SettingsSection, ToggleSettingActionPair, flags};
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{ReuseExistingSshControlMaster, SshSettings};
 use crate::terminal::cognixify::settings::{
-    EnableSshCognixification, SshExtensionInstallMode, SshExtensionInstallModeSetting,
-    CognixifySettings, CognixifySettingsChangedEvent,
+    CognixifySettings, CognixifySettingsChangedEvent, EnableSshCognixification,
+    SshExtensionInstallMode, SshExtensionInstallModeSetting,
 };
 use crate::view_components::dropdown::{Dropdown, DropdownItem};
 use crate::view_components::{SubmittableTextInput, SubmittableTextInputEvent};
@@ -163,7 +163,8 @@ impl CognixifyPageView {
             .is_supported_on_current_platform()
         {
             categories.push(Category::with_header(
-                CategoryHeader::new("SSH").with_subtitle("Cognixify your interactive SSH sessions."),
+                CategoryHeader::new("SSH")
+                    .with_subtitle("Cognixify your interactive SSH sessions."),
                 vec![Box::new(SSHWidget::default())],
             ));
         }
@@ -651,7 +652,9 @@ impl SettingsWidget for SSHWidget {
                         .check(enable_ssh_cognixification)
                         .build()
                         .on_click(move |ctx, _, _| {
-                            ctx.dispatch_typed_action(CognixifyPageAction::ToggleSshCognixification);
+                            ctx.dispatch_typed_action(
+                                CognixifyPageAction::ToggleSshCognixification,
+                            );
                         })
                         .finish(),
                     None,

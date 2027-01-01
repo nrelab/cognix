@@ -155,7 +155,9 @@ fn media_artifact_links_list_each_artifact_under_the_json_field_names() {
                 kind: "VIDEO".to_string(),
                 description: String::new(),
                 view_link: "https://app.khulnasoft.com/artifacts/v1".to_string(),
-                embed_url: Some("https://app.khulnasoft.com/api/v1/artifacts/v1/download".to_string()),
+                embed_url: Some(
+                    "https://app.khulnasoft.com/api/v1/artifacts/v1/download".to_string(),
+                ),
                 thumbnail_url: Some(
                     "https://app.khulnasoft.com/api/v1/artifacts/t1/download".to_string(),
                 ),

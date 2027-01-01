@@ -7,11 +7,11 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, SyncId};
+use cognix_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 use futures::FutureExt;
 use futures::channel::oneshot;
 use serde_json::{Map, Value};
-use cognix_graphql::queries::get_scheduled_agent_history::ScheduledAgentHistory;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use crate::cloud_object::CloudObjectLookup as _;
 use crate::cloud_object::model::generic_string_model::StringModel;

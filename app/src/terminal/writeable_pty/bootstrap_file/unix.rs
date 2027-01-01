@@ -1,7 +1,7 @@
 use std::io::Write;
 
-use tempfile::NamedTempFile;
 use cognix_terminal::shell::ShellType;
+use tempfile::NamedTempFile;
 
 /// Represents a temporary file used for bootstrap.
 pub struct TempBootstrapFile {

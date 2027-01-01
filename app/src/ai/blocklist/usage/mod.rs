@@ -1,5 +1,5 @@
 use cognix_core::ui::Icon;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::Element;
 
 mod colors;

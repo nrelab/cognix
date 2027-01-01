@@ -1,8 +1,5 @@
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use cynic::{MutationBuilder, QueryBuilder};
-#[cfg(test)]
-use mockall::automock;
 use cognix_core::channel::ChannelState;
 use cognix_features::FeatureFlag;
 use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
@@ -35,6 +32,9 @@ use cognix_graphql::queries::user_repo_auth_status::{
     RepoInput as UserRepoAuthStatusRepoInput, UserRepoAuthStatus, UserRepoAuthStatusInput,
     UserRepoAuthStatusOutput, UserRepoAuthStatusResult, UserRepoAuthStatusVariables,
 };
+use cynic::{MutationBuilder, QueryBuilder};
+#[cfg(test)]
+use mockall::automock;
 
 use super::ServerApi;
 

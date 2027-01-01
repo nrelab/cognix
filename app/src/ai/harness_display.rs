@@ -4,11 +4,11 @@
 //! dropdown, the conversation details sidebar, etc. — should source its label,
 //! icon, and brand color from here so the two surfaces cannot drift.
 
-use pathfinder_color::ColorU;
 use cognix_cli::agent::Harness;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{Fill as CognixThemeFill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill as CognixThemeFill};
+use pathfinder_color::ColorU;
 
 use crate::ai::agent::conversation::AIAgentHarness;
 use crate::ai::blocklist::CLAUDE_ORANGE;

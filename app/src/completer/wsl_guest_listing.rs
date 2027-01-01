@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use instant::Instant;
-use typed_path::TypedPath;
 use cognix_completer::completer::{CommandExitStatus, EngineDirEntry};
 use cognixui::r#async::FutureExt as AsyncFutureExt;
+use instant::Instant;
+use typed_path::TypedPath;
 
 use crate::completer::SessionContext;
 use crate::terminal::model::session::ExecuteCommandOptions;

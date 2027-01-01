@@ -1,5 +1,4 @@
 use chrono::{DateTime, Duration, TimeZone, Utc};
-use pathfinder_geometry::vector::vec2f;
 use cognix_graphql::queries::get_request_limit_info::WorkspaceIncludedUsageInfo;
 use cognixui::elements::{Expanded, Flex, ParentElement, Text};
 use cognixui::platform::WindowStyle;
@@ -7,6 +6,7 @@ use cognixui::{
     App, AppContext, Element, Entity, EntityIdSet, Presenter, SingletonEntity, TypedActionView,
     View, WindowInvalidation,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use super::*;
 use crate::workspaces::workspace::CustomerType;

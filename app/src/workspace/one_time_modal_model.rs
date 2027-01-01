@@ -1,7 +1,6 @@
 use std::future::Future;
 
 use ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
-use settings::Setting as _;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_features::FeatureFlag;
@@ -9,6 +8,7 @@ use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_server_auth::user_uid::UserUid;
 use cognix_util::sync::Condition;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, WindowId};
+use settings::Setting as _;
 
 use super::hoa_onboarding;
 use super::view::chatgpt_plan_modal::ChatGPTPlanModalTelemetryEvent;
@@ -170,7 +170,9 @@ impl OneTimeModalModel {
                         .did_check_to_trigger_agent_cli_launch_modal
                         .set_value(true, ctx)
                     {
-                        log::warn!("Failed to mark Cognix Agent CLI launch modal as dismissed: {e}");
+                        log::warn!(
+                            "Failed to mark Cognix Agent CLI launch modal as dismissed: {e}"
+                        );
                     }
                     // New signups shouldn't see feature-intro popovers on their second
                     // startup, so pre-mark every registered feature intro as seen.
@@ -590,7 +592,11 @@ impl OneTimeModalModel {
         }
     }
 
-    fn set_cognix_launch_modal_open(&mut self, is_open: bool, ctx: &mut ModelContext<Self>) -> bool {
+    fn set_cognix_launch_modal_open(
+        &mut self,
+        is_open: bool,
+        ctx: &mut ModelContext<Self>,
+    ) -> bool {
         if self.is_cognix_launch_modal_open != is_open {
             self.is_cognix_launch_modal_open = is_open;
             ctx.emit(OneTimeModalEvent::VisibilityChanged { is_open });

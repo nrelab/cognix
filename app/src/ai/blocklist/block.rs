@@ -43,20 +43,6 @@ use cloud_object_models::{
     AIFact, AIMemory, CloudAIFactModel, SuggestedLoggingId, UserProfileWithUID,
 };
 use cloud_objects::ids::{GenericStringObjectId, SyncId};
-use find::FindState;
-use indexmap::IndexMap;
-use itertools::Itertools;
-use model::AIBlockOutputStatus;
-use parking_lot::{FairMutex, Mutex, RwLock};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-pub use pending_user_query_block::{PendingUserQueryBlock, PendingUserQueryBlockEvent};
-#[cfg(not(target_family = "wasm"))]
-use repo_metadata::repositories::DetectedRepositories;
-use rustc_hash::FxHashSet;
-use serde::Serialize;
-use settings::Setting as _;
-use string_offset::StringRange;
 use cognix_core::channel::ChannelState;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::icons::Icon;
@@ -91,6 +77,20 @@ use cognixui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle, WindowId,
 };
+use find::FindState;
+use indexmap::IndexMap;
+use itertools::Itertools;
+use model::AIBlockOutputStatus;
+use parking_lot::{FairMutex, Mutex, RwLock};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+pub use pending_user_query_block::{PendingUserQueryBlock, PendingUserQueryBlockEvent};
+#[cfg(not(target_family = "wasm"))]
+use repo_metadata::repositories::DetectedRepositories;
+use rustc_hash::FxHashSet;
+use serde::Serialize;
+use settings::Setting as _;
+use string_offset::StringRange;
 
 use self::model::{AIBlockModel, AIBlockModelHelper};
 use self::secret_redaction::*;

@@ -20,7 +20,7 @@ pub mod user;
 pub mod workflow;
 pub mod workspace;
 
-use cynic::impl_scalar;
 use cognix_graphql_schema::schema;
+use cynic::impl_scalar;
 impl_scalar!(crate::scalars::Time, schema::Time);
 impl_scalar!(crate::scalars::Uint32, schema::Uint);

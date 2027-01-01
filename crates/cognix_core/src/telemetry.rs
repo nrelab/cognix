@@ -1,14 +1,14 @@
 use std::fmt;
 use std::marker::PhantomData;
 
+use cognix_features::FeatureFlag;
+use cognixui_core::{AppContext, Entity, SingletonEntity};
 // Re-export for macro use.
 #[doc(hidden)]
 #[cfg(not(target_family = "wasm"))]
 pub use inventory::submit;
 use serde_json::Value;
 use strum::IntoEnumIterator;
-use cognix_features::FeatureFlag;
-use cognixui_core::{AppContext, Entity, SingletonEntity};
 
 use crate::channel::{Channel, ChannelState};
 

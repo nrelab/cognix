@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use cloud_object_models::CloudWorkflowModel;
 use cloud_objects::ids::SyncId;
-use futures_lite::future::yield_now;
 use cognix_search_core::data_source::{Query, QueryFilter, QueryResult};
 use cognix_search_core::mixer::DataSourceRunErrorWrapper;
 use cognixui::{AppContext, SingletonEntity, WindowId};
 use cognixui_core::r#async::BoxFuture;
+use futures_lite::future::yield_now;
 
 use super::WorkflowSearchItem;
 use crate::cloud_object::model::persistence::CloudModel;

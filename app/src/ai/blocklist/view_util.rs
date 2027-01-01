@@ -1,11 +1,9 @@
 //! This module contains common utilities for rendering Blocklist AI UI.
 use std::sync::LazyLock;
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
-use cognix_core::ui::theme::{AnsiColorIdentifier, Fill, CognixTheme};
+use cognix_core::ui::theme::{AnsiColorIdentifier, CognixTheme, Fill};
 use cognixui::elements::{
     ChildAnchor, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, OffsetPositioning, ParentAnchor, ParentElement,
@@ -16,6 +14,8 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::ui_components::text::Span;
 use cognixui::{AppContext, Element, EntityId, EventContext, SingletonEntity};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::AIRequestUsageModel;
 use crate::ai::agent::{

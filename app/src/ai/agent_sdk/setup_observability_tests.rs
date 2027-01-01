@@ -5,10 +5,10 @@ use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use chrono::Utc;
-use futures::executor::block_on;
-use serde_json::{Value, json};
 use cognix_cli::agent::HarnessTransport;
 use cognixui::r#async::executor::Background;
+use futures::executor::block_on;
+use serde_json::{Value, json};
 
 use super::{
     AcpActionEvent, CognixRunTimelineEvent, SetupClientEventReporter, SetupScope, SetupStep,

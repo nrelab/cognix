@@ -11,12 +11,12 @@ use std::{
 };
 
 use chrono::{Local, SecondsFormat};
-#[cfg(test)]
-use parking_lot::Mutex;
 use cognix_completer::completer::{CommandExitStatus, CommandOutput};
 #[cfg(not(target_family = "wasm"))]
 use cognix_errors::report_error;
 use cognix_terminal::shell::ShellType;
+#[cfg(test)]
+use parking_lot::Mutex;
 
 use super::ContextChipKind;
 

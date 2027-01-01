@@ -11,14 +11,6 @@ use std::time::Duration;
 use ai_types::AmbientAgentTaskId;
 use chrono::{DateTime, Utc};
 use cloud_object_models::{HarnessModelConfig, JSONMCPServer, JSONTransportType, MCPServerState};
-use futures::FutureExt as _;
-use futures::channel::oneshot;
-use futures::future::{self, Either};
-use handlebars::get_arguments;
-use instant::Instant;
-use itertools::Itertools as _;
-use oneshot::Canceled;
-use uuid::Uuid;
 use cognix_cli::agent::Harness;
 use cognix_cli::mcp::MCPSpec;
 use cognix_cli::{
@@ -34,6 +26,14 @@ use cognix_server_auth::credentials::Credentials;
 use cognix_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
 use cognixui::r#async::{FutureExt as _, TimeoutError};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, ModelSpawner, SingletonEntity};
+use futures::FutureExt as _;
+use futures::channel::oneshot;
+use futures::future::{self, Either};
+use handlebars::get_arguments;
+use instant::Instant;
+use itertools::Itertools as _;
+use oneshot::Canceled;
+use uuid::Uuid;
 
 use super::git_credentials::RunGitHubCredentialMode;
 use super::harness::{HarnessMcpSettings, ResolvedMCPServers};
@@ -148,7 +148,8 @@ impl ResolvedMcpSpec {
         installations: Vec<TemplatableMCPServerInstallation>,
         cognix_id: &str,
     ) -> Self {
-        let leases = managed_mcp_refresh::leases_for_installations(config, &installations, cognix_id);
+        let leases =
+            managed_mcp_refresh::leases_for_installations(config, &installations, cognix_id);
         let carries_credential =
             config.authorization_header_value.is_some() || config.expires_at.is_some();
         let unrefreshable_credential =

@@ -5,10 +5,10 @@ use std::time::Duration;
 use ai::llm_id::LLMId;
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use anyhow::anyhow;
-use session_sharing_protocol::common::SessionId;
 use cognix_graphql::ai::{AgentTaskState, PlatformErrorCode};
 use cognixui::r#async::FutureExt as _;
 use cognixui::{App, EntityId, SingletonEntity};
+use session_sharing_protocol::common::SessionId;
 
 use super::super::history_model::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use super::{

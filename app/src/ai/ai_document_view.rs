@@ -5,7 +5,6 @@ use std::sync::Arc;
 use ai::document::{AIDocumentId, AIDocumentVersion, DEFAULT_PLANNING_DOCUMENT_TITLE};
 use ai_types::AIConversationId;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons;
@@ -25,6 +24,7 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, id,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::blocklist::agent_view::AgentViewEntryOrigin;
@@ -1276,9 +1276,9 @@ impl TypedActionView for AIDocumentView {
                     AIDocumentModel::as_ref(ctx).get_current_document(&self.document_id)
                     && let Some(sync_id) = document.sync_id
                 {
-                    ctx.emit(AIDocumentEvent::ViewInCognixDrive(CognixDriveItemId::Object(
-                        CloudObjectTypeAndId::Notebook(sync_id),
-                    )));
+                    ctx.emit(AIDocumentEvent::ViewInCognixDrive(
+                        CognixDriveItemId::Object(CloudObjectTypeAndId::Notebook(sync_id)),
+                    ));
                 }
             }
             AIDocumentAction::AttachToActiveSession => {
@@ -1324,8 +1324,8 @@ impl BackingView for AIDocumentView {
         let mut menu_items = vec![];
 
         // Only show shareable link when the document is synced to Cognix Drive
-        if let Some(link) =
-            AIDocumentModel::as_ref(ctx).get_document_cognix_drive_object_link(&self.document_id, ctx)
+        if let Some(link) = AIDocumentModel::as_ref(ctx)
+            .get_document_cognix_drive_object_link(&self.document_id, ctx)
         {
             menu_items.push(
                 MenuItemFields::new("Copy link")

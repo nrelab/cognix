@@ -17,6 +17,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 
 use anyhow::{Context as _, Result, anyhow};
+use cognixui::r#async::executor::{Background, BackgroundTask};
 use futures::channel::oneshot;
 use futures::future::{AbortHandle, Abortable, BoxFuture};
 use futures::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader, BufWriter};
@@ -25,7 +26,6 @@ use parking_lot::Mutex;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use cognixui::r#async::executor::{Background, BackgroundTask};
 
 use super::protocol::{METHOD_REQUEST_PERMISSION, PermissionOutcome, RequestPermissionResponse};
 

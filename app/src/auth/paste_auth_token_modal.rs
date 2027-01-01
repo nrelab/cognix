@@ -6,8 +6,6 @@
 //! This lives in the app crate (not the onboarding crate) because it reuses
 //! `EditorView` for the text input, which the onboarding crate doesn't
 //! depend on.
-use pathfinder_color::ColorU;
-use ui_components::{Component as _, Options as _, button};
 use cognix_core::safe_error;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill as ThemeFill;
@@ -27,6 +25,8 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use pathfinder_color::ColorU;
+use ui_components::{Component as _, Options as _, button};
 
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::auth_view_modal::AuthRedirectPayload;

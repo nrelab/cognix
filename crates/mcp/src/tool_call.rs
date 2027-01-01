@@ -1,6 +1,7 @@
 use std::future::Future;
 use std::time::Duration;
 
+use cognixui::r#async::Timer;
 use futures::FutureExt;
 use futures::future::{Either, select};
 use instant::Instant;
@@ -11,7 +12,6 @@ use rmcp::model::{
 use rmcp::service::PeerRequestOptions;
 use rmcp::{Peer, RoleClient, ServiceError};
 use uuid::Uuid;
-use cognixui::r#async::Timer;
 
 /// Total connection, dispatch, and response budget for one tool call.
 pub const TOOL_CALL_TIMEOUT: Duration = Duration::from_secs(30 * 60);

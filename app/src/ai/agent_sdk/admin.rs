@@ -1,13 +1,13 @@
 //! General-purpose administrative commands in the Cognix CLI.
 
 use anyhow::{Context, Result};
-use serde::Serialize;
 use cognix_cli::agent::OutputFormat;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_server_auth::user::PrincipalType;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, SingletonEntity};
+use serde::Serialize;
 
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::workspaces::user_workspaces::UserWorkspaces;

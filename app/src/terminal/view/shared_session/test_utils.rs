@@ -1,8 +1,8 @@
-use session_sharing_protocol::common::{ParticipantId, ParticipantList, SessionId};
-use session_sharing_protocol::sharer::SessionSourceType;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, SingletonEntity, ViewHandle};
+use session_sharing_protocol::common::{ParticipantId, ParticipantList, SessionId};
+use session_sharing_protocol::sharer::SessionSourceType;
 
 use crate::GlobalResourceHandles;
 use crate::editor::ReplicaId;

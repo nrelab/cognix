@@ -1,8 +1,8 @@
 //! Helpers for driving the viewer's charge unit (`Tier.chargeUnit`) and usage display preference
 //! in tests.
 
-use settings::Setting as _;
 use cognixui::{App, SingletonEntity};
+use settings::Setting as _;
 
 use crate::settings::{AISettings, UsageDisplayUnit};
 use crate::workspaces::user_workspaces::UserWorkspaces;

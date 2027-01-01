@@ -7,11 +7,11 @@ use cloud_objects::cloud_object::{
     GenericServerObject, GenericStringModel, Owner, Revision, ServerMetadata, ServerPermissions,
 };
 use cloud_objects::ids::{GenericStringObjectId, ServerId, SyncId};
-use settings::manager::SettingsManager;
 use cognix_search_core::data_source::Query;
 use cognix_search_core::mixer::SyncDataSource;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{App, SingletonEntity};
+use settings::manager::SettingsManager;
 
 use crate::NetworkStatus;
 use crate::cloud_object::model::persistence::CloudModel;

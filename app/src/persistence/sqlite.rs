@@ -31,6 +31,16 @@ use cloud_object_persistence::{
 };
 use cloud_objects::cloud_object::ObjectIdType;
 use cloud_objects::ids::{ClientId, GenericStringObjectId, HashableId, ServerId, SyncId};
+use cognix_core::ui::theme::AnsiColorIdentifier;
+use cognix_core::{safe_info, send_telemetry_from_app_ctx};
+use cognix_errors::{report_error, report_if_error};
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognix_server_auth::user_uid::UserUid;
+use cognix_terminal::shell::ShellLaunchData;
+use cognixui::platform::FullscreenState;
+use cognixui::windowing::{MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH};
+use cognixui::{AppContext, SingletonEntity};
 use diesel::connection::{DefaultLoadingMode, SimpleConnection};
 use diesel::result::Error;
 use diesel::sqlite::SqliteConnection;
@@ -56,16 +66,6 @@ use persistence::model::{
     WorkspaceMetadata as WorkspaceMetadataModel,
 };
 use uuid::Uuid;
-use cognix_core::ui::theme::AnsiColorIdentifier;
-use cognix_core::{safe_info, send_telemetry_from_app_ctx};
-use cognix_errors::{report_error, report_if_error};
-use cognix_features::FeatureFlag;
-use cognix_server_auth::auth_state::AuthStateProvider;
-use cognix_server_auth::user_uid::UserUid;
-use cognix_terminal::shell::ShellLaunchData;
-use cognixui::platform::FullscreenState;
-use cognixui::windowing::{MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH};
-use cognixui::{AppContext, SingletonEntity};
 
 use super::agent::{
     backfill_conversation_summaries, delete_agent_conversations, read_agent_conversation_metadata,

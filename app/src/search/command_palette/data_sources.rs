@@ -8,7 +8,7 @@ use cognix_search_core::mixer::AddAsyncSourceOptions;
 use cognixui::keymap::BindingId;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, WindowId};
 
-use super::{conversations, cognix_drive};
+use super::{cognix_drive, conversations};
 use crate::drive::settings::CognixDriveSettings;
 use crate::search::action::CommandBindingDataSource;
 use crate::search::binding_source::BindingSource;

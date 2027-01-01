@@ -7,12 +7,6 @@ use cloud_object_models::{
 use cloud_objects::cloud_object::{GenericStringObjectFormat, ObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{GenericStringObjectId, ObjectUid, ServerId};
-use input_classifier::InputType;
-use serde::{Deserialize, Serialize, Serializer};
-use serde_json::{Value, json};
-use session_sharing_protocol::common::{ParticipantId, Role, SessionId as SharedSessionId};
-use session_sharing_protocol::sharer::{SessionEndedReason, SessionSourceType};
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_completer::completer::MatchType;
 use cognix_core::SessionId;
 use cognix_core::channel::Channel;
@@ -27,6 +21,12 @@ use cognix_terminal::shell::ShellType;
 use cognixui::keymap::Keystroke;
 use cognixui::notification::{NotificationSendError, RequestPermissionsOutcome};
 use cognixui::rendering::ThinStrokes;
+use input_classifier::InputType;
+use serde::{Deserialize, Serialize, Serializer};
+use serde_json::{Value, json};
+use session_sharing_protocol::common::{ParticipantId, Role, SessionId as SharedSessionId};
+use session_sharing_protocol::sharer::{SessionEndedReason, SessionSourceType};
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::{
@@ -3353,7 +3353,9 @@ impl TelemetryEvent {
             TelemetryEvent::ToggleNewWindowsAtCustomSize { enabled } => {
                 Some(json!({"enabled": enabled}))
             }
-            TelemetryEvent::ToggleSshCognixification { enabled } => Some(json!({"enabled": enabled})),
+            TelemetryEvent::ToggleSshCognixification { enabled } => {
+                Some(json!({"enabled": enabled}))
+            }
             TelemetryEvent::SetSshExtensionInstallMode { mode } => Some(json!({"mode": mode})),
             TelemetryEvent::SshRemoteServerChoiceDoNotAskAgainToggled { checked } => {
                 Some(json!({"checked": checked}))
@@ -5449,7 +5451,9 @@ impl TelemetryEventDesc for TelemetryEventDiscriminants {
             Self::AgentModeRatedResponse => {
                 EnablementState::Flag(FeatureFlag::GlobalAIAnalyticsBanner)
             }
-            Self::ExecutedCognixDrivePrompt => EnablementState::Flag(FeatureFlag::AgentModeWorkflows),
+            Self::ExecutedCognixDrivePrompt => {
+                EnablementState::Flag(FeatureFlag::AgentModeWorkflows)
+            }
             Self::FileExceededContextLimit => EnablementState::Always,
             Self::AgentModeError => EnablementState::Always,
             Self::AgentModeRequestRetrySucceeded => EnablementState::Always,
@@ -6367,7 +6371,9 @@ impl TelemetryEventDesc for TelemetryEventDiscriminants {
             }
             Self::OpenedCognixAI => "Activated Cognix AI",
             Self::CognixAIRequestIssued => "Issued a question to Cognix AI",
-            Self::CognixAIAction => "Executed a Cognix AI action: Restart, Copy, Insert into terminal",
+            Self::CognixAIAction => {
+                "Executed a Cognix AI action: Restart, Copy, Insert into terminal"
+            }
             Self::UsedCognixAIPreparedPrompt => {
                 "Used one of the Cognix-provided prompts, like \"Show examples\""
             }
@@ -6391,7 +6397,9 @@ impl TelemetryEventDesc for TelemetryEventDiscriminants {
             Self::InputAICommandSearch => {
                 "Opened AI Command Search via the Input Editor's context menu (right clicking the buffer)"
             }
-            Self::InputAskCognixAI => "Clicked \"Ask Cognix AI\" from the Input Editor's context menu",
+            Self::InputAskCognixAI => {
+                "Clicked \"Ask Cognix AI\" from the Input Editor's context menu"
+            }
             Self::SaveAsWorkflowModal => {
                 "Opened the modal to create a new workflow using a Block's context--command, etc."
             }
@@ -6455,7 +6463,9 @@ impl TelemetryEventDesc for TelemetryEventDiscriminants {
                 "Displayed the cognixify footer for a detected subshell or SSH session"
             }
             Self::AgentToolbarDismissed => "User dismissed the use-agent toolbar",
-            Self::CognixifyFooterAcceptedCognixify => "User clicked Cognixify in the cognixify footer",
+            Self::CognixifyFooterAcceptedCognixify => {
+                "User clicked Cognixify in the cognixify footer"
+            }
             Self::ShowAliasExpansionBanner => {
                 "Displayed the banner asking whether Cognix should automatically expand aliases within the Input Editor"
             }

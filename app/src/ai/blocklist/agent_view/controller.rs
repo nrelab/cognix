@@ -2,12 +2,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::AIConversationId;
-use instant::Instant;
-use parking_lot::FairMutex;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::keymap::Keystroke;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use instant::Instant;
+use parking_lot::FairMutex;
 
 use super::{DismissalStrategy, EphemeralMessage, EphemeralMessageModel};
 use crate::BlocklistAIHistoryModel;

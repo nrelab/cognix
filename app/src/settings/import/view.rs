@@ -1,5 +1,4 @@
 use ::settings::Setting;
-use itertools::Itertools;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
@@ -16,6 +15,7 @@ use cognixui::ui_components::radio_buttons::{self, RadioButtonItem, RadioButtonS
 use cognixui::{
     Element, Entity, ModelContext, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
+use itertools::Itertools;
 
 use super::config::{QuakeModeWindow, ThemeType};
 use crate::settings::import::config::{Config, ParsedTerminalSetting, SettingType};

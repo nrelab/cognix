@@ -11,6 +11,10 @@ use std::{fmt, future};
 use async_compat::{Compat, CompatExt};
 use async_stream::stream;
 use bytes::Bytes;
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::execution_mode;
+use cognix_core::operating_system_info::OperatingSystemInfo;
+use cognix_errors::report_error;
 use futures::{Stream, StreamExt};
 use http::HeaderValue;
 pub use http::header::AUTHORIZATION;
@@ -20,10 +24,6 @@ use reqwest::IntoUrl;
 use reqwest_eventsource::RequestBuilderExt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use cognix_core::channel::{Channel, ChannelState};
-use cognix_core::execution_mode;
-use cognix_core::operating_system_info::OperatingSystemInfo;
-use cognix_errors::report_error;
 
 use crate::iap::IapTokenProvider;
 
@@ -275,7 +275,11 @@ impl Client {
     pub fn delete<U: IntoUrl + Clone>(&self, url: U) -> RequestBuilder<'_> {
         let include_cognix_headers = Self::include_cognix_http_headers(url.clone());
         let iap_headers = self.iap_headers_for(url.clone());
-        self.builder(self.wrapped.delete(url), include_cognix_headers, iap_headers)
+        self.builder(
+            self.wrapped.delete(url),
+            include_cognix_headers,
+            iap_headers,
+        )
     }
 
     /// Returns IAP headers, with credentials scoped to Cognix server origins.
@@ -283,7 +287,10 @@ impl Client {
         let Some(provider) = self.iap_token_provider.as_ref() else {
             return Vec::new();
         };
-        let token = if url.into_url().is_ok_and(|url| is_cognix_server_origin(&url)) {
+        let token = if url
+            .into_url()
+            .is_ok_and(|url| is_cognix_server_origin(&url))
+        {
             provider.cached_token()
         } else {
             None
@@ -384,8 +391,10 @@ impl Client {
                 .linux_kernel_version()
                 .and_then(|kernel_version| HeaderValue::from_str(kernel_version).ok())
             {
-                builder =
-                    builder.header(headers::COGNIX_OS_LINUX_KERNEL_VERSION, linux_kernel_version);
+                builder = builder.header(
+                    headers::COGNIX_OS_LINUX_KERNEL_VERSION,
+                    linux_kernel_version,
+                );
             }
         }
 
@@ -863,7 +872,9 @@ mod origin_tests {
         // Derive the expected origins from `ChannelState` so the assertion holds
         // regardless of which channel config the test build resolves to.
         let server = reqwest::Url::parse(ChannelState::server_root_url().as_ref()).unwrap();
-        assert!(is_cognix_server_origin(&server.join("/graphql/v2").unwrap()));
+        assert!(is_cognix_server_origin(
+            &server.join("/graphql/v2").unwrap()
+        ));
 
         let rtc = reqwest::Url::parse(ChannelState::rtc_http_url().as_ref()).unwrap();
         assert!(is_cognix_server_origin(

@@ -14,14 +14,14 @@ use alt_screen::{AltScreenFindRun, run_find_on_alt_screen};
 pub use async_find::{AsyncFindController, AsyncFindStatus};
 use block_list::run_find_on_block_list;
 pub use block_list::{BlockGridMatch, BlockListFindRun, BlockListMatch};
-use parking_lot::FairMutex;
-use rich_content::FindableRichContentHandle;
-pub use rich_content::{FindableRichContentView, RichContentMatchId};
-use settings::Setting as _;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::grid::grid_handler::GridHandler;
 use cognix_terminal::model::index::Point;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle};
+use parking_lot::FairMutex;
+use rich_content::FindableRichContentHandle;
+pub use rich_content::{FindableRichContentView, RichContentMatchId};
+use settings::Setting as _;
 
 use crate::settings::InputModeSettings;
 use crate::terminal::block_list_element::GridType;

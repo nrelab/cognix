@@ -6,6 +6,7 @@ use cloud_objects::drive::sharing::{
     LinkSharingSubjectType, SharingAccessLevel, Subject, TeamKind, UserKind,
 };
 use cloud_objects::ids::{ServerId, SyncId};
+use cognix_server_auth::user_uid::UserUid;
 use diesel::SqliteConnection;
 use diesel::prelude::*;
 use diesel_migrations::MigrationHarness;
@@ -14,7 +15,6 @@ use persistence::schema::generic_string_objects::dsl as content;
 use persistence::schema::object_metadata::dsl as metadata;
 use persistence::schema::object_permissions::dsl as permissions;
 use session_sharing_protocol::common::{InputReplicaId, ProfileData};
-use cognix_server_auth::user_uid::UserUid;
 
 use super::{
     GenericStringObjectPersistenceData, delete_cloud_object, read_generic_string_object_rows,

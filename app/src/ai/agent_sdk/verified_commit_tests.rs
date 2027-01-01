@@ -74,7 +74,14 @@ impl Staged {
         let mode = base.map_or(PublishMode::Existing, |base| PublishMode::Create { base });
         Github::new(server.url().parse().unwrap(), "mock-token")
             .unwrap()
-            .publish(self.dir.path(), &self.git, "cognix", "example", mode, MESSAGE)
+            .publish(
+                self.dir.path(),
+                &self.git,
+                "cognix",
+                "example",
+                mode,
+                MESSAGE,
+            )
             .await
     }
 

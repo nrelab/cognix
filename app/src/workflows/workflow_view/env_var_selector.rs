@@ -1,12 +1,12 @@
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use itertools::Itertools as _;
 use cognixui::elements::ChildView;
 use cognixui::{
     Element as _, Entity, SingletonEntity as _, TypedActionView, View, ViewAsRef, ViewContext,
     ViewHandle,
 };
+use itertools::Itertools as _;
 
 use crate::cloud_object::CloudObject as _;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};

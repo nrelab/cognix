@@ -1517,7 +1517,10 @@ async fn http_client_sends_default_user_agent_unless_configured() {
         panic!("expected a User-Agent on every request, got {user_agents:?}");
     };
     // Must stay identical to cognix-server's `managedMCPOutboundUserAgent`.
-    assert_eq!(default, "Cognix-MCP-Client/1.0 (+https://www.khulnasoft.com)");
+    assert_eq!(
+        default,
+        "Cognix-MCP-Client/1.0 (+https://www.khulnasoft.com)"
+    );
     assert_eq!(configured, "custom-agent/1.0");
 }
 

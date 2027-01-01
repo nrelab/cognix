@@ -12,7 +12,10 @@ fn cognix_host_capability_requires_protocol_and_client_versions() {
     ));
     assert!(!has_cognix_host_capability(None, Some(client_version)));
     assert!(!has_cognix_host_capability(Some(protocol_version), None));
-    assert!(!has_cognix_host_capability(Some(empty), Some(client_version)));
+    assert!(!has_cognix_host_capability(
+        Some(empty),
+        Some(client_version)
+    ));
     assert!(!has_cognix_host_capability(
         Some(protocol_version),
         Some(empty)

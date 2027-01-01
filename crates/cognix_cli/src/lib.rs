@@ -4,9 +4,9 @@ use std::path::Path;
 use std::{env, fmt};
 
 use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
-use url::Url;
 use cognix_core::channel::ChannelState;
 use cognix_features::FeatureFlag;
+use url::Url;
 
 use crate::agent::OutputFormat;
 

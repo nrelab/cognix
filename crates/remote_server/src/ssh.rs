@@ -3,8 +3,8 @@ use std::process::Output;
 use std::time::Duration;
 
 use anyhow::anyhow;
-use command::r#async::Command;
 use cognixui_core::r#async::FutureExt as _;
+use command::r#async::Command;
 
 use crate::transport::ControlPath;
 

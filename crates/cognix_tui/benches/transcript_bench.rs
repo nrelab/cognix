@@ -1,10 +1,10 @@
 use std::hint::black_box;
 use std::time::Duration;
 
-use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use cognix_tui::benchmark_support::{
     ClippedTerminalBlockBenchmark, TranscriptBenchmark, TranscriptDataset,
 };
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 
 fn benchmark_clipped_terminal_block(criterion: &mut Criterion) {
     let mut group = criterion.benchmark_group("tui_terminal_block/clipped_content");

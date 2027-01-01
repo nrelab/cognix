@@ -9,9 +9,6 @@
 use std::collections::HashMap;
 
 use ai_types::AIConversationId;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon as TerminalIcon;
@@ -35,6 +32,9 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::agent_view::shortcuts::render_keystroke_with_color_overrides;
 use crate::ai::blocklist::block::cli_controller::{CLISubagentController, CLISubagentEvent};
@@ -1061,11 +1061,14 @@ fn render_header(
     let ui_font_family = appearance.ui_font_family();
     let ui_font_size = appearance.ui_font_size();
     Hoverable::new(header_mouse_state.clone(), move |_state| {
-        let chevron =
-            ConstrainedBox::new(chevron_icon.to_cognixui_icon(sub_text_color.into()).finish())
-                .with_height(16.)
-                .with_width(16.)
-                .finish();
+        let chevron = ConstrainedBox::new(
+            chevron_icon
+                .to_cognixui_icon(sub_text_color.into())
+                .finish(),
+        )
+        .with_height(16.)
+        .with_width(16.)
+        .finish();
         let label = Text::new(label_text.clone(), ui_font_family, ui_font_size)
             .with_style(Properties {
                 style: Style::Normal,

@@ -1,7 +1,5 @@
 //! This module contains the code for the editable accept autosuggestion keybinding
 //! shown inline in the input.
-use lazy_static::lazy_static;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -15,7 +13,11 @@ use cognixui::keymap::Keystroke;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::ui_components::keyboard_shortcut::KeyboardShortcut;
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+use lazy_static::lazy_static;
+use pathfinder_geometry::vector::vec2f;
 
 use super::EditorElement;
 use crate::editor::ACCEPT_AUTOSUGGESTION_KEYBINDING_NAME;

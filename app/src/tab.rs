@@ -2,17 +2,15 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use serde::{Deserialize, Serialize};
-use settings::Setting as _;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
 use cognix_core::ui::color::{Opacity, coloru_with_opacity};
 use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{AnsiColorIdentifier, AnsiColors, Fill as ThemeFill, VerticalGradient};
+use cognix_core::ui::theme::{
+    AnsiColorIdentifier, AnsiColors, Fill as ThemeFill, VerticalGradient,
+};
 use cognix_features::FeatureFlag;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::elements::{
@@ -30,6 +28,10 @@ use cognixui::text_layout::ClipConfig;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::text_input::TextInput;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, ViewHandle};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use serde::{Deserialize, Serialize};
+use settings::Setting as _;
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::agent::conversation::ConversationStatus;
@@ -1714,7 +1716,9 @@ impl<'a> TabComponent<'a> {
                 Some(
                     Hoverable::new(mouse_state, move |state| {
                         let mut stack = Stack::new().with_child(
-                            Icon::CloudFilled.to_cognixui_icon(icon_color.into()).finish(),
+                            Icon::CloudFilled
+                                .to_cognixui_icon(icon_color.into())
+                                .finish(),
                         );
 
                         if state.is_hovered() {

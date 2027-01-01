@@ -4,10 +4,6 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use pathfinder_geometry::vector::vec2f;
-use regex::Regex;
-use secret_redaction::{RegexDisplayInfo, regexes};
-use settings::Setting as _;
 use cognix_core::channel::ChannelState;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::send_telemetry_from_ctx;
@@ -34,6 +30,10 @@ use cognixui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView,
     UpdateModel, View, ViewContext, ViewHandle, id,
 };
+use pathfinder_geometry::vector::vec2f;
+use regex::Regex;
+use secret_redaction::{RegexDisplayInfo, regexes};
+use settings::Setting as _;
 
 use super::privacy::{AddRegexModal, AddRegexModalEvent};
 use super::settings_page::{

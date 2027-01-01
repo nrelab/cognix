@@ -1,10 +1,6 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use lsp::LspManagerModel;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -34,6 +30,10 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WindowId, id,
 };
+use lsp::LspManagerModel;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use super::diff_viewer::DiffViewer;
 use super::editor::view::{CodeEditorEvent, CodeEditorView};

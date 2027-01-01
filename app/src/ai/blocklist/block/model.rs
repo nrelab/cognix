@@ -4,11 +4,11 @@ mod model_impl;
 use ai::llm_id::LLMId;
 use ai_types::{AIConversationId, PassiveSuggestionTriggerType};
 use chrono::{DateTime, Local, TimeDelta};
+use cognix_features::FeatureFlag;
+use cognixui::{AppContext, ViewContext};
 pub use helper::AIBlockModelHelper;
 pub use model_impl::*;
 use session_sharing_protocol::common::ParticipantId;
-use cognix_features::FeatureFlag;
-use cognixui::{AppContext, ViewContext};
 
 use crate::ai::agent::{
     AIAgentExchangeId, AIAgentInput, AIAgentOutput, CancellationReason, PassiveSuggestionTrigger,

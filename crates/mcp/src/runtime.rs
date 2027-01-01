@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use cfg_if::cfg_if;
 use cloud_object_models::{StaticEnvVar, TransportType};
+use cognix_errors::report_error;
 use futures::{FutureExt as _, StreamExt as _, TryStreamExt as _};
 use rmcp::model::{
     ClientConfig, ClientJsonRpcMessage, ClientRequest, DiscoverRequest, DiscoverRequestParams,
@@ -27,7 +28,6 @@ use rmcp::{RoleClient, ServiceExt as _};
 use simple_logger::SimpleLogger;
 use tokio::io::AsyncBufReadExt as _;
 use uuid::Uuid;
-use cognix_errors::report_error;
 
 use super::TemplatableMCPServerInfo;
 use crate::refreshable_headers::{RefreshableHeaderClient, RefreshableHeaders};

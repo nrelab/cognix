@@ -6,9 +6,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_channel::Sender;
-use instant::Instant;
-use pathfinder_geometry::vector::vec2f;
-use string_offset::{ByteOffset, CharCounter};
 use cognix_core::r#async::debounce;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::Icon;
@@ -41,6 +38,9 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
+use instant::Instant;
+use pathfinder_geometry::vector::vec2f;
+use string_offset::{ByteOffset, CharCounter};
 
 use crate::TelemetryEvent;
 use crate::code::icon_from_file_path;

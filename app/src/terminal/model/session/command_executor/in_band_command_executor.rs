@@ -7,7 +7,6 @@ use std::sync::Arc;
 use anyhow::Result;
 use async_channel::{self, Receiver, Sender};
 use async_trait::async_trait;
-use parking_lot::{Mutex, MutexGuard};
 use cognix_completer::completer::{CommandExitStatus, CommandOutput};
 use cognix_core::command::ExitCode;
 use cognix_core::safe_info;
@@ -17,6 +16,7 @@ use cognix_terminal::model::Point;
 use cognix_terminal::shell::{Shell, ShellType, shell_escape_single_quotes};
 use cognix_util::on_cancel::OnCancelFutureExt;
 use cognixui::r#async::block_on;
+use parking_lot::{Mutex, MutexGuard};
 
 use super::ExecuteCommandOptions;
 use crate::terminal::model::session::command_executor::{CommandExecutor, ExecutorCommandEvent};

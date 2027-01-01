@@ -2,16 +2,16 @@ use std::path::PathBuf;
 
 use async_trait::async_trait;
 use bitflags::bitflags;
-use itertools::Itertools;
-use palette::Srgba;
-use pathfinder_color::ColorU;
-use plist::{Dictionary, Value};
-use cognix_core::ui::theme::{AnsiColors, TerminalColors, CognixTheme};
+use cognix_core::ui::theme::{AnsiColors, CognixTheme, TerminalColors};
 use cognix_terminal::local_tty::shell::is_valid_path_or_command_for_supported_shell;
 use cognixui::DisplayIdx;
 use cognixui::fonts::FontInfo;
 use cognixui::keymap::Keystroke;
 use cognixui::platform::mac::utils::unicode_char_to_key;
+use itertools::Itertools;
+use palette::Srgba;
+use pathfinder_color::ColorU;
+use plist::{Dictionary, Value};
 
 use super::config::{
     Config, ConfigError, GlobalHotkey, ImportableSetting, ImportedFont, MouseAndScrollReporting,

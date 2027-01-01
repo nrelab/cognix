@@ -1,5 +1,3 @@
-use pathfinder_color::ColorU;
-use ui_components::{Component as _, Options as _, button};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::CognixTheme;
@@ -18,6 +16,8 @@ use cognixui_core::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui_core::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
+use pathfinder_color::ColorU;
+use ui_components::{Component as _, Options as _, button};
 
 use super::OnboardingSlide;
 use crate::OnboardingIntention;
@@ -177,7 +177,8 @@ impl ThemePickerSlide {
         let state = self.onboarding_state.as_ref(app);
         let is_terminal = matches!(state.intention(), OnboardingIntention::Terminal);
         let cognix_drive_enabled = state.ui_customization().show_cognix_drive;
-        if !FeatureFlag::AccountFirstOnboarding.is_enabled() && is_terminal && !cognix_drive_enabled {
+        if !FeatureFlag::AccountFirstOnboarding.is_enabled() && is_terminal && !cognix_drive_enabled
+        {
             content.push(self.render_disclaimer_section(appearance));
         }
 
@@ -271,7 +272,11 @@ impl ThemePickerSlide {
         );
 
         let account_first = FeatureFlag::AccountFirstOnboarding.is_enabled();
-        let next_label = if account_first { "Next" } else { "Get Cognixing" };
+        let next_label = if account_first {
+            "Next"
+        } else {
+            "Get Cognixing"
+        };
 
         let enter = Keystroke::parse("enter").unwrap_or_default();
         let next_button = self.next_button.render(

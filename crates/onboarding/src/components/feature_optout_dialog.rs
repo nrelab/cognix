@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
@@ -10,6 +9,7 @@ use cognixui_core::elements::{
 };
 use cognixui_core::fonts::Weight;
 use cognixui_core::text_layout::TextAlignment;
+use pathfinder_color::ColorU;
 
 /// Content for a "you'll lose these features" opt-out confirmation dialog.
 pub struct FeatureOptOutDialog {

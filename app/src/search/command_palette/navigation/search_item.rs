@@ -1,10 +1,10 @@
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_search_core::item::IconLocation;
 use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::Container;
 use cognixui::{AppContext, Element, SingletonEntity};
+use ordered_float::OrderedFloat;
 
 use crate::pane_group::PaneId;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;

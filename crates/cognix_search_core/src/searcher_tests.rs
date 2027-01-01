@@ -1,11 +1,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use cognixui_core::r#async::executor::Background;
 use instant::Instant;
 use itertools::Itertools;
 use parking_lot::Mutex;
 use tantivy::tokenizer::{TextAnalyzer, Token};
-use cognixui_core::r#async::executor::Background;
 
 use crate::define_search_schema;
 use crate::searcher::{

@@ -1,9 +1,6 @@
 use std::collections::HashMap;
 
 use anyhow::{Result, anyhow};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use url::Url;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::{safe_anyhow, safe_error};
 use cognix_errors::{ErrorExt, report_error};
@@ -22,6 +19,9 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use url::Url;
 
 use super::auth_manager::{AuthManager, AuthManagerEvent};
 use super::auth_view_body::{AuthStep, AuthViewBodyAction, AuthViewBodyEvent};

@@ -6,8 +6,8 @@ use cognix_features::FeatureFlag;
 use cognixui::{App, EntityId, SingletonEntity};
 
 use super::{
-    BlocklistAIStatusBarEvent, ModelInUse, UNNAMED_FALLBACK_MODEL_COGNIXING_TEXT, CognixingModelInputs,
-    CognixingModelMessage, cognixing_model_message,
+    BlocklistAIStatusBarEvent, CognixingModelInputs, CognixingModelMessage, ModelInUse,
+    UNNAMED_FALLBACK_MODEL_COGNIXING_TEXT, cognixing_model_message,
 };
 use crate::ai::agent::OutputModelInfo;
 use crate::ai::agent::conversation::AIConversation;

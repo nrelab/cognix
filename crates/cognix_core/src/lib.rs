@@ -24,9 +24,9 @@ pub mod user_preferences;
 #[doc(hidden)]
 pub use anyhow as __anyhow;
 pub use app_id::AppId;
-pub use session_id::SessionId;
 #[doc(hidden)]
 pub use cognix_errors as __cognix_errors;
 // Re-export cognixui_core so that it can be referenced safely from the
 // telemetry macros.
 pub use cognixui_core;
+pub use session_id::SessionId;

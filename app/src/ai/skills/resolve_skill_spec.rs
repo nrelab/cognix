@@ -18,11 +18,11 @@ use std::path::{Path, PathBuf};
 use ai::skills::{
     ParsedSkill, SKILL_PROVIDER_DEFINITIONS, SkillProvider, home_skills_path, parse_skill,
 };
-use command::r#async::Command as AsyncCommand;
-use command::blocking::Command;
 use cognix_cli::skill::SkillSpec;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{AppContext, SingletonEntity as _};
+use command::r#async::Command as AsyncCommand;
+use command::blocking::Command;
 
 use super::SkillManager;
 use crate::cognix_managed_paths_watcher::cognix_managed_skill_dirs;

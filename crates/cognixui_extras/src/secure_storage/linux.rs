@@ -8,11 +8,11 @@ use std::os::unix::fs::{OpenOptionsExt as _, PermissionsExt as _};
 use std::path::PathBuf;
 
 use anyhow::{Context, anyhow};
+use cognix_errors::report_error;
 use rand::RngCore;
 use ring::aead;
 use secret_service::EncryptionType;
 use secret_service::blocking::{Item, SecretService};
-use cognix_errors::report_error;
 
 use super::Error;
 
@@ -106,7 +106,8 @@ impl SecureStorage {
                 // We can use whatever super duper foolproof secure key we want here.
                 // Here we are specifically choosing a value that will look inconspicuous
                 // in case someone chooses to scan our binary for strings.
-                let mut key_bytes = Vec::from("https://releases.khulnasoft.com/channel_versions.json");
+                let mut key_bytes =
+                    Vec::from("https://releases.khulnasoft.com/channel_versions.json");
                 key_bytes.resize(aead::AES_256_GCM.key_len(), 0);
                 match aead::UnboundKey::new(&aead::AES_256_GCM, key_bytes.as_slice()) {
                     Ok(key) => Some(aead::LessSafeKey::new(key)),

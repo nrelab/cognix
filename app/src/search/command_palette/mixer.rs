@@ -3,11 +3,11 @@ use std::sync::Arc;
 use ai_types::AIConversationId;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use strum_macros::IntoStaticStr;
 use cognix_search_core::mixer::SearchMixer;
 use cognix_util::path::LineAndColumnArg;
 use cognixui::keymap::BindingId;
 use cognixui::{EntityId, WindowId};
+use strum_macros::IntoStaticStr;
 
 use crate::launch_configs::launch_config::LaunchConfig;
 use crate::search::command_palette::new_session::{NewSessionOption, NewSessionOptionId};

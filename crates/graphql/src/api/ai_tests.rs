@@ -94,7 +94,9 @@ fn conversion_populates_token_usage_and_tool_usage_metadata() {
         Some(&700)
     );
     assert_eq!(
-        claude.cognix_token_usage_by_category.get("full_terminal_use"),
+        claude
+            .cognix_token_usage_by_category
+            .get("full_terminal_use"),
         Some(&200)
     );
     let gpt = &converted.token_usage[1];

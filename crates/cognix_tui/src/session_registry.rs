@@ -8,7 +8,6 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
-use pathfinder_geometry::vector::Vector2F;
 use cognix::tui_export::{
     AIConversation, AIConversationAutoexecuteMode, BannerState, BlocklistAIHistoryModel,
     GlobalResourceHandlesProvider, IsSharedSessionCreator, LocalTtyTerminalManager,
@@ -17,7 +16,10 @@ use cognix::tui_export::{
 };
 use cognixui::SingletonEntity;
 use cognixui_core::runtime::TuiDriverHandle;
-use cognixui_core::{AppContext, Entity, EntityId, ModelContext, ModelHandle, ViewHandle, WindowId};
+use cognixui_core::{
+    AppContext, Entity, EntityId, ModelContext, ModelHandle, ViewHandle, WindowId,
+};
+use pathfinder_geometry::vector::Vector2F;
 
 use crate::cloud_run::TuiCloudRunState;
 use crate::cloud_run_view::TuiCloudRunView;

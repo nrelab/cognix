@@ -2,14 +2,14 @@ use std::collections::HashMap;
 use std::ops::Range;
 
 use ai::agent::action::{AIAgentActionType, ReadFilesRequest};
-use string_offset::ByteOffset;
-use urlocator::{UrlLocation, UrlLocator};
 use cognix_terminal::model::grid::grid_handler::{is_file_link_separator, is_url_link_separator};
 use cognix_terminal::shell::ShellLaunchData;
 use cognixui::Action;
 use cognixui::elements::{MouseStateHandle, PartialClickableElement};
 use cognixui::platform::Cursor;
 use cognixui::text::char_slice;
+use string_offset::ByteOffset;
+use urlocator::{UrlLocation, UrlLocator};
 
 use crate::ai::agent::{AIAgentOutput, AIAgentTextSection};
 use crate::ai::blocklist::block::TextLocation;
@@ -448,9 +448,9 @@ pub(crate) fn detect_file_paths(
     file_paths
 }
 
-use string_offset::CharOffset;
 use cognix_editor::content::buffer::Buffer;
 use cognixui::text::word_boundaries::WordBoundariesPolicy;
+use string_offset::CharOffset;
 
 /// Returns the range of the word surrounding the given offset.
 pub(crate) fn get_word_range_at_offset(

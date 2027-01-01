@@ -105,8 +105,7 @@ fn repository_info_from_gh_output_rejects_missing_owner_login() {
 #[test]
 fn repository_info_from_gh_output_rejects_empty_fields() {
     assert!(
-        super::repository_info_from_gh_output(r#"{"name":"","owner":{"login":"nrelab"}}"#)
-            .is_err()
+        super::repository_info_from_gh_output(r#"{"name":"","owner":{"login":"nrelab"}}"#).is_err()
     );
     assert!(
         super::repository_info_from_gh_output(r#"{"name":"cognix-internal","owner":{"login":""}}"#)

@@ -5,9 +5,6 @@ use std::sync::Arc;
 use std::{fmt, vec};
 
 use chrono::{DateTime, Local};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::icons;
@@ -32,6 +29,9 @@ use cognixui::{
     Action, AppContext, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
     WindowId,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::safe_triangle::SafeTriangle;
 use crate::ui_components::buttons::icon_button_with_color;

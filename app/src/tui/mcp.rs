@@ -3,8 +3,8 @@ use std::fmt;
 use std::path::PathBuf;
 
 use cloud_object_models::{MCPServer, MCPServerState, TemplatableMCPServer, TransportType};
-use uuid::Uuid;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use uuid::Uuid;
 
 use crate::ai::mcp::file_based_manager::FileBasedMCPServerScope;
 use crate::ai::mcp::gallery::MCPGalleryManagerEvent;

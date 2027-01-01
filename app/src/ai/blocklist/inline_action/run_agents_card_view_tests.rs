@@ -517,8 +517,10 @@ mod override_from_approved_config_tests {
 
     #[test]
     fn overrides_model_and_harness_unconditionally() {
-        let mut state =
-            RunAgentsEditState::from_request(&make_request("cognix", RunAgentsExecutionMode::Local));
+        let mut state = RunAgentsEditState::from_request(&make_request(
+            "cognix",
+            RunAgentsExecutionMode::Local,
+        ));
         assert_eq!(state.orchestration_config_state.model_id, "auto");
         assert_eq!(state.orchestration_config_state.harness_type, "cognix");
 
@@ -544,8 +546,10 @@ mod override_from_approved_config_tests {
 
     #[test]
     fn overrides_local_to_remote() {
-        let mut state =
-            RunAgentsEditState::from_request(&make_request("cognix", RunAgentsExecutionMode::Local));
+        let mut state = RunAgentsEditState::from_request(&make_request(
+            "cognix",
+            RunAgentsExecutionMode::Local,
+        ));
         state
             .orchestration_config_state
             .override_from_approved_config(&remote_config("auto", "cognix", "env-1"));
@@ -615,8 +619,10 @@ mod override_from_approved_config_tests {
 
     #[test]
     fn does_not_carry_computer_use_from_local_to_remote() {
-        let mut state =
-            RunAgentsEditState::from_request(&make_request("cognix", RunAgentsExecutionMode::Local));
+        let mut state = RunAgentsEditState::from_request(&make_request(
+            "cognix",
+            RunAgentsExecutionMode::Local,
+        ));
         state
             .orchestration_config_state
             .override_from_approved_config(&remote_config("auto", "cognix", "env-1"));
@@ -635,8 +641,10 @@ mod override_from_approved_config_tests {
 
     #[test]
     fn approved_local_disabled_harness_reports_disabled_reason_after_override() {
-        let mut state =
-            RunAgentsEditState::from_request(&make_request("cognix", RunAgentsExecutionMode::Local));
+        let mut state = RunAgentsEditState::from_request(&make_request(
+            "cognix",
+            RunAgentsExecutionMode::Local,
+        ));
         state
             .orchestration_config_state
             .override_from_approved_config(&local_config("auto", "codex"));

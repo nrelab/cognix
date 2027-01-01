@@ -3,7 +3,6 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     Block, BlockGrid, BlockId, BlockList, GridHandler, TermMode, TerminalColorList, TerminalModel,
 };
@@ -15,6 +14,7 @@ use cognixui_core::elements::tui::{
     Color as TuiColor, Modifier, TuiConstraint, TuiElement, TuiLayoutContext, TuiPaintContext,
     TuiPaintSurface, TuiScreenPoint, TuiScreenPosition, TuiSize, TuiStyle,
 };
+use parking_lot::FairMutex;
 
 use crate::terminal_use::user_controlled_running_command;
 use crate::tui_builder::TuiUiBuilder;

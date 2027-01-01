@@ -28,12 +28,12 @@ use ai_types::{AIConversationId, AmbientAgentTaskId};
 use anyhow::Context as _;
 use cloud_object_models::{AgentConfigSnapshot, CloudAmbientAgentEnvironment};
 use cloud_objects::ids::{ServerId, SyncId};
-use futures::channel::oneshot;
-use futures::future::{Either, select};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::report_error;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use futures::channel::oneshot;
+use futures::future::{Either, select};
 
 use super::snapshot::{HandoffUploadResult, SnapshotUploadTarget, upload_handoff_snapshot};
 use super::touched_repos::extract_paths_from_conversation;

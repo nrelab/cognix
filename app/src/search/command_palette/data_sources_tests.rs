@@ -11,13 +11,13 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::ids::SyncId::{self};
 use cloud_objects::ids::{ObjectUid, ServerId};
-use settings::manager::SettingsManager;
 use cognix_features::FeatureFlag;
 use cognix_graphql::object_permissions::AccessLevel;
 use cognix_search_core::data_source::Query;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::{App, SingletonEntity, WindowId};
+use settings::manager::SettingsManager;
 
 use super::*;
 use crate::cloud_object::model::persistence::{CloudModel, UpdateSource};

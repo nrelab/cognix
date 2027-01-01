@@ -1,11 +1,11 @@
 use std::borrow::Cow;
 
 use anyhow::{Result, anyhow};
-use http::StatusCode;
-use instant::Duration;
 use cognix_errors::report_error;
 use cognix_graphql::client::{GraphQLError, Operation, RequestOptions};
 use cognixui_core::r#async::BoxFuture;
+use http::StatusCode;
+use instant::Duration;
 
 use crate::auth::AuthEvent;
 use crate::base_client::{

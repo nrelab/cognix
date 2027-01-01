@@ -36,16 +36,16 @@ use ai::hooks::{
     RunMetadata,
 };
 use ai_types::{AIAgentActionId, AIConversationId};
+use cognix_core::execution_mode::AppExecutionMode;
+#[cfg(feature = "local_tty")]
+use cognixui::r#async::TimeoutError;
+use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 #[cfg(feature = "local_tty")]
 use futures::FutureExt as _;
 #[cfg(feature = "local_tty")]
 use futures::future::{BoxFuture, Shared};
 #[cfg(feature = "local_tty")]
 use parking_lot::Mutex;
-use cognix_core::execution_mode::AppExecutionMode;
-#[cfg(feature = "local_tty")]
-use cognixui::r#async::TimeoutError;
-use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use self::pre_tool::PreToolVerdictCache;
 use self::prompt::PendingPrompts;

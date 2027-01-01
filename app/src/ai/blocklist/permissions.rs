@@ -8,7 +8,6 @@ use cloud_object_models::{
     AIExecutionProfile, ActionPermission, AgentModeCommandExecutionPredicate,
     AskUserQuestionPermission, ComputerUsePermission, WriteToPtyPermission,
 };
-use serde::{Deserialize, Serialize};
 use cognix_completer::parsers::simple::{command_without_leading_env_vars, decompose_command};
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_core::user_preferences::GetUserPreferences;
@@ -16,6 +15,7 @@ use cognix_errors::{report_error, report_if_error};
 use cognix_features::FeatureFlag;
 use cognix_util::path::EscapeChar;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use serde::{Deserialize, Serialize};
 
 use super::BlocklistAIHistoryModel;
 use crate::ai::execution_profiles::ExecutionProfileId;

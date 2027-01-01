@@ -15,10 +15,10 @@ use ::remote_server::setup::{
     PreinstallCheckResult, RemotePlatform, parse_uname_output, remote_server_daemon_dir,
 };
 use anyhow::Result;
+use cognixui::r#async::executor;
 use remote_server::auth::RemoteServerAuthContext;
 use remote_server::ssh::ssh_args;
 use remote_server::transport::{Connection, ControlPath, Error, InstallOutcome, RemoteTransport};
-use cognixui::r#async::executor;
 
 #[path = "ssh_transport/installation.rs"]
 pub(crate) mod installation;
@@ -44,7 +44,10 @@ impl fmt::Debug for SshTransport {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("SshTransport")
             .field("socket_path", &self.socket_path)
-            .field("cognix_owns_control_master", &self.cognix_owns_control_master)
+            .field(
+                "cognix_owns_control_master",
+                &self.cognix_owns_control_master,
+            )
             .finish_non_exhaustive()
     }
 }

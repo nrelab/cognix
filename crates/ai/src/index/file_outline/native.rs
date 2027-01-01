@@ -5,6 +5,8 @@ use std::sync::Arc;
 
 use anyhow::anyhow;
 use arborium::tree_sitter::{Parser, Query, QueryCursor, Tree};
+use cognix_errors::report_error;
+use cognix_util::standardized_path::StandardizedPath;
 use futures::channel::oneshot;
 use ignore::gitignore::Gitignore;
 use itertools::Itertools;
@@ -13,8 +15,6 @@ use repo_metadata::entry::{BudgetExceededBehavior, IgnoredPathStrategy, is_file_
 use repo_metadata::{Entry, FileId, FileMetadata, RepositoryUpdate};
 use streaming_iterator::StreamingIterator;
 use syntax_tree::TextSlice;
-use cognix_errors::report_error;
-use cognix_util::standardized_path::StandardizedPath;
 
 use crate::index::THREADPOOL;
 use crate::index::file_outline::{FileOutline, Outline, Symbol};

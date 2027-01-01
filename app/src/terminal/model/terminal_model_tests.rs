@@ -4,7 +4,6 @@ use std::sync::Arc;
 use ai_types::AIConversationId;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use chrono::{DateTime, Local};
-use vec1::vec1;
 use cognix_completer::completer::MatchedSuggestion;
 use cognix_core::command::ExitCode;
 use cognix_features::FeatureFlag;
@@ -18,6 +17,7 @@ use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognix_terminal::model::selection::ExpandedSelectionRange;
 use cognixui::r#async::executor::Background;
 use cognixui::text::{SelectionType, str_to_byte_vec};
+use vec1::vec1;
 
 use super::*;
 use crate::terminal::color;

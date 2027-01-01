@@ -1,13 +1,5 @@
 use std::cell::Cell;
 
-use onboarding::components::feature_optout_dialog::{
-    FeatureOptOutDialog, render_feature_optout_dialog,
-};
-use onboarding::slides::{layout, onboarding_bottom_nav, slide_content};
-use onboarding::{OnboardingEvent, OnboardingIntention, COGNIX_DRIVE_FEATURES};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use ui_components::{Component as _, Options as _, button};
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill as ThemeFill;
@@ -30,6 +22,14 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateModel, View,
     ViewContext, ViewHandle,
 };
+use onboarding::components::feature_optout_dialog::{
+    FeatureOptOutDialog, render_feature_optout_dialog,
+};
+use onboarding::slides::{layout, onboarding_bottom_nav, slide_content};
+use onboarding::{COGNIX_DRIVE_FEATURES, OnboardingEvent, OnboardingIntention};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use ui_components::{Component as _, Options as _, button};
 
 use crate::auth::auth_manager::{AuthManager, AuthManagerEvent};
 use crate::auth::auth_view_modal::AuthRedirectPayload;

@@ -1,13 +1,15 @@
-use uuid::Uuid;
 use cognix::editor::CodeEditorModel;
 use cognix::tui_export::{TuiMcpInstallRequest, TuiMcpServerId, TuiMcpTemplateVariable};
 use cognix_core::ui::appearance::Appearance;
 use cognixui_core::App;
+use uuid::Uuid;
 
 use super::{TuiMcpInstallFlowAction, TuiMcpInstallFlowModel, TuiMcpInstallStep};
 use crate::input_suggestions_mode::TuiInputSuggestionsModeModel;
 
-fn input_editor(ctx: &mut cognixui_core::AppContext) -> cognixui_core::ModelHandle<CodeEditorModel> {
+fn input_editor(
+    ctx: &mut cognixui_core::AppContext,
+) -> cognixui_core::ModelHandle<CodeEditorModel> {
     ctx.add_singleton_model(|_| Appearance::mock());
     ctx.add_model(|ctx| CodeEditorModel::new_tui(80, ctx))
 }

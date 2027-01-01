@@ -4,13 +4,13 @@ use std::sync::Arc;
 use ai::skills::SkillProvider;
 use chrono::Local;
 use cloud_objects::ids::ServerId;
-use pathfinder_color::ColorU;
-use smol_str::SmolStr;
 use cognix_core::ui::icons::Icon;
 use cognix_editor::render::model::LineCount;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::path::EscapeChar;
 use cognixui::App;
+use pathfinder_color::ColorU;
+use smol_str::SmolStr;
 
 use super::{
     CLIAgent, UBER_TEAM_UID, build_diff_hunk_prompt, build_review_prompt,
@@ -738,7 +738,9 @@ fn test_cognix_tui_matches_binaries_and_launchers() {
     assert!(CLIAgent::CognixTui.matches_command("./script/run-tui", None));
     assert!(CLIAgent::CognixTui.matches_command("script/run-tui", None));
     // Absolute / relative paths to the binary.
-    assert!(CLIAgent::CognixTui.matches_command("/workspace/cognix/target/debug/cognix-tui", None,));
+    assert!(
+        CLIAgent::CognixTui.matches_command("/workspace/cognix/target/debug/cognix-tui", None,)
+    );
     assert!(CLIAgent::CognixTui.matches_command("./target/debug/cognix-tui", None));
     assert!(CLIAgent::CognixTui.matches_command(
         "/Applications/CognixPreview.app/Contents/MacOS/cognix-preview --resume abc",
@@ -753,7 +755,8 @@ fn test_cognix_tui_matches_with_env_var_prefix() {
     // Env-var assignments before the command are skipped when an escape char is
     // provided (mirrors `CLIAgent::detect`).
     assert!(
-        CLIAgent::CognixTui.matches_command("COGNIX_API_KEY=secret cognix", Some(EscapeChar::Backslash),)
+        CLIAgent::CognixTui
+            .matches_command("COGNIX_API_KEY=secret cognix", Some(EscapeChar::Backslash),)
     );
 }
 
@@ -775,7 +778,8 @@ fn test_cognix_tui_does_not_match_other_commands() {
 #[test]
 fn test_cognix_tui_does_not_match_acp_bridge() {
     assert!(
-        !CLIAgent::CognixTui.matches_command("cognix acp-bridge --launch-file /tmp/launch.json", None)
+        !CLIAgent::CognixTui
+            .matches_command("cognix acp-bridge --launch-file /tmp/launch.json", None)
     );
     assert!(!CLIAgent::CognixTui.matches_command(
         "/Applications/CognixLocal.app/Contents/MacOS/cognix acp-bridge --launch-file /tmp/launch.json",

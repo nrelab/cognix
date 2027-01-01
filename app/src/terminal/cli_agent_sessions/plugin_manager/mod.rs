@@ -11,10 +11,10 @@ use std::{fmt, io};
 use async_trait::async_trait;
 use claude::ClaudeCodePluginManager;
 use codex::CodexPluginManager;
-use gemini::GeminiPluginManager;
-use opencode::OpenCodePluginManager;
 use cognix_features::FeatureFlag;
 use cognix_terminal::shell::ShellType;
+use gemini::GeminiPluginManager;
+use opencode::OpenCodePluginManager;
 
 use crate::terminal::CLIAgent;
 use crate::terminal::model::session::LocalCommandExecutor;

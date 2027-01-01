@@ -7,10 +7,6 @@ use ai::agent::action_result::{AIAgentActionResultType, ReadSkillResult};
 use ai::skills::{ParsedSkill, SkillProvider, SkillReference, SkillScope, parse_skill};
 use ai_types::{AIAgentActionId, TaskId};
 use async_channel::unbounded;
-use repo_metadata::RepoMetadataModel;
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::watcher::DirectoryWatcher;
-use tempfile::TempDir;
 use cognix_core::SessionId;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
 use cognix_features::FeatureFlag;
@@ -19,17 +15,21 @@ use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::remote_path::RemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::{App, ModelHandle};
+use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
+use tempfile::TempDir;
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
 use crate::ai::agent::AIAgentAction;
 use crate::ai::blocklist::action_model::AIConversationId;
 use crate::ai::skills::{BundledSkillActivation, SkillManager};
+use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 use crate::settings::AISettings;
 use crate::terminal::model::session::active_session::ActiveSession;
 use crate::terminal::model::session::{BootstrapSessionType, SessionInfo, Sessions};
 use crate::terminal::model_events::ModelEventDispatcher;
-use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
 
 fn initialize_app(app: &mut App) {
     app.add_singleton_model(|ctx| AppExecutionMode::new(ExecutionMode::App, false, ctx));

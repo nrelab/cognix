@@ -3,11 +3,6 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 use ::settings::SyncToCloud;
-use itertools::Itertools as _;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::icons::Icon;
@@ -30,6 +25,11 @@ use cognixui::ui_components::button::{Button, ButtonVariant};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::units::Pixels;
 use cognixui::{Action, AppContext, SingletonEntity, ViewContext, ViewHandle};
+use itertools::Itertools as _;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting;
 
 use super::SettingsSection;
 use super::about_page::AboutPageView;
@@ -39,6 +39,9 @@ use super::billing_and_usage_dispatch::BillingAndUsageDispatchView;
 use super::cli_agents_page::CLIAgentsPageView;
 use super::code_editor_review_page::EditorAndCodeReviewPageView;
 use super::code_indexing_page::CodeIndexingPageView;
+use super::cognix_agent_page::CognixAgentPageView;
+use super::cognix_drive_page::CognixDriveSettingsPageView;
+use super::cognixify_page::CognixifyPageView;
 use super::environments_page::EnvironmentsPageView;
 use super::features_page::FeaturesPageView;
 use super::keybindings::KeybindingsView;
@@ -49,9 +52,6 @@ use super::privacy_page::PrivacyPageView;
 use super::scripting_page::ScriptingSettingsPageView;
 use super::show_blocks_view::ShowBlocksView;
 use super::teams_page::TeamsPageView;
-use super::cognix_agent_page::CognixAgentPageView;
-use super::cognix_drive_page::CognixDriveSettingsPageView;
-use super::cognixify_page::CognixifyPageView;
 use crate::settings::CloudPreferencesSettings;
 use crate::view_components::{
     Dropdown, DropdownItemAction, FilterableDropdown, SubmittableTextInput,

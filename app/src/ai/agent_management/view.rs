@@ -4,12 +4,6 @@ use std::sync::Arc;
 
 use ai_types::AIConversationId;
 use cloud_object_models::NotebookId;
-use fuzzy_match::match_indices_case_insensitive;
-use lazy_static::lazy_static;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting;
-use siphasher::sip::SipHasher;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -38,6 +32,12 @@ use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
+use fuzzy_match::match_indices_case_insensitive;
+use lazy_static::lazy_static;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting;
+use siphasher::sip::SipHasher;
 
 use crate::AgentModeEntrypoint;
 use crate::ai::agent_conversations_model::{

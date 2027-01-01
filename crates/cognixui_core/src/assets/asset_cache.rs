@@ -10,10 +10,10 @@ use std::time::SystemTime;
 use anyhow::{Error, Result, anyhow};
 use async_channel::{self, Receiver, Sender};
 use bytes::Bytes;
+use cognix_errors::report_error;
 use derivative::Derivative;
 use futures::future::BoxFuture;
 use futures::{Future, FutureExt as _};
-use cognix_errors::report_error;
 
 use super::AssetProvider;
 use crate::r#async::executor;

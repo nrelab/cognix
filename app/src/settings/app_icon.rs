@@ -1,8 +1,8 @@
 use ::settings::macros::define_settings_group;
 use ::settings::{SupportedPlatforms, SyncToCloud};
+use cognix_core::channel::{Channel, ChannelState};
 use enum_iterator::Sequence;
 use serde::{Deserialize, Serialize};
-use cognix_core::channel::{Channel, ChannelState};
 
 /// The app icon to use (mac-only).
 ///

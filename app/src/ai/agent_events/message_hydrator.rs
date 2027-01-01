@@ -4,15 +4,15 @@ use std::time::Duration;
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result, anyhow};
 #[cfg(not(target_family = "wasm"))]
+use cognix_server_client::HttpStatusError;
+#[cfg(not(target_family = "wasm"))]
+use cognixui::r#async::Timer;
+#[cfg(not(target_family = "wasm"))]
 use futures::future::Either;
 #[cfg(not(target_family = "wasm"))]
 use instant::Instant;
 #[cfg(not(target_family = "wasm"))]
 use reqwest::Error as ReqwestError;
-#[cfg(not(target_family = "wasm"))]
-use cognix_server_client::HttpStatusError;
-#[cfg(not(target_family = "wasm"))]
-use cognixui::r#async::Timer;
 
 use crate::ai::agent::ReceivedMessageInput;
 use crate::server::server_api::ServerApi;

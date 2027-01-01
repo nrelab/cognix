@@ -1,10 +1,6 @@
 use std::ops::{Deref as _, Range};
 use std::sync::Arc;
 
-use num_traits::Float as _;
-use parking_lot::FairMutex;
-use pathfinder_geometry::vector::vec2f;
-use vec1::Vec1;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::escape_sequences::{
@@ -31,6 +27,10 @@ use cognixui::{
     LayoutContext, ModelHandle, PaintContext, SizeConstraint, end_trace, record_trace_event,
     start_trace,
 };
+use num_traits::Float as _;
+use parking_lot::FairMutex;
+use pathfinder_geometry::vector::vec2f;
+use vec1::Vec1;
 
 use super::should_intercept_mouse;
 use crate::pane_group::SplitPaneState;

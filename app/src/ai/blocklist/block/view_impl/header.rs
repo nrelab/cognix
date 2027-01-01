@@ -20,7 +20,7 @@ use crate::ai::blocklist::{
     get_ai_block_overflow_menu_element_position_id, get_attached_blocks_chip_element_position_id,
 };
 use crate::terminal::block_list_element::render_hoverable_block_button;
-use crate::terminal::view::{TerminalAction, COGNIX_PROMPT_HEIGHT_LINES};
+use crate::terminal::view::{COGNIX_PROMPT_HEIGHT_LINES, TerminalAction};
 use crate::view_components::action_button::ActionButton;
 
 /// Data required to render the AI block header.

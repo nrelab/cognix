@@ -2,12 +2,6 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use ai_types::AIConversationId;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use persistence::model::{
-    ContextWindowSegment, ContextWindowSegmentType, FULL_TERMINAL_USE_CATEGORY, ModelTokenUsage,
-    PRIMARY_AGENT_CATEGORY, token_usage_category_display_name,
-};
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
@@ -21,6 +15,12 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::platform::Cursor;
 use cognixui::text_layout::ClipConfig;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use persistence::model::{
+    ContextWindowSegment, ContextWindowSegmentType, FULL_TERMINAL_USE_CATEGORY, ModelTokenUsage,
+    PRIMARY_AGENT_CATEGORY, token_usage_category_display_name,
+};
 
 use crate::ai::blocklist::agent_view::orchestration_pill_bar::{
     render_agent_avatar_disc, render_orchestrator_avatar_disc,

@@ -125,7 +125,10 @@ impl LoopbackOAuthReceiver {
         };
 
         let (status, message) = if result.is_ok() {
-            ("200 OK", "Authentication complete. You can return to Cognix.")
+            (
+                "200 OK",
+                "Authentication complete. You can return to Cognix.",
+            )
         } else {
             (
                 "400 Bad Request",

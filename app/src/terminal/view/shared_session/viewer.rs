@@ -1,7 +1,7 @@
-use session_sharing_protocol::common::{Role, WindowSize};
 use cognix_core::ui::icons::Icon;
 use cognixui::elements::MouseStateHandle;
 use cognixui::{ViewContext, ViewHandle};
+use session_sharing_protocol::common::{Role, WindowSize};
 
 use super::adapter::Participant;
 use crate::menu::{Menu, MenuItem, MenuItemFields};

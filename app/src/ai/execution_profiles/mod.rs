@@ -7,9 +7,9 @@ use cloud_object_models::{
 use cloud_objects::cloud_object::{
     GenericStringObjectFormat, GenericStringObjectUniqueKey, JsonObjectType, Revision, UniquePer,
 };
-use markdown_parser::{FormattedTextFragment, FormattedTextInline};
 use cognix_features::FeatureFlag;
 use cognixui::{AppContext, SingletonEntity};
+use markdown_parser::{FormattedTextFragment, FormattedTextInline};
 
 use super::llms::{LLMContextWindow, LLMInfo, LLMPreferences};
 use crate::cloud_object::model::generic_string_model::StringModel;

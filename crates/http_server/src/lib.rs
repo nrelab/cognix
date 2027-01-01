@@ -1,9 +1,9 @@
 use std::net::SocketAddr;
 
-use tower_http::trace::TraceLayer;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_errors::report_error;
 use cognixui_core::{Entity, ModelContext, SingletonEntity};
+use tower_http::trace::TraceLayer;
 
 // Spells "Cognix" - should hopefully not conflict with other ports.
 // Does not conflict with known ports on https://en.wikipedia.org/wiki/List_of_TCP_and_UDP_port_numbers

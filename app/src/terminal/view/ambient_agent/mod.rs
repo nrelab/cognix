@@ -23,6 +23,9 @@ pub use auth_secret_selector::{
     AuthSecretSelector, AuthSecretSelectorAction, AuthSecretSelectorEvent,
 };
 pub use block::*;
+use cognix_features::FeatureFlag;
+use cognixui::geometry::vector::Vector2F;
+use cognixui::{AppContext, ModelHandle, ViewHandle, WindowId};
 pub use first_time_setup::{FirstTimeCloudAgentSetupView, FirstTimeCloudAgentSetupViewEvent};
 pub use footer::{render_error_footer, render_loading_footer};
 pub use harness_selector::{HarnessSelector, HarnessSelectorAction, HarnessSelectorEvent};
@@ -42,9 +45,6 @@ pub(crate) use team_required::{
     toast_message as cloud_agent_team_required_toast_message,
 };
 pub use tips::{CloudModeTip, get_cloud_mode_tips};
-use cognix_features::FeatureFlag;
-use cognixui::geometry::vector::Vector2F;
-use cognixui::{AppContext, ModelHandle, ViewHandle, WindowId};
 
 use crate::ai::blocklist::agent_view::{AgentViewController, AgentViewState};
 use crate::pane_group::TerminalViewResources;

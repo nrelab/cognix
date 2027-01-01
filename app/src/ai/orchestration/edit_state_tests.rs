@@ -161,8 +161,11 @@ fn harness_change_saves_and_restores_per_harness_model_memory() {
 
 #[test]
 fn harness_change_applies_resolved_auth_selection() {
-    let mut state =
-        OrchestrationConfigState::from_run_agents_fields(Some("auto"), Some("cognix"), &remote_mode());
+    let mut state = OrchestrationConfigState::from_run_agents_fields(
+        Some("auto"),
+        Some("cognix"),
+        &remote_mode(),
+    );
     state.auth_secret_selection = AuthSecretSelection::Named("old-key".to_string());
     let mut edit_state = OrchestrationEditState::new(state);
 

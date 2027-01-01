@@ -2,12 +2,12 @@ use std::collections::HashSet;
 
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use chrono::{DateTime, Local, TimeZone as _};
-use serde::{Deserialize, Serialize};
-use serde_bytes_repr::{ByteFmtDeserializer, ByteFmtSerializer};
 use cognix_core::SessionId;
 use cognix_core::command::ExitCode;
 use cognix_terminal::model::BlockId;
 use cognix_terminal::util::extensions::TrimStringExt;
+use serde::{Deserialize, Serialize};
+use serde_bytes_repr::{ByteFmtDeserializer, ByteFmtSerializer};
 
 use super::AgentInteractionMetadata;
 use crate::ai::blocklist::block::cli_controller::LongRunningCommandControlState;

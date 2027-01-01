@@ -4,15 +4,15 @@ use std::sync::Arc;
 
 use ai_types::AIConversationId;
 use chrono::Local;
+use cognix_core::SessionId;
+use cognix_core::command::ExitCode;
+use cognix_terminal::shell::ShellType;
+use cognixui::{App, ModelHandle};
 use futures::Future;
 use futures::future::join_all;
 use futures_lite::StreamExt;
 use itertools::Itertools;
 use virtual_fs::{Stub, VirtualFS};
-use cognix_core::SessionId;
-use cognix_core::command::ExitCode;
-use cognix_terminal::shell::ShellType;
-use cognixui::{App, ModelHandle};
 
 use super::{HistoryEntry, HistoryEvent, PersistedCommand, ShellHost};
 use crate::terminal::History;

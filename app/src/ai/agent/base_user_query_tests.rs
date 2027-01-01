@@ -1,10 +1,10 @@
 use base64::Engine as _;
-use prost::Message as _;
-use session_sharing_protocol::common::ProfileData;
 use cognix_multi_agent_api as api;
 use cognix_multi_agent_api::external_message::Platform;
 use cognix_multi_agent_api::user_query_origin::Variant;
 use cognix_multi_agent_api::{AgentType, IdentityResolution};
+use prost::Message as _;
+use session_sharing_protocol::common::ProfileData;
 
 use super::BaseUserQuery;
 use crate::ai::agent::UserQueryMode;

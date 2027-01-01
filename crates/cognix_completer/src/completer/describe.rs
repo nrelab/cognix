@@ -1,6 +1,6 @@
+use cognixui_core::platform::OperatingSystem;
 use itertools::Itertools;
 use string_offset::ByteOffset;
-use cognixui_core::platform::OperatingSystem;
 
 use super::context::CompletionContext;
 use super::suggest::{CompleterOptions, CompletionsFallbackStrategy, SuggestionType, suggestions};

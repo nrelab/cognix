@@ -1,6 +1,4 @@
 use chrono::{DateTime, Datelike, Local, Utc};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_graphql::billing::AiCreditsUsageAndCostType;
@@ -16,6 +14,8 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::AIRequestUsageModel;
 use crate::auth::AuthManager;

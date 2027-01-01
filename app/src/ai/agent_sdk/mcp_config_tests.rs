@@ -1,6 +1,6 @@
-use serde_json::{Map, Value, json};
 use cognix_cli::mcp::MCPSpec;
 use cognix_features::FeatureFlag;
+use serde_json::{Map, Value, json};
 
 use super::build_mcp_servers_from_specs;
 

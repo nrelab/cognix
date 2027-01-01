@@ -1,7 +1,7 @@
 use cloud_object_models::Workflow;
+use cognix_errors::report_error;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use cognix_errors::report_error;
 
 #[derive(Clone, Debug)]
 /// Result of fuzzy matching a [`Workflow`].

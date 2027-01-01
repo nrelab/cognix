@@ -3,9 +3,9 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Result, ensure};
+use cognix_core::safe_info;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use cognix_core::safe_info;
 
 use super::super::gateway::{GatewayLaunchConfig, GatewayProtocol, ResolvedGateway};
 use super::json_utils::{read_json_file_or_default, write_json_file};

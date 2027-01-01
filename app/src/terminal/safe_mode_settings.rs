@@ -1,7 +1,7 @@
-use settings::macros::define_settings_group;
-use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognixui::{AppContext, SingletonEntity};
+use settings::macros::define_settings_group;
+use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 
 use crate::workspaces::user_workspaces::UserWorkspaces;
 

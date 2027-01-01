@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
 use cognix_core::SessionId;
 use cognix_terminal::shell::ShellType;
+use serde::{Deserialize, Serialize};
 
 use super::ChipValue;
 use crate::terminal::model::block::{Block, BlockMetadata};

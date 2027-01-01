@@ -1,4 +1,3 @@
-use settings::Setting as _;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::{report_error, report_if_error};
 use cognix_web_event_bus::{CognixEvent, emit_event};
@@ -10,6 +9,7 @@ use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use settings::Setting as _;
 
 use crate::settings::app_installation_detection::{
     UserAppInstallDetectionSettings, UserAppInstallStatus,

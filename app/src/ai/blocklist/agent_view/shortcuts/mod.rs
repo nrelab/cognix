@@ -2,8 +2,6 @@ mod model;
 
 use std::borrow::Cow;
 
-pub use model::*;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_features::FeatureFlag;
@@ -13,6 +11,8 @@ use cognixui::elements::{
 use cognixui::keymap::Keystroke;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
+pub use model::*;
+use pathfinder_color::ColorU;
 
 use crate::ai::blocklist::agent_view::{
     ENTER_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE, ENTER_CLOUD_AGENT_VIEW_NEW_CONVERSATION_KEYSTROKE,

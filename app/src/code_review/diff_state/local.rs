@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
-use instant::Instant;
 #[cfg(feature = "local_fs")]
 use cognix_util::standardized_path::StandardizedPath;
+use instant::Instant;
 
 cfg_if::cfg_if! {
     if #[cfg(feature = "local_fs")] {

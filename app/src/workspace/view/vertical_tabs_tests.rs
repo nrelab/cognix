@@ -2,10 +2,10 @@ use std::collections::{HashMap, HashSet};
 use std::iter::once;
 use std::path::PathBuf;
 
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::Vector2F;
 use cognixui::EntityId;
 use cognixui::elements::PositionedElementOffsetBounds;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::Vector2F;
 
 use super::{
     AgentTabTextPreference, SummaryPaneKind, SummaryPaneKindIcons, TerminalAgentText,
@@ -1197,7 +1197,10 @@ fn summary_search_fragments_include_hidden_overflow_values() {
             label("code review"),
             label("hidden work"),
         ],
-        working_directories: vec!["~/cognix-internal".to_string(), "~/cognix-server".to_string()],
+        working_directories: vec![
+            "~/cognix-internal".to_string(),
+            "~/cognix-server".to_string(),
+        ],
         branch_entries: vec![
             VerticalTabsSummaryBranchEntry {
                 repo_path: PathBuf::from("/tmp/repo-a"),

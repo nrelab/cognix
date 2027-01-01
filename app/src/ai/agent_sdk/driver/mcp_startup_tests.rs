@@ -11,12 +11,6 @@ use chrono::{DateTime, Utc};
 use cloud_object_models::{
     AmbientAgentEnvironment, HarnessModelConfig, JSONMCPServer, JSONTransportType, MCPServerState,
 };
-use futures::channel::{mpsc, oneshot};
-use futures::executor::block_on;
-use futures::{FutureExt as _, StreamExt as _};
-use http::StatusCode;
-use instant::Instant;
-use uuid::Uuid;
 use cognix_cli::agent::Harness;
 use cognix_cli::mcp::MCPSpec;
 use cognix_core::channel::ChannelState;
@@ -34,6 +28,12 @@ use cognix_server_client::base_client::{AMBIENT_WORKLOAD_TOKEN_HEADER, CLOUD_AGE
 use cognix_terminal::shell::ShellType;
 use cognixui::r#async::{FutureExt as _, Timer};
 use cognixui::{App, ModelContext, ModelHandle, SingletonEntity as _};
+use futures::channel::{mpsc, oneshot};
+use futures::executor::block_on;
+use futures::{FutureExt as _, StreamExt as _};
+use http::StatusCode;
+use instant::Instant;
+use uuid::Uuid;
 
 use super::{
     AgentDriver, AgentDriverError, McpStartupMode, ResolvedMcpSpecs, attach_builtin_mcp_servers,
@@ -59,6 +59,7 @@ use crate::ai::mcp::{
     FileMCPWatcher, FileMCPWatcherEvent, MCPProvider, ParsedTemplatableMCPServerResult,
     TemplatableMCPServerInstallation, TemplatableMCPServerManager,
 };
+use crate::cognix_managed_paths_watcher::cognix_managed_mcp_config_path;
 use crate::server::server_api::ServerApiProvider;
 use crate::server::server_api::managed_mcp::{
     ManagedMcpClientConfigRejected, MockManagedMcpClient,
@@ -68,7 +69,6 @@ use crate::terminal::model::block::BlockMetadata;
 use crate::terminal::model::session::SessionInfo;
 use crate::terminal::view::Event as TerminalViewEvent;
 use crate::test_util::terminal::{add_window_with_terminal, initialize_app_for_terminal_view};
-use crate::cognix_managed_paths_watcher::cognix_managed_mcp_config_path;
 
 #[test]
 fn test_normalize_single_cli_server() {
@@ -1093,8 +1093,7 @@ fn ephemeral_mcp_missing_secret_is_filtered_before_spawn() {
 #[test]
 fn ephemeral_installation_id_is_stable_across_resolutions_for_same_run() {
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440010".parse().unwrap();
-    let config_json =
-        r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
+    let config_json = r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
 
     // Same run re-resolving the same server after a rebuild.
     let first = AgentDriver::installations_from_managed_client_config_json(
@@ -1123,8 +1122,7 @@ fn ephemeral_installation_id_is_stable_across_resolutions_for_same_run() {
 fn ephemeral_installation_id_differs_across_runs() {
     let task_id_a: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440011".parse().unwrap();
     let task_id_b: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440012".parse().unwrap();
-    let config_json =
-        r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
+    let config_json = r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
 
     let a = AgentDriver::installations_from_managed_client_config_json(
         config_json,
@@ -1149,10 +1147,8 @@ fn ephemeral_installation_id_differs_across_runs() {
 #[test]
 fn ephemeral_installation_id_differs_across_servers_in_same_run() {
     let task_id: AmbientAgentTaskId = "550e8400-e29b-41d4-a716-446655440013".parse().unwrap();
-    let slack_config =
-        r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
-    let linear_config =
-        r#"{"mcpServers":{"linear":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/linear"}}}"#;
+    let slack_config = r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
+    let linear_config = r#"{"mcpServers":{"linear":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/linear"}}}"#;
 
     let slack = AgentDriver::installations_from_managed_client_config_json(
         slack_config,
@@ -1176,8 +1172,7 @@ fn ephemeral_installation_id_differs_across_servers_in_same_run() {
 
 #[test]
 fn ephemeral_installation_id_is_random_without_task_id() {
-    let config_json =
-        r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
+    let config_json = r#"{"mcpServers":{"slack":{"url":"https://app.khulnasoft.com/mcp/integration-proxy/slack"}}}"#;
 
     let first =
         AgentDriver::installations_from_managed_client_config_json(config_json, None, "slack")
@@ -2273,7 +2268,8 @@ fn timed_out_wait_does_not_tear_down_a_later_waits_subscription() {
         // are tracked (so `is_file_based_mcp_pending` finds their hash) and never reach a
         // terminal state on their own. Nothing touches the filesystem, so this path need not
         // exist.
-        let root_path = std::env::temp_dir().join(format!("cognix-test-mcp-root-{}", Uuid::new_v4()));
+        let root_path =
+            std::env::temp_dir().join(format!("cognix-test-mcp-root-{}", Uuid::new_v4()));
         let config_path = root_path.join(".mcp.json");
         let servers = ParsedTemplatableMCPServerResult::from_user_json(
             r#"{"wait-a": {"command": "npx", "args": ["a"]}, "wait-b": {"command": "npx", "args": ["b"]}}"#,

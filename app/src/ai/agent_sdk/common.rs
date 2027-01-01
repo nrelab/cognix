@@ -10,8 +10,6 @@ use ai_types::AmbientAgentTaskId;
 use cloud_object_models::CloudAmbientAgentEnvironment;
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::ids::{ServerId, SyncId};
-use futures::TryFutureExt;
-use inquire::{InquireError, Select};
 use cognix_cli::agent::Harness;
 use cognix_cli::environment::{EnvironmentCreateArgs, EnvironmentUpdateArgs};
 use cognix_cli::scope::{ObjectScope, TeamSelection};
@@ -19,6 +17,8 @@ use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::r#async::FutureExt;
 use cognixui::{AppContext, GetSingletonModelHandle, SingletonEntity as _, UpdateModel};
+use futures::TryFutureExt;
+use inquire::{InquireError, Select};
 
 use crate::ai::agent::conversation::ServerAIConversationMetadata;
 use crate::ai::agent_sdk::driver::{AgentDriverError, COGNIX_DRIVE_SYNC_TIMEOUT};

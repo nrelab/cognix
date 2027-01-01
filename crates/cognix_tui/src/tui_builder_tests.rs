@@ -1,13 +1,13 @@
 #[cfg(feature = "voice_input")]
 use std::time::Duration;
 
-use pathfinder_color::ColorU;
 use cognix::tui_export::{dark_theme, light_theme};
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::Fill as ThemeFill;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui_core::elements::Fill as CoreFill;
 use cognixui_core::elements::tui::{Color, Modifier};
+use pathfinder_color::ColorU;
 
 use super::{TuiUiBuilder, rounded_midpoint_color};
 
@@ -36,7 +36,9 @@ fn design_palettes_match_figma_in_dark_and_light_themes() {
             ],
         ),
     ] {
-        let builder = TuiUiBuilder { cognix_theme: theme };
+        let builder = TuiUiBuilder {
+            cognix_theme: theme,
+        };
 
         assert_eq!(builder.brand_primary_style().fg, Some(rgb(brand_primary)));
         assert_eq!(builder.brand_accent_style().fg, Some(rgb(brand_accent)));

@@ -12,7 +12,6 @@ use cloud_objects::cloud_object::{
     ServerObjectGuest, ServerPermissions,
 };
 use cloud_objects::ids::{GenericStringObjectId, ServerId, ServerIdAndType, SyncId};
-use settings::Setting as _;
 use cognix_features::FeatureFlag;
 use cognix_graphql::object_permissions::AccessLevel;
 use cognix_server_auth::auth_state::AuthStateProvider;
@@ -20,6 +19,7 @@ use cognix_server_auth::user::{TEST_USER_UID, User};
 use cognix_server_auth::user_uid::UserUid;
 use cognix_util::path::EscapeChar;
 use cognixui::{App, EntityId, SingletonEntity};
+use settings::Setting as _;
 
 use crate::ai::blocklist::{BlocklistAIHistoryModel, BlocklistAIPermissions};
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;

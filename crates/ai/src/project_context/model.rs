@@ -2,10 +2,10 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-use futures::future::BoxFuture;
 use cognix_util::host_id::HostId;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui_core::{AppContext, Entity, ModelContext, SingletonEntity};
+use futures::future::BoxFuture;
 
 use super::GlobalRules;
 

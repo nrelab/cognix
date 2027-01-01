@@ -8,13 +8,6 @@ use anyhow::Context as _;
 use chrono::{DateTime, Local, TimeZone};
 use cloud_object_models::{NotebookId, UserProfileWithUID};
 use cloud_objects::ids::ServerId;
-use indexmap::IndexMap;
-use itertools::Itertools as _;
-use persistence::model::{
-    AgentConversationData, ChargedUsageTotals, ContextWindowSegment, ConversationUsageMetadata,
-    ModelTokenUsage, PRIMARY_AGENT_CATEGORY, PersistedAutoexecuteMode, ToolUsageMetadata,
-};
-use vec1::{Size0Error, Vec1};
 use cognix_cli::agent::Harness;
 use cognix_core::command::ExitCode;
 use cognix_core::execution_mode::AppExecutionMode;
@@ -31,6 +24,13 @@ use cognix_multi_agent_api::{self as api};
 use cognix_terminal::model::BlockId;
 use cognixui::color::ColorU;
 use cognixui::{AppContext, EntityId, ModelContext, SingletonEntity};
+use indexmap::IndexMap;
+use itertools::Itertools as _;
+use persistence::model::{
+    AgentConversationData, ChargedUsageTotals, ContextWindowSegment, ConversationUsageMetadata,
+    ModelTokenUsage, PRIMARY_AGENT_CATEGORY, PersistedAutoexecuteMode, ToolUsageMetadata,
+};
+use vec1::{Size0Error, Vec1};
 
 use super::api::ServerConversationToken;
 pub use super::conversation_driver::ConversationDriver;

@@ -76,7 +76,11 @@ impl DataSource {
     }
 
     pub fn new_fuzzy(window_id: WindowId, ctx: &mut ModelContext<Self>) -> Self {
-        Self::new_with_searcher(window_id, Box::new(FuzzyCognixDriveSearcher::default()), ctx)
+        Self::new_with_searcher(
+            window_id,
+            Box::new(FuzzyCognixDriveSearcher::default()),
+            ctx,
+        )
     }
 
     #[cfg(not(target_family = "wasm"))]
@@ -659,19 +663,21 @@ mod full_text_searcher {
     use cloud_object_models::{CloudEnvVarCollection, CloudFolder, CloudNotebook, CloudWorkflow};
     use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType, ObjectType};
     use cloud_objects::ids::ObjectUid;
-    use fuzzy_match::FuzzyMatchResult;
-    use itertools::Itertools;
     use cognix_search_core::define_search_schema;
     use cognix_search_core::searcher::{
         AsyncSearcher, DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR,
     };
     use cognixui::r#async::executor::Background;
     use cognixui::{AppContext, SingletonEntity};
+    use fuzzy_match::FuzzyMatchResult;
+    use itertools::Itertools;
 
     use crate::cloud_object::model::persistence::CloudModel;
     use crate::cloud_object::{CloudObject, CloudObjectLocation};
     use crate::notebooks::manager::NotebookManager;
-    use crate::search::command_palette::cognix_drive::data_source::{CognixDriveSearcher, WindowScope};
+    use crate::search::command_palette::cognix_drive::data_source::{
+        CognixDriveSearcher, WindowScope,
+    };
     use crate::search::command_palette::cognix_drive::env_var_collection_search_item::{
         ENV_VAR_NAME_SEPARATOR, EnvVarCollectionSearchItem,
     };

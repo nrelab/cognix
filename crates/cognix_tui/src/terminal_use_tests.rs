@@ -4,7 +4,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AgentInteractionMetadata, BlockId, LongRunningCommandControlState, TerminalModel,
     TranscriptScope, UserTakeOverReason,
@@ -12,6 +11,7 @@ use cognix::tui_export::{
 use cognixui::EntityIdMap;
 use cognixui_core::App;
 use cognixui_core::elements::tui::{TuiLayoutContext, TuiViewportWindow, TuiViewportedElement};
+use parking_lot::FairMutex;
 
 use super::{
     TerminalUseInterruptAction, TuiInputTarget, hide_agent_requested_command_from_top_level,

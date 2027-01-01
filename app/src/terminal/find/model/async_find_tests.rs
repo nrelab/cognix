@@ -3,11 +3,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::grid::grid_handler::AbsolutePoint;
 use cognix_terminal::model::index::Point;
 use cognixui::{App, EntityId};
+use parking_lot::FairMutex;
 
 use super::{
     AbsoluteMatch, AsyncFindConfig, AsyncFindController, AsyncFindStatus, BlockFindResults,

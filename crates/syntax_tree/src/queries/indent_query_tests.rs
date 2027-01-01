@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
 use arborium::tree_sitter::Tree;
-use languages::{Language, language_by_filename};
 use cognix_editor::content::buffer::{Buffer, BufferSnapshot};
 use cognix_editor::content::selection_model::BufferSelectionModel;
 use cognix_editor::content::text::IndentBehavior;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::App;
+use languages::{Language, language_by_filename};
 
 use super::*;
 use crate::SyntaxTreeState;

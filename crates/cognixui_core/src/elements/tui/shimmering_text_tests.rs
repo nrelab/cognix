@@ -79,7 +79,8 @@ fn appends_and_paints_grouped_suffix_with_one_color_across_the_sweep() {
         config.period * 2 / 3,
         config.period * 3 / 4,
     ] {
-        let (buffer, _) = render(element_with_text("Cognixing", elapsed).with_grouped_suffix("..."));
+        let (buffer, _) =
+            render(element_with_text("Cognixing", elapsed).with_grouped_suffix("..."));
         assert_eq!(buffer.to_lines()[0], "Cognixing...");
         let first_dot_color = buffer[(7, 0)].fg;
         assert_eq!(buffer[(8, 0)].fg, first_dot_color);

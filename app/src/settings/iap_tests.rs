@@ -1,6 +1,6 @@
-use settings::{PrivatePreferences, Setting, SettingsManager, SyncToCloud};
 use cognixui::SingletonEntity;
 use cognixui_extras::user_preferences::in_memory::InMemoryPreferences;
+use settings::{PrivatePreferences, Setting, SettingsManager, SyncToCloud};
 
 use super::*;
 

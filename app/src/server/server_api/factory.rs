@@ -1,8 +1,5 @@
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use cynic::{MutationBuilder, QueryBuilder};
-#[cfg(test)]
-use mockall::automock;
 use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::mutations::delete_runner::{
     DeleteRunner, DeleteRunnerInput, DeleteRunnerResult, DeleteRunnerVariables,
@@ -13,6 +10,9 @@ use cognix_graphql::mutations::upsert_runner::{
 use cognix_graphql::queries::get_runners::{
     GetRunners, GetRunnersResult, GetRunnersVariables, Runner, RunnerSortBy,
 };
+use cynic::{MutationBuilder, QueryBuilder};
+#[cfg(test)]
+use mockall::automock;
 
 use super::ServerApi;
 use crate::server::team_scope::RequestTeamScope;

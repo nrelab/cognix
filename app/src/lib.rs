@@ -18,6 +18,7 @@ mod code;
 mod code_review;
 mod coding_entrypoints;
 mod coding_panel_enablement_state;
+mod cognix_managed_paths_watcher;
 mod command_palette;
 mod completer;
 #[allow(dead_code)]
@@ -98,7 +99,6 @@ mod view_components;
 mod vim_registers;
 mod voice;
 mod voltron;
-mod cognix_managed_paths_watcher;
 #[cfg(target_family = "wasm")]
 mod wasm_nux_dialog;
 mod window_settings;
@@ -161,6 +161,9 @@ use code::editor_management::CodeManager;
 use code::opened_files::OpenedFilesModel;
 use code_review::GlobalCodeReviewModel;
 use code_review::git_repo_model::GitRepoModels;
+use cognix_cli::agent::AgentCommand;
+use cognix_cli::{CliCommand, GlobalOptions};
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
 use quit_warning::UnsavedStateSummary;
 #[cfg(feature = "local_fs")]
 use repo_metadata::{
@@ -178,9 +181,6 @@ use terminal::keys_settings::KeysSettings;
 use terminal::local_shell::LocalShellState;
 pub use util::bindings::cmd_or_ctrl_shift;
 use voice::transcriber::VoiceTranscriber;
-use cognix_cli::agent::AgentCommand;
-use cognix_cli::{CliCommand, GlobalOptions};
-use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
 #[cfg(feature = "local_fs")]
 use watcher::HomeDirectoryWatcher;
 
@@ -214,17 +214,6 @@ use anyhow::{Result, anyhow};
 use appearance::AppearanceManager;
 use cloud_object_client::ObjectAction;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use itertools::Itertools;
-#[cfg(feature = "integration_tests")]
-pub use persistence::testing as sqlite_testing;
-use referral_theme_status::ReferralThemeStatus;
-use server::server_api::ServerApiProvider;
-use settings::{ExtraMetaKeys, PrivacySettings};
-#[cfg(feature = "local_fs")]
-use shellexpand::tilde;
-use terminal::input;
-use terminal::session_settings::SessionSettings;
-use url::Url;
 use cognix_core::channel::ChannelState;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
 use cognix_core::interval_timer::IntervalTimer;
@@ -243,6 +232,17 @@ use cognixui::platform::TerminationMode;
 use cognixui::platform::app::{ApproveTerminateResult, TerminationRequestSource};
 use cognixui::windowing::state::ApplicationStage;
 use cognixui::{App, AppContext, Event, SingletonEntity, WindowId};
+use itertools::Itertools;
+#[cfg(feature = "integration_tests")]
+pub use persistence::testing as sqlite_testing;
+use referral_theme_status::ReferralThemeStatus;
+use server::server_api::ServerApiProvider;
+use settings::{ExtraMetaKeys, PrivacySettings};
+#[cfg(feature = "local_fs")]
+use shellexpand::tilde;
+use terminal::input;
+use terminal::session_settings::SessionSettings;
+use url::Url;
 use window_settings::WindowSettings;
 use workflows::manager::WorkflowManager;
 use workspace::sync_inputs::SyncedInputState;
@@ -271,6 +271,9 @@ use crate::cloud_object::model::view::CloudViewModel;
 use crate::code::global_buffer_model::GlobalBufferModel;
 #[cfg(feature = "local_fs")]
 use crate::code::language_server_shutdown_manager::LanguageServerShutdownManager;
+use crate::cognix_managed_paths_watcher::{
+    CognixManagedPathsWatcher, ensure_cognix_watch_roots_exist,
+};
 use crate::context_chips::prompt::Prompt;
 use crate::default_terminal::DefaultTerminal;
 use crate::drive::export::ExportManager;
@@ -320,7 +323,6 @@ use crate::undo_close::UndoCloseStack;
 use crate::user_config::CognixConfig;
 use crate::util::bindings::is_binding_cross_platform;
 use crate::vim_registers::VimRegisters;
-use crate::cognix_managed_paths_watcher::{CognixManagedPathsWatcher, ensure_cognix_watch_roots_exist};
 use crate::workflows::aliases::WorkflowAliases;
 use crate::workflows::local_workflows::LocalWorkflows;
 use crate::workspace::{
@@ -972,11 +974,11 @@ fn run_worker_command(worker: &cognix_cli::WorkerCommand) -> Result<()> {
 /// Serves computer-use tools to an external agent harness over MCP on stdin/stdout.
 #[cfg(not(target_family = "wasm"))]
 fn run_computer_use_mcp(args: &cognix_cli::computer_use_mcp::ComputerUseMcpArgs) -> Result<()> {
+    use cognix_cli::computer_use_mcp::ComputerUseModelFamily;
     use computer_use_mcp::{
         ComputerUseMcpConfig, ImageConstraints, KeyDialect, RecordingDestination,
         ScreenshotDestination,
     };
-    use cognix_cli::computer_use_mcp::ComputerUseModelFamily;
 
     use crate::ai::blocklist::video_recording_enabled;
 
@@ -1672,15 +1674,16 @@ pub(crate) fn initialize_app(
     // treated as absent everywhere: it identifies no task and must not enable the
     // runner-context IAP WIF mint below.
     #[cfg(not(target_family = "wasm"))]
-    let ambient_agent_task_id: Option<AmbientAgentTaskId> = std::env::var(cognix_cli::COGNIX_RUN_ID_ENV)
-        .ok()
-        .and_then(|run_id| match run_id.parse() {
-            Ok(task_id) => Some(task_id),
-            Err(err) => {
-                log::warn!("Ignoring invalid {}: {err}", cognix_cli::COGNIX_RUN_ID_ENV);
-                None
-            }
-        });
+    let ambient_agent_task_id: Option<AmbientAgentTaskId> =
+        std::env::var(cognix_cli::COGNIX_RUN_ID_ENV)
+            .ok()
+            .and_then(|run_id| match run_id.parse() {
+                Ok(task_id) => Some(task_id),
+                Err(err) => {
+                    log::warn!("Ignoring invalid {}: {err}", cognix_cli::COGNIX_RUN_ID_ENV);
+                    None
+                }
+            });
     #[cfg(all(not(target_family = "wasm"), feature = "crash_reporting"))]
     if matches!(launch_mode, LaunchMode::CommandLine { .. })
         && let Some(task_id) = ambient_agent_task_id
@@ -2098,8 +2101,10 @@ pub(crate) fn initialize_app(
             });
 
             GPUState::handle(ctx).update(ctx, |gpu_state, ctx| {
-                gpu_state
-                    .set_has_lower_power_gpu(cognixui::rendering::is_low_power_gpu_available(), ctx);
+                gpu_state.set_has_lower_power_gpu(
+                    cognixui::rendering::is_low_power_gpu_available(),
+                    ctx,
+                );
             });
 
             for window_id in ctx.window_ids().collect_vec() {

@@ -4,9 +4,9 @@ use std::marker::PhantomData;
 use std::sync::Arc;
 
 use anyhow::Result;
+use cognix_errors::report_error;
 use futures::FutureExt;
 use thiserror::Error;
-use cognix_errors::report_error;
 
 use crate::accessibility::AccessibilityContent;
 use crate::r#async::{SpawnableOutput, SpawnedFutureHandle, SpawnedLocalStream, Timer, executor};

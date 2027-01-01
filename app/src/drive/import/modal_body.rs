@@ -2,8 +2,6 @@ use std::path::PathBuf;
 
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::ids::{ClientId, SyncId};
-use futures_util::stream::AbortHandle;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_errors::report_error;
@@ -18,6 +16,8 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
+use futures_util::stream::AbortHandle;
+use pathfinder_geometry::vector::vec2f;
 
 use super::modal::BODY_HEIGHT;
 use super::nodes::{

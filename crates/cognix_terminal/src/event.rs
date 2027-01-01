@@ -3,9 +3,9 @@ use std::num::ParseIntError;
 use std::string::FromUtf8Error;
 use std::sync::Arc;
 
+use cognix_util::AsciiDebug;
 use hex::FromHexError;
 use itertools::Itertools as _;
-use cognix_util::AsciiDebug;
 
 use crate::{ClipboardType, ImageProtocol};
 /// Emitted upon completion of an executor command that goes through the pty, such as the

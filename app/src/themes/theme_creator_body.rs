@@ -4,8 +4,6 @@ use std::path::PathBuf;
 #[cfg(feature = "local_fs")]
 use std::{fs::copy, io::Write};
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 #[cfg(feature = "local_fs")]
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -24,6 +22,8 @@ use cognixui::ui_components::text_input::TextInput;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::appearance::AppearanceManager;
 use crate::editor::{EditorView, Event as EditorEvent};

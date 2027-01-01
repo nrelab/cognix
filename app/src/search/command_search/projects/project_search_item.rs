@@ -2,8 +2,6 @@ use std::cmp::Ordering;
 use std::path::PathBuf;
 
 use chrono::NaiveDateTime;
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon as UiIcon;
 use cognix_core::ui::theme::Fill;
@@ -12,6 +10,8 @@ use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{Align, ConstrainedBox, Flex, Highlight, ParentElement, Shrinkable, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
 
 use crate::search::action::search_item::styles;
 use crate::search::command_palette::mixer::CommandPaletteItemAction;

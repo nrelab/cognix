@@ -1,6 +1,6 @@
 use ai_types::AIConversationId;
-use persistence::model::ChargedUsageTotals;
 use cognixui::{App, EntityId};
+use persistence::model::ChargedUsageTotals;
 
 use super::*;
 use crate::ai::blocklist::BlocklistAIHistoryModel;

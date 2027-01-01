@@ -3,9 +3,8 @@ use std::iter::FromIterator;
 use std::path::{Component, Path, PathBuf};
 
 use anyhow::Result;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use cognix_core::ui::color::pick_foreground_color;
-use cognix_core::ui::theme::{Details, Image, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Details, Image};
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::color::ColorU;
 use cognixui::elements::{
@@ -13,6 +12,7 @@ use cognixui::elements::{
     Shrinkable, Stack, Text,
 };
 use cognixui::fonts::FamilyId;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::default_themes::*;
 use super::theme_creator::{pick_accent_color_from_options, top_colors_for_image};

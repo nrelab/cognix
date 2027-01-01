@@ -6,7 +6,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::{AIConversationId, TaskId};
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIAgentAction, AIAgentActionType, AIAgentInput, AIAgentPtyWriteMode, AIBlockModel,
     AIBlockModelHelper, AIBlockModelImpl, BlockId, BlocklistAIActionModel, BlocklistAIHistoryEvent,
@@ -21,7 +20,10 @@ use cognixui_core::elements::tui::{
     TuiConstraint, TuiContainer, TuiElement, TuiFlex, TuiHoverable, TuiLayoutContext,
     TuiParentElement, TuiSize, TuiText,
 };
-use cognixui_core::{AppContext, Entity, EntityId, ModelContext, ModelHandle, TuiView, ViewContext};
+use cognixui_core::{
+    AppContext, Entity, EntityId, ModelContext, ModelHandle, TuiView, ViewContext,
+};
+use parking_lot::FairMutex;
 
 use crate::terminal_session_view::TuiTerminalSessionAction;
 use crate::tui_builder::TuiUiBuilder;

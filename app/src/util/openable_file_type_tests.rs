@@ -1,8 +1,8 @@
 use std::path::Path;
 
+use cognix_features::FeatureFlag;
 #[cfg(feature = "local_fs")]
 use settings::Setting as _;
-use cognix_features::FeatureFlag;
 
 use super::*;
 
@@ -125,7 +125,9 @@ fn test_renders_in_cognix_notebook_viewer() {
 
     // With the flag on, Jupyter notebooks also render in the notebook viewer.
     let _on = FeatureFlag::JupyterNotebookRendering.override_enabled(true);
-    assert!(renders_in_cognix_notebook_viewer(Path::new("notebook.ipynb")));
+    assert!(renders_in_cognix_notebook_viewer(Path::new(
+        "notebook.ipynb"
+    )));
     assert!(renders_in_cognix_notebook_viewer(Path::new("README.md")));
     assert!(!renders_in_cognix_notebook_viewer(Path::new("main.rs")));
 }

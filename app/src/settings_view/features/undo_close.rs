@@ -2,7 +2,6 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use settings::{Setting, ToggleableSetting};
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_if_error;
 use cognixui::elements::{
@@ -13,6 +12,7 @@ use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use settings::{Setting, ToggleableSetting};
 
 use crate::editor::{self, EditorView, SingleLineEditorOptions, TextOptions};
 use crate::settings_view::features_page::render_group;

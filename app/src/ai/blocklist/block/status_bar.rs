@@ -3,10 +3,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::AIConversationId;
-use instant::Instant;
-use markdown_parser::FormattedTextFragment;
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
 use cognix_core::send_telemetry_from_app_ctx;
 use cognix_core::ui::Icon as CoreIcon;
 use cognix_core::ui::appearance::Appearance;
@@ -21,14 +17,18 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use instant::Instant;
+use markdown_parser::FormattedTextFragment;
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
 
 use super::cli_controller::{CLISubagentController, CLISubagentEvent, UserTakeOverReason};
 use super::model::{AIBlockModel, AIBlockModelImpl, AIBlockOutputStatus};
 use super::view_impl::common::{
-    AutoExecuteButtonProps, ButtonProps, ForceRefreshButtonProps, LOAD_OUTPUT_MESSAGE,
-    MaybeShimmeringText, STATUS_MESSAGE_ELLIPSIS, WAITING_FOR_USER_INPUT_MESSAGE,
-    CognixingIndicatorProps, CognixingProps, render_switch_control_to_user_button,
-    render_cognixing_indicator, render_cognixing_indicator_base, status_message_naming_model,
+    AutoExecuteButtonProps, ButtonProps, CognixingIndicatorProps, CognixingProps,
+    ForceRefreshButtonProps, LOAD_OUTPUT_MESSAGE, MaybeShimmeringText, STATUS_MESSAGE_ELLIPSIS,
+    WAITING_FOR_USER_INPUT_MESSAGE, render_cognixing_indicator, render_cognixing_indicator_base,
+    render_switch_control_to_user_button, status_message_naming_model,
 };
 use crate::BlocklistAIHistoryModel;
 use crate::ai::AgentTip;
@@ -54,6 +54,7 @@ use crate::ai::llms::LLMPreferences;
 use crate::server::telemetry::TelemetryEvent;
 use crate::settings::{InputModeSettings, InputSettings};
 use crate::settings_view::keybindings::KeybindingChangedNotifier;
+use crate::terminal::cognixify::render::LEFT_STRIPE_WIDTH;
 use crate::terminal::input::buffer_model::{InputBufferModel, InputBufferUpdateEvent};
 use crate::terminal::input::message_bar::common::render_wrapping_standard_message_bar;
 use crate::terminal::input::slash_command_model::SlashCommandModel;
@@ -64,7 +65,6 @@ use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
 use crate::terminal::view::ambient_agent::{
     AmbientAgentViewModel, AmbientAgentViewModelEvent, is_cloud_agent_pre_first_exchange,
 };
-use crate::terminal::cognixify::render::LEFT_STRIPE_WIDTH;
 use crate::terminal::{
     CANCEL_COMMAND_KEYBINDING, TOGGLE_AUTOEXECUTE_MODE_KEYBINDING,
     TOGGLE_HIDE_CLI_RESPONSES_KEYBINDING, TOGGLE_QUEUE_NEXT_PROMPT_KEYBINDING, TerminalModel,
@@ -1039,8 +1039,8 @@ fn latest_model_used_before_exchange<V: View>(
 }
 
 fn render_agent_tip(tip: &AgentTip, app: &AppContext) -> Box<dyn Element> {
-    use markdown_parser::{FormattedTextFragment, FormattedTextLine};
     use cognixui::text_layout::ClipConfig;
+    use markdown_parser::{FormattedTextFragment, FormattedTextLine};
 
     use crate::ai::agent_tips::AITip;
 

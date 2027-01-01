@@ -11,7 +11,6 @@ use ai::agent::{
 };
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use cloud_object_models::AskUserQuestionPermission;
-use itertools::Itertools;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::CognixTheme;
 use cognix_core::ui::theme::color::internal_colors;
@@ -32,6 +31,7 @@ use cognixui::{
     LayoutContext, ModelHandle, PaintContext, SingletonEntity, SizeConstraint, TypedActionView,
     View, ViewContext, ViewHandle,
 };
+use itertools::Itertools;
 
 use crate::Appearance;
 use crate::ai::agent::AIAgentActionResult;

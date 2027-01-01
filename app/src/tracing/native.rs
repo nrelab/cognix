@@ -50,6 +50,8 @@ use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, SystemTime};
 
 use anyhow::{Context as _, anyhow};
+use cognix_core::channel::ChannelState;
+use cognixui::AppContext;
 use instant::Instant;
 use opentelemetry::trace::{
     Span as _, SpanBuilder, SpanContext, Status, Tracer as _, TracerProvider as _,
@@ -66,8 +68,6 @@ use tracing::subscriber;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::layer::SubscriberExt as _;
 use url::{Host, Url};
-use cognix_core::channel::ChannelState;
-use cognixui::AppContext;
 
 use super::Initialization;
 use super::child_process::ChildProcessTracingConfig;

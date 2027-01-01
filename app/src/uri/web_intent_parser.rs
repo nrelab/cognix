@@ -1,10 +1,10 @@
 use anyhow::{Result, anyhow};
-use url::Url;
-use uuid::Uuid;
 #[cfg(target_family = "wasm")]
 use cognix_core::context_flag::ContextFlag;
 #[cfg(target_family = "wasm")]
 use cognix_web_event_bus::{CognixEvent, emit_event};
+use url::Url;
+use uuid::Uuid;
 
 use crate::ChannelState;
 #[cfg(target_family = "wasm")]

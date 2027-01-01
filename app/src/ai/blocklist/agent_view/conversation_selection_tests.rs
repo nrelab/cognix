@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognixui::r#async::executor::Background;
 use cognixui::{App, EntityId};
+use parking_lot::FairMutex;
 
 use super::{AgentViewConversationSelection, classify_gui_list_entry};
 use crate::ai::agent_conversations_model::{

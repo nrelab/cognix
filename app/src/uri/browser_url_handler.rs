@@ -1,6 +1,6 @@
-use url::Url;
 use cognix_errors::report_error;
 use cognix_web_event_bus::{CognixEvent, emit_event};
+use url::Url;
 
 use super::browser_url_resolution::resolve_browser_url;
 

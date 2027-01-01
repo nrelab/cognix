@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::UiBuilder;
@@ -15,6 +14,7 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{Action, AppContext, Element, SingletonEntity as _};
+use pathfinder_color::ColorU;
 
 use crate::settings::PrivacySettings;
 use crate::themes::theme::ThemeKind;

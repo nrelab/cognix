@@ -1,10 +1,10 @@
-use pathfinder_geometry::vector::vec2f;
-use string_offset::ByteOffset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::model::CoreEditorModel;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::App;
 use cognixui::platform::WindowStyle;
+use pathfinder_geometry::vector::vec2f;
+use string_offset::ByteOffset;
 
 use super::MenuSource;
 use crate::cloud_object::model::persistence::CloudModel;

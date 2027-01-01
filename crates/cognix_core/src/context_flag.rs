@@ -4,8 +4,8 @@
 use std::str::FromStr;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use enum_iterator::{Sequence, cardinality};
 use cognix_errors::report_error;
+use enum_iterator::{Sequence, cardinality};
 
 use crate::channel::ChannelState;
 

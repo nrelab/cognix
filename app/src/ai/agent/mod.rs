@@ -29,10 +29,16 @@ use ai::agent::orchestration_config::{OrchestrationConfig, OrchestrationConfigSt
 use ai::llm_id::LLMId;
 use ai::skills::{ParsedSkill, SkillDescriptor};
 use ai_types::{
-    AIAgentActionId, EntrypointType, PassiveSuggestionTriggerType, TaskId, CognixAiExecutionContext,
+    AIAgentActionId, CognixAiExecutionContext, EntrypointType, PassiveSuggestionTriggerType, TaskId,
 };
 use chrono::{DateTime, Local, TimeDelta};
 use cloud_object_models::SuggestedLoggingId;
+use cognix_core::channel::ChannelState;
+use cognix_editor::render::model::LineCount;
+use cognix_features::FeatureFlag;
+use cognix_multi_agent_api::{AgentEvent, AgentType, diff_hunk as diff_hunk_api};
+use cognix_terminal::model::BlockId;
+use cognix_terminal::shell::ShellType;
 use comment::ReviewComment;
 use derivative::Derivative;
 use markdown_parser::{FormattedTable, FormattedText, FormattedTextInline, parse_markdown};
@@ -41,12 +47,6 @@ use serde::{Deserialize, Serialize};
 use session_sharing_protocol::common::ParticipantId;
 pub use telemetry::AIIdentifiers;
 use uuid::Uuid;
-use cognix_core::channel::ChannelState;
-use cognix_editor::render::model::LineCount;
-use cognix_features::FeatureFlag;
-use cognix_multi_agent_api::{AgentEvent, AgentType, diff_hunk as diff_hunk_api};
-use cognix_terminal::model::BlockId;
-use cognix_terminal::shell::ShellType;
 
 pub use self::api::{MaybeAIAgentOutputMessage, MessageToAIAgentOutputMessageError};
 pub use self::base_user_query::BaseUserQuery;
@@ -2826,7 +2826,9 @@ impl From<DiffBase> for cognix_multi_agent_api::BaseRef {
     fn from(value: DiffBase) -> Self {
         Self {
             r#ref: Some(match value {
-                DiffBase::BranchName(name) => cognix_multi_agent_api::base_ref::Ref::BranchName(name),
+                DiffBase::BranchName(name) => {
+                    cognix_multi_agent_api::base_ref::Ref::BranchName(name)
+                }
                 DiffBase::HeadlessCommitSha(sha) => {
                     cognix_multi_agent_api::base_ref::Ref::HeadlessCommitSha(sha)
                 }

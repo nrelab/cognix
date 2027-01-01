@@ -9,6 +9,9 @@ mod mcp;
 mod telemetry;
 mod user_info;
 
+use cognix_core::telemetry::TelemetryEvent as _;
+use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
+use cognixui::{AppContext, Entity, SingletonEntity};
 pub use mcp::{
     TuiMcpAction, TuiMcpConfigDiagnostic, TuiMcpFileScope, TuiMcpFileSource, TuiMcpInstallRequest,
     TuiMcpManager, TuiMcpManagerEvent, TuiMcpServerId, TuiMcpServerSnapshot, TuiMcpServerSource,
@@ -20,9 +23,6 @@ use telemetry::{
 };
 use url::Url;
 pub use user_info::{TuiUserInfoManager, TuiUserInfoManagerEvent, TuiUserInfoSnapshot};
-use cognix_core::telemetry::TelemetryEvent as _;
-use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
-use cognixui::{AppContext, Entity, SingletonEntity};
 
 use crate::TuiMountFn;
 use crate::ai::mcp::FileBasedMCPManager;

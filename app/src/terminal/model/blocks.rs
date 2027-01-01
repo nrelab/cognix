@@ -9,11 +9,6 @@ use std::time::Duration;
 use ai_types::{AIAgentActionId, AIConversationId};
 use anyhow::anyhow;
 use chrono::{DateTime, Local};
-use instant::SystemTime;
-use rustc_hash::FxHashMap;
-use selection::BlockListSelection;
-pub use selection::SelectionRange;
-use sum_tree::{Dimension, Item, SeekBias, SumTree};
 use cognix_core::command::ExitCode;
 use cognix_features::FeatureFlag;
 use cognix_terminal::event::ObservedExitStatus;
@@ -25,7 +20,9 @@ use cognix_terminal::model::ansi::{
 };
 use cognix_terminal::model::block_filter::BlockFilterQuery;
 use cognix_terminal::model::blockgrid::BlockGrid;
-use cognix_terminal::model::grid::grid_handler::{FragmentBoundary, GridHandler, Link, PossiblePath};
+use cognix_terminal::model::grid::grid_handler::{
+    FragmentBoundary, GridHandler, Link, PossiblePath,
+};
 use cognix_terminal::model::grid::{Dimensions, RespectDisplayedOutput};
 use cognix_terminal::model::image_map::StoredImageMetadata;
 use cognix_terminal::model::index::{Point, VisibleRow};
@@ -38,6 +35,11 @@ use cognixui::r#async::executor::Background;
 use cognixui::color::ColorU;
 use cognixui::units::{IntoLines, IntoPixels, Lines};
 use cognixui::{AppContext, EntityId, ViewHandle, record_trace_event};
+use instant::SystemTime;
+use rustc_hash::FxHashMap;
+use selection::BlockListSelection;
+pub use selection::SelectionRange;
+use sum_tree::{Dimension, Item, SeekBias, SumTree};
 
 use super::block::{BlockSize, BlockState, SerializedAIMetadata};
 use super::early_output::EarlyOutput;

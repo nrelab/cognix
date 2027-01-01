@@ -5,13 +5,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use ai_types::AmbientAgentTaskId;
 use chrono::{DateTime, Utc};
+use cognix_cli::agent::HarnessTransport;
+use cognixui::r#async::executor::Background;
 use enum_iterator::Sequence;
 use futures::FutureExt as _;
 use futures::future::lazy;
 use instant::Instant;
 use tracing::Instrument as _;
-use cognix_cli::agent::HarnessTransport;
-use cognixui::r#async::executor::Background;
 
 use crate::server::server_api::ai::{
     AIClient, AgentRunClientEventPayload, AgentRunClientEventRequest, AgentRunClientMcpWait,

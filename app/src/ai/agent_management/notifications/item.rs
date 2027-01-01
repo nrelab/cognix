@@ -1,8 +1,8 @@
 use ai_types::AIConversationId;
+use cognixui::EntityId;
 use enum_iterator::Sequence;
 use instant::Instant;
 use uuid::Uuid;
-use cognixui::EntityId;
 
 use crate::ai::artifacts::Artifact;
 use crate::terminal::CLIAgent;

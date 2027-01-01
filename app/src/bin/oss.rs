@@ -4,7 +4,9 @@
 
 use anyhow::Result;
 use cognix_core::AppId;
-use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig};
+use cognix_core::channel::{
+    Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig,
+};
 
 // Simple wrapper around cognix::run() for Cognix OSS builds.
 fn main() -> Result<()> {

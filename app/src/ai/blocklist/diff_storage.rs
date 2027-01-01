@@ -25,12 +25,12 @@ use ai::agent::FileLocations;
 use ai::agent::action_result::{
     AnyFileContent, FileContext, RequestFileEditsResult, UpdatedFileContext,
 };
-use futures::FutureExt;
-use futures::future::{BoxFuture, join_all};
-use itertools::Itertools;
 use cognix_editor::multiline::AnyMultilineString;
 use cognix_util::file::FileSaveError;
 use cognixui::AppContext;
+use futures::FutureExt;
+use futures::future::{BoxFuture, join_all};
+use itertools::Itertools;
 
 use crate::ai::blocklist::diff_types::{DiffSessionType, FileDiff};
 use crate::code::DiffResult;

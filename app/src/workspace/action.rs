@@ -6,8 +6,6 @@ use ai::document::{AIDocumentId, AIDocumentVersion};
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
-use session_sharing_protocol::common::SessionId;
-use ui_components::lightbox;
 use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognix_util::path::LineAndColumnArg;
 use cognixui::accessibility::AccessibilityVerbosity;
@@ -16,6 +14,8 @@ use cognixui::geometry::vector::Vector2F;
 use cognixui::platform::Cursor;
 use cognixui::platform::keyboard::KeyCode;
 use cognixui::{EntityId, WeakViewHandle, WindowId};
+use session_sharing_protocol::common::SessionId;
+use ui_components::lightbox;
 
 use super::global_actions::{ForkFromExchange, ForkedConversationDestination};
 use super::tab_settings::{

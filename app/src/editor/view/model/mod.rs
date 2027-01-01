@@ -14,6 +14,13 @@ pub use buffer::{
     ToPoint,
 };
 use buffer::{Buffer, Text};
+use cognix_errors::report_error;
+use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
+use cognixui::text::TextBuffer;
+use cognixui::text::point::Point;
+use cognixui::text::word_boundaries::WordBoundariesPolicy;
+use cognixui::text_layout::TextStyle;
+use cognixui::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
 pub use display_map::{Bias, DisplayMap, DisplayPoint, MovementResult, ToDisplayPoint};
 use itertools::FoldWhile::{Continue, Done};
 use itertools::Itertools;
@@ -36,13 +43,6 @@ use vim::{
     vim_inner_block, vim_inner_line, vim_inner_paragraph, vim_inner_quote, vim_inner_word,
     vim_word_iterator_from_offset,
 };
-use cognix_errors::report_error;
-use cognixui::accessibility::{AccessibilityContent, CognixA11yRole};
-use cognixui::text::TextBuffer;
-use cognixui::text::point::Point;
-use cognixui::text::word_boundaries::WordBoundariesPolicy;
-use cognixui::text_layout::TextStyle;
-use cognixui::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity};
 
 use self::buffer::Peer;
 use super::{PlainTextEditorViewAction, SelectionInsertion, ValidInputType, movement};

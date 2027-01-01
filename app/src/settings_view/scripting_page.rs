@@ -2,7 +2,6 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use settings::Setting as _;
 #[cfg(target_os = "macos")]
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::appearance::Appearance;
@@ -13,7 +12,10 @@ use cognixui::elements::{ChildView, Element, MouseStateHandle};
 use cognixui::ui_components::button::ButtonVariant;
 #[cfg(target_os = "macos")]
 use cognixui::ui_components::components::UiComponent;
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+use settings::Setting as _;
 
 use super::settings_page::{
     LocalOnlyIconState, MatchData, PageTitle, PageType, SettingsPageMeta, SettingsPageViewHandle,
@@ -265,7 +267,10 @@ impl SettingsWidget for CognixControlCliInstallWidget {
             ToggleState::Enabled,
             appearance,
             button,
-            Some("Install the cognixctrl command for scripting Cognix from your terminal.".to_owned()),
+            Some(
+                "Install the cognixctrl command for scripting Cognix from your terminal."
+                    .to_owned(),
+            ),
         )
     }
 }

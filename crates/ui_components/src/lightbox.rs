@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
@@ -11,6 +10,7 @@ use cognixui_core::elements::{
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::prelude::stack::*;
 use cognixui_core::prelude::*;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::{Component, Options as _, button};
 

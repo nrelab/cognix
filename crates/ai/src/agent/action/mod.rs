@@ -7,6 +7,8 @@ use std::ops::Range;
 use std::path::PathBuf;
 use std::time::Duration;
 
+pub use cognix_multi_agent_api::LifecycleEventType;
+use cognix_terminal::model::BlockId;
 use itertools::Itertools as _;
 pub use review_comments::{
     ReviewCommentThread, ReviewCommentThreadItem, format_review_comment_thread,
@@ -15,8 +17,6 @@ pub use review_comments::{
 use serde::{Deserialize, Serialize};
 use strum_macros::EnumDiscriminants;
 use uuid::Uuid;
-pub use cognix_multi_agent_api::LifecycleEventType;
-use cognix_terminal::model::BlockId;
 
 use crate::agent::action_result::{
     AIAgentActionResultType, AskUserQuestionResult, CallMCPToolResult, CreateDocumentsResult,

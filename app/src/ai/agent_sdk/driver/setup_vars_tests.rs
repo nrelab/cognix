@@ -494,7 +494,8 @@ fn standby_values_survive_assignment_and_metadata_is_written_without_rereading()
     App::test((), |mut app| async move {
         initialize_app_for_terminal_view(&mut app);
         let root = tempfile::tempdir().unwrap();
-        let mut vars = SetupVars::create(&root.path().join(".cognix.vars"), HashMap::new()).unwrap();
+        let mut vars =
+            SetupVars::create(&root.path().join(".cognix.vars"), HashMap::new()).unwrap();
         let worker_key = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
         assert!(std::env::var_os(worker_key).is_some());
         writeln!(

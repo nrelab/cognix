@@ -3,10 +3,10 @@ use std::path::PathBuf;
 
 use anyhow::{Context as _, Result, bail};
 use channel_versions::VersionInfo;
-use instant::Duration;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_terminal::shell::ShellType;
 use cognixui::ViewContext;
+use instant::Duration;
 
 use super::{DownloadReady, ReadyForRelaunch, release_assets_directory_url};
 use crate::workspace::Workspace;
@@ -159,12 +159,12 @@ mod appimage {
 }
 
 mod package_manager {
-    use markdown_parser::{
-        FormattedText, FormattedTextFragment, FormattedTextHeader, FormattedTextLine,
-    };
     use cognix_core::ui::appearance::Appearance;
     use cognixui::elements::{Container, FormattedTextElement, HighlightedHyperlink};
     use cognixui::{Element, SingletonEntity as _};
+    use markdown_parser::{
+        FormattedText, FormattedTextFragment, FormattedTextHeader, FormattedTextLine,
+    };
 
     use super::*;
 

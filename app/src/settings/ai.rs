@@ -12,6 +12,13 @@ use cloud_object_models::{
     AgentModeCommandExecutionPredicate, DEFAULT_COMMAND_EXECUTION_ALLOWLIST,
     DEFAULT_COMMAND_EXECUTION_DENYLIST,
 };
+use cognix_core::execution_mode::AppExecutionMode;
+use cognix_errors::report_if_error;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::platform::OperatingSystem;
+use cognixui::platform::keyboard::KeyCode;
+use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel, WeakViewHandle};
 use indexmap::IndexMap;
 use regex::Regex;
 use serde::de::Deserializer;
@@ -21,13 +28,6 @@ use settings::{
 };
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
-use cognix_core::execution_mode::AppExecutionMode;
-use cognix_errors::report_if_error;
-use cognix_features::FeatureFlag;
-use cognix_server_auth::auth_state::AuthStateProvider;
-use cognixui::platform::OperatingSystem;
-use cognixui::platform::keyboard::KeyCode;
-use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel, WeakViewHandle};
 
 use crate::ai::execution_profiles::ExecutionProfilesConfig;
 use crate::ai::request_usage_model::RequestLimitInfo;

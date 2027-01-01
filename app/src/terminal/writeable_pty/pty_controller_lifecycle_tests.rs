@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use parking_lot::{FairMutex, Mutex};
 use cognix_core::SessionId;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognix_terminal::model::ansi::{Handler, PreexecValue};
 use cognixui::App;
+use parking_lot::{FairMutex, Mutex};
 
 use super::*;
 use crate::terminal::model::StartCommandOutcome;

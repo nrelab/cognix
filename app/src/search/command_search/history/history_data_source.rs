@@ -1,14 +1,14 @@
 use std::sync::Arc;
 
 use chrono::Local;
-use futures_lite::future::yield_now;
-use ordered_float::OrderedFloat;
 use cognix_core::SessionId;
 use cognix_features::FeatureFlag;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::DataSourceRunErrorWrapper;
 use cognixui::{AppContext, SingletonEntity};
 use cognixui_core::r#async::BoxFuture;
+use futures_lite::future::yield_now;
+use ordered_float::OrderedFloat;
 
 use super::HistorySearchItem;
 use super::rank::{self, RankInputs};

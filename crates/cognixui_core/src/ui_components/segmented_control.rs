@@ -2,8 +2,8 @@ use core::fmt;
 use std::borrow::Cow;
 use std::boxed::Box;
 
-use itertools::Itertools;
 use cognix_errors::report_error;
+use itertools::Itertools;
 
 use super::button::ButtonTooltipPosition;
 use crate::color::ColorU;

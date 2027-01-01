@@ -1,12 +1,12 @@
 use std::ops::Range;
 
+use cognix_core::ui::theme::Fill;
+use cognixui_core::r#async::SpawnedFutureHandle;
+use cognixui_core::{Entity, ModelContext, ModelHandle};
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use pathfinder_color::ColorU;
 use string_offset::CharOffset;
-use cognix_core::ui::theme::Fill;
-use cognixui_core::r#async::SpawnedFutureHandle;
-use cognixui_core::{Entity, ModelContext, ModelHandle};
 
 use crate::content::anchor::Anchor;
 use crate::content::buffer::{Buffer, BufferEvent};

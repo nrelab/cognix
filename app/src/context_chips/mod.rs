@@ -18,19 +18,19 @@ pub mod spacing;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use context_chip::PromptGenerator;
-use serde::{Deserialize, Serialize};
-use smol_str::SmolStr;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::color::contrast::{MinimumAllowedContrast, high_enough_contrast};
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognix_features::FeatureFlag;
 use cognixui::color::ColorU;
 use cognixui::elements::Text;
 use cognixui::fonts::{Properties, Weight};
+use context_chip::PromptGenerator;
+use serde::{Deserialize, Serialize};
+use smol_str::SmolStr;
 
 #[allow(unused_imports)]
 pub use self::context_chip::{

@@ -5,12 +5,6 @@ use std::sync::Arc;
 use ::ai::api_keys::{ApiKeyManager, ApiKeyManagerEvent};
 use chrono::Local;
 use cloud_objects::ids::ServerId;
-use itertools::Itertools;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting;
-use thousands::Separable;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -36,6 +30,12 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, UpdateView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
+use itertools::Itertools;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting;
+use thousands::Separable;
 
 use super::SettingsSection;
 use super::admin_actions::AdminActions;
@@ -3529,7 +3529,10 @@ impl BillingAndUsagePageView {
                 ]
             } else if !billing_metadata.is_usage_based_pricing_toggleable() {
                 vec![
-                    FormattedTextFragment::hyperlink("Contact support", "mailto:support@khulnasoft.com"),
+                    FormattedTextFragment::hyperlink(
+                        "Contact support",
+                        "mailto:support@khulnasoft.com",
+                    ),
                     FormattedTextFragment::plain_text(" for more AI usage."),
                 ]
             } else {

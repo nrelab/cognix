@@ -19,12 +19,12 @@ use std::fmt;
 use cloud_object_models::CloudWorkflow;
 use cloud_objects::cloud_object::ObjectType;
 use cloud_objects::ids::ServerId;
-pub use index::DriveIndexVariant;
-pub use panel::{DrivePanel, DrivePanelEvent};
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::icons::Icon;
 use cognix_core::user_preferences::GetUserPreferences as _;
 use cognixui::AppContext;
+pub use index::DriveIndexVariant;
+pub use panel::{DrivePanel, DrivePanelEvent};
+use serde::{Deserialize, Serialize};
 
 use crate::cloud_object::CloudObject;
 use crate::cloud_object::model::view::{CloudViewModel, UpdateTimestamp};

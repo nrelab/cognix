@@ -5,8 +5,8 @@ use ai::hooks::test_util::{ScriptedRunner, test_binding, test_source_id};
 use ai::hooks::{DeclaredBinding, HookBoundary, HookPayload, HookRegistry};
 use ai::llm_id::LLMId;
 use chrono::Local;
-use instant::Instant;
 use cognixui::{App, SingletonEntity};
+use instant::Instant;
 
 use super::*;
 use crate::ai::agent::CancellationReason;

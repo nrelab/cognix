@@ -1,6 +1,6 @@
-use serde_json::json;
 use cognix_core::telemetry::TelemetryEvent;
 use cognix_features::FeatureFlag;
+use serde_json::json;
 
 use super::{ACCOUNT_FIRST_FLOW_VERSION, OnboardingEvent};
 

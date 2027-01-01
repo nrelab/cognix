@@ -12,8 +12,9 @@ use cognixui::{AppContext, SingletonEntity};
 
 use super::config_state::{AuthSecretSelection, OrchestrationConfigState};
 use super::providers::{
-    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_RUNNER_NONE_LABEL, ORCHESTRATION_COGNIX_WORKER_HOST,
-    get_base_model_choices, resolve_default_host_slug, resolve_recent_host_slug,
+    ORCHESTRATION_COGNIX_WORKER_HOST, ORCHESTRATION_ENV_NONE_LABEL,
+    ORCHESTRATION_RUNNER_NONE_LABEL, get_base_model_choices, resolve_default_host_slug,
+    resolve_recent_host_slug,
 };
 use super::validation::harness_is_supported;
 use crate::LLMPreferences;

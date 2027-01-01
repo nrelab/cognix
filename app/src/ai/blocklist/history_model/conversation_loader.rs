@@ -6,13 +6,13 @@ use std::future::Future;
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
+use cognix_features::FeatureFlag;
+use cognixui::{AppContext, SingletonEntity};
 use futures::FutureExt;
 use itertools::Itertools as _;
 use persistence::model::{
     AgentConversation, AgentConversationData, AgentConversationRecord, AgentConversationSummary,
 };
-use cognix_features::FeatureFlag;
-use cognixui::{AppContext, SingletonEntity};
 
 use super::{
     AIConversationMetadata, BlocklistAIHistoryModel, MAX_HISTORICAL_CONVERSATIONS,

@@ -1,5 +1,4 @@
 use chrono::Local;
-use persistence::model::ConversationUsageMetadata;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
@@ -11,6 +10,7 @@ use cognixui::elements::{
 };
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, Element, View};
+use persistence::model::ConversationUsageMetadata;
 
 use crate::ai::blocklist::usage::conversation_usage_view::{
     ConversationUsageInfo, ConversationUsageView, DisplayMode,

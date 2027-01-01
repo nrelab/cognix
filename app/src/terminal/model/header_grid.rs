@@ -4,9 +4,6 @@
 use std::cmp::max;
 use std::io;
 
-use instant::Instant;
-use pathfinder_color::ColorU;
-use regex_dfas::RegexDFAs;
 use cognix_errors::report_error;
 use cognix_terminal::SizeInfo;
 use cognix_terminal::event_listener::ChannelEventListener;
@@ -21,6 +18,9 @@ use cognix_terminal::model::secrets::{ObfuscateSecrets, RespectObfuscatedSecrets
 use cognix_terminal::model::selection::ScrollDelta;
 use cognix_terminal::model::{KeyboardModes, KeyboardModesApplyBehavior};
 use cognixui::units::{IntoLines as _, Lines};
+use instant::Instant;
+use pathfinder_color::ColorU;
+use regex_dfas::RegexDFAs;
 
 use super::block::{BlockGridPoint, BlockSize};
 use super::bootstrap::BootstrapStage;

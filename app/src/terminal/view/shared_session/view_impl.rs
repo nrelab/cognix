@@ -2,14 +2,6 @@
 
 use ai_types::AmbientAgentTaskId;
 use chrono::{DateTime, Local};
-use itertools::Itertools;
-use session_sharing_protocol::common::{
-    ParticipantId, ParticipantList, ParticipantPresenceUpdate, Role, RoleRequestId,
-    RoleRequestResponse, SessionId, WindowSize,
-};
-use session_sharing_protocol::sharer::{RoleUpdateReason, SessionEndedReason, SessionSourceType};
-use session_sharing_protocol::viewer::RoleUpdatedReason;
-use settings::Setting as _;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -25,6 +17,14 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::units::IntoLines;
 use cognixui::{AppContext, Element, ModelHandle, SingletonEntity, ViewContext};
+use itertools::Itertools;
+use session_sharing_protocol::common::{
+    ParticipantId, ParticipantList, ParticipantPresenceUpdate, Role, RoleRequestId,
+    RoleRequestResponse, SessionId, WindowSize,
+};
+use session_sharing_protocol::sharer::{RoleUpdateReason, SessionEndedReason, SessionSourceType};
+use session_sharing_protocol::viewer::RoleUpdatedReason;
+use settings::Setting as _;
 
 use super::adapter::{Adapter, Kind, Participant};
 use super::cloud_conversation_continuation::{

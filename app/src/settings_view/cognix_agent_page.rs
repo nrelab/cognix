@@ -23,11 +23,6 @@ use ::ai::grok_subscription::oauth::{
 use ai::llm_id::LLMId;
 use ai::llm_provider::LLMProvider;
 use chrono::{DateTime, Local};
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_geometry::vector::vec2f;
-use settings::{Setting, ToggleableSetting};
-use strum::IntoEnumIterator;
-use uuid::Uuid;
 use cognix_core::channel::ChannelState;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::send_telemetry_from_ctx;
@@ -54,6 +49,11 @@ use cognixui::{
     Action, AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle, WindowId, id,
 };
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_geometry::vector::vec2f;
+use settings::{Setting, ToggleableSetting};
+use strum::IntoEnumIterator;
+use uuid::Uuid;
 
 use super::ai_shared::{
     render_ai_feature_switch, render_ai_setting_description, render_ai_setting_label,
@@ -1120,7 +1120,9 @@ impl CognixAgentPageView {
             let items = vec![
                 DropdownItem::new(
                     "New Tab",
-                    CognixAgentPageAction::SetConversationLayout(OpenConversationPreference::NewTab),
+                    CognixAgentPageAction::SetConversationLayout(
+                        OpenConversationPreference::NewTab,
+                    ),
                 ),
                 DropdownItem::new(
                     "Split Pane",
@@ -2497,7 +2499,9 @@ impl CognixAgentPageView {
                             #[cfg(feature = "local_fs")]
                             {
                                 if let Err(e) =
-                                    crate::user_config::CognixConfig::delete_custom_model_router(path)
+                                    crate::user_config::CognixConfig::delete_custom_model_router(
+                                        path,
+                                    )
                                 {
                                     log::warn!("Failed to delete custom router: {e:?}");
                                 }
@@ -3294,7 +3298,9 @@ fn render_global_ai_toggle(
                             .with_text_label("Sign up".to_owned())
                             .build()
                             .on_click(move |ctx, _, _| {
-                                ctx.dispatch_typed_action(CognixAgentPageAction::SignupAnonymousUser);
+                                ctx.dispatch_typed_action(
+                                    CognixAgentPageAction::SignupAnonymousUser,
+                                );
                             })
                             .finish(),
                     )
@@ -4288,14 +4294,15 @@ impl OtherAIWidget {
     fn create_orchestration_message_display_mode_dropdown(
         ctx: &mut ViewContext<CognixAgentPageView>,
     ) -> ViewHandle<Dropdown<CognixAgentPageAction>> {
-        let items: Vec<DropdownItem<CognixAgentPageAction>> = OrchestrationMessageDisplayMode::iter()
-            .map(|mode| {
-                DropdownItem::new(
-                    mode.display_name(),
-                    CognixAgentPageAction::SetOrchestrationMessageDisplayMode(mode),
-                )
-            })
-            .collect();
+        let items: Vec<DropdownItem<CognixAgentPageAction>> =
+            OrchestrationMessageDisplayMode::iter()
+                .map(|mode| {
+                    DropdownItem::new(
+                        mode.display_name(),
+                        CognixAgentPageAction::SetOrchestrationMessageDisplayMode(mode),
+                    )
+                })
+                .collect();
 
         ctx.add_typed_action_view(|ctx| {
             let mut dropdown = Dropdown::new(ctx);
@@ -6065,7 +6072,10 @@ impl SettingsWidget for ApiKeysWidget {
             {
                 if team.billing_metadata.customer_type == CustomerType::Enterprise {
                     vec![
-                        FormattedTextFragment::hyperlink("Contact sales", "mailto:sales@khulnasoft.com"),
+                        FormattedTextFragment::hyperlink(
+                            "Contact sales",
+                            "mailto:sales@khulnasoft.com",
+                        ),
                         FormattedTextFragment::plain_text(
                             " to enable bringing your own API keys on your Enterprise plan.",
                         ),

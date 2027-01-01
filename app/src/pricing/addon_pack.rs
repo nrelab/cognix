@@ -1,5 +1,5 @@
-use thousands::Separable;
 use cognix_graphql::billing::AddonCreditsOption;
+use thousands::Separable;
 
 use crate::settings::UsageDisplayUnit;
 

@@ -24,11 +24,11 @@ mod macos {
     use std::time::Duration;
 
     use anyhow::anyhow;
-    use dispatch2::run_on_main;
-    use instant::Instant;
     use cognixui::r#async::Timer;
     use cognixui::platform::TerminationMode;
     use cognixui::platform::app::{AppBuilder, AppCallbacks};
+    use dispatch2::run_on_main;
+    use instant::Instant;
 
     pub(super) fn services_main_dispatch_queue() -> anyhow::Result<()> {
         objc2::MainThreadMarker::new()

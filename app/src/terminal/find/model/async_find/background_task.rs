@@ -8,15 +8,15 @@
 use std::ops::RangeInclusive;
 use std::sync::Arc;
 
-use futures_lite::future::yield_now;
-use instant::Instant;
-use parking_lot::FairMutex;
-use regex_dfas::{FindConfig, RegexDFAs};
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::grid::Dimensions;
 use cognix_terminal::model::grid::grid_handler::GridHandler;
 use cognix_terminal::model::index::Point;
 use cognixui::{Entity, ModelContext};
+use futures_lite::future::yield_now;
+use instant::Instant;
+use parking_lot::FairMutex;
+use regex_dfas::{FindConfig, RegexDFAs};
 
 use super::work_queue::{FindWorkItem, FindWorkQueue};
 use super::{AbsoluteMatch, AsyncFindConfig, FindTaskMessage};

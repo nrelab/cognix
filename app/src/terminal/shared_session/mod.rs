@@ -1,12 +1,12 @@
 use byte_unit::Byte;
-use instant::Duration;
-use serde::{Deserialize, Serialize};
-use session_sharing_protocol::common::{Role, Scrollback, ScrollbackBlock, SessionId};
-use session_sharing_protocol::sharer::SessionSourceType;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_features::FeatureFlag;
 use cognixui::keymap::ContextPredicate;
 use cognixui::{AppContext, WindowId, id};
+use instant::Duration;
+use serde::{Deserialize, Serialize};
+use session_sharing_protocol::common::{Role, Scrollback, ScrollbackBlock, SessionId};
+use session_sharing_protocol::sharer::SessionSourceType;
 
 use super::model::block::SerializedBlock;
 use super::{GridType, TerminalModel};
@@ -28,9 +28,9 @@ pub(super) mod shared_handlers;
 pub mod sharer;
 pub mod viewer;
 
+use cognix_terminal::model::BlockIndex;
 #[cfg(test)]
 pub use tests::MAX_BYTES_SHAREABLE;
-use cognix_terminal::model::BlockIndex;
 
 /// The toast copy when copying a shared session link.
 pub const COPY_LINK_TEXT: &str = "Sharing link copied";

@@ -3,7 +3,6 @@ use std::ops::Range;
 use std::time::Duration;
 
 use async_channel::Sender;
-use string_offset::ByteOffset;
 use cognix_completer::completer::SuggestionTypeName;
 use cognix_completer::signatures::CommandRegistry;
 use cognix_completer::util::parse_current_commands_and_tokens;
@@ -13,6 +12,7 @@ use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{Entity, ModelContext, SingletonEntity, ViewHandle};
+use string_offset::ByteOffset;
 
 use crate::completer::SessionAgnosticContext;
 use crate::editor::{EditorView, TextStyleOperation};

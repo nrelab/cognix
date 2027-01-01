@@ -1,15 +1,15 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use markdown_parser::FormattedTable;
-use pathfinder_color::ColorU;
-use string_offset::CharOffset;
 use cognixui_core::elements::{Axis, scroll_delta_for_pointer_movement};
 use cognixui_core::fonts::FamilyId;
 use cognixui_core::geometry::rect::RectF;
 use cognixui_core::geometry::vector::vec2f;
 use cognixui_core::text_layout::TextFrame;
 use cognixui_core::units::{IntoPixels, Pixels};
+use markdown_parser::FormattedTable;
+use pathfinder_color::ColorU;
+use string_offset::CharOffset;
 
 use crate::content::text::table_cell_offset_maps;
 use crate::render::element::table::{

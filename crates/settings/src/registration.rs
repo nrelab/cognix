@@ -5,13 +5,13 @@
 //! [`SettingCallbacks`] preserves setting-specific method resolution.
 
 use anyhow::{Result, anyhow};
-use serde::Serialize;
-use serde::de::DeserializeOwned;
-use settings_value::SettingsValue;
 use cognixui_core::{
     AddSingletonModel, Entity, GetSingletonModelHandle, ModelContext, ModelHandle, SingletonEntity,
     UpdateModel,
 };
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use settings_value::SettingsValue;
 
 use crate::manager::{SettingsEvent, SettingsManager};
 use crate::{Setting, SupportedPlatforms, SyncToCloud};

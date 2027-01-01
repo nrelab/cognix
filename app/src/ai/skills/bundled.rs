@@ -2,7 +2,6 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use ai::skills::{ParsedSkill, SkillPathOrigin, SkillReference, parse_bundled_skill};
-use futures::TryStreamExt;
 use cognix_core::channel::ChannelState;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_core::safe_warn;
@@ -13,6 +12,7 @@ use cognix_util::host_id::HostId;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::remote_path::RemotePath;
 use cognixui::{AppContext, SingletonEntity};
+use futures::TryStreamExt;
 
 use super::SkillDescriptor;
 use crate::ai::mcp::{McpIntegration, TemplatableMCPServerManager};

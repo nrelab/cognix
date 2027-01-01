@@ -1,12 +1,12 @@
 use cloud_object_models::{Argument, Workflow};
-use itertools::Itertools;
-use serde::{Deserialize, Serialize};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_graphql::mutations::generate_metadata_for_command::{
     GenerateMetadataForCommandFailureType, GenerateMetadataForCommandSuccess,
 };
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{SingletonEntity, ViewContext};
+use itertools::Itertools;
+use serde::{Deserialize, Serialize};
 
 use super::arguments::ArgumentsState;
 use super::modal::{AiAssistState, WorkflowModal, WorkflowModalEvent};

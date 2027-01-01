@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
-use instant::Instant;
 use cognix_errors::report_error;
 use cognixui::r#async::Timer;
 use cognixui::{SingletonEntity, ViewContext};
+use instant::Instant;
 
 use super::{HiddenChildAgentTaskContext, apply_hidden_child_agent_task_context};
 use crate::ai::agent::conversation::AIConversation;

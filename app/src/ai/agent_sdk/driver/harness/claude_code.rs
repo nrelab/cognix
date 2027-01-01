@@ -8,11 +8,6 @@ use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
 use cloud_object_models::{HarnessModelConfig, JSONTransportType};
-use parking_lot::Mutex;
-use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
-use tempfile::NamedTempFile;
-use uuid::Uuid;
 use cognix_cli::agent::Harness;
 use cognix_core::safe_info;
 use cognix_harness_usage::api::HarnessSessionOrigin;
@@ -20,6 +15,11 @@ use cognix_managed_secrets::ManagedSecretValue;
 use cognix_terminal::model::BlockId;
 use cognix_terminal::shell::{ShellType, shell_quote_arg};
 use cognixui::{ModelHandle, ModelSpawner};
+use parking_lot::Mutex;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+use tempfile::NamedTempFile;
+use uuid::Uuid;
 
 use super::super::gateway::{GatewayLaunchConfig, GatewayProtocol, ResolvedGateway};
 use super::super::terminal::{CommandHandle, TerminalDriver};
@@ -51,6 +51,7 @@ use crate::terminal::model::session::ExecuteCommandOptions;
 mod parent_bridge;
 mod wake_driver;
 
+use cognix_errors::report_error;
 #[cfg(test)]
 use parent_bridge::{
     MESSAGE_BRIDGE_CONTEXT_PREAMBLE, MessageBridgeHookOutput, MessageBridgeMessageRecord,
@@ -67,7 +68,6 @@ use parent_bridge::{MessageBridge, MessageBridgeCleanupDisposition};
 use shell_words::quote as shell_quote;
 #[cfg(test)]
 use wake_driver::{CLAUDE_WAKE_PROMPT_FILE_NAME, ClaudeWakeRemoteContext};
-use cognix_errors::report_error;
 
 #[cfg(test)]
 use super::super::COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV;

@@ -6,9 +6,9 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use anyhow::{Result, anyhow};
-use itertools::Itertools;
 use cognix_core::sync_queue::{IsTransientError, SyncQueue, SyncQueueTaskTrait};
 use cognix_errors::report_error;
+use itertools::Itertools;
 
 use super::changed_files::ChangedFiles;
 use super::codebase_index::{SyncProgress, build_fragments_from_metadata};

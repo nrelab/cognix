@@ -61,8 +61,12 @@ fn factory_mcp_url_joins_server_roots_with_and_without_trailing_slash() {
 
 #[test]
 fn factory_installation_resolves_to_a_preauthenticated_http_server() {
-    let installation =
-        builtin_mcp_installation(&FACTORY_MCP, "https://staging.khulnasoft.com", "tok-123", &[]);
+    let installation = builtin_mcp_installation(
+        &FACTORY_MCP,
+        "https://staging.khulnasoft.com",
+        "tok-123",
+        &[],
+    );
     assert_eq!(installation.uuid(), FACTORY_MCP_INSTALLATION_UUID);
     // Fully resolved: nothing for the variable-prompt UI to ask for, and
     // nothing for handlebars to substitute at spawn time.
@@ -94,7 +98,10 @@ fn factory_installation_attaches_ambient_headers_for_an_active_task() {
             "X-Cognix-Ambient-Workload-Token".to_string(),
             "workload-tok".to_string(),
         ),
-        ("X-Cognix-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
+        (
+            "X-Cognix-Cloud-Agent-ID".to_string(),
+            "task-abc".to_string(),
+        ),
     ];
     let installation = builtin_mcp_installation(
         &FACTORY_MCP,
@@ -140,7 +147,10 @@ fn preview_urls_installation_resolves_to_a_preauthenticated_http_server() {
             "X-Cognix-Ambient-Workload-Token".to_string(),
             "workload-tok".to_string(),
         ),
-        ("X-Cognix-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
+        (
+            "X-Cognix-Cloud-Agent-ID".to_string(),
+            "task-abc".to_string(),
+        ),
     ];
     let installation = builtin_mcp_installation(
         &PREVIEW_URLS_MCP,
@@ -166,7 +176,10 @@ fn preview_urls_installation_resolves_to_a_preauthenticated_http_server() {
                     "X-Cognix-Ambient-Workload-Token".to_string(),
                     "workload-tok".to_string()
                 ),
-                ("X-Cognix-Cloud-Agent-ID".to_string(), "task-abc".to_string()),
+                (
+                    "X-Cognix-Cloud-Agent-ID".to_string(),
+                    "task-abc".to_string()
+                ),
             ]),
         }
     );

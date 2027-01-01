@@ -1,6 +1,6 @@
-use serde_json::Value;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{App, SingletonEntity};
+use serde_json::Value;
 
 use super::Prompt;
 use crate::context_chips::ContextChipKind;
@@ -100,7 +100,8 @@ fn test_prompt_settings() {
         session_settings.read(&app, |settings, _| {
             assert_eq!(
                 settings.saved_prompt.to_owned(),
-                PromptConfiguration::from_chips(new_chips, false, CognixPromptSeparator::None).into()
+                PromptConfiguration::from_chips(new_chips, false, CognixPromptSeparator::None)
+                    .into()
             );
         });
 

@@ -6,13 +6,13 @@ use ai::agent::action_result::{
     TransferShellCommandControlToUserResult, WriteToLongRunningShellCommandResult,
 };
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
-use instant::Instant;
-use parking_lot::FairMutex;
-use serde::{Deserialize, Deserializer, Serialize};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::report_error;
 use cognix_terminal::model::BlockId;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use instant::Instant;
+use parking_lot::FairMutex;
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::agent::{AIAgentContext, CancellationReason};

@@ -2,13 +2,13 @@ use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 
-use itertools::Itertools;
 use cognix_core::channel::ChannelState;
 use cognix_core::cli_agent_protocol::{
     CLI_AGENT_PROTOCOL_VERSION, COGNIX_CLI_AGENT_PROTOCOL_VERSION_ENV, COGNIX_CLIENT_VERSION_ENV,
 };
 use cognix_core::safe_info;
 use cognix_features::FeatureFlag;
+use itertools::Itertools;
 use windows::Win32::System::Environment::ExpandEnvironmentStringsW;
 use windows::core::{HSTRING, PCWSTR};
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RegType};

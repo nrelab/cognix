@@ -9,11 +9,11 @@ mod util;
 mod window;
 
 use async_trait::async_trait;
+use cognixui_core::r#async::Timer;
 use pathfinder_geometry::vector::Vector2I;
 use post::PostTarget;
 pub use recording::Recorder;
 use util::{display_scale_factor_for_window, main_display_scale_factor};
-use cognixui_core::r#async::Timer;
 
 use crate::click_sequence::ClickSequence;
 use crate::{Action, ActionResult, Options, Target, TargetedAction};

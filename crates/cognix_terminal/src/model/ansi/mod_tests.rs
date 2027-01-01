@@ -2,11 +2,11 @@ use std::collections::HashSet;
 use std::io;
 use std::path::PathBuf;
 
-use hex;
 use cognix_core::SessionId;
 use cognix_core::command::ExitCode;
 use cognix_features::FeatureFlag;
 use cognixui_core::color::ColorU;
+use hex;
 
 use super::*;
 use crate::model::ansi::InputBufferValue;

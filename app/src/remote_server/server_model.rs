@@ -42,8 +42,6 @@ use ::remote_server::proto::{
     remote_skill_proto, rename_file_response, resolve_conflict_response, run_command_response,
     save_buffer_response, server_message, session_scoped_request, write_file_response,
 };
-use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
-use repo_metadata::{RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
 use cognix_core::channel::ChannelState;
 use cognix_core::{SessionId, safe_error};
 use cognix_files::{FileModel, FileModelEvent};
@@ -55,6 +53,8 @@ use cognix_util::standardized_path::StandardizedPath;
 use cognixui::r#async::{Spawnable, SpawnableOutput, SpawnedFutureHandle};
 use cognixui::platform::TerminationMode;
 use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
+use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
+use repo_metadata::{RepoMetadataEvent, RepoMetadataModel, RepositoryIdentifier};
 
 use super::codebase_index_status::{
     codebase_index_status_to_proto, disabled_codebase_index_status,

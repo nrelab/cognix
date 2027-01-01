@@ -3,7 +3,6 @@ use std::path::PathBuf;
 use cloud_object_models::{
     ActionPermission, AskUserQuestionPermission, RunAgentsPermission, WriteToPtyPermission,
 };
-use uuid::Uuid;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
@@ -16,6 +15,7 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
+use uuid::Uuid;
 
 use crate::ai::blocklist::BlocklistAIPermissions;
 use crate::ai::execution_profiles::ExecutionProfileId;
@@ -533,7 +533,9 @@ fn render_allowlist_denylist_row(
             .finish(),
     )
     .with_margin_left(8.)
-    .with_border(cognixui::elements::Border::left(1.).with_border_fill(appearance.theme().outline()))
+    .with_border(
+        cognixui::elements::Border::left(1.).with_border_fill(appearance.theme().outline()),
+    )
     .with_padding_left(8.)
     .finish()
 }

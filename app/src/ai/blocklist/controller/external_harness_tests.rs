@@ -1,9 +1,6 @@
 use std::time::SystemTime;
 
 use ai_types::AIAgentActionId;
-use persistence::model::AgentConversationData;
-use session_sharing_protocol::common::{AgentAttachment, ProfileData};
-use uuid::Uuid;
 use cognix_multi_agent_api::client_action::{AddMessagesToTask, CreateTask, UpdateTaskMessage};
 use cognix_multi_agent_api::message::tool_call::{CallMcpTool, RunShellCommand, Tool};
 use cognix_multi_agent_api::message::tool_call_result::Result as ToolResult;
@@ -17,6 +14,9 @@ use cognix_multi_agent_api::{
     run_shell_command_result,
 };
 use cognixui::{App, AppContext};
+use persistence::model::AgentConversationData;
+use session_sharing_protocol::common::{AgentAttachment, ProfileData};
+use uuid::Uuid;
 
 use super::*;
 use crate::ai::agent::api::serde_json_to_prost;

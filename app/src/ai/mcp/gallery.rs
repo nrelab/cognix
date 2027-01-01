@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use cloud_object_models::{GalleryData, JsonTemplate, TemplatableMCPServer, TemplateVariable};
-use uuid::Uuid;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use uuid::Uuid;
 
 use crate::server::cloud_objects::update_manager::{UpdateManager, UpdateManagerEvent};
 

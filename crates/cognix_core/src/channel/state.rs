@@ -1,16 +1,16 @@
 use std::borrow::Cow;
 use std::collections::HashSet;
 
+use cognix_features::FeatureFlag;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use url::{Origin, ParseError, Url};
-use cognix_features::FeatureFlag;
 
 use super::Channel;
 use crate::AppId;
 use crate::channel::config::{
-    ChannelConfig, IapConfig, McpOAuthProviderConfig, CognixConfig, RudderStackDestination,
-    CognixServerConfig,
+    ChannelConfig, CognixConfig, CognixServerConfig, IapConfig, McpOAuthProviderConfig,
+    RudderStackDestination,
 };
 
 lazy_static! {
@@ -270,7 +270,12 @@ impl ChannelState {
     }
 
     pub fn cognix_root_url() -> Cow<'static, str> {
-        CHANNEL_STATE.lock().config.cognix_config.cognix_root_url.clone()
+        CHANNEL_STATE
+            .lock()
+            .config
+            .cognix_config
+            .cognix_root_url
+            .clone()
     }
 
     pub fn server_root_url() -> Cow<'static, str> {

@@ -4,12 +4,6 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use std::{cmp, mem};
 
-use instant::Instant;
-use itertools::Itertools;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use smallvec::SmallVec;
-use vim::vim::{MotionType, VimMode};
 use cognix_core::ui::appearance::{Appearance, DEFAULT_UI_FONT_SIZE};
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -34,6 +28,12 @@ use cognixui::text_selection_utils::{
 };
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, SingletonEntity, TaskId, ViewHandle};
+use instant::Instant;
+use itertools::Itertools;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use smallvec::SmallVec;
+use vim::vim::{MotionType, VimMode};
 
 use super::super::soft_wrap::{
     ClampDirection, DisplayPointAndClampDirection, FrameLayouts, SoftWrapPoint, SoftWrapState,

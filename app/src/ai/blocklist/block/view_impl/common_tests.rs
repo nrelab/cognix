@@ -3,23 +3,23 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ai::skills::{ParsedSkill, SkillProvider, SkillScope};
-use itertools::Itertools;
-use ui_components::lightbox::{LightboxImage, LightboxImageSource};
 use cognix_features::FeatureFlag;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 #[cfg(feature = "local_fs")]
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{Empty, MouseStateHandle};
 use cognixui::{App, Element};
+use itertools::Itertools;
+use ui_components::lightbox::{LightboxImage, LightboxImageSource};
 
 use super::{
     CollapsibleElementState, CollapsibleExpansionState, LOAD_OUTPUT_MESSAGE,
     LOAD_OUTPUT_MESSAGE_FOR_CREATING_DIFF, LOAD_OUTPUT_MESSAGE_FOR_GENERATING_PLAN,
-    VisualMarkdownLightboxCollection, collect_visual_markdown_lightbox_collection,
-    compute_visual_section_width, image_tooltip_handles_for_group, inline_image_source_label,
+    VisualMarkdownLightboxCollection, cognixing_footer_height,
+    collect_visual_markdown_lightbox_collection, compute_visual_section_width,
+    image_tooltip_handles_for_group, inline_image_source_label,
     is_supported_blocklist_image_source, lightbox_trigger_for_section, query_prefix_highlight_len,
     render_scrollable_collapsible_content, status_message_naming_model, text_sections_with_indices,
-    cognixing_footer_height,
 };
 #[cfg(feature = "local_fs")]
 use super::{ResolvedBlocklistImageSources, blocklist_image_asset_source};

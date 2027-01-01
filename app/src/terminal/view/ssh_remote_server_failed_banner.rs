@@ -1,7 +1,6 @@
 //! Banner shown when the remote-server binary check, installation, or connection fails on the remote host.
 //! We fall back to the existing Cognixification behavior and display this banner so the user knows why advanced features are unavailable.
 
-use remote_server::transport::UserFacingError;
 use cognix_core::SessionId;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::AnsiColorIdentifier;
@@ -12,6 +11,7 @@ use cognixui::elements::{
 };
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use remote_server::transport::UserFacingError;
 
 use crate::Appearance;
 

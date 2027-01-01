@@ -15,9 +15,6 @@
 
 use std::path::PathBuf;
 
-use enclose::enclose;
-use pathfinder_geometry::vector::Vector2F;
-use vec1::Vec1;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_error;
 use cognixui::accessibility::AccessibilityContent;
@@ -36,6 +33,9 @@ use cognixui::{
     AppContext, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use enclose::enclose;
+use pathfinder_geometry::vector::Vector2F;
+use vec1::Vec1;
 
 use crate::editor::{
     EditorView, Event as EditorEvent, PlainTextEditorViewAction, PropagateAndNoOpNavigationKeys,

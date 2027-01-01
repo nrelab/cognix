@@ -6,11 +6,11 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
-use sum_tree::SeekBias;
 #[cfg(test)]
 use cognix::tui_export::TotalIndex;
-use cognix::tui_export::{BlockHeight, BlockHeightItem, BlockHeightSummary, BlockId, TerminalModel};
+use cognix::tui_export::{
+    BlockHeight, BlockHeightItem, BlockHeightSummary, BlockId, TerminalModel,
+};
 use cognixui::{EntityId, ViewHandle};
 use cognixui_core::elements::tui::{
     TuiChildView, TuiConstraint, TuiElement, TuiLayoutContext, TuiRowResize, TuiSelectionSpan,
@@ -18,6 +18,8 @@ use cognixui_core::elements::tui::{
     TuiVisibleViewportItem,
 };
 use cognixui_core::{AppContext, TuiView};
+use parking_lot::FairMutex;
+use sum_tree::SeekBias;
 
 use super::agent_block::TuiAIBlock;
 use super::handoff::TuiHandoffBlock;

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
+use cognixui_core::r#async::executor::Background;
 use futures::StreamExt;
 use futures::channel::oneshot;
-use cognixui_core::r#async::executor::Background;
 
 use super::*;
 

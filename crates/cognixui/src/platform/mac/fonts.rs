@@ -6,6 +6,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::{Result, anyhow, bail};
+use cognixui_core::fonts::canvas::RasterFormat;
+use cognixui_core::fonts::{
+    FamilyId, FontId, FontInfo, GlyphId, Metrics, Properties, RasterizedGlyph, SubpixelAlignment,
+};
+use cognixui_core::platform::{self, FontDB as _, LineStyle, TextLayoutSystem};
+use cognixui_core::rendering;
+use cognixui_core::text_layout::{ClipConfig, StyleAndFont, TextAlignment, TextFrame};
 use core_foundation::array::{CFArray, CFArrayRef};
 use core_foundation::base::{CFEqual, CFHash, CFType, CFTypeRef, ItemRef, TCFType};
 use core_foundation::dictionary::CFDictionary;
@@ -30,13 +37,6 @@ use itertools::Itertools as _;
 use ordered_float::OrderedFloat;
 use pathfinder_geometry::rect::RectI;
 use pathfinder_geometry::vector::{Vector2F, Vector2I};
-use cognixui_core::fonts::canvas::RasterFormat;
-use cognixui_core::fonts::{
-    FamilyId, FontId, FontInfo, GlyphId, Metrics, Properties, RasterizedGlyph, SubpixelAlignment,
-};
-use cognixui_core::platform::{self, FontDB as _, LineStyle, TextLayoutSystem};
-use cognixui_core::rendering;
-use cognixui_core::text_layout::{ClipConfig, StyleAndFont, TextAlignment, TextFrame};
 
 use super::text_layout::{layout_line, layout_text};
 use crate::fonts::font_kit::{Rasterizer, properties_to_font_kit};

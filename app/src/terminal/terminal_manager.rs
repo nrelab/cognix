@@ -2,12 +2,12 @@ use std::any::Any;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
-use pathfinder_geometry::vector::Vector2F;
-use settings::Setting as _;
 use cognix_core::ui::appearance::Appearance;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use parking_lot::FairMutex;
+use pathfinder_geometry::vector::Vector2F;
+use settings::Setting as _;
 
 use super::model::block::BlockSize;
 use super::safe_mode_settings::get_secret_obfuscation_mode;

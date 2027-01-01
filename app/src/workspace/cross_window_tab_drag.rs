@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
-use pathfinder_geometry::rect::RectF;
 use cognixui::elements::DraggableState;
 use cognixui::geometry::vector::{Vector2F, vec2f};
 use cognixui::platform::TerminationMode;
 use cognixui::windowing::WindowManager;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, WindowId};
+use pathfinder_geometry::rect::RectF;
 
 /// Singleton model that owns all cross-window tab drag state.
 ///

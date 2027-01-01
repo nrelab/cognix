@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
 use cloud_object_models::{TemplatableMCPServer, TemplateVariable};
-use markdown_parser::parse_markdown;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::external_product_icon::ExternalProductIcon;
 use cognix_core::ui::icons::Icon;
@@ -19,6 +18,7 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use markdown_parser::parse_markdown;
 
 use crate::ai::mcp::TemplatableMCPServerManager;
 use crate::ai::mcp::templatable_installation::{VariableType, VariableValue};

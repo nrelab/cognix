@@ -8,15 +8,15 @@ use ai::agent::action::AIAgentActionType;
 use ai::agent::action_result::{AIAgentActionResultType, GrepFileMatch, GrepLineMatch, GrepResult};
 use ai::paths::{host_native_absolute_path, shell_native_absolute_path};
 use ai_types::AIConversationId;
-use futures::FutureExt;
-use futures::future::BoxFuture;
-use secret_redaction::redact_secrets;
 use cognix_core::send_telemetry_from_app_ctx;
 use cognix_errors::report_error;
 use cognix_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::r#async::FutureExt as AsyncFutureExt;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use futures::FutureExt;
+use futures::future::BoxFuture;
+use secret_redaction::redact_secrets;
 
 use super::{
     ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput,

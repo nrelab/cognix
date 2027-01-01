@@ -27,6 +27,12 @@ use cloud_objects::cloud_object::{
     CloudObjectMetadata, ObjectIdType, RevisionAndLastEditor, ServerCreationInfo,
 };
 use cloud_objects::ids::SyncId;
+use cognix_core::SessionId;
+use cognix_core::command::ExitCode;
+use cognix_errors::report_error;
+use cognix_graphql::scalars::time::ServerTimestamp;
+use cognix_multi_agent_api as api;
+use cognixui::{AppContext, Entity, SingletonEntity};
 use instant::Instant;
 use lsp::supported_servers::LSPServerType;
 use persistence::model::{AgentConversation, AgentConversationData, Project};
@@ -40,12 +46,6 @@ pub use sqlite::database_file_path_for_scope;
 #[cfg(any(feature = "local_fs", feature = "integration_tests"))]
 pub use sqlite::establish_ro_connection;
 use uuid::Uuid;
-use cognix_core::SessionId;
-use cognix_core::command::ExitCode;
-use cognix_errors::report_error;
-use cognix_graphql::scalars::time::ServerTimestamp;
-use cognix_multi_agent_api as api;
-use cognixui::{AppContext, Entity, SingletonEntity};
 
 use crate::ai::blocklist::PersistedAIInput;
 use crate::ai::mcp::TemplatableMCPServerInstallation;

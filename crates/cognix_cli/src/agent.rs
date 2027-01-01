@@ -384,9 +384,8 @@ impl ValueEnum for Harness {
 
     fn to_possible_value(&self) -> Option<PossibleValue> {
         let mut pv = match self {
-            Harness::Cognix => {
-                PossibleValue::new("cognix").help("Use Cognix's built-in MAA infrastructure (default)")
-            }
+            Harness::Cognix => PossibleValue::new("cognix")
+                .help("Use Cognix's built-in MAA infrastructure (default)"),
             Harness::Claude => PossibleValue::new("claude")
                 .alias("claude-code")
                 .help("Delegate to the `claude` CLI"),
@@ -685,7 +684,11 @@ pub struct RunAgentArgs {
         hide = true
     )]
     pub idle_on_fail: Option<humantime::Duration>,
-    #[arg(long = "legacy-idle-on-fail-env", env = "COGNIX_IDLE_ON_FAIL", hide = true)]
+    #[arg(
+        long = "legacy-idle-on-fail-env",
+        env = "COGNIX_IDLE_ON_FAIL",
+        hide = true
+    )]
     pub idle_on_fail_env: Option<humantime::Duration>,
 
     #[command(flatten)]

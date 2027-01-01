@@ -1,7 +1,3 @@
-use lsp::{HoverContents, LspServerLogLevel, MarkupKind};
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use num_traits::SaturatingSub;
-use string_offset::CharOffset;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::CognixTheme;
@@ -15,6 +11,10 @@ use cognixui::elements::{
     MouseStateHandle, ParentElement, Radius, Rect, ScrollbarWidth,
 };
 use cognixui::{AppContext, Element, SingletonEntity, ViewContext};
+use lsp::{HoverContents, LspServerLogLevel, MarkupKind};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use num_traits::SaturatingSub;
+use string_offset::CharOffset;
 
 use super::editor::view::{CodeEditorRenderOptions, CodeEditorView};
 use super::lsp_telemetry::LspTelemetryEvent;

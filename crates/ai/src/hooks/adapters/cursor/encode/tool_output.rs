@@ -4,8 +4,8 @@
 use std::time::SystemTime;
 
 use chrono::{DateTime, Local};
-use serde_json::{Map, Value, json};
 use cognix_terminal::model::BlockId;
+use serde_json::{Map, Value, json};
 
 use super::{insert_some, range_view, serialized};
 use crate::agent::action_result::{

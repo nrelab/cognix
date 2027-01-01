@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
+use cognixui::elements::{MouseStateHandle, PartialClickableElement};
+use cognixui::platform::Cursor;
 use itertools::Itertools;
 use secret_redaction::{
     SECRET_REDACTION_REPLACEMENT_CHARACTER, SecretLevel, find_secrets_in_text_with_levels,
 };
 use similar::DiffableStr;
 use string_offset::StringRange;
-use cognixui::elements::{MouseStateHandle, PartialClickableElement};
-use cognixui::platform::Cursor;
 
 use super::{AIBlockAction, TextLocation};
 use crate::ai::agent::{AIAgentOutput, AIAgentTextSection, AgentOutputText};

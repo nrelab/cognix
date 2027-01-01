@@ -10,6 +10,11 @@ use std::{env, fs, str};
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use channel_versions::VersionInfo;
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::macos::get_bundle_path;
+use cognix_core::{safe_error, safe_info};
+use cognix_errors::report_error;
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 use command::r#async::Command;
 use command::blocking;
 use futures::{StreamExt, TryStreamExt as _};
@@ -17,11 +22,6 @@ use futures_lite::future;
 use instant::Instant;
 use nix::errno::Errno;
 use nix::unistd::{fchown, getgid, getuid};
-use cognix_core::channel::{Channel, ChannelState};
-use cognix_core::macos::get_bundle_path;
-use cognix_core::{safe_error, safe_info};
-use cognix_errors::report_error;
-use cognixui::{AppContext, ModelContext, SingletonEntity};
 
 use super::{DownloadReady, release_assets_directory_url};
 use crate::appearance::AppearanceManager;

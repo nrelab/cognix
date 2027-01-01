@@ -6,13 +6,13 @@ use std::path::{Path, PathBuf};
 use ai::skills::{
     ParsedSkill, SkillPathOrigin, SkillProvider, SkillReference, SkillScope, provider_rank,
 };
-pub use file_watchers::{
-    SkillWatcher, SkillWatcherEvent, extract_skill_parent_directory, read_skills_from_directories,
-};
 use cognix_features::FeatureFlag;
 use cognix_util::host_id::HostId;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+pub use file_watchers::{
+    SkillWatcher, SkillWatcherEvent, extract_skill_parent_directory, read_skills_from_directories,
+};
 
 use super::bundled::{BundledSkill, BundledSkills};
 #[cfg(test)]

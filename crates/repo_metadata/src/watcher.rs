@@ -4,10 +4,10 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 
-#[cfg(feature = "local_fs")]
-use futures::{FutureExt as _, future::OptionFuture};
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
+#[cfg(feature = "local_fs")]
+use futures::{FutureExt as _, future::OptionFuture};
 
 use crate::repository::SubscriberId;
 use crate::{RepoMetadataError, Repository};

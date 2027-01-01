@@ -14,10 +14,6 @@ use std::time::Duration;
 use anyhow::Context as _;
 use chrono::{DateTime, Utc};
 use cloud_object_models::{CodeForge, SourceRepo};
-use futures::future::{self, BoxFuture};
-use futures::stream::BoxStream;
-use futures::{FutureExt as _, Sink, SinkExt as _, StreamExt as _, sink, stream};
-use instant::Instant;
 use cognix_cli::agent::{Harness, RunCloudStandbyArgs};
 use cognix_cli::skill::SkillSpec;
 use cognix_core::{safe_info, safe_warn};
@@ -27,6 +23,10 @@ use cognix_graphql::queries::task_restricted_git_credentials::GitHubCredentialMo
 use cognixui::r#async::Timer;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelSpawner, SingletonEntity};
+use futures::future::{self, BoxFuture};
+use futures::stream::BoxStream;
+use futures::{FutureExt as _, Sink, SinkExt as _, StreamExt as _, sink, stream};
+use instant::Instant;
 
 use crate::ai::agent_sdk::driver::agent_setup::configured_skills::{
     merge_skill_dirs, resolve_configured_skills,

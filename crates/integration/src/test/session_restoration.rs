@@ -1,5 +1,4 @@
 use cloud_object_models::Preference;
-use settings::{RespectUserSyncSetting, SyncToCloud};
 use cognix::integration_testing::notebook::{
     assert_cloud_preference_exists, assert_notebook_contents, assert_notebook_metadata_revision,
 };
@@ -21,6 +20,7 @@ use cognix_terminal::model::session::get_local_hostname;
 use cognix_terminal::shell::ShellType;
 use cognixui_core::integration::{AssertionOutcome, TestStep};
 use cognixui_core::{SingletonEntity, ViewHandle, async_assert_eq};
+use settings::{RespectUserSyncSetting, SyncToCloud};
 
 use super::{Builder, TEST_ONLY_ASSETS, new_builder};
 use crate::util::{get_local_user, tab_title_in_home_dir};

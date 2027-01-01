@@ -1,8 +1,8 @@
-use itertools::Itertools;
 use cognix_features::FeatureFlag;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{Entity, ModelHandle, SingletonEntity};
+use itertools::Itertools;
 
 use crate::ai::skills::SkillManager;
 use crate::cloud_object::model::persistence::CloudModel;

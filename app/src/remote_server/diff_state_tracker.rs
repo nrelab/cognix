@@ -10,10 +10,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use ::remote_server::protocol::RequestId;
-use itertools::Itertools;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle};
+use itertools::Itertools;
 
 use super::server_model::ConnectionId;
 use crate::code_review::diff_state::{

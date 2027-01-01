@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use lazy_static::lazy_static;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_features::FeatureFlag;
@@ -10,6 +9,7 @@ use cognixui::elements::{
 };
 use cognixui::platform::Cursor;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use lazy_static::lazy_static;
 
 use crate::drive::settings::{CognixDriveSettings, CognixDriveSettingsChangedEvent};
 use crate::search::FilterChipRenderer;

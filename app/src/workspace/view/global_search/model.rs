@@ -6,11 +6,6 @@ use ::remote_server::manager::{HostRequestError, RemoteServerManager, RipgrepSea
 use ::remote_server::proto::RipgrepSearchSuccess;
 use ::remote_server::protocol::RequestId;
 use anyhow::Result;
-use futures::StreamExt as _;
-use instant::Instant;
-use num_traits::SaturatingSub;
-use regex::escape;
-use string_offset::ByteOffset;
 use cognix_errors::report_error;
 use cognix_ripgrep::search::{Match as RipgrepMatch, Submatch};
 use cognix_util::host_id::HostId;
@@ -19,6 +14,11 @@ use cognix_util::remote_path::RemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{Entity, ModelContext, ModelSpawner, SingletonEntity};
+use futures::StreamExt as _;
+use instant::Instant;
+use num_traits::SaturatingSub;
+use regex::escape;
+use string_offset::ByteOffset;
 
 use crate::workspace::view::global_search::view::GlobalSearchEvent;
 use crate::workspace::view::global_search::{GlobalSearchMatch, SearchConfig};
@@ -240,7 +240,9 @@ impl GlobalSearch {
                     }),
                     Err(err) => {
                         report_error!(
-                            err.context("GlobalSearch: cognix_ripgrep CLI search failed or aborted")
+                            err.context(
+                                "GlobalSearch: cognix_ripgrep CLI search failed or aborted"
+                            )
                         );
                         None
                     }

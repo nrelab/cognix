@@ -1,13 +1,13 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::{TimeDelta, Utc};
+use cognix_cli::environment_checkout::EnvironmentCheckoutArgs;
 use opentelemetry::KeyValue;
 use opentelemetry::baggage::BaggageExt as _;
 use opentelemetry::trace::{TraceContextExt as _, TraceState, TracerProvider as _};
 use opentelemetry_sdk::error::OTelSdkResult;
 use opentelemetry_sdk::trace::{SdkTracerProvider, SpanData, SpanExporter};
 use tracing_subscriber::layer::SubscriberExt as _;
-use cognix_cli::environment_checkout::EnvironmentCheckoutArgs;
 
 use super::*;
 use crate::tracing::cloud_agent_auth::AuthContext;

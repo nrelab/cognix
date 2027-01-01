@@ -7,9 +7,6 @@ use anyhow::{Context, Result};
 use async_trait::async_trait;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
-use cynic::MutationBuilder;
-#[cfg(test)]
-use mockall::automock;
 use cognix_cli::agent::{Harness, HarnessTransport};
 use cognix_graphql::mutations::report_harness_transport::{
     HarnessTransport as GraphQLHarnessTransport, HarnessTransportFallbackReason,
@@ -18,16 +15,19 @@ use cognix_graphql::mutations::report_harness_transport::{
 };
 #[cfg(not(target_family = "wasm"))]
 use cognix_server_client::PresignedDownloadResponse;
+use cynic::MutationBuilder;
+#[cfg(test)]
+use mockall::automock;
 
 #[path = "harness_usage/publication.rs"]
 mod publication;
 use ai_types::AmbientAgentTaskId;
+use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 pub use publication::HarnessUsageCapability;
 #[cfg(test)]
 use publication::parse_harness_usage_retry_after;
 #[cfg(not(target_family = "wasm"))]
 pub use publication::{HarnessUsageError, HarnessUsageErrorKind, HarnessUsagePublicationStatus};
-use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 
 use super::ServerApi;
 #[cfg(feature = "local_fs")]

@@ -7,12 +7,12 @@ use std::path::PathBuf;
 
 use anyhow::anyhow;
 use cloud_object_models::{ExternalSecret, LastPassSecret, OnePasswordSecret};
+use cognix_core::ui::icons::Icon;
+use cognix_terminal::shell::ShellType;
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use cognix_core::ui::icons::Icon;
-use cognix_terminal::shell::ShellType;
 
 #[cfg(all(not(target_family = "wasm"), feature = "local_tty"))]
 use crate::terminal::local_shell::execute_command;

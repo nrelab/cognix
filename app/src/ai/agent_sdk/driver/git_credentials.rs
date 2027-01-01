@@ -19,13 +19,13 @@ use std::{
 use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Utc};
 use cloud_object_models::CodeForge;
+use cognix_isolation_platform::IsolationPlatformError;
+use cognix_util::path::resolve_executable;
+use cognixui::r#async::Timer;
 // Use the project's allowed Command wrapper (not std::process::Command, which is
 // disallowed by clippy rules because it flashes a terminal window on Windows).
 use command::blocking::Command as BlockingCommand;
 use instant::Instant;
-use cognix_isolation_platform::IsolationPlatformError;
-use cognix_util::path::resolve_executable;
-use cognixui::r#async::Timer;
 
 use crate::server::server_api::ai::{
     AIClient, GitCredential, TaskGitCredentialsError, TaskGitCredentialsResponse,

@@ -1,12 +1,6 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use pathfinder_geometry::vector::vec2f;
-#[cfg(feature = "local_fs")]
-use repo_metadata::RepoMetadataModel;
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::watcher::DirectoryWatcher;
-use string_offset::CharOffset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::render::model::BlockItem;
 use cognix_features::FeatureFlag;
@@ -17,6 +11,12 @@ use cognix_util::file_type::is_markdown_file;
 use cognixui::keymap::Keystroke;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, SingletonEntity, View};
+use pathfinder_geometry::vector::vec2f;
+#[cfg(feature = "local_fs")]
+use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
+use string_offset::CharOffset;
 
 use super::{
     FileNotebookAction, FileNotebookView, FileState, MarkdownDisplayMode, SourceFile,

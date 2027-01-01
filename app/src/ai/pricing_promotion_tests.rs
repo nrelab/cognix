@@ -1,5 +1,5 @@
-use serde_json::json;
 use cognix_core::telemetry::TelemetryEvent;
+use serde_json::json;
 
 use super::{PricingPromotionState, PricingPromotionSurface, PricingPromotionTelemetryEvent};
 

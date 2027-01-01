@@ -7,9 +7,6 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::ops::{Range, RangeInclusive};
 
-use lazy_static::lazy_static;
-use num_traits::Float as _;
-use unicode_width::UnicodeWidthChar;
 use cognix_core::ui::color::ContrastingColor;
 use cognix_core::ui::color::contrast::MinimumAllowedContrast;
 use cognix_core::ui::theme::CognixTheme;
@@ -36,6 +33,9 @@ use cognixui::platform::LineStyle;
 use cognixui::text_layout::{DEFAULT_TOP_BOTTOM_RATIO, Line, StyleAndFont, TextStyle};
 use cognixui::units::{IntoLines as _, Lines, Pixels};
 use cognixui::{AppContext, Element, EntityId, PaintContext, Scene, SingletonEntity};
+use lazy_static::lazy_static;
+use num_traits::Float as _;
+use unicode_width::UnicodeWidthChar;
 
 pub use self::cell_glyph_cache::CellGlyphCache;
 use self::cell_type::{CellType, IsFocused, Secret};

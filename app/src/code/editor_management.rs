@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 
 use ai::skills::SkillReference;
 use ai_types::AIAgentActionId;
-use serde::{Deserialize, Serialize};
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::path::LineAndColumnArg;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle, WindowId};
+use serde::{Deserialize, Serialize};
 
 use super::view::CodeView;
 use crate::ai::skills::SkillOpenOrigin;

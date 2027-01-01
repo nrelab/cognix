@@ -14,9 +14,6 @@ use std::str::FromStr;
 use anyhow::{Result, anyhow, ensure};
 use cloud_objects::cloud_object::ObjectType;
 use cloud_objects::ids::ServerId;
-use itertools::Itertools;
-use session_sharing_protocol::common::SessionId;
-use url::Url;
 use cognix_core::channel::ChannelState;
 use cognix_core::{safe_info, send_telemetry_from_app_ctx};
 #[cfg(not(target_family = "wasm"))]
@@ -27,6 +24,9 @@ use cognix_util::path::LineAndColumnArg;
 use cognixui::notification::UserNotification;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, EntityId, SingletonEntity as _, TypedActionView, ViewHandle, WindowId};
+use itertools::Itertools;
+use session_sharing_protocol::common::SessionId;
+use url::Url;
 
 use self::docker::open_docker_container;
 use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};
@@ -1337,7 +1337,8 @@ enum OpenFileAction {
 /// Markdown file to the in-Cognix notebook viewer. Other notebook viewer formats,
 /// such as Jupyter notebooks, are controlled by their own routing checks.
 fn classify_open_file_action(path: &Path, prefer_markdown_viewer: bool) -> OpenFileAction {
-    if renders_in_cognix_notebook_viewer(path) && (!is_markdown_file(path) || prefer_markdown_viewer)
+    if renders_in_cognix_notebook_viewer(path)
+        && (!is_markdown_file(path) || prefer_markdown_viewer)
     {
         OpenFileAction::Notebook
     } else if is_runnable_shell_script(path) {

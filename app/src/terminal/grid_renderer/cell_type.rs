@@ -2,11 +2,11 @@
 // `get_override_color`) below are adapted from the alacritty_terminal crate
 // under the Apache license; see: crates/cognix_terminal/src/model/LICENSE-ALACRITTY.
 
-use pathfinder_color::ColorU;
 use cognix_core::ui::color::OPAQUE;
 use cognix_terminal::model::ansi::{Color, NamedColor, color_index};
 use cognix_terminal::model::cell::{Cell, Flags};
 use cognix_terminal::model::secrets::ObfuscateSecrets;
+use pathfinder_color::ColorU;
 
 use super::{BLOCK_FILTER_MATCH_COLOR, FOCUSED_MATCH_COLOR, MATCH_COLOR, URL_COLOR};
 use crate::terminal::color;

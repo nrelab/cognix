@@ -2,10 +2,10 @@ use std::collections::HashSet;
 
 use ai::skills::SkillDescriptor;
 use ai_types::TaskId;
-use hashbrown::HashMap;
-use indexmap::IndexMap;
 use cognix_multi_agent_api as api;
 use cognix_util::hashed::Hashed;
+use hashbrown::HashMap;
+use indexmap::IndexMap;
 
 use super::task::Task;
 use super::task::helper::{MessageExt, ToolCallExt};

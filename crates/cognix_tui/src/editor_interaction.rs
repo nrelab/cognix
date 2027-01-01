@@ -1,12 +1,12 @@
 use std::ops::Range;
 
-use string_offset::CharOffset;
 use cognix::editor::CodeEditorModel;
 use cognix_editor::model::{CoreEditorModel, PlainTextEditorModel};
 use cognix_editor::render::model::CharCellState;
 use cognix_editor::selection::{TextDirection, TextUnit};
 use cognixui_core::text::word_boundaries::WordBoundariesPolicy;
 use cognixui_core::{AppContext, ModelHandle};
+use string_offset::CharOffset;
 
 use crate::clipboard::{copy_to_clipboard, read_from_clipboard};
 use crate::editor_element::TuiEditorAction;

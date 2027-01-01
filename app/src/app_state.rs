@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use cloud_objects::ids::{ServerId, SyncId};
-use pathfinder_geometry::rect::RectF;
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognix_terminal::shell::ShellLaunchData;
 use cognixui::platform::FullscreenState;
 use cognixui::{AppContext, SingletonEntity as _};
+use pathfinder_geometry::rect::RectF;
+use serde::{Deserialize, Serialize};
 
 use crate::ai::agent_conversations_model::AgentManagementFilters;
 use crate::ai::blocklist::{InputConfig, SerializedBlockListItem};

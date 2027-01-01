@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use anyhow::{Context, Result, anyhow};
 #[cfg(not(target_family = "wasm"))]
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+use cognix_server_client::HttpStatusError;
 #[cfg(not(target_family = "wasm"))]
 use crc::{CRC_32_ISCSI, Crc};
-use cognix_server_client::HttpStatusError;
 
 #[cfg(feature = "local_fs")]
 use super::ai::FileArtifactUploadTargetInfo;

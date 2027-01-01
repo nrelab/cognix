@@ -3,12 +3,12 @@ use std::future::Future;
 use std::time::Duration;
 
 use ai_types::AIConversationId;
-use futures::future::{Either, select};
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognixui::r#async::Timer;
 use cognixui::{ModelContext, SingletonEntity};
+use futures::future::{Either, select};
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
 
 use super::BlocklistAIController;
 use super::external_harness::ExternalHarnessPrompt;
@@ -245,7 +245,8 @@ impl BlocklistAIController {
         if self.rejects_shared_session_prompts(ctx) {
             return;
         }
-        if query_id.is_none() && !self.can_dispatch_queued_cognix_agent_prompt(conversation_id, ctx) {
+        if query_id.is_none() && !self.can_dispatch_queued_cognix_agent_prompt(conversation_id, ctx)
+        {
             return;
         }
         let has_active_subagent = BlocklistAIHistoryModel::as_ref(ctx)

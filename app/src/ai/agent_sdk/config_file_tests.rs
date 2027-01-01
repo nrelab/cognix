@@ -3,9 +3,9 @@
 use std::io::Write as _;
 
 use cloud_object_models::AgentConfigSnapshot;
-use serde_json::json;
 use cognix_cli::mcp::MCPSpec;
 use cognix_features::FeatureFlag;
+use serde_json::json;
 
 fn write_temp(suffix: &str, contents: &str) -> tempfile::NamedTempFile {
     let mut file = tempfile::Builder::new().suffix(suffix).tempfile().unwrap();
@@ -207,7 +207,8 @@ fn empty_cognix_id_is_rejected() {
 #[test]
 fn non_uuid_cognix_id_is_rejected_when_flag_disabled() {
     let _flag = FeatureFlag::WellKnownMcpIds.override_enabled(false);
-    let map = serde_json::Map::from_iter([("linear".to_string(), json!({ "cognix_id": "linear" }))]);
+    let map =
+        serde_json::Map::from_iter([("linear".to_string(), json!({ "cognix_id": "linear" }))]);
 
     let err = super::mcp_specs_from_mcp_servers(&map).unwrap_err();
     assert!(format!("{err:#}").contains("must be a UUID"));

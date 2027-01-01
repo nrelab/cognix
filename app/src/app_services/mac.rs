@@ -1,6 +1,6 @@
+use cognix_core::channel::ChannelState;
 use objc2::rc::Retained;
 use objc2_foundation::NSString;
-use cognix_core::channel::ChannelState;
 
 unsafe extern "C" {
     /// ObjC function to create and register the NSServices provider for the

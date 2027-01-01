@@ -7,11 +7,6 @@ use cloud_object_models::AgentModeCommandExecutionPredicate;
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, GenericStringObjectId, SyncId};
-// Only the legacy import, which eval builds compile out, materializes an ordered collection.
-#[cfg(not(feature = "agent_mode_evals"))]
-use indexmap::IndexMap;
-use settings::Setting as _;
-use uuid::Uuid;
 use cognix_core::channel::ChannelState;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::user_preferences::GetUserPreferences;
@@ -19,6 +14,11 @@ use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+// Only the legacy import, which eval builds compile out, materializes an ordered collection.
+#[cfg(not(feature = "agent_mode_evals"))]
+use indexmap::IndexMap;
+use settings::Setting as _;
+use uuid::Uuid;
 
 use super::{
     AIExecutionProfile, ActionPermission, CloudAIExecutionProfileModel, ExecutionProfileId,

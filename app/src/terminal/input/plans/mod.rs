@@ -4,8 +4,8 @@ mod search_item;
 mod view;
 
 use ai::document::{AIDocumentId, AIDocumentVersion};
-pub use view::{InlinePlanMenuEvent, InlinePlanMenuView};
 use cognixui::keymap::Keystroke;
+pub use view::{InlinePlanMenuEvent, InlinePlanMenuView};
 
 use crate::terminal::input::inline_menu::{
     InlineMenuAction, InlineMenuMessageArgs, InlineMenuRowAction, InlineMenuType,

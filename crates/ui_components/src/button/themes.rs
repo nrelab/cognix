@@ -1,8 +1,8 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
+use pathfinder_color::ColorU;
 
 /// Theming delegate for a button.
 pub trait Theme {

@@ -15,7 +15,6 @@
 
 use std::sync::OnceLock;
 
-use parking_lot::Mutex;
 use cognix::cmd_or_ctrl_shift;
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::terminal::util::{ExactLine, ExpectedExitStatus};
@@ -29,6 +28,7 @@ use cognix::terminal::view::{GridHighlightedLink, TerminalAction};
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::index::Point;
 use cognixui_core::async_assert;
+use parking_lot::Mutex;
 
 use super::new_builder;
 use crate::Builder;

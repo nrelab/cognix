@@ -1,4 +1,3 @@
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, CrossAxisAlignment, Flex, FormattedTextElement,
@@ -6,6 +5,7 @@ use cognixui::elements::{
 };
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{Action, AppContext, Element, SingletonEntity};
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 const LOGIN_TROUBLESHOOTING_DOCS_URL: &str = "https://docs.khulnasoft.com/support-and-community/troubleshooting-and-support/troubleshooting-login-issues";
 

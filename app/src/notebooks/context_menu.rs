@@ -1,12 +1,12 @@
 //! Shared context menu implementation for notebooks.
 
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::context_flag::ContextFlag;
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{ChildAnchor, OffsetPositioning, ParentAnchor, ParentOffsetBounds, Stack};
 use cognixui::keymap::Trigger;
 use cognixui::presenter::ChildView;
 use cognixui::{Action, Element, EventContext, TypedActionView, View, ViewContext, ViewHandle};
+use pathfinder_geometry::vector::Vector2F;
 
 use super::editor::keys::custom_action_to_display;
 use super::editor::view::RichTextEditorView;

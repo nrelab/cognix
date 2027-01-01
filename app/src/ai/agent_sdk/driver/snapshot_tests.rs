@@ -4,11 +4,11 @@ use std::os::unix::ffi::OsStringExt as _;
 use std::sync::{Arc, Mutex as StdMutex};
 
 use async_trait::async_trait;
+use cognix_cli::agent::Harness;
 use command::blocking::Command as BlockingCommand;
 use mockito::{Matcher, Server, ServerGuard};
 use tempfile::{Builder as TempDirBuilder, TempDir};
 use tokio::runtime::Runtime;
-use cognix_cli::agent::Harness;
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;

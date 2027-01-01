@@ -1,13 +1,13 @@
 use ::remote_server::proto::TextEdit;
-use lsp::LspManagerModel;
-use repo_metadata::RepoMetadataModel;
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::watcher::DirectoryWatcher;
 use cognix_files::FileModel;
 use cognix_util::content_version::ContentVersion;
 use cognix_util::host_id::HostId;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::{App, ModelHandle, SingletonEntity};
+use lsp::LspManagerModel;
+use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::watcher::DirectoryWatcher;
 
 use super::{BufferSource, CharOffsetEdit, GlobalBufferModel, PendingEditBatch};
 use crate::test_util::settings::initialize_settings_for_tests;

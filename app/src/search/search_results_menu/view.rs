@@ -1,7 +1,6 @@
 use std::marker::PhantomData;
 use std::ops::Range;
 
-use itertools::Itertools;
 use cognix_core::ui::appearance::Appearance;
 use cognix_search_core::data_source::QueryFilter;
 use cognix_search_core::mixer::SearchMixer;
@@ -14,6 +13,7 @@ use cognixui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
+use itertools::Itertools;
 
 use super::styles::{ESTIMATED_RESULT_HEIGHT, MAX_DISPLAYED_RESULT_COUNT};
 use crate::search::search_bar::{

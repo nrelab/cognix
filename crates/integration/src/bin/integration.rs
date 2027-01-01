@@ -3,11 +3,13 @@ use std::env;
 
 use anyhow::Result;
 use clap::Parser;
-use integration::Builder;
-use integration::test::*;
 use cognix_cli::WorkerCommand;
 use cognix_core::AppId;
-use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig};
+use cognix_core::channel::{
+    Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig,
+};
+use integration::Builder;
+use integration::test::*;
 
 /// The Cognix integration test runner.
 #[derive(Debug, Default, Parser, Clone)]

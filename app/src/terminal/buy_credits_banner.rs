@@ -1,10 +1,5 @@
 use std::sync::Arc;
 
-use enclose::enclose;
-use itertools::Itertools as _;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
@@ -26,6 +21,11 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity as _, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
+use enclose::enclose;
+use itertools::Itertools as _;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::view_util::usage_display_unit;
 use crate::ai::request_usage_model::{

@@ -1,6 +1,6 @@
+use cognixui::platform::linux;
 use settings::macros::define_settings_group;
 use settings::{SupportedPlatforms, SyncToCloud};
-use cognixui::platform::linux;
 
 define_settings_group!(LinuxAppConfiguration,
     settings: [

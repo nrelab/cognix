@@ -2,12 +2,12 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use ai::api_keys::{ApiKeyManager, ChatGPTConnectFailure, ChatGPTConnectionStatus};
-use settings::Setting as _;
-use url::Url;
-use uuid::Uuid;
 use cognix_core::channel::ChannelState;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use settings::Setting as _;
+use url::Url;
+use uuid::Uuid;
 
 use crate::server::server_api::ai::AIClient;
 use crate::settings::AISettings;

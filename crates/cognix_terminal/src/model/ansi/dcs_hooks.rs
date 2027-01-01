@@ -3,11 +3,11 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
+use cognix_core::SessionId;
+use cognix_core::command::ExitCode;
 use ordered_float::OrderedFloat;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
-use cognix_core::SessionId;
-use cognix_core::command::ExitCode;
 
 use crate::model::block::BlockId;
 

@@ -13,11 +13,6 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, ObjectUid, ServerId, SyncId};
-use futures::Future;
-use itertools::Itertools;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use url::Url;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -48,6 +43,11 @@ use cognixui::{
     AppContext, BlurContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView,
     UpdateView, View, ViewContext, ViewHandle, WindowId,
 };
+use futures::Future;
+use itertools::Itertools;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use url::Url;
 
 use super::cloud_object_naming_dialog::CloudObjectNamingDialog;
 use super::drive_helpers::{
@@ -60,7 +60,7 @@ use super::empty_trash_confirmation_dialog::{
 };
 use super::items::CognixDriveItemId;
 use super::items::ai_fact_collection::CognixDriveAIFactCollection;
-use super::items::item::{ItemStates, CognixDriveRow, tools_panel_menu_direction};
+use super::items::item::{CognixDriveRow, ItemStates, tools_panel_menu_direction};
 use super::items::mcp_server_collection::CognixDriveMCPServerCollection;
 use super::settings::CognixDriveSettings;
 use super::sharing::dialog::{SharingDialog, SharingDialogEvent};
@@ -1100,7 +1100,11 @@ impl DriveIndex {
         NetworkStatus::as_ref(app).is_online()
     }
 
-    pub fn scroll_item_into_view(&mut self, item_id: CognixDriveItemId, ctx: &mut ViewContext<Self>) {
+    pub fn scroll_item_into_view(
+        &mut self,
+        item_id: CognixDriveItemId,
+        ctx: &mut ViewContext<Self>,
+    ) {
         self.clipped_scroll_state.scroll_to_position(ScrollTarget {
             position_id: item_id.drive_row_position_id(),
             mode: ScrollToPositionMode::FullyIntoView,
@@ -1832,7 +1836,8 @@ impl DriveIndex {
     }
 
     fn render_trash_row(&self, appearance: &Appearance, _: &AppContext) -> Box<dyn Element> {
-        let font_color = self.font_color_based_on_focused_state(appearance, CognixDriveItemId::Trash);
+        let font_color =
+            self.font_color_based_on_focused_state(appearance, CognixDriveItemId::Trash);
         let icon = Container::new(
             ConstrainedBox::new(Icon::Trash.to_cognixui_icon(font_color.into()).finish())
                 .with_width(SECTION_HEADER_FONT_SIZE)
@@ -1931,7 +1936,8 @@ impl DriveIndex {
         let is_selected = self.selected == Some(cognix_drive_item_id);
         let mut is_focused = false;
         if let Some(focused_index) = self.focused_index
-            && let Some(&CognixDriveItemId::AIFactCollection) = self.ordered_items.get(focused_index)
+            && let Some(&CognixDriveItemId::AIFactCollection) =
+                self.ordered_items.get(focused_index)
         {
             is_focused = true;
         }
@@ -1943,7 +1949,9 @@ impl DriveIndex {
             0,
             self.menu.clone(),
             false, /* can_move */
-            !self.menu_items(&space, &cognix_drive_item_id, app).is_empty(),
+            !self
+                .menu_items(&space, &cognix_drive_item_id, app)
+                .is_empty(),
             false,
             false, /* share_dialog_open */
             is_selected,
@@ -1979,7 +1987,9 @@ impl DriveIndex {
             0,
             self.menu.clone(),
             false, /* can_move */
-            !self.menu_items(&space, &cognix_drive_item_id, app).is_empty(),
+            !self
+                .menu_items(&space, &cognix_drive_item_id, app)
+                .is_empty(),
             false,
             false, /* share_dialog_open */
             is_selected,
@@ -2723,7 +2733,8 @@ impl DriveIndex {
         let is_selected = self.selected == Some(cognix_drive_item_id);
         if let Some(focused_index) = self.focused_index
             && !self.ordered_items.is_empty()
-            && let Some(&CognixDriveItemId::Object(cloud_id)) = self.ordered_items.get(focused_index)
+            && let Some(&CognixDriveItemId::Object(cloud_id)) =
+                self.ordered_items.get(focused_index)
         {
             is_focused = row_object_id == cloud_id;
         }
@@ -2735,7 +2746,9 @@ impl DriveIndex {
             folder_depth,
             self.menu.clone(),
             can_move,
-            !self.menu_items(&space, &cognix_drive_item_id, app).is_empty(),
+            !self
+                .menu_items(&space, &cognix_drive_item_id, app)
+                .is_empty(),
             menu_open,
             share_dialog_open,
             is_selected,
@@ -2983,7 +2996,10 @@ impl DriveIndex {
         .finish()
     }
 
-    fn render_cognix_drive_loading_icon(&self, appearance: &Appearance) -> Box<dyn cognixui::Element> {
+    fn render_cognix_drive_loading_icon(
+        &self,
+        appearance: &Appearance,
+    ) -> Box<dyn cognixui::Element> {
         // Use same padding as icon_button (4px) to center the icon within ICON_DIMENSIONS
         let icon_button_padding = (ICON_DIMENSIONS - LOADING_ICON_WIDTH) / 2.;
         let loading_icon = Container::new(
@@ -5736,7 +5752,9 @@ impl TypedActionView for DriveIndex {
                     user_workspaces.generate_stripe_billing_portal_link(*team_uid, ctx);
                 });
             }
-            DriveIndexAction::ToggleShareDialog { cognix_drive_item_id } => {
+            DriveIndexAction::ToggleShareDialog {
+                cognix_drive_item_id,
+            } => {
                 self.toggle_share_dialog(
                     cognix_drive_item_id,
                     None,

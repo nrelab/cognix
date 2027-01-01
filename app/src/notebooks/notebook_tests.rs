@@ -9,8 +9,6 @@ use cloud_object_models::{
 use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ClientId;
 use cloud_objects::ids::SyncId::ServerId;
-use futures_util::future::BoxFuture;
-use itertools::Itertools;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::editor::EditorView;
 use cognix_server_auth::auth_state::AuthStateProvider;
@@ -24,6 +22,8 @@ use cognixui::{
     AddSingletonModel, App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
     ViewHandle, WindowId,
 };
+use futures_util::future::BoxFuture;
+use itertools::Itertools;
 
 use super::{EDIT_WINDOW_DURATION, NotebookEvent, NotebookView};
 use crate::auth::auth_manager::AuthManager;

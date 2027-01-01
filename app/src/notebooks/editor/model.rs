@@ -6,15 +6,6 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use base64::prelude::BASE64_STANDARD;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use markdown_parser::FormattedText;
-use mermaid_to_svg::MermaidTheme;
-use num_traits::SaturatingSub;
-use regex::Regex;
-use string_offset::CharOffset;
-use url::Url;
-use vec1::{Vec1, vec1};
 use cognix_core::r#async::debounce;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_editor::content::buffer::{
@@ -41,6 +32,15 @@ use cognixui::elements::ListIndentLevel;
 use cognixui::{
     AppContext, Entity, ModelAsRef, ModelContext, ModelHandle, SingletonEntity, WindowId,
 };
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use markdown_parser::FormattedText;
+use mermaid_to_svg::MermaidTheme;
+use num_traits::SaturatingSub;
+use regex::Regex;
+use string_offset::CharOffset;
+use url::Url;
+use vec1::{Vec1, vec1};
 
 use super::super::telemetry::SelectionMode as TelemetrySelectionMode;
 use super::NotebookWorkflow;

@@ -5,9 +5,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use ai_types::{AIAgentActionId, AIConversationId};
+use cognixui_core::r#async::Timer;
 use futures::executor::block_on;
 use instant::Instant;
-use cognixui_core::r#async::Timer;
 
 use super::*;
 use crate::agent::action::AIAgentActionType;

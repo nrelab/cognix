@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::Element;
@@ -7,6 +6,7 @@ use cognixui::elements::{
     ParentElement, Text,
 };
 use cognixui::fonts::{Properties, Weight};
+use pathfinder_color::ColorU;
 
 const CONTENT_SPACING: f32 = 4.;
 const HORIZONTAL_PADDING: f32 = 12.;

@@ -2,9 +2,6 @@ use std::sync::{Arc, Mutex};
 
 use ::settings::{Setting, ToggleableSetting};
 use cloud_objects::ids::ServerId;
-use lazy_static::lazy_static;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::channel::ChannelState;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::send_telemetry_from_ctx;
@@ -32,6 +29,9 @@ use cognixui::{
     Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle, id,
 };
+use lazy_static::lazy_static;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use super::settings_page::{
     AdditionalInfo, HEADER_PADDING, LocalOnlyIconState, MatchData, PageTitle, PageType,

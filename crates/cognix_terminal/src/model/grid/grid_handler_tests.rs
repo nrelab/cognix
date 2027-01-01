@@ -3,9 +3,9 @@
 
 use std::ops::BitOrAssign;
 
-use secret_redaction::SecretLevel;
 use cognix_util::path::LineAndColumnArg;
 use cognixui_core::text::words::is_default_word_boundary;
+use secret_redaction::SecretLevel;
 
 use super::*;
 use crate::model::blockgrid::BlockGrid;

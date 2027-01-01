@@ -14,8 +14,6 @@ use cloud_object_models::{CloudFolder, CloudNotebookModel, NotebookId};
 use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, Owner};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use itertools::Itertools;
-use uuid::Uuid;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::model::RichTextEditorModel;
 use cognix_editor::render::model::RichTextStyles;
@@ -23,7 +21,11 @@ use cognix_errors::{ReportErrorLogMode, report_error};
 use cognix_multi_agent_api as maa_api;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::color::ColorU;
-use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WindowId};
+use cognixui::{
+    AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WindowId,
+};
+use itertools::Itertools;
+use uuid::Uuid;
 
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel};
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;

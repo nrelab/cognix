@@ -3,13 +3,13 @@ use std::path::PathBuf;
 use std::process::Stdio;
 
 use anyhow::{Result, anyhow};
+use cognix_terminal::local_tty::shell::{ShellStarter, ShellStarterSourceOrWslName};
+use cognix_terminal::shell::ShellType;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 #[cfg(feature = "local_tty")]
 use command::r#async::Command;
 #[cfg(feature = "local_tty")]
 use futures::future::{BoxFuture, FutureExt};
-use cognix_terminal::local_tty::shell::{ShellStarter, ShellStarterSourceOrWslName};
-use cognix_terminal::shell::ShellType;
-use cognixui::{Entity, ModelContext, SingletonEntity};
 
 #[cfg(feature = "local_tty")]
 use super::model::session::LocalCommandExecutor;

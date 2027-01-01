@@ -1,7 +1,7 @@
 use anyhow::Result;
-use futures::executor::block_on;
 use cognix_completer::meta::SpannedItem;
 use cognix_completer::{ParsedTokenData, ParsedTokensSnapshot};
+use futures::executor::block_on;
 
 use super::*;
 

@@ -11,11 +11,6 @@ use ai::llm_id::LLMId;
 use ai_types::{AIAgentActionId, AmbientAgentTaskId, TaskId};
 use async_channel::unbounded;
 use chrono::Utc;
-use futures::channel::oneshot;
-use futures::executor::block_on;
-use futures::future::{Either, pending, ready, select};
-use serde_json::json;
-use uuid::Uuid;
 use cognix_core::command::ExitCode;
 use cognix_multi_agent_api::request::input::UserQuery as ApiUserQuery;
 use cognix_multi_agent_api::response_event::{StreamFinished, stream_finished};
@@ -24,6 +19,11 @@ use cognix_multi_agent_api::{AgentType, ResponseEvent, UserQueryOrigin, response
 use cognix_terminal::model::BlockId;
 use cognixui::r#async::Timer;
 use cognixui::{App, AppContext, ModelContext, ModelHandle};
+use futures::channel::oneshot;
+use futures::executor::block_on;
+use futures::future::{Either, pending, ready, select};
+use serde_json::json;
+use uuid::Uuid;
 
 use super::*;
 use crate::ai::agent::base_user_query::cognix_client_origin;
@@ -1464,7 +1464,9 @@ fn agent_message_wake_base() -> BaseUserQuery {
         origin: Some(cognix_multi_agent_api::UserQueryOrigin {
             variant: Some(
                 cognix_multi_agent_api::user_query_origin::Variant::AgentMessageWake(
-                    cognix_multi_agent_api::user_query_origin::AgentMessageWake { message_count: 1 },
+                    cognix_multi_agent_api::user_query_origin::AgentMessageWake {
+                        message_count: 1,
+                    },
                 ),
             ),
         }),

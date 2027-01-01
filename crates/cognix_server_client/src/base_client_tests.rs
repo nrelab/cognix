@@ -5,12 +5,12 @@ use std::task::Poll;
 
 use chrono::{Duration, Utc};
 use cloud_objects::ids::ServerId;
-use futures::channel::oneshot;
-use futures::executor::block_on;
-use futures::{join, poll};
 use cognix_core::channel::ChannelState;
 use cognix_isolation_platform::{IsolationPlatformError, WorkloadToken};
 use cognix_server_auth::auth_state::AuthState;
+use futures::channel::oneshot;
+use futures::executor::block_on;
+use futures::{join, poll};
 
 use super::{
     AGENT_SOURCE_HEADER, AMBIENT_WORKLOAD_TOKEN_DURATION, AMBIENT_WORKLOAD_TOKEN_HEADER,
@@ -86,10 +86,12 @@ fn graphql_identity_transitions_between_standby_and_run() {
 
 #[test]
 fn iap_headers_read_current_routing_preference() {
-    let state = Arc::new(crate::iap::IapState::new(&cognix_core::channel::IapConfig {
-        audiences: "test-audience".into(),
-        service_account_email: "test@example.com".into(),
-    }));
+    let state = Arc::new(crate::iap::IapState::new(
+        &cognix_core::channel::IapConfig {
+            audiences: "test-audience".into(),
+            service_account_email: "test@example.com".into(),
+        },
+    ));
     let mut client = client();
     client.iap_token_provider = Some(state.clone());
 

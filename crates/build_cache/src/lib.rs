@@ -27,6 +27,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_io::Timer;
+use cognix_core::safe_info;
+use cognix_errors::{ErrorExt, register_error};
 use command::Stdio;
 use command::r#async::Command;
 use futures::stream::{self, StreamExt as _};
@@ -35,8 +37,6 @@ use is_executable::IsExecutable as _;
 use itertools::Itertools;
 use sha2::{Digest, Sha256};
 use tokio::sync::watch;
-use cognix_core::safe_info;
-use cognix_errors::{ErrorExt, register_error};
 
 mod discovery;
 pub mod metadata;

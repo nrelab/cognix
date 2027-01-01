@@ -2,17 +2,17 @@
 use ai::agent::action::AIAgentActionType;
 #[cfg(not(target_family = "wasm"))]
 use ai::agent::action_result::{AIAgentActionResultType, CallMCPToolResult};
+#[cfg(not(target_family = "wasm"))]
+use cognix_core::send_telemetry_from_app_ctx;
+#[cfg(not(target_family = "wasm"))]
+use cognixui::SingletonEntity;
+use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
 use futures::FutureExt;
 use futures::future::BoxFuture;
 #[cfg(not(target_family = "wasm"))]
 use itertools::Itertools;
 #[cfg(not(target_family = "wasm"))]
 use uuid::Uuid;
-#[cfg(not(target_family = "wasm"))]
-use cognix_core::send_telemetry_from_app_ctx;
-#[cfg(not(target_family = "wasm"))]
-use cognixui::SingletonEntity;
-use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
 
 #[cfg(not(target_family = "wasm"))]
 use super::get_server_output_id;

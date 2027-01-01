@@ -1,10 +1,10 @@
 use std::ops::Range;
 
-use fuzzy_match::match_indices_case_insensitive;
-use itertools::Itertools;
 use cognix_search_core::data_source::QueryResult;
 use cognix_search_core::mixer::SyncDataSource;
 use cognixui::{AppContext, ModelHandle};
+use fuzzy_match::match_indices_case_insensitive;
+use itertools::Itertools;
 
 use crate::pane_group::PaneId;
 use crate::search::command_palette::navigation::DataSource;
@@ -246,11 +246,11 @@ pub use full_text_searcher::FullTextSessionSearcher;
 mod full_text_searcher {
     use std::collections::HashMap;
 
-    use itertools::Itertools;
     use cognix_search_core::data_source::QueryResult;
     use cognix_search_core::define_search_schema;
     use cognix_search_core::searcher::{DEFAULT_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR};
     use cognixui::{AppContext, ModelHandle};
+    use itertools::Itertools;
 
     use crate::pane_group::PaneId;
     use crate::search::command_palette::navigation::search::{

@@ -2,14 +2,14 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use async_channel::Sender;
-use repo_metadata::repository::{RepositorySubscriber, SubscriberId};
-use repo_metadata::{DirectoryWatcher, Repository, RepositoryUpdate, RepositoryWatchMode};
-use strum::IntoEnumIterator;
-use strum_macros::EnumIter;
 use cognix_core::safe_warn;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui_core::{ModelContext, ModelHandle, SingletonEntity};
+use repo_metadata::repository::{RepositorySubscriber, SubscriberId};
+use repo_metadata::{DirectoryWatcher, Repository, RepositoryUpdate, RepositoryWatchMode};
+use strum::IntoEnumIterator;
+use strum_macros::EnumIter;
 use watcher::{HomeDirectoryWatcher, HomeDirectoryWatcherEvent};
 
 use super::model::{GlobalRulesDelta, ProjectContextModel, ProjectContextModelEvent, ProjectRule};

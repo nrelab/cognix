@@ -1,6 +1,6 @@
-use onboarding::{OnboardingIntention, SelectedSettings};
 use cognix_core::execution_mode::AppExecutionMode;
 use cognixui::{SingletonEntity as _, ViewContext};
+use onboarding::{OnboardingIntention, SelectedSettings};
 
 use crate::settings::AISettings;
 use crate::terminal::view::{AgentOnboardingVersion, OnboardingVersion, TerminalAction};

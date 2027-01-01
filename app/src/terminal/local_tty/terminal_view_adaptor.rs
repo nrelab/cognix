@@ -4,6 +4,13 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::mpsc::SyncSender;
 
+use cognix_core::execution_mode::AppExecutionMode;
+use cognix_core::send_telemetry_from_ctx;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognixui::{
+    AppContext, ModelContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle, WindowId,
+};
 use parking_lot::FairMutex;
 use session_sharing_protocol::common::{
     ActivePrompt, AgentPromptFailureReason, AgentPromptRequest, CLIAgentSessionState,
@@ -19,13 +26,6 @@ use session_sharing_protocol::sharer::{
     AddGuestsResponse, FailedToInitializeSessionReason, Lifetime, LinkAccessLevelUpdateResponse,
     QuotaType, RemoveGuestResponse, SessionEndedReason, SessionSourceType,
     TeamAccessLevelUpdateResponse, UpdatePendingUserRoleResponse,
-};
-use cognix_core::execution_mode::AppExecutionMode;
-use cognix_core::send_telemetry_from_ctx;
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognixui::{
-    AppContext, ModelContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle, WindowId,
 };
 
 use super::terminal_manager::{TerminalManager, TerminalSurfaceInit, TerminalSurfaceResult};

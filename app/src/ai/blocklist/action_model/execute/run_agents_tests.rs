@@ -7,13 +7,13 @@ use ai::agent::orchestration_config::{
 use ai_types::TaskId;
 use cloud_object_models::RunAgentsPermission;
 use cloud_objects::ids::{ServerId, SyncId};
-use settings::Setting;
 use cognix_cli::agent::Harness;
 use cognix_core::execution_mode::ExecutionMode;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{App, Entity, EntityId, ModelHandle};
+use settings::Setting;
 
 use super::*;
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
@@ -1184,7 +1184,8 @@ fn execute_denies_remote_non_cognix_harness_without_default_auth_secret() {
 }
 
 #[test]
-fn should_autoexecute_remote_non_cognix_harness_with_always_allow_even_without_default_auth_secret() {
+fn should_autoexecute_remote_non_cognix_harness_with_always_allow_even_without_default_auth_secret()
+{
     App::test((), |mut app| async move {
         let state = initialize_run_agents_test(&mut app, ExecutionMode::App);
         set_run_agents_permission(&mut app, RunAgentsPermission::AlwaysAllow);

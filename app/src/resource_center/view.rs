@@ -1,4 +1,3 @@
-use vec1::{Vec1, vec1};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder::AnimatedButtonOptions;
 use cognix_core::ui::icons;
@@ -17,6 +16,7 @@ use cognixui::{
     AppContext, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity, TypedActionView,
     View, ViewContext, ViewHandle, WindowId,
 };
+use vec1::{Vec1, vec1};
 
 use super::keybindings_page::KeybindingsEvent;
 use super::section_views::{

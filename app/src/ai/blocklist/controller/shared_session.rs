@@ -4,8 +4,6 @@
 use std::collections::HashMap;
 
 use ai_types::{AIAgentActionId, AIConversationId, AmbientAgentTaskId, EntrypointType};
-use itertools::Itertools;
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognix_multi_agent_api::client_action::Action;
@@ -13,6 +11,8 @@ use cognix_multi_agent_api::message::Message;
 use cognix_multi_agent_api::response_event::{ClientActions, stream_finished};
 use cognixui::r#async::Timer;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use itertools::Itertools;
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId, ServerConversationToken};
 
 use super::response_stream::ResponseStreamId;
 use super::startup_queue::{ATTACHMENT_PREPARATION_TIMEOUT, await_attachment_preparation};

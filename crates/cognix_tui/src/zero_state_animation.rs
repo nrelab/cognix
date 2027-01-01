@@ -10,13 +10,13 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use instant::Instant;
 use cognixui_core::AppContext;
 use cognixui_core::elements::animation::AnimationClock;
 use cognixui_core::elements::tui::{
     TuiConstraint, TuiElement, TuiEvent, TuiEventContext, TuiLayoutContext, TuiPaintContext,
     TuiPaintSurface, TuiPoint, TuiScreenPoint, TuiScreenPosition, TuiSize, TuiStyle,
 };
+use instant::Instant;
 
 #[path = "zero_state_animation_config.rs"]
 mod config;

@@ -4,10 +4,10 @@ use std::time::Duration;
 
 use anyhow::anyhow;
 use async_trait::async_trait;
-use futures::StreamExt;
-use futures::stream::{self, BoxStream};
 use cognix_errors::AnyhowErrorExt as _;
 use cognix_server_client::HttpStatusError;
+use futures::StreamExt;
+use futures::stream::{self, BoxStream};
 
 use super::*;
 use crate::ai::agent_events::driver::agent_event_failure_should_log_error;

@@ -5,13 +5,13 @@ use ::remote_server::manager::{RemoteServerManager, RemoteServerManagerEvent};
 use ::remote_server::setup::{
     PreinstallCheckResult, PreinstallStatus, RemoteLibc, RemotePlatform, UnsupportedReason,
 };
+use cognix_core::{SessionId, send_telemetry_from_ctx};
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
 use instant::Instant;
 use remote_server::auth::RemoteServerAuthContext;
 use remote_server::transport::Error;
 use settings::Setting;
-use cognix_core::{SessionId, send_telemetry_from_ctx};
-use cognix_server_auth::auth_state::AuthStateProvider;
-use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle};
 
 use super::pty_controller::{EventLoopSender, PtyController};
 use crate::TelemetryEvent;
@@ -19,9 +19,9 @@ use crate::remote_server::auth_context::server_api_auth_context;
 use crate::remote_server::ssh_transport::SshTransport;
 use crate::server::server_api::ServerApiProvider;
 use crate::settings::PrivacySettings;
+use crate::terminal::cognixify::settings::{CognixifySettings, SshExtensionInstallMode};
 use crate::terminal::model::session::{IsSSHWrapperSession, SessionInfo};
 use crate::terminal::model_events::{ModelEvent, ModelEventDispatcher};
-use crate::terminal::cognixify::settings::{SshExtensionInstallMode, CognixifySettings};
 
 /// Per-SSH-init state machine. Encoding the state as an enum makes invalid
 /// transitions unrepresentable and ensures the `SessionInfo` stash cannot be
@@ -567,8 +567,11 @@ impl<T: EventLoopSender> RemoteServerController<T> {
         ctx: &mut ModelContext<Self>,
     ) {
         let auth_context = self.build_auth_context(ctx);
-        let transport =
-            SshTransport::new(socket_path, auth_context.clone(), cognix_owns_control_master);
+        let transport = SshTransport::new(
+            socket_path,
+            auth_context.clone(),
+            cognix_owns_control_master,
+        );
         RemoteServerManager::handle(ctx).update(ctx, |mgr, ctx| {
             mgr.connect_session(
                 session_id,

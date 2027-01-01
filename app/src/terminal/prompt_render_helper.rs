@@ -1,7 +1,6 @@
 use std::fmt;
 use std::num::NonZeroUsize;
 
-use settings::Setting as _;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
@@ -16,6 +15,7 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::presenter::ChildView;
 use cognixui::units::Pixels;
 use cognixui::{AppContext, EntityId, ModelAsRef, ModelHandle, SingletonEntity, ViewHandle};
+use settings::Setting as _;
 
 use super::input::InputRenderStateModel;
 use super::model::block::Block;

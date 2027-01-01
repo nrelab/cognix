@@ -8,14 +8,14 @@ use ai::agent::action_result::{
 };
 use ai::paths::{host_native_absolute_path, join_paths, shell_native_absolute_path};
 use ai_types::AIConversationId;
-use futures::FutureExt;
-use futures::future::BoxFuture;
-use itertools::Itertools;
 use cognix_core::send_telemetry_from_app_ctx;
 use cognix_features::FeatureFlag;
 use cognix_terminal::shell::{ShellLaunchData, ShellType, shell_quote_arg};
 use cognixui::r#async::FutureExt as AsyncFutureExt;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use futures::FutureExt;
+use futures::future::BoxFuture;
+use itertools::Itertools;
 
 use crate::TelemetryEvent;
 use crate::ai::agent::AIAgentAction;

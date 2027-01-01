@@ -1,6 +1,6 @@
-use repo_metadata::DirectoryWatcher;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::{App, ModelHandle};
+use repo_metadata::DirectoryWatcher;
 
 use super::*;
 use crate::code_review::git_repo_model::GitRepoStatusModel;

@@ -3,15 +3,15 @@
 use std::mem;
 use std::sync::Arc;
 
-use ordered_float::OrderedFloat;
-use parking_lot::Once;
-use vec1::{Vec1, vec1};
 use cognixui_core::color::ColorU;
 use cognixui_core::elements::{Border, Fill, ListIndentLevel};
 use cognixui_core::fonts::{FamilyId, Weight};
 use cognixui_core::geometry::vector::vec2f;
 use cognixui_core::text_layout::{CaretPosition, Glyph, Line, Run, TextFrame};
 use cognixui_core::units::{IntoPixels, Pixels};
+use ordered_float::OrderedFloat;
+use parking_lot::Once;
+use vec1::{Vec1, vec1};
 
 use super::{
     BlockItem, BrokenLinkStyle, CheckBoxStyle, DEFAULT_BLOCK_SPACINGS, HorizontalRuleStyle,

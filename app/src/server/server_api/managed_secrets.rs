@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
-use cynic::{MutationBuilder, QueryBuilder};
 use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::managed_secrets::{ManagedSecret, ManagedSecretType};
 use cognix_graphql::mutations::create_managed_secret::{
@@ -37,6 +36,7 @@ use cognix_graphql::queries::task_secrets::{
 use cognix_managed_secrets::client::{
     ManagedSecretConfigs, ManagedSecretsClient, SecretOwner, TaskIdentityToken,
 };
+use cynic::{MutationBuilder, QueryBuilder};
 
 use super::ServerApi;
 use crate::server::team_scope::RequestTeamScope;

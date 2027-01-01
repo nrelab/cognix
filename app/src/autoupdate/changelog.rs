@@ -3,10 +3,10 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use channel_versions::{Changelog, ChannelVersions};
-use rand::distributions::Alphanumeric;
-use rand::{Rng as _, thread_rng};
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_errors::report_error;
+use rand::distributions::Alphanumeric;
+use rand::{Rng as _, thread_rng};
 
 use super::channel_versions::fetch_channel_versions;
 use super::release_assets_directory_url;

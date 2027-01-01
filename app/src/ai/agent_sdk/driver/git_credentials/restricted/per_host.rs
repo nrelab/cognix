@@ -6,14 +6,14 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use chrono::{DateTime, Utc};
 use cloud_object_models::{CodeForge as RuntimeForge, SourceRepo};
-use instant::Instant;
-use serde_yaml::Value;
 use cognix_cli::agent::validate_git_host;
 use cognix_graphql::queries::execution_config::CodeForge;
 use cognix_graphql::queries::task_restricted_git_credentials::{
     GitHubCredentialMode, RestrictedTaskGitCredential, RestrictedTaskGitCredentialsOutput,
     TaskGitCredentialProvider as Provider,
 };
+use instant::Instant;
+use serde_yaml::Value;
 
 use super::super::{
     DEFAULT_GIT_EMAIL, DEFAULT_GIT_NAME, GH_HOSTS_FILENAME, git_credentials_line, home_dir,

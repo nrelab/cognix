@@ -1,13 +1,13 @@
 #[cfg(not(feature = "skip_login"))]
 use std::sync::Arc;
 
+use cognix_graphql::queries::execution_config::{CodeForge, ExecutionRepositoryRefType};
+#[cfg(not(feature = "skip_login"))]
+use cognix_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
 #[cfg(not(feature = "skip_login"))]
 use futures::executor::block_on;
 #[cfg(not(feature = "skip_login"))]
 use mockito::Matcher;
-use cognix_graphql::queries::execution_config::{CodeForge, ExecutionRepositoryRefType};
-#[cfg(not(feature = "skip_login"))]
-use cognix_server_client::base_client::AMBIENT_WORKLOAD_TOKEN_HEADER;
 
 use super::*;
 

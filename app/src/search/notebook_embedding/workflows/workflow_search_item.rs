@@ -1,5 +1,4 @@
 use cloud_object_models::CloudWorkflow;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -12,6 +11,7 @@ use cognixui::elements::{
 use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
+use ordered_float::OrderedFloat;
 
 use crate::cloud_object::CloudObject;
 use crate::drive::DriveObjectType;

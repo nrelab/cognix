@@ -1,7 +1,4 @@
 use cloud_object_models::{AIExecutionProfile, ActionPermission};
-use pathfinder_geometry::vector::vec2f;
-use thousands::Separable;
-use uuid::Uuid;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
 use cognixui::elements::{
@@ -12,6 +9,9 @@ use cognixui::elements::{
 use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity, ViewHandle};
+use pathfinder_geometry::vector::vec2f;
+use thousands::Separable;
+use uuid::Uuid;
 
 use super::{ExecutionProfileEditorView, ExecutionProfileEditorViewAction};
 use crate::ai::blocklist::BlocklistAIPermissions;

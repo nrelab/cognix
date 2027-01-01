@@ -4,9 +4,9 @@ use std::sync::LazyLock;
 use std::{env, fs, io};
 
 use async_trait::async_trait;
-use serde_json::Value;
 use cognix_features::FeatureFlag;
 use cognix_terminal::shell::ShellType;
+use serde_json::Value;
 
 use super::{
     CliAgentPluginManager, PluginInstallError, PluginInstructionStep, PluginInstructions,

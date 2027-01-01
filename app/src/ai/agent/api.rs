@@ -11,6 +11,12 @@ use std::sync::{Arc, LazyLock, Mutex};
 use ai::api_keys::ApiKeyManager;
 use ai::llm_id::LLMId;
 use ai_types::{AIConversationId, AmbientAgentTaskId};
+use cognix_core::channel::{Channel, ChannelState};
+use cognix_core::execution_mode::AppExecutionMode;
+use cognix_core::send_telemetry_from_app_ctx;
+use cognix_core::user_preferences::GetUserPreferences;
+use cognix_features::FeatureFlag;
+use cognixui::{AppContext, EntityId, SingletonEntity as _};
 pub(crate) use convert_from::convert_user_query_mode;
 pub use convert_from::{
     ConversionParams, ConvertAPIMessageToClientOutputMessage, MaybeAIAgentOutputMessage,
@@ -22,12 +28,6 @@ use futures_lite::Stream;
 pub use r#impl::generate_multi_agent_output;
 use mcp::TemplatableMCPServerInfo;
 use serde::Serialize;
-use cognix_core::channel::{Channel, ChannelState};
-use cognix_core::execution_mode::AppExecutionMode;
-use cognix_core::send_telemetry_from_app_ctx;
-use cognix_core::user_preferences::GetUserPreferences;
-use cognix_features::FeatureFlag;
-use cognixui::{AppContext, EntityId, SingletonEntity as _};
 
 use super::{AIAgentInput, MCPContext, MCPServer, RequestMetadata, ServerOutputId, Suggestions};
 #[cfg(not(target_family = "wasm"))]
@@ -368,7 +368,8 @@ impl RequestParams {
                 &request_input.coding_model_id,
             )
         });
-        let allow_use_of_cognix_credits = *AISettings::as_ref(app).can_use_cognix_credits_for_fallback;
+        let allow_use_of_cognix_credits =
+            *AISettings::as_ref(app).can_use_cognix_credits_for_fallback;
 
         let app_execution_mode = AppExecutionMode::as_ref(app);
         let autonomy_level = if app_execution_mode.is_autonomous() {

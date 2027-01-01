@@ -5,11 +5,11 @@ use std::sync::Arc;
 
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result};
-use shell_words::quote as shell_quote;
-use uuid::Uuid;
 use cognix_cli::agent::Harness;
 use cognix_graphql::ai::AgentTaskState;
 use cognix_terminal::shell::ShellType;
+use shell_words::quote as shell_quote;
+use uuid::Uuid;
 
 use super::super::claude_transcript::{
     ClaudeTranscriptEnvelope, claude_config_dir, write_envelope, write_session_index_entry,

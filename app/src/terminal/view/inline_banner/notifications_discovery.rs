@@ -1,8 +1,8 @@
-use serde::Serialize;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::Element;
 use cognixui::elements::MouseStateHandle;
 use cognixui::notification::RequestPermissionsOutcome;
+use serde::Serialize;
 
 use super::{
     InlineBannerButtonState, InlineBannerCloseButton, InlineBannerContent, InlineBannerStyle,

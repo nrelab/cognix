@@ -1,7 +1,7 @@
 use base64::Engine as _;
 use base64::prelude::BASE64_URL_SAFE;
-use prost::Message as _;
 use cognix_server_client::base_client::AmbientHeaderPolicy;
+use prost::Message as _;
 
 use super::{
     Error, ambient_policy, decode_response_event, endpoint_url, is_passive_suggestion_request,

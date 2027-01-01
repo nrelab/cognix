@@ -5,7 +5,6 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use ::settings::{Setting, SettingSection, ToggleableSetting};
-use enum_iterator::all;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::{Appearance, AppearanceEvent};
@@ -42,6 +41,7 @@ use cognixui::{
     Action, AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, UpdateModel, View,
     ViewContext, ViewHandle, WindowId,
 };
+use enum_iterator::all;
 
 use super::directory_color_add_picker::{DirectoryColorAddPicker, DirectoryColorAddPickerEvent};
 use super::settings_page::{
@@ -2831,7 +2831,9 @@ impl SettingsWidget for CreateCustomThemeWidget {
                 .ui_builder()
                 .link(
                     "Create your own custom theme".to_string(),
-                    Some("https://docs.khulnasoft.com/terminal/appearance/custom-themes".to_string()),
+                    Some(
+                        "https://docs.khulnasoft.com/terminal/appearance/custom-themes".to_string(),
+                    ),
                     None,
                     self.mouse_state.clone(),
                 )
@@ -3716,7 +3718,8 @@ impl SettingsWidget for ToolsPanelCognixDriveWidget {
                 .check(*CognixDriveSettings::as_ref(app).enable_cognix_drive)
                 .build()
                 .on_click(|evt_ctx, _app, _v2f| {
-                    evt_ctx.dispatch_typed_action(AppearancePageAction::ToggleToolsPanelCognixDrive);
+                    evt_ctx
+                        .dispatch_typed_action(AppearancePageAction::ToggleToolsPanelCognixDrive);
                 })
                 .finish(),
             Some("Show the Cognix Drive tab in the tools panel.".to_string()),
@@ -5439,7 +5442,8 @@ impl SettingsWidget for AltScreenPaddingWidget {
             Some(AdditionalInfo {
                 mouse_state: self.additional_info_mouse_state.clone(),
                 on_click_action: Some(AppearancePageAction::OpenUrl(
-                    "https://docs.khulnasoft.com/terminal/more-features/full-screen-apps#padding".into(),
+                    "https://docs.khulnasoft.com/terminal/more-features/full-screen-apps#padding"
+                        .into(),
                 )),
                 secondary_text: None,
                 tooltip_override_text: None,

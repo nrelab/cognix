@@ -2,13 +2,13 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{Hash, Hasher};
 
 use cloud_object_models::{TemplatableMCPServer, TemplateVariable};
+use cognix_errors::report_error;
+use cognix_managed_secrets::ManagedSecretValue;
 use handlebars::{get_arguments, render_template};
 use lazy_static::lazy_static;
 use serde::{Deserialize, Serialize};
 use siphasher::sip::SipHasher;
 use uuid::Uuid;
-use cognix_errors::report_error;
-use cognix_managed_secrets::ManagedSecretValue;
 
 lazy_static! {
     static ref HASHER: SipHasher = SipHasher::new_with_keys(0, 0);

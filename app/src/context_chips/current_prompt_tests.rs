@@ -3,11 +3,6 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use itertools::Itertools;
-use parking_lot::Mutex;
-#[cfg(feature = "local_fs")]
-use repo_metadata::DirectoryWatcher;
-use settings::Setting as _;
 use cognix_completer::completer::{CommandExitStatus, CommandOutput};
 use cognix_core::SessionId;
 use cognix_core::command::ExitCode;
@@ -16,6 +11,11 @@ use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_terminal::shell::Shell;
 use cognixui::{App, SingletonEntity};
 use cognixui_extras::user_preferences;
+use itertools::Itertools;
+use parking_lot::Mutex;
+#[cfg(feature = "local_fs")]
+use repo_metadata::DirectoryWatcher;
+use settings::Setting as _;
 
 use super::{ActiveChipSurfaces, ChipUpdateStatus, CurrentPrompt, PromptContext};
 use crate::CLIAgentSessionsModel;

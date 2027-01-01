@@ -1,9 +1,6 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use thousands::Separable;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_features::FeatureFlag;
@@ -17,6 +14,9 @@ use cognixui::elements::{
     Text,
 };
 use cognixui::fonts::{Properties, Weight};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use thousands::Separable;
 
 use crate::settings_view::billing_and_usage_page_v2::{
     AGGREGATE_CREDITS_DOT_COLOR, AMBIENT_CREDITS_DOT_COLOR, BASE_CREDITS_DOT_COLOR,

@@ -4,8 +4,8 @@ use cloud_object_models::{
     CLIServer, JsonTemplate, MCPServer, ServerSentEvents, StaticEnvVar, StaticHeader,
     TemplatableMCPServer, TemplateVariable, TransportType,
 };
-use serde_json;
 use cognix_managed_secrets::ManagedSecretValue;
+use serde_json;
 
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::mcp::parsing::normalize_codex_toml_to_json;
@@ -17,7 +17,8 @@ use crate::ai::mcp::{
 
 #[test]
 fn mcp_provider_from_file_path_recognizes_cognix_home_path() {
-    if let Some(cognix_home_mcp_config_file_path) = cognix_core::paths::cognix_home_mcp_config_file_path()
+    if let Some(cognix_home_mcp_config_file_path) =
+        cognix_core::paths::cognix_home_mcp_config_file_path()
     {
         assert_eq!(
             mcp_provider_from_file_path(&cognix_home_mcp_config_file_path),

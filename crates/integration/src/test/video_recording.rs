@@ -1,7 +1,6 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use pathfinder_geometry::vector::vec2f;
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::terminal::util::ExpectedExitStatus;
 use cognix::integration_testing::terminal::{
@@ -11,6 +10,7 @@ use cognix::integration_testing::terminal::{
 };
 use cognixui_core::event::{Event, ModifiersState};
 use cognixui_core::integration::{ARTIFACTS_DIR_ENV_VAR, TestStep};
+use pathfinder_geometry::vector::vec2f;
 
 use crate::Builder;
 

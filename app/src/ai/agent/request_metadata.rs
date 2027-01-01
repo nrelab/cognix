@@ -5,8 +5,8 @@
 use std::time::Duration;
 
 use chrono::{DateTime, Local};
-use persistence::model::ChargedUsageTotals;
 use cognix_multi_agent_api as api;
+use persistence::model::ChargedUsageTotals;
 
 use super::api::convert_conversation::proto_timestamp_to_local_datetime;
 

@@ -627,8 +627,8 @@ pub mod json {
         RequestCommandOutputResult, RequestFileEditsResult, SearchCodebaseResult,
         UploadArtifactResult, WriteToLongRunningShellCommandResult,
     };
-    use serde::Serialize;
     use cognix_util::local_or_remote_path::LocalOrRemotePath;
+    use serde::Serialize;
 
     use crate::ai::agent::comment::ReviewComment;
     use crate::ai::agent::{

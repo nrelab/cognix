@@ -3,9 +3,9 @@ use std::time::Duration;
 
 use ai_types::AmbientAgentTaskId;
 use async_channel::{Receiver, Sender};
-use session_sharing_protocol::common::ParticipantId;
 use cognixui::r#async::Timer;
 use cognixui::r#async::executor::Background;
+use session_sharing_protocol::common::ParticipantId;
 
 use crate::ai::agent::BaseUserQuery;
 use crate::ai::blocklist::ExternalHarnessPrompt;

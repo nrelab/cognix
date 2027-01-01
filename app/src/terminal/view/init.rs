@@ -1,4 +1,3 @@
-use onboarding::OnboardingIntention;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::context_flag::ContextFlag;
 use cognix_features::FeatureFlag;
@@ -10,6 +9,7 @@ use cognixui::keymap::{
 };
 use cognixui::platform::OperatingSystem;
 use cognixui::units::IntoLines;
+use onboarding::OnboardingIntention;
 
 use super::{
     AgentOnboardingVersion, AskAISource, ContextMenuAction, OnboardingVersion, TerminalAction,

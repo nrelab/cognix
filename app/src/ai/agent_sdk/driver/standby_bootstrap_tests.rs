@@ -11,11 +11,6 @@ use std::time::Duration;
 use chrono::{TimeDelta, Utc};
 use clap::Parser;
 use cloud_object_client::{InitialLoadResponse, MockObjectClient};
-use command::r#async::Command as ProcessCommand;
-use futures::executor::block_on;
-use mockito::Matcher;
-use serde_json::json;
-use tempfile::TempDir;
 use cognix_cli::{Args, Command};
 use cognix_core::channel::ChannelState;
 use cognix_core::execution_mode::AppExecutionMode;
@@ -28,6 +23,11 @@ use cognix_server_client::base_client::{
 use cognix_server_client::network_logging::NetworkLogModel;
 use cognixui::r#async::{FutureExt as _, Timer};
 use cognixui::{App, SingletonEntity};
+use command::r#async::Command as ProcessCommand;
+use futures::executor::block_on;
+use mockito::Matcher;
+use serde_json::json;
+use tempfile::TempDir;
 
 use super::AgentDriver;
 use crate::LaunchMode;

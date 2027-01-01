@@ -5,12 +5,6 @@
 //! and the agent input footer editor.
 pub(crate) mod modal_shell;
 
-pub(crate) use modal_shell::{
-    ChipEditorModalConfig, ChipEditorMouseHandles, ChipEditorSectionsConfig,
-    render_chip_editor_modal, render_chip_editor_sections,
-};
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons;
 use cognix_core::ui::theme::Fill;
@@ -23,6 +17,12 @@ use cognixui::fonts::Properties;
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{Action, View, ViewContext};
+pub(crate) use modal_shell::{
+    ChipEditorModalConfig, ChipEditorMouseHandles, ChipEditorSectionsConfig,
+    render_chip_editor_modal, render_chip_editor_sections,
+};
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::blocklist::agent_view::toolbar_item::AgentToolbarItemKind;
 use crate::context_chips::display_chip::{chip_container, udi_font_size};

@@ -1,6 +1,5 @@
 use ai::api_keys::ApiKeyManager;
 use cloud_objects::ids::ServerId;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_server_auth::auth_state::AuthStateProvider;
@@ -12,6 +11,7 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext,
     WeakViewHandle,
 };
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use crate::ai::AIRequestUsageModel;
 use crate::ai::blocklist::error_color;

@@ -5,10 +5,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use cloud_objects::ids::ServerId;
-use input_classifier::InputType;
-use pathfinder_color::ColorU;
-#[cfg(not(target_family = "wasm"))]
-use settings::Setting as _;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::contrast::{
     MinimumAllowedContrast, foreground_color_with_minimum_contrast,
@@ -31,6 +27,10 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity as _, TypedActionView,
     View, ViewAsRef, ViewContext, ViewHandle, WeakViewHandle,
 };
+use input_classifier::InputType;
+use pathfinder_color::ColorU;
+#[cfg(not(target_family = "wasm"))]
+use settings::Setting as _;
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::AIRequestUsageModel;
@@ -142,7 +142,10 @@ impl AtContextMenuDisabledReason {
                 // incorrectly blocking upgraded sessions.
                 let is_ssh_without_remote_server = !has_connected_remote_server
                     && (session.is_ssh_wrapper_session()
-                        || matches!(session_type, SessionType::CognixifiedRemote { host_id: None }));
+                        || matches!(
+                            session_type,
+                            SessionType::CognixifiedRemote { host_id: None }
+                        ));
                 let is_subshell = session.subshell_info().is_some();
                 (is_ssh_without_remote_server, is_subshell)
             })

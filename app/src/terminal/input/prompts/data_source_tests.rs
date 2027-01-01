@@ -5,11 +5,11 @@ use cloud_object_client::MockObjectClient;
 use cloud_object_models::{CloudWorkflowModel, ServerWorkflow, Workflow, WorkflowId};
 use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
-use itertools::Itertools;
-use settings::manager::SettingsManager;
 use cognix_search_core::data_source::Query;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{App, SingletonEntity};
+use itertools::Itertools;
+use settings::manager::SettingsManager;
 
 use super::*;
 use crate::cloud_object::Space;

@@ -4,14 +4,14 @@ use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use chrono::{DateTime, Local};
-use markdown_parser::FormattedTextFragment;
-use session_sharing_protocol::common::{ParticipantId, ParticipantList, Role, SessionId};
-use session_sharing_protocol::sharer::SessionSourceType;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::elements::MouseStateHandle;
 use cognixui::{AppContext, Element, ModelHandle, ViewContext, ViewHandle};
+use markdown_parser::FormattedTextFragment;
+use session_sharing_protocol::common::{ParticipantId, ParticipantList, Role, SessionId};
+use session_sharing_protocol::sharer::SessionSourceType;
 
 use super::sharer::Sharer;
 use super::viewer::Viewer;

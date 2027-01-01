@@ -4,8 +4,6 @@
 //! "Add router" or "Edit" on an existing router card. Writes changes to
 //! `~/.cognix/custom_model_routers/` via [`CognixConfig::save_custom_model_router`].
 
-use itertools::Itertools;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
@@ -24,6 +22,8 @@ use cognixui::ui_components::segmented_control::{
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use itertools::Itertools;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
 
 use crate::ai::custom_model_routers::{
     ComplexityRouting, CustomModelRouter, CustomModelRouting, PromptRouting, PromptRule,
@@ -831,7 +831,8 @@ impl CustomRouterEditorView {
 
         // Error
         if let Some(msg) = &self.save_error {
-            let err_color = cognix_core::ui::theme::Fill::Solid(appearance.theme().ui_error_color());
+            let err_color =
+                cognix_core::ui::theme::Fill::Solid(appearance.theme().ui_error_color());
             col.add_child(
                 Container::new(
                     Text::new(msg.clone(), appearance.ui_font_family(), 12.)

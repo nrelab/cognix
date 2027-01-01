@@ -38,11 +38,6 @@ use cloud_objects::ids::{
     ClientId, FolderId, GenericStringObjectId, HashableId, HashedSqliteId, ObjectUid, ServerId,
     SyncId, ToServerId, parse_sqlite_id_to_uid,
 };
-use futures::channel::oneshot::{self, Receiver};
-use futures::stream::AbortHandle;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use regex::Regex;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognix_graphql::mcp_gallery_template::MCPGalleryTemplate;
@@ -55,6 +50,11 @@ use cognixui::{
     AppContext, Entity, ModelContext, ModelHandle, RequestState, RetryOption, SingletonEntity,
     duration_with_jitter,
 };
+use futures::channel::oneshot::{self, Receiver};
+use futures::stream::AbortHandle;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use regex::Regex;
 
 use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::ai::execution_profiles::profiles::AIExecutionProfilesModel;

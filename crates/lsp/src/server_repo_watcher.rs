@@ -3,11 +3,11 @@ use std::path::PathBuf;
 use std::pin::Pin;
 
 use async_channel::Sender;
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui_core::{ModelContext, SingletonEntity, WeakModelHandle};
 use lsp_types::FileChangeType;
 use repo_metadata::repository::{RepositorySubscriber, SubscriberId};
 use repo_metadata::{DirectoryWatcher, Repository, RepositoryUpdate, RepositoryWatchMode};
-use cognix_util::standardized_path::StandardizedPath;
-use cognixui_core::{ModelContext, SingletonEntity, WeakModelHandle};
 
 use crate::LspServerConfig;
 use crate::model::LspServerModel;

@@ -1,8 +1,8 @@
 //! GUI implementation of [`InputModePolicy`].
 
-use input_classifier::InputType;
 use cognix_features::FeatureFlag;
 use cognixui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use input_classifier::InputType;
 
 use super::super::conversation_selection::ConversationSelectionEvent;
 use super::super::input_mode_policy::{InputModePolicy, PolicyConfigUpdate};

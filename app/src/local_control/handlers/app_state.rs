@@ -12,13 +12,13 @@ use ::local_control::protocol::{
     TargetSelector, TextParams,
 };
 use ::local_control::{ActionKind, ControlError, ErrorCode, InstanceId};
-use serde_json::json;
 #[cfg(feature = "local_fs")]
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::path::LineAndColumnArg;
 #[cfg(feature = "local_fs")]
 use cognixui::SingletonEntity;
 use cognixui::{AppContext, ModelContext, TypedActionView};
+use serde_json::json;
 
 #[cfg(feature = "local_fs")]
 use crate::code::editor_management::CodeSource;

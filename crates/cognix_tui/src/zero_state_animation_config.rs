@@ -6,7 +6,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ::settings::Setting;
-use cognix::settings::{TuiZeroStateObject, TuiZeroStateSettings, TuiZeroStateSettingsChangedEvent};
+use cognix::settings::{
+    TuiZeroStateObject, TuiZeroStateSettings, TuiZeroStateSettingsChangedEvent,
+};
 use cognix_core::safe_warn;
 use cognixui::SingletonEntity;
 use cognixui_core::{AppContext, Entity};

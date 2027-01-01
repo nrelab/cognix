@@ -4,9 +4,9 @@ use std::time::Duration;
 use cloud_object_models::{CloudPreference, CloudPreferenceModel, JsonSerializer, Preference};
 use cloud_objects::cloud_object::CloudObjectEventEntrypoint;
 use cloud_objects::ids::ClientId;
-use settings::{RespectUserSyncSetting, SyncToCloud};
 use cognixui::r#async::Timer;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use settings::{RespectUserSyncSetting, SyncToCloud};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::server::cloud_objects::update_manager::{

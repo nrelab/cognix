@@ -6,10 +6,6 @@ use std::time::Duration;
 use ai_types::CognixAiExecutionContext;
 use async_channel::Sender;
 use cloud_objects::ids::ServerId;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::{SessionId, send_telemetry_from_ctx};
 use cognix_errors::report_error;
@@ -34,11 +30,15 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
 
 use super::ai_queries::AIQueriesDataSource;
+use super::cognix_ai::CognixAIDataSource;
 use super::env_var_collections::EnvVarCollectionDataSource;
 use super::history::history_data_source_for_session;
-use super::cognix_ai::CognixAIDataSource;
 use super::workflows::{WorkflowsDataSource, cloud_workflows_data_source};
 use super::zero_state::{CommandSearchZeroStateEvent, CommandSearchZeroStateView};
 use crate::ai_assistant::GenerateCommandsFromNaturalLanguageError;
@@ -1092,11 +1092,11 @@ impl CommandSearchView {
 }
 
 pub mod styles {
-    use lazy_static::lazy_static;
-    use pathfinder_color::ColorU;
     use cognix_core::ui::appearance::Appearance;
     use cognix_core::ui::theme::Fill;
     use cognixui::elements::{Border, DropShadow, ScrollbarWidth};
+    use lazy_static::lazy_static;
+    use pathfinder_color::ColorU;
 
     pub const CORNER_RADIUS: f32 = 8.;
     pub const VIEW_WIDTH: f32 = 700.;

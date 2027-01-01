@@ -10,6 +10,15 @@ use cloud_object_models::{
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
+use cognix_core::channel::ChannelState;
+use cognix_core::execution_mode::AppExecutionMode;
+use cognix_core::{safe_error, send_telemetry_from_ctx};
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_server_auth::auth_state::AuthStateProvider;
+use cognix_server_client::auth::AuthEvent;
+use cognixui::windowing::WindowManager;
+use cognixui::{AppContext, ModelContext, SingletonEntity};
 use futures::channel::oneshot;
 use http_client::is_cognix_server_origin;
 use mcp::oauth::{
@@ -24,15 +33,6 @@ use parking_lot::Mutex;
 use simple_logger::manager::LogManager;
 use url::Url;
 use uuid::Uuid;
-use cognix_core::channel::ChannelState;
-use cognix_core::execution_mode::AppExecutionMode;
-use cognix_core::{safe_error, send_telemetry_from_ctx};
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognix_server_auth::auth_state::AuthStateProvider;
-use cognix_server_client::auth::AuthEvent;
-use cognixui::windowing::WindowManager;
-use cognixui::{AppContext, ModelContext, SingletonEntity};
 
 use super::{
     MCPServerState, SpawnedServerInfo, TemplatableMCPServerInfo, TemplatableMCPServerManager,

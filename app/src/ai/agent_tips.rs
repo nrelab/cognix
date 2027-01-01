@@ -3,10 +3,10 @@ use std::sync::LazyLock;
 use std::time::Duration;
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
-use markdown_parser::FormattedTextFragment;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::keymap::Keystroke;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use markdown_parser::FormattedTextFragment;
 
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::palette::PaletteMode;

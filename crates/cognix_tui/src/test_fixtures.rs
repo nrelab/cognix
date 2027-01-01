@@ -3,7 +3,6 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix::settings::SettingsFileError;
 use cognix::tui_export::{
     AIConversationAutoexecuteMode, ActiveSession, Appearance, BlocklistAIActionModel,
@@ -16,6 +15,7 @@ use cognix_core::semantic_selection::SemanticSelection;
 use cognixui::{AddSingletonModel, App, EntityId, ModelHandle};
 use cognixui_core::elements::tui::{TuiElement, TuiText};
 use cognixui_core::{AppContext, Entity, TuiView, TypedActionView, ViewHandle, WindowId};
+use parking_lot::FairMutex;
 
 use crate::conversation_selection::TuiConversationSelection;
 use crate::resume::TuiExitSummaryHandle;

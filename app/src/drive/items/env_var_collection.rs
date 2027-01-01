@@ -2,7 +2,6 @@ use cloud_object_client::ObjectActionType;
 use cloud_object_models::{CloudEnvVarCollection, EnvVarValue};
 use cloud_objects::cloud_object::CloudObjectMetadata;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use itertools::Itertools;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
@@ -10,6 +9,7 @@ use cognixui::elements::{Clipped, Container, Flex, MouseStateHandle, ParentEleme
 use cognixui::fonts::Weight;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
+use itertools::Itertools;
 
 use super::{CognixDriveItem, CognixDriveItemId};
 use crate::cloud_object::model::actions::ObjectActions;

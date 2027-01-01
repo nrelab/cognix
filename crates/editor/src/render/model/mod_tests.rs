@@ -1,11 +1,6 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use markdown_parser::{FormattedTable, FormattedTextFragment, FormattedTextStyles, Hyperlink};
-use rangemap::RangeSet;
-use string_offset::CharOffset;
-use sum_tree::SumTree;
-use vec1::{Vec1, vec1};
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::color::ColorU;
 use cognixui_core::elements::ListIndentLevel;
@@ -14,6 +9,11 @@ use cognixui_core::geometry::rect::RectF;
 use cognixui_core::geometry::vector::vec2f;
 use cognixui_core::text_layout::TextFrame;
 use cognixui_core::units::{IntoPixels, Pixels};
+use markdown_parser::{FormattedTable, FormattedTextFragment, FormattedTextStyles, Hyperlink};
+use rangemap::RangeSet;
+use string_offset::CharOffset;
+use sum_tree::SumTree;
+use vec1::{Vec1, vec1};
 
 use super::debug::Describe;
 use super::test_utils::{layout_paragraph, layout_paragraphs};

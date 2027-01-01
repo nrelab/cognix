@@ -538,17 +538,20 @@ fn is_cloud_runnable_cognix_model_id_classifies_ids() {
 
     // Custom-endpoint (BYOK) UUID id — not cloud-runnable.
     assert!(
-        !preferences
-            .is_cloud_runnable_cognix_model_id(&LLMId::from("52941f14-1b74-4afa-8f02-cdd5243b5aa9"))
+        !preferences.is_cloud_runnable_cognix_model_id(&LLMId::from(
+            "52941f14-1b74-4afa-8f02-cdd5243b5aa9"
+        ))
     );
     // Local custom router — not cloud-runnable.
     assert!(
-        !preferences.is_cloud_runnable_cognix_model_id(&LLMId::from("custom-router:local:my-router"))
+        !preferences
+            .is_cloud_runnable_cognix_model_id(&LLMId::from("custom-router:local:my-router"))
     );
     // Cloud/team custom router — cloud-runnable: the server accepts the
     // `custom-router:cloud:` prefix at spawn and resolves it server-side.
     assert!(
-        preferences.is_cloud_runnable_cognix_model_id(&LLMId::from("custom-router:cloud:team-router"))
+        preferences
+            .is_cloud_runnable_cognix_model_id(&LLMId::from("custom-router:cloud:team-router"))
     );
     // Cognix Cognix slugs — cloud-runnable.
     assert!(preferences.is_cloud_runnable_cognix_model_id(&LLMId::from("auto")));

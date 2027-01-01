@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use chrono::{Local, TimeZone};
-use serde_json::{Value, json};
 use cognix_terminal::event::ObservedExitStatus;
 use cognix_terminal::model::BlockId;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
+use serde_json::{Value, json};
 
 use super::*;
 use crate::agent::FileLocations;

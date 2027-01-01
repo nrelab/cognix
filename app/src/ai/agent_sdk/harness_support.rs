@@ -12,8 +12,6 @@ use std::path::Path;
 
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Context as _, Result};
-#[cfg(target_os = "linux")]
-use command::blocking::Command;
 use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::harness_support::{
@@ -24,6 +22,8 @@ use cognix_cli::harness_support::{
 use cognix_features::FeatureFlag;
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, ModelHandle, SingletonEntity};
+#[cfg(target_os = "linux")]
+use command::blocking::Command;
 
 use super::ambient::is_http_status;
 use super::artifact_upload::{

@@ -2,16 +2,16 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use cloud_object_models::{AmbientAgentEnvironment, CodeForge, SourceRepo};
-use command::blocking::Command;
-use futures::channel::oneshot;
-use futures::executor::block_on;
-use futures::future::{pending, ready};
-use futures::poll;
 use cognix_cli::agent::{
     RepositoryForge, RepositoryHeadRef, RepositoryIdentity, RepositoryPreparationOverride,
 };
 use cognix_core::command::ExitCode;
 use cognix_terminal::shell::ShellType;
+use command::blocking::Command;
+use futures::channel::oneshot;
+use futures::executor::block_on;
+use futures::future::{pending, ready};
+use futures::poll;
 
 use super::super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutOutcome, CheckoutReport, CheckoutRequest,
@@ -618,10 +618,10 @@ fn head_probe_timeout_preserves_later_snapshot_repositories() {
     }
     use std::io::Write as _;
 
-    use nix::sys::stat::Mode;
-    use nix::unistd::mkfifo;
     use cognix_cli::environment_checkout::EnvironmentCheckoutArgs;
     use cognix_features::FeatureFlag;
+    use nix::sys::stat::Mode;
+    use nix::unistd::mkfifo;
 
     let _mirrors = FeatureFlag::GitMirrorCache.override_enabled(false);
     let directory = tempfile::tempdir().unwrap();

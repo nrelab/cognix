@@ -1,13 +1,13 @@
-use pathfinder_geometry::vector::vec2f;
-use settings_page::{
-    Category, CategoryHeader, FilteredPageType, MatchData, PageTitle, PageType, SettingsWidget,
-    categories_with_visible_content, search_terms_match,
-};
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::Empty;
 use cognixui::platform::WindowStyle;
 use cognixui::{
     App, AppContext, Element, Entity, Presenter, TypedActionView, View, WindowInvalidation,
+};
+use pathfinder_geometry::vector::vec2f;
+use settings_page::{
+    Category, CategoryHeader, FilteredPageType, MatchData, PageTitle, PageType, SettingsWidget,
+    categories_with_visible_content, search_terms_match,
 };
 
 use super::*;

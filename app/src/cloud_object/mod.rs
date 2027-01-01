@@ -13,10 +13,6 @@ use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{
     GenericStringObjectId, HashableId, HashedSqliteId, ObjectUid, ServerId, SyncId, ToServerId,
 };
-use derivative::Derivative;
-use lazy_static::lazy_static;
-use regex::Regex;
-use url::Url;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
@@ -24,6 +20,10 @@ use cognix_graphql::queries::get_updated_cloud_objects::UpdatedObjectInput;
 use cognix_graphql::scalars::time::ServerTimestamp;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::{AppContext, SingletonEntity};
+use derivative::Derivative;
+use lazy_static::lazy_static;
+use regex::Regex;
+use url::Url;
 
 use self::breadcrumbs::ContainingObject;
 use self::model::actions::ObjectActions;

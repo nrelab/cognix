@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use itertools::Itertools;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::block_filter::BlockFilterQuery;
 use cognix_terminal::model::index::Point;
 use cognixui::App;
+use itertools::Itertools;
 
 use super::{BlockListFindRun, BlockListMatch};
 use crate::terminal::find::BlockGridMatch;

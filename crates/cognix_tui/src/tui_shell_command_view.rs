@@ -11,7 +11,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIActionStatus, AIAgentAction, AIAgentActionResultType, AIAgentActionType, BlockId,
     BlocklistAIActionModel, CancellationReason, RequestCommandOutputResult, TerminalModel,
@@ -26,6 +25,7 @@ use cognixui_core::keymap::{EditableBinding, FixedBinding};
 use cognixui_core::{
     AppContext, Entity, EntityId, ModelHandle, TuiView, TypedActionView, ViewContext, ViewHandle,
 };
+use parking_lot::FairMutex;
 
 use crate::agent_block_sections::render_fallback_tool_call_section;
 use crate::editor_view::{TuiEditorView, TuiEditorViewEvent};

@@ -24,9 +24,9 @@
 use std::collections::HashMap;
 
 use cloud_object_models::{JsonTemplate, TemplatableMCPServer};
-use uuid::Uuid;
 use cognix_core::channel::ChannelState;
 use cognix_server_auth::credentials::Credentials;
+use uuid::Uuid;
 
 use super::templatable_installation::TemplatableMCPServerInstallation;
 

@@ -24,10 +24,10 @@ mod non_mac {
     }
 }
 
+use cognix_errors::report_error;
 #[allow(unused_imports)]
 #[cfg(not(target_os = "macos"))]
 use non_mac::*;
-use cognix_errors::report_error;
 
 pub struct DefaultTerminal {
     /// Whether the OS will treat Cognix as the default app for scripts/executables.
@@ -98,7 +98,9 @@ impl DefaultTerminal {
     /// "unset" it unless we pick a new default terminal. Picking a new default is complicated.
     pub fn make_cognix_default(&mut self, ctx: &mut ModelContext<Self>) {
         if let Err(e) = set_cognix_as_default_terminal() {
-            report_error!(anyhow::anyhow!("{e}").context("Error setting Cognix as default terminal"));
+            report_error!(
+                anyhow::anyhow!("{e}").context("Error setting Cognix as default terminal")
+            );
         } else {
             self.set_is_cognix_default(true, ctx);
         }

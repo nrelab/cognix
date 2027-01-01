@@ -4,7 +4,6 @@ use std::sync::Arc;
 
 #[cfg(not(target_family = "wasm"))]
 use ::remote_server::manager::RemoteServerManager;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
 use cognix_core::{safe_warn, send_telemetry_from_ctx};
@@ -34,6 +33,7 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use super::context_menu::{ContextMenuAction, ContextMenuState, show_rich_editor_context_menu};
 use super::editor::view::{EditorViewEvent, RichTextEditorConfig, RichTextEditorView};
@@ -1290,11 +1290,11 @@ impl BackingView for FileNotebookView {
 
             let title_element: Box<dyn Element> =
                 if let Some(display_path) = self.file_state.path().map(|p| p.display_path()) {
-                    use pathfinder_geometry::vector::vec2f;
                     use cognixui::elements::{
                         ChildAnchor, Hoverable, OffsetPositioning, ParentAnchor,
                         ParentOffsetBounds, Stack,
                     };
+                    use pathfinder_geometry::vector::vec2f;
                     Hoverable::new(self.header_title_mouse_state.clone(), move |hover_state| {
                         let mut stack = Stack::new();
                         stack.add_child(title_text);

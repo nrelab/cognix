@@ -10,7 +10,7 @@
 
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::color::contrast::{MinimumAllowedContrast, high_enough_contrast};
-use cognix_core::ui::theme::{Details, Fill, CognixTheme, mock_terminal_colors};
+use cognix_core::ui::theme::{CognixTheme, Details, Fill, mock_terminal_colors};
 use cognixui::color::ColorU;
 
 use super::readable_chip_label_color;

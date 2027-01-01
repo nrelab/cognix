@@ -1,5 +1,4 @@
 use ::settings::Setting;
-use input_classifier::InputType;
 use cognix_cli::agent::Harness;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
@@ -12,6 +11,7 @@ use cognixui::elements::{
 };
 use cognixui::presenter::ChildView;
 use cognixui::{AppContext, SingletonEntity as _, ViewHandle};
+use input_classifier::InputType;
 
 use super::common::{
     add_command_xray_overlay, add_input_suggestions_overlays, add_voltron_overlay,
@@ -607,7 +607,9 @@ impl Input {
                 .ambient_agent_view_model()
                 .map(|m| m.as_ref(app).selected_harness())
                 .unwrap_or(cognix_cli::agent::Harness::Cognix);
-            if harness != cognix_cli::agent::Harness::Cognix && !self.should_show_auth_secret_ftux(app) {
+            if harness != cognix_cli::agent::Harness::Cognix
+                && !self.should_show_auth_secret_ftux(app)
+            {
                 row.add_child(ChildView::new(auth_secret_selector).finish());
             }
         }
@@ -725,9 +727,9 @@ impl Input {
 }
 
 pub mod styles {
-    use pathfinder_color::ColorU;
     use cognix_core::ui::theme::CognixTheme;
     use cognix_core::ui::theme::color::internal_colors;
+    use pathfinder_color::ColorU;
 
     pub fn default_border_color(theme: &CognixTheme) -> ColorU {
         internal_colors::neutral_2(theme)

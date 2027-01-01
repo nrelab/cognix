@@ -6,17 +6,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use ai::agent::action::{AIAgentActionType, FileEdit};
 use ai::hooks::{
-    DispatchOutcome, HookBoundary, HookExecutionHost, HookNotice, HookNoticeKind,
-    HookPermissionPolicy, MergedEffects, PermissionDecision, PermissionFloors, RunFacts,
-    CognixPermissionResult,
+    CognixPermissionResult, DispatchOutcome, HookBoundary, HookExecutionHost, HookNotice,
+    HookNoticeKind, HookPermissionPolicy, MergedEffects, PermissionDecision, PermissionFloors,
+    RunFacts,
 };
 use ai::paths::host_native_absolute_path;
 use ai_types::{AIAgentActionId, AIConversationId};
 use cloud_object_models::ActionPermission;
-use futures::FutureExt;
-use futures::future::BoxFuture;
 use cognix_util::path::ShellFamily;
 use cognixui::{AppContext, EntityId, ModelHandle, SingletonEntity};
+use futures::FutureExt;
+use futures::future::BoxFuture;
 
 use super::envelope::{EnvelopeSite, envelope_for_tool_pre};
 use super::{HookRuntime, report_denial};

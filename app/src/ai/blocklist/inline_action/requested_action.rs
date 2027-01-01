@@ -11,9 +11,6 @@
 
 use std::borrow::Cow;
 
-use lazy_static::lazy_static;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_core::ui::theme::color::internal_colors::neutral_2;
@@ -24,6 +21,9 @@ use cognixui::elements::{
 use cognixui::fonts::FamilyId;
 use cognixui::keymap::Keystroke;
 use cognixui::{AppContext, Element, SingletonEntity};
+use lazy_static::lazy_static;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_color::ColorU;
 
 use super::inline_action_header::HeaderConfig;
 use crate::ai::blocklist::block::view_impl::WithContentItemSpacing;

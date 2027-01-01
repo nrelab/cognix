@@ -1,11 +1,11 @@
 //! Onboarding-specific AI types and conversions.
 
 use ai::LLMId;
-use onboarding::OnboardingAuthState;
-use onboarding::slides::OnboardingModelInfo;
 use cognix_core::ui::icons::Icon;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, SingletonEntity};
+use onboarding::OnboardingAuthState;
+use onboarding::slides::OnboardingModelInfo;
 
 use super::llms::{LLMInfo, LLMPreferences};
 use crate::pricing::PricingInfoModel;

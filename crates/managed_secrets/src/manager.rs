@@ -3,11 +3,11 @@ use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
-use vec1::vec1;
 use cognix_features::FeatureFlag;
 use cognix_graphql::managed_secrets::ManagedSecret;
 use cognix_graphql::queries::task_secrets::ManagedSecretValue as GqlManagedSecretValue;
 use cognixui_core::{Entity, SingletonEntity};
+use vec1::vec1;
 
 use crate::ManagedSecretValue;
 use crate::client::{
@@ -251,7 +251,8 @@ where
         {
             // We only need the workload token for the duration of the request.
             let workload_token =
-                cognix_isolation_platform::issue_workload_token(Some(Duration::from_mins(5))).await?;
+                cognix_isolation_platform::issue_workload_token(Some(Duration::from_mins(5)))
+                    .await?;
             let gql_secrets = client
                 .get_task_secrets(task_id, workload_token.token)
                 .await?;
@@ -268,7 +269,8 @@ where
         let client = self.client.clone();
         async move {
             let token =
-                cognix_isolation_platform::issue_workload_token(Some(Duration::from_mins(5))).await?;
+                cognix_isolation_platform::issue_workload_token(Some(Duration::from_mins(5)))
+                    .await?;
             let data = client
                 .get_task_startup_secrets(task_id, token.token)
                 .await?;

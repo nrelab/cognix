@@ -3,12 +3,12 @@ use std::collections::HashMap;
 use std::iter;
 use std::ops::RangeInclusive;
 
-use itertools::Itertools;
-use regex_dfas::{FindConfig, RegexDFAs};
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::index::Point;
 use cognixui::units::Lines;
 use cognixui::{AppContext, EntityId};
+use itertools::Itertools;
+use regex_dfas::{FindConfig, RegexDFAs};
 
 use super::FindOptions;
 use super::rich_content::{FindableRichContentHandle, RichContentMatchId};

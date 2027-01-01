@@ -1,8 +1,6 @@
 use std::collections::HashMap;
 
 use cloud_object_models::{Argument, ArgumentType, Workflow};
-use serde::Serialize;
-use string_offset::CharCounter;
 use cognix_completer::ParsedTokensSnapshot;
 use cognix_completer::signatures::CommandRegistry;
 use cognix_completer::util::parse_current_commands_and_tokens;
@@ -21,7 +19,11 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::prelude::ChildView;
 use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+use serde::Serialize;
+use string_offset::CharCounter;
 
 use crate::ai::agent_management::telemetry::{AgentManagementTelemetryEvent, SetupGuideStep};
 use crate::ai::blocklist::code_block::{

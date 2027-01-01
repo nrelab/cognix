@@ -32,10 +32,6 @@ mod todos;
 use std::collections::{HashMap, HashSet};
 
 use ai::agent::AIAgentCitation;
-use common::get_highlight_ranges_for_find_matches;
-use itertools::Itertools;
-use pathfinder_color::ColorU;
-use settings::Setting as _;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::Rgb;
@@ -44,7 +40,7 @@ use cognix_core::ui::color::contrast::{
 };
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::secrets::ObfuscateSecrets;
 use cognixui::elements::{
@@ -58,6 +54,10 @@ use cognixui::platform::Cursor;
 use cognixui::text_layout::TextStyle;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, Element, SingletonEntity, View, ViewContext};
+use common::get_highlight_ranges_for_find_matches;
+use itertools::Itertools;
+use pathfinder_color::ColorU;
+use settings::Setting as _;
 
 use super::secret_redaction::SecretRedactionState;
 use super::{
@@ -672,7 +672,9 @@ pub fn render_citation(
             (Some(icon), name)
         }
         AIAgentCitation::AgentMemory { content, .. } => {
-            let icon = Icon::Cognition.to_cognixui_icon(theme.foreground()).finish();
+            let icon = Icon::Cognition
+                .to_cognixui_icon(theme.foreground())
+                .finish();
             let name = if content.is_empty() {
                 String::from("Memory")
             } else {

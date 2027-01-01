@@ -6,18 +6,18 @@ use ai_types::CognixAiExecutionContext;
 use anyhow::Result;
 use chrono::{OutOfRangeError, Utc};
 use cloud_objects::ids::ServerId;
-use futures::stream::AbortHandle;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::user_preferences::GetUserPreferences as _;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use futures::stream::AbortHandle;
 
 use super::utils::{FormattedTranscriptMessage, TranscriptPart, markdown_segments_from_text};
 use crate::ai::{RequestLimitInfo, RequestUsageInfo};
 use crate::ai_assistant::utils::{AssistantTranscriptPart, TranscriptPartSubType};
 use crate::server::server_api::ServerApi;
 use crate::server::server_api::ai::AIClient;
-use crate::server::telemetry::{TelemetryEvent, CognixAIRequestResult};
+use crate::server::telemetry::{CognixAIRequestResult, TelemetryEvent};
 use crate::workspaces::user_workspaces::UserWorkspaces;
 
 /// The key for the corresponding entry in UserDefaults.

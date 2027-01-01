@@ -1,7 +1,5 @@
 use std::collections::HashMap;
 
-use regex::Regex;
-use settings::Setting as _;
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::subshell::{
     enter_ssh_command, enter_ssh_password, setup_gcloud_sdk, wait_for_password_prompt,
@@ -15,12 +13,16 @@ use cognix::integration_testing::terminal::{
     execute_command_for_single_terminal_in_tab, validate_block_output,
     wait_until_bootstrapped_single_pane_for_tab,
 };
-use cognix::integration_testing::view_getters::{single_terminal_view, single_terminal_view_for_tab};
+use cognix::integration_testing::view_getters::{
+    single_terminal_view, single_terminal_view_for_tab,
+};
 use cognix::terminal::model::bootstrap::BootstrapStage;
 use cognix::terminal::session_settings::{StartupShell, StartupShellOverride};
 use cognix_terminal::shell::ShellType;
 use cognixui_core::integration::{AssertionCallback, AssertionOutcome, TestStep};
 use cognixui_core::{async_assert, async_assert_eq};
+use regex::Regex;
+use settings::Setting as _;
 
 use super::new_builder;
 use crate::Builder;

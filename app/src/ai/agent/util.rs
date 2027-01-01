@@ -2,6 +2,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use ai::gfm_table::{format_gfm_table, maybe_collect_gfm_table_lines};
+use cognix_features::FeatureFlag;
+use cognix_util::path::LineAndColumnArg;
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use markdown_parser::{
@@ -9,8 +11,6 @@ use markdown_parser::{
 };
 use mermaid_to_svg::is_mermaid_diagram;
 use regex::Regex;
-use cognix_features::FeatureFlag;
-use cognix_util::path::LineAndColumnArg;
 
 use super::{
     AIAgentTextSection, AgentOutputImage, AgentOutputImageLayout, AgentOutputMermaidDiagram,

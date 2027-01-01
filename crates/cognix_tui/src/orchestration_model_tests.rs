@@ -9,7 +9,9 @@ use cognix::tui_export::{
 };
 use cognix_features::FeatureFlag;
 use cognixui::platform::WindowStyle;
-use cognixui::{AddWindowOptions, Entity, ModelHandle, ReadModel, SingletonEntity as _, UpdateModel};
+use cognixui::{
+    AddWindowOptions, Entity, ModelHandle, ReadModel, SingletonEntity as _, UpdateModel,
+};
 use cognixui_core::elements::tui::{TuiBufferExt, TuiRect, text_width};
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{App, TuiView as _, TypedActionView as _, WindowId};

@@ -3,10 +3,10 @@
 //! a curated glyph set, plus the stable hash and per-request assignment
 //! policy that keep identities stable across re-renders and edits.
 
-use pathfinder_color::ColorU;
 use cognix_core::ui::theme::Fill as ThemeFill;
 use cognixui_core::elements::Fill as CoreFill;
 use cognixui_core::elements::tui::TuiStyle;
+use pathfinder_color::ColorU;
 
 /// Glyphs paired with themed colors to form deterministic agent identities.
 const AGENT_IDENTITY_GLYPHS: [&str; 7] = ["⊹", "⟡", "✶", "◊", "⊛", "*", "✠"];

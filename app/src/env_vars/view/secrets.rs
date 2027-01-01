@@ -1,5 +1,4 @@
 use cloud_object_models::EnvVarValue;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
@@ -14,6 +13,7 @@ use cognixui::fonts::Weight;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{Element, ViewContext};
+use pathfinder_geometry::vector::vec2f;
 
 use super::env_var_collection::{
     CORE_MAX_WIDTH, EnvVarCollectionAction, EnvVarCollectionView, ROW_SPACING, VariableRowIndex,

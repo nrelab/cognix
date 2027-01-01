@@ -9,14 +9,14 @@ use ai::skills::{
     provider_rank,
 };
 use ai_types::AIConversationId;
-use lazy_static::lazy_static;
-use siphasher::sip::SipHasher;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::prelude::MouseStateHandle;
 use cognixui::{AppContext, Element, EventContext, SingletonEntity};
+use lazy_static::lazy_static;
+use siphasher::sip::SipHasher;
 
 use super::{SkillDescriptor, SkillManager};
 use crate::ai::blocklist::BlocklistAIHistoryModel;

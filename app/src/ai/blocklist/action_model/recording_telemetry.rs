@@ -1,8 +1,8 @@
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use cognix_features::FeatureFlag;
 use serde::Serialize;
 use serde_json::json;
 use strum_macros::{EnumDiscriminants, EnumIter};
-use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use cognix_features::FeatureFlag;
 
 /// Telemetry events for the computer-use video recording lifecycle.
 ///

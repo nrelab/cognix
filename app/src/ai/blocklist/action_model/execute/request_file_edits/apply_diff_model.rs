@@ -10,11 +10,11 @@
 
 use ai::agent::action::FileEdit;
 use ai::diff_validation::AIRequestedCodeDiff;
-use futures::FutureExt;
-use vec1::Vec1;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::r#async::BoxFuture;
 use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity as _};
+use futures::FutureExt;
+use vec1::Vec1;
 
 use super::diff_application::{DiffApplicationError, FileReadResult, apply_edits};
 use crate::ai::agent::AIIdentifiers;

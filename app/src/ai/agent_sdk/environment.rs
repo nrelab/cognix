@@ -7,12 +7,6 @@ use cloud_object_models::{
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, GenericStringObjectId, ServerId, SyncId};
-use comfy_table::Cell;
-use cynic::QueryBuilder;
-use futures::future;
-use inquire::error::InquireError;
-use inquire::{Confirm, Select};
-use serde::Serialize;
 use cognix_cli::GlobalOptions;
 use cognix_cli::agent::OutputFormat;
 use cognix_cli::environment::{EnvironmentCommand, ImageCommand};
@@ -26,6 +20,12 @@ use cognix_graphql::queries::user_repo_auth_status::UserRepoAuthStatusEnum;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::r#async::FutureExt;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use comfy_table::Cell;
+use cynic::QueryBuilder;
+use futures::future;
+use inquire::error::InquireError;
+use inquire::{Confirm, Select};
+use serde::Serialize;
 
 use crate::ai::agent_sdk::driver::COGNIX_DRIVE_SYNC_TIMEOUT;
 use crate::ai::agent_sdk::oauth_flow::poll_oauth_until_terminal;
@@ -1059,7 +1059,10 @@ impl EnvironmentCommandRunner {
                     OperationSuccessType::Success => {
                         println!("Environment updated successfully!\n");
                         Self::print_environment_details(&updated_env);
-                        ctx.terminate_app(cognixui::platform::TerminationMode::ForceTerminate, None);
+                        ctx.terminate_app(
+                            cognixui::platform::TerminationMode::ForceTerminate,
+                            None,
+                        );
                     }
                     _ => {
                         super::report_fatal_error(
@@ -1139,7 +1142,10 @@ impl EnvironmentCommandRunner {
                 match result.success_type {
                     OperationSuccessType::Success => {
                         println!("Environment deleted successfully");
-                        ctx.terminate_app(cognixui::platform::TerminationMode::ForceTerminate, None);
+                        ctx.terminate_app(
+                            cognixui::platform::TerminationMode::ForceTerminate,
+                            None,
+                        );
                     }
                     _ => {
                         super::report_fatal_error(

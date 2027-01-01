@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
+use cognix_errors::report_error;
+use cognix_util::on_cancel::OnCancelFutureExt;
 use globset::{Glob, GlobMatcher};
 use jsonrpc::{JsonRpcService, RequestId, ServerNotificationEvent};
 use lsp_types::notification::{self, Notification};
@@ -19,8 +21,6 @@ use lsp_types::{
 use serde_json::Value;
 #[cfg(not(target_arch = "wasm32"))]
 use simple_logger::SimpleLogger;
-use cognix_errors::report_error;
-use cognix_util::on_cancel::OnCancelFutureExt;
 
 use crate::LspServerLogLevel;
 use crate::config::{LanguageId, lsp_uri_to_path, path_to_lsp_uri};

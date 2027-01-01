@@ -6,12 +6,6 @@ use std::time::Duration;
 
 use ai::agent::action::{AIAgentActionType, AIAgentPtyWriteMode};
 use ai_types::{AIConversationId, TaskId};
-use lazy_static::lazy_static;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use parking_lot::{FairMutex, RwLock};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use settings::Setting as _;
 use cognix_core::semantic_selection::SemanticSelection;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -43,6 +37,12 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use lazy_static::lazy_static;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use parking_lot::{FairMutex, RwLock};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use settings::Setting as _;
 
 use super::cli_controller::{CLISubagentController, CLISubagentEvent, UserTakeOverReason};
 use super::model::{AIBlockModel, AIBlockModelHelper, AIBlockModelImpl, AIBlockOutputStatus};
@@ -1209,10 +1209,10 @@ impl View for CLISubagentView {
             // opt out so developers still see every transport failure aggressively.
             if !error.should_suppress_during_recovery() {
                 output_border = Border::all(1.).with_border_color(theme.ui_error_color());
-                let conversation_uses_cognix_credits_instead_of_chatgpt = self
-                    .model
-                    .conversation(app)
-                    .is_some_and(|conversation| conversation.use_cognix_credits_instead_of_chatgpt());
+                let conversation_uses_cognix_credits_instead_of_chatgpt =
+                    self.model.conversation(app).is_some_and(|conversation| {
+                        conversation.use_cognix_credits_instead_of_chatgpt()
+                    });
                 output_items.add_child(render_failed_output(
                     FailedOutputProps {
                         error,

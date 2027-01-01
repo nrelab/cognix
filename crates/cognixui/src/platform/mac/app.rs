@@ -4,12 +4,6 @@ use std::os::raw::c_void;
 use std::path::PathBuf;
 
 use cocoa::base::id;
-use futures_util::future::LocalBoxFuture;
-use objc::runtime::{BOOL, NO, Object, Sel, YES};
-use objc2::rc::{Retained, autoreleasepool};
-use objc2::{AnyThread, MainThreadMarker, msg_send};
-use objc2_app_kit::{NSAlert, NSApplication, NSImage, NSRunningApplication};
-use objc2_foundation::{NSArray, NSData, NSString, NSUInteger, NSURL};
 use cognix_errors::report_error;
 use cognixui_core::assets::AssetProvider;
 use cognixui_core::integration::TestDriver;
@@ -21,6 +15,12 @@ use cognixui_core::platform::app::{
 use cognixui_core::platform::menu::{Menu, MenuBar};
 use cognixui_core::platform::{self, FilePickerCallback, SaveFilePickerCallback};
 use cognixui_core::{AppContext, Event};
+use futures_util::future::LocalBoxFuture;
+use objc::runtime::{BOOL, NO, Object, Sel, YES};
+use objc2::rc::{Retained, autoreleasepool};
+use objc2::{AnyThread, MainThreadMarker, msg_send};
+use objc2_app_kit::{NSAlert, NSApplication, NSImage, NSRunningApplication};
+use objc2_foundation::{NSArray, NSData, NSString, NSUInteger, NSURL};
 
 use super::keycode::{CMD_KEY, CONTROL_KEY, Keycode, OPTION_KEY, SHIFT_KEY};
 use super::menus::{make_dock_menu, make_main_menu};
@@ -157,7 +157,9 @@ impl App {
             // SAFETY: the app and its delegate are exclusively owned here, so writing
             // the `rustWrapper` ivar and messaging them is sound.
             unsafe {
-                let app_delegate = app.delegate().expect("the cognix app always has a delegate");
+                let app_delegate = app
+                    .delegate()
+                    .expect("the cognix app always has a delegate");
 
                 let self_ptr = Box::into_raw(Box::new(self));
                 (*app_ptr).set_ivar(RUST_WRAPPER_IVAR_NAME, self_ptr as *mut c_void);

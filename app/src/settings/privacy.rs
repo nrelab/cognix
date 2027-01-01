@@ -2,11 +2,6 @@ use std::fmt::Display;
 use std::sync::Arc;
 
 use anyhow::Result;
-use regex::Regex;
-use secret_redaction::RegexDisplayInfo;
-use serde::{Deserialize, Serialize};
-use settings::macros::{define_settings_group, maybe_define_setting, register_settings_events};
-use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 use cognix_errors::{report_error, report_if_error};
 use cognix_features::FeatureFlag;
 use cognix_graphql::mutations::update_user_settings::UpdateUserSettingsInput;
@@ -15,6 +10,11 @@ use cognix_server_auth::auth_state::{AuthState, AuthStateProvider};
 use cognix_server_client::auth::MockAuthClient;
 use cognix_server_client::auth::{AuthClient, SyncedUserSettings};
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, UpdateModel};
+use regex::Regex;
+use secret_redaction::RegexDisplayInfo;
+use serde::{Deserialize, Serialize};
+use settings::macros::{define_settings_group, maybe_define_setting, register_settings_events};
+use settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToCloud};
 
 use super::cloud_preferences_syncer::CloudPreferencesSyncer;
 use crate::ai::blocklist::telemetry_banner::should_collect_ai_ugc_telemetry;

@@ -1,7 +1,7 @@
+use cognix_core::channel::ChannelState;
 use futures::executor::block_on;
 use mockito::{Matcher, Mock};
 use serde_json::{Value, json};
-use cognix_core::channel::ChannelState;
 
 use super::{ManagedMcpClient, ManagedMcpClientConfigRejected, ServerApi};
 

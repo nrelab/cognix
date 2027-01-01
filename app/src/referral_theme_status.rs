@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
 use cognix_core::safe_info;
 use cognix_core::user_preferences::GetUserPreferences as _;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use serde::{Deserialize, Serialize};
 
 use crate::server::server_api::referral::{ReferralInfo, ReferralsClient};
 

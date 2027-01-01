@@ -58,46 +58,6 @@ pub use block_filtering::*;
 pub use bootstrapping::*;
 pub use cloud_shell_recovery::*;
 pub use code_review::*;
-pub use copy_current_path::*;
-pub use ctrl_d::*;
-pub use file_tree::*;
-use float_cmp::assert_approx_eq;
-pub use goto_line::*;
-pub use history::*;
-pub use input::*;
-pub use keyboard_protocol::*;
-pub use launch_configs::*;
-pub use native_shell_completions::*;
-pub use notebooks::*;
-pub use orchestration_navigation::*;
-pub use osc8_hyperlinks::*;
-pub use pane_restoration::*;
-use parking_lot::Mutex;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::Vector2F;
-#[cfg(target_os = "macos")]
-pub use preview_config_migration::*;
-pub use remote_server::*;
-pub use rich_input_ctrl_enter::*;
-pub use rules::*;
-use rust_embed::RustEmbed;
-pub use secrets::*;
-pub use session_restoration::*;
-use settings::Setting as _;
-pub use settings_execution_profiles::*;
-pub use settings_file_errors::*;
-pub use settings_file_hot_reload::*;
-pub use settings_file_migration::*;
-pub use settings_navigation::*;
-pub use settings_private::*;
-pub use ssh::*;
-pub use subshell::*;
-use sum_tree::SeekBias;
-pub use sync_inputs::*;
-use sysinfo::{Pid, ProcessesToUpdate, System};
-pub use typeahead::*;
-use version_compare::Cmp;
-pub use video_recording::*;
 use cognix::integration_testing::assertions::{
     assert_binding_display_string, go_offline, go_online, join_a_workspace,
 };
@@ -106,6 +66,9 @@ use cognix::integration_testing::block::{
     assert_num_blocks_in_model,
 };
 use cognix::integration_testing::clipboard::assert_clipboard_contains_string;
+use cognix::integration_testing::cognix_drive::{
+    assert_cognix_drive_is_closed, assert_cognix_drive_is_open, assert_is_left_panel_open,
+};
 use cognix::integration_testing::command_palette::{
     TestStepsExt, close_command_palette, open_command_palette, open_command_palette_and_run_action,
 };
@@ -152,9 +115,6 @@ use cognix::integration_testing::view_getters::{
     pane_group_view, single_input_suggestions_view_for_tab, single_input_view_for_tab,
     single_terminal_pane_view_for_tab, single_terminal_view, single_terminal_view_for_tab,
     workspace_view,
-};
-use cognix::integration_testing::cognix_drive::{
-    assert_is_left_panel_open, assert_cognix_drive_is_closed, assert_cognix_drive_is_open,
 };
 use cognix::integration_testing::window::{
     add_and_save_window, add_window, add_window_and_check_bounds, close_window,
@@ -205,6 +165,46 @@ use cognixui_core::windowing::WindowManager;
 use cognixui_core::{
     AssetProvider, Event, SingletonEntity, UpdateView, ViewHandle, async_assert, async_assert_eq,
 };
+pub use copy_current_path::*;
+pub use ctrl_d::*;
+pub use file_tree::*;
+use float_cmp::assert_approx_eq;
+pub use goto_line::*;
+pub use history::*;
+pub use input::*;
+pub use keyboard_protocol::*;
+pub use launch_configs::*;
+pub use native_shell_completions::*;
+pub use notebooks::*;
+pub use orchestration_navigation::*;
+pub use osc8_hyperlinks::*;
+pub use pane_restoration::*;
+use parking_lot::Mutex;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::Vector2F;
+#[cfg(target_os = "macos")]
+pub use preview_config_migration::*;
+pub use remote_server::*;
+pub use rich_input_ctrl_enter::*;
+pub use rules::*;
+use rust_embed::RustEmbed;
+pub use secrets::*;
+pub use session_restoration::*;
+use settings::Setting as _;
+pub use settings_execution_profiles::*;
+pub use settings_file_errors::*;
+pub use settings_file_hot_reload::*;
+pub use settings_file_migration::*;
+pub use settings_navigation::*;
+pub use settings_private::*;
+pub use ssh::*;
+pub use subshell::*;
+use sum_tree::SeekBias;
+pub use sync_inputs::*;
+use sysinfo::{Pid, ProcessesToUpdate, System};
+pub use typeahead::*;
+use version_compare::Cmp;
+pub use video_recording::*;
 pub use websockets::*;
 pub use workflows::*;
 pub use workspace::*;

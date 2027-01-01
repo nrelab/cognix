@@ -1,9 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use dunce::canonicalize;
-use itertools::Itertools;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::{Appearance, AppearanceEvent};
 use cognix_core::ui::{Icon, icons};
 use cognix_errors::report_error;
@@ -24,6 +21,9 @@ use cognixui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
+use dunce::canonicalize;
+use itertools::Itertools;
+use pathfinder_color::ColorU;
 
 use crate::ai::agent::AgentReviewCommentBatch;
 use crate::code_review::code_review_header::HEADER_BUTTON_PADDING;

@@ -5,9 +5,9 @@ use std::time::Duration;
 use std::{fs, thread};
 
 use channel_versions::{ChannelVersion, ChannelVersions, VersionInfo};
+use cognix_core::channel::Channel;
 use command::blocking::Command;
 use instant::Instant;
-use cognix_core::channel::Channel;
 
 use super::{
     CURRENT_POINTER_NAME, InstallLayout, InstallMethod, TuiAutoupdateStatus, UpdateOutcome,
@@ -182,7 +182,8 @@ fn spawn_helper(
 
 #[test]
 fn detects_managed_install_layout() {
-    let exe = Path::new("/home/user/.cognix/tui/versions/v0.2026.01.01.00.00.dev_00/cognix-tui-dev");
+    let exe =
+        Path::new("/home/user/.cognix/tui/versions/v0.2026.01.01.00.00.dev_00/cognix-tui-dev");
     let layout = InstallLayout::from_canonical_exe_path(exe).unwrap();
 
     assert_eq!(layout.root, Path::new("/home/user/.cognix/tui"));

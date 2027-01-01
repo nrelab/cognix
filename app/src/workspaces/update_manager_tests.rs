@@ -6,10 +6,10 @@ use cloud_object_models::{
 };
 use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::SyncId;
-use itertools::Itertools;
-use settings::{PrivatePreferences, PublicPreferences};
 use cognixui::{AddSingletonModel, App};
 use cognixui_extras::user_preferences;
+use itertools::Itertools;
+use settings::{PrivatePreferences, PublicPreferences};
 
 use super::*;
 use crate::ai::credit_availability::{AICreditAvailability, AICreditDenialReason};

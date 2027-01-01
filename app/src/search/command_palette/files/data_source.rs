@@ -5,15 +5,15 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use futures_lite::FutureExt;
-use fuzzy_match::FuzzyMatchResult;
-use instant::Instant;
-use itertools::Itertools;
 use cognix_search_core::data_source::{Query, QueryFilter, QueryResult};
 use cognix_search_core::mixer::{AsyncDataSource, DataSourceRunErrorWrapper};
 use cognix_util::path::CleanPathResult;
 use cognixui::{AppContext, Entity, SingletonEntity};
 use cognixui_core::r#async::BoxFuture;
+use futures_lite::FutureExt;
+use fuzzy_match::FuzzyMatchResult;
+use instant::Instant;
+use itertools::Itertools;
 
 use super::search_item::{CreateFileSearchItem, FileSearchItem};
 use crate::code::opened_files::{OpenedFilesInRepo, OpenedFilesModel};

@@ -2,12 +2,12 @@ use std::collections::HashMap;
 use std::fmt::Display;
 
 use anyhow::{Result, anyhow};
-use regex::Regex;
-use url::Url;
 use cognix_core::send_telemetry_from_app_ctx;
 use cognix_terminal::shell::ShellType;
 use cognix_util::path::{ShellFamily, is_posix_portable_pathname};
 use cognixui::AppContext;
+use regex::Regex;
+use url::Url;
 
 use crate::root_view::SubshellCommandArg;
 use crate::server::telemetry::TelemetryEvent;

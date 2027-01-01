@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognixui::elements::{Align, ConstrainedBox, ParentElement, Rect, Stack, Text};
 use cognixui::fonts::FamilyId;
 use cognixui::keymap::FixedBinding;
@@ -7,6 +6,7 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use pathfinder_color::ColorU;
 
 // We could initiate global action and bindings here.
 pub fn init(ctx: &mut AppContext) {

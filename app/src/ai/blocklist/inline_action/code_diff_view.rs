@@ -15,14 +15,6 @@ use ai::paths::host_native_absolute_path;
 use ai::skills::SkillReference;
 use ai_types::AIAgentActionId;
 use anyhow::Result;
-use futures::FutureExt;
-use futures::channel::oneshot;
-use futures::future::{BoxFuture, join_all};
-use lazy_static::lazy_static;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use pathfinder_geometry::vector::vec2f;
-use rand::distributions::Alphanumeric;
-use rand::{Rng as _, thread_rng};
 use cognix_core::platform::SessionPlatform;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -57,6 +49,14 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
+use futures::FutureExt;
+use futures::channel::oneshot;
+use futures::future::{BoxFuture, join_all};
+use lazy_static::lazy_static;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use pathfinder_geometry::vector::vec2f;
+use rand::distributions::Alphanumeric;
+use rand::{Rng as _, thread_rng};
 
 use super::malformed_line_heuristics::has_malformed_terminal_correction_signal;
 use crate::ai::agent::icons::{self, yellow_stop_icon};

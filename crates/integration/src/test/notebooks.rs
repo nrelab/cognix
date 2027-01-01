@@ -13,7 +13,9 @@ use cognix::integration_testing::terminal::{
     wait_until_bootstrapped_single_pane_for_tab,
 };
 use cognix::integration_testing::view_getters::terminal_view;
-use cognix::integration_testing::window::{add_and_save_window, close_window, save_active_window_id};
+use cognix::integration_testing::window::{
+    add_and_save_window, close_window, save_active_window_id,
+};
 use cognix_features::FeatureFlag;
 use cognixui_core::integration::TestStep;
 

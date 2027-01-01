@@ -1,7 +1,3 @@
-use itertools::Itertools;
-use pathfinder_geometry::vector::vec2f;
-use serde::Serialize;
-use settings::Setting as _;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::{Appearance, AppearanceEvent};
 use cognix_core::ui::theme::Fill;
@@ -21,6 +17,10 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use itertools::Itertools;
+use pathfinder_geometry::vector::vec2f;
+use serde::Serialize;
+use settings::Setting as _;
 
 use crate::chip_configurator::{ChipConfigurator, ChipConfiguratorAction, ChipConfiguratorLayout};
 use crate::context_chips::prompt::{Prompt, PromptConfiguration, PromptSelection};
@@ -29,7 +29,7 @@ use crate::context_chips::{
     ChipAvailability, ChipRuntimeCapabilities, ContextChipKind, available_chips,
 };
 use crate::server::telemetry::{PromptChoice, TelemetryEvent};
-use crate::settings::{FontSettings, CognixPromptSeparator};
+use crate::settings::{CognixPromptSeparator, FontSettings};
 use crate::terminal::blockgrid_element::BlockGridElement;
 use crate::terminal::session_settings::SessionSettings;
 use crate::view_components::{Dropdown, DropdownItem};
@@ -175,7 +175,8 @@ impl EditorModal {
             // If the "default Cognix prompt" i.e. no context chips, is selected, then default to no Cognix prompt separator.
             _ => CognixPromptSeparator::None,
         };
-        let cognix_prompt_separator_label = cognix_prompt_separator.dropdown_item_label().to_owned();
+        let cognix_prompt_separator_label =
+            cognix_prompt_separator.dropdown_item_label().to_owned();
 
         let cognix_prompt_separator_dropdown = ctx.add_typed_action_view(|ctx| {
             let mut dropdown = Dropdown::new(ctx);
@@ -707,7 +708,10 @@ impl EditorModal {
 
         self.render_prompt_section(
             appearance,
-            matches!(self.prompt_type, PromptType::Cognix | PromptType::CognixDefault),
+            matches!(
+                self.prompt_type,
+                PromptType::Cognix | PromptType::CognixDefault
+            ),
             header_row,
             None,
             body,

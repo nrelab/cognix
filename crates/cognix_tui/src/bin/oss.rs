@@ -8,7 +8,9 @@
 
 use anyhow::Result;
 use cognix_core::AppId;
-use cognix_core::channel::{Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig};
+use cognix_core::channel::{
+    Channel, ChannelConfig, ChannelState, CognixConfig, CognixServerConfig,
+};
 
 fn main() -> Result<()> {
     let mut state = ChannelState::new(

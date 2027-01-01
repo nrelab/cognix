@@ -6,12 +6,12 @@ use ::remote_server::manager::{
     RemoteServerManagerEvent,
 };
 use ai::index::full_source_code_embedding::NodeHash;
-use remote_server::codebase_index_proto::{RemoteCodebaseIndexState, RemoteCodebaseIndexStatus};
 use cognix_core::{SessionId, send_telemetry_from_ctx};
 use cognix_util::host_id::HostId;
 use cognix_util::remote_path::RemotePath;
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use remote_server::codebase_index_proto::{RemoteCodebaseIndexState, RemoteCodebaseIndexStatus};
 
 use crate::TelemetryEvent;
 use crate::ai::blocklist::SessionContext;

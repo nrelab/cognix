@@ -6,11 +6,11 @@ use ai::diff_validation::ParsedDiff;
 use ai::paths::host_native_absolute_path;
 use ai_types::AIConversationId;
 use chrono::{DateTime, Utc};
-use parking_lot::FairMutex;
 use cognix_features::FeatureFlag;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use parking_lot::FairMutex;
 
 use super::super::controller::{BlocklistAIController, BlocklistAIControllerEvent};
 use crate::ai::agent::api::generate_multi_agent_output;
@@ -640,8 +640,8 @@ async fn extract_suggestion_from_stream(
         ai::agent::convert::ConvertToAPITypeError,
     >,
 ) -> Option<StreamExtractionResult> {
-    use futures_util::StreamExt;
     use cognix_multi_agent_api as api;
+    use futures_util::StreamExt;
 
     use crate::ai::agent::task::helper::MessageExt;
 
@@ -725,9 +725,9 @@ fn coalesce_messages_from_client_actions(
 ) -> Vec<cognix_multi_agent_api::Message> {
     use std::collections::HashMap;
 
-    use field_mask::FieldMaskOperation;
     use cognix_multi_agent_api as api;
     use cognix_multi_agent_api::client_action::Action;
+    use field_mask::FieldMaskOperation;
 
     let mut messages_by_id: HashMap<String, api::Message> = HashMap::new();
     let mut message_order: Vec<String> = Vec::new();

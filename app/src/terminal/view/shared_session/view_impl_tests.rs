@@ -6,15 +6,15 @@ use ai_types::AmbientAgentTaskId;
 use chrono::Utc;
 use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
+use cognix_multi_agent_api::{self as api, client_action as api_client_action};
+use cognix_server_auth::user::TEST_USER_UID;
+use cognixui::platform::WindowStyle;
+use cognixui::{App, EntityId, TypedActionView, ViewHandle};
 #[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
 use futures::channel::oneshot;
 use pathfinder_geometry::vector::vec2f;
 use persistence::model::ConversationUsageMetadata;
 use session_sharing_protocol::sharer::SessionSourceType;
-use cognix_multi_agent_api::{self as api, client_action as api_client_action};
-use cognix_server_auth::user::TEST_USER_UID;
-use cognixui::platform::WindowStyle;
-use cognixui::{App, EntityId, TypedActionView, ViewHandle};
 
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
@@ -1285,7 +1285,8 @@ fn test_continue_in_cloud_tombstone_routes_third_party_followup_to_new_cloud_vm(
 }
 
 #[test]
-fn test_restored_cognix_edit_access_non_owner_finished_view_uses_followup_input_without_tombstone() {
+fn test_restored_cognix_edit_access_non_owner_finished_view_uses_followup_input_without_tombstone()
+{
     let _handoff_flag = FeatureFlag::HandoffCloudCloud.override_enabled(true);
     let _setup_v2_flag = FeatureFlag::CloudModeSetupV2.override_enabled(true);
 

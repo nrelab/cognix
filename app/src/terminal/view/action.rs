@@ -6,11 +6,6 @@ use ai::skills::SkillReference;
 use ai_types::AIConversationId;
 use cloud_object_models::Workflow;
 use cloud_objects::ids::SyncId;
-use command_corrections::Correction;
-use onboarding::OnboardingIntention;
-use pathfinder_geometry::vector::Vector2F;
-use session_sharing_protocol::common::Role;
-use session_sharing_protocol::sharer::RoleUpdateReason;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::completions::ShellCompletion;
 use cognix_terminal::model::index::Point;
@@ -22,6 +17,11 @@ use cognixui::EntityId;
 use cognixui::elements::HyperlinkUrl;
 use cognixui::event::ModifiersState;
 use cognixui::units::Lines;
+use command_corrections::Correction;
+use onboarding::OnboardingIntention;
+use pathfinder_geometry::vector::Vector2F;
+use session_sharing_protocol::common::Role;
+use session_sharing_protocol::sharer::RoleUpdateReason;
 
 use super::inline_banner::{
     AwsBedrockLoginBannerAction, AwsCliNotInstalledBannerAction, OpenInCognixBannerAction,

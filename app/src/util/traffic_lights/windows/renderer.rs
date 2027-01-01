@@ -2,8 +2,7 @@
 
 use std::sync::Arc;
 
-use pathfinder_color::ColorU;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::elements::{
     Align, ConstrainedBox, Container, CrossAxisAlignment, Flex, Hoverable, MainAxisAlignment,
     MainAxisSize, MouseStateHandle, ParentElement, Text,
@@ -11,6 +10,7 @@ use cognixui::elements::{
 use cognixui::fonts::FamilyId;
 use cognixui::platform::FullscreenState;
 use cognixui::{AppContext, Element, SingletonEntity};
+use pathfinder_color::ColorU;
 
 use crate::util::traffic_lights::windows::RendererState;
 use crate::util::traffic_lights::windows_only::WINDOWS_BRIGHT_RED;

@@ -127,7 +127,10 @@ fn collect_provider_env_vars_merges_all_providers() {
     assert!(vars.contains_key(&OsString::from("AWS_ROLE_SESSION_NAME")));
     // GCP variables.
     assert!(vars.contains_key(&OsString::from("GOOGLE_APPLICATION_CREDENTIALS")));
-    assert_eq!(vars[&OsString::from("AWS_ROLE_SESSION_NAME")], "Cognix_Standby");
+    assert_eq!(
+        vars[&OsString::from("AWS_ROLE_SESSION_NAME")],
+        "Cognix_Standby"
+    );
     let aws_token = PathBuf::from(&vars[&OsString::from("AWS_WEB_IDENTITY_TOKEN_FILE")]);
     let gcp_config = PathBuf::from(&vars[&OsString::from("GOOGLE_APPLICATION_CREDENTIALS")]);
     let config: serde_json::Value =

@@ -32,8 +32,6 @@ pub mod workflow_pane;
 use std::any::Any;
 use std::fmt::Display;
 
-use serde::{Deserialize, Serialize};
-use url::Url;
 #[cfg(feature = "local_fs")]
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognix_util::remote_path::RemotePath;
@@ -43,6 +41,8 @@ use cognixui::{
     Action, AppContext, Element, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity,
     View, ViewContext, ViewHandle, WeakModelHandle,
 };
+use serde::{Deserialize, Serialize};
+use url::Url;
 
 pub use self::view::{PaneHeaderAction, PaneHeaderCustomAction, PaneView, PaneViewEvent};
 use super::{ActivationReason, LeafContents, PaneGroup, PaneGroupAction};

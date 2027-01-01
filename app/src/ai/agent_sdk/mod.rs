@@ -19,15 +19,6 @@ use cloud_object_models::{
     SourceRepo, Workflow,
 };
 use cloud_objects::ids::{ServerId, SyncId};
-pub use driver::AgentDriver;
-use driver::AgentDriverError;
-use driver::agent_setup::configured_skills::{self, merge_skill_dirs};
-use driver::git_credentials::restricted::{
-    CredentialStoreGuard, ManagedStoreOwner, RunGitHubCredentialMode,
-};
-pub(crate) use driver::harness::{ClaudeHarness, task_env_vars, validate_cli_installed};
-use telemetry::CliTelemetryEvent;
-use tracing::Instrument as _;
 use cognix_cli::agent::{
     AgentCommand, AgentProfileCommand, Harness, HarnessTransport, OutputFormat, Prompt,
     RunAgentArgs,
@@ -48,7 +39,7 @@ use cognix_cli::secret::SecretCommand;
 use cognix_cli::share::ShareRequest;
 use cognix_cli::skill::SkillSpec;
 use cognix_cli::task::{MessageCommand, TaskCommand};
-use cognix_cli::{CliCommand, GlobalOptions, COGNIX_HARNESS_ENV};
+use cognix_cli::{COGNIX_HARNESS_ENV, CliCommand, GlobalOptions};
 use cognix_errors::{report_error, report_if_error};
 use cognix_features::FeatureFlag;
 use cognix_graphql::object_permissions::OwnerType;
@@ -62,6 +53,15 @@ use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_server_client::iap::{IapManager, IapManagerEvent};
 use cognixui::platform::TerminationMode;
 use cognixui::{AppContext, Entity, ModelSpawner, SingletonEntity};
+pub use driver::AgentDriver;
+use driver::AgentDriverError;
+use driver::agent_setup::configured_skills::{self, merge_skill_dirs};
+use driver::git_credentials::restricted::{
+    CredentialStoreGuard, ManagedStoreOwner, RunGitHubCredentialMode,
+};
+pub(crate) use driver::harness::{ClaudeHarness, task_env_vars, validate_cli_installed};
+use telemetry::CliTelemetryEvent;
+use tracing::Instrument as _;
 
 use crate::ai::agent::api::ServerConversationToken;
 use crate::ai::agent::api::convert_conversation::{
@@ -1247,7 +1247,8 @@ impl AgentDriverRunner {
             std::env::var_os(FACTORY_ID_ENV),
         );
         let (workload_token, no_isolation) =
-            match cognix_isolation_platform::issue_workload_token(Some(Duration::from_mins(5))).await
+            match cognix_isolation_platform::issue_workload_token(Some(Duration::from_mins(5)))
+                .await
             {
                 Ok(token) => (token.token, false),
                 Err(IsolationPlatformError::NoIsolationPlatformDetected) => (String::new(), true),

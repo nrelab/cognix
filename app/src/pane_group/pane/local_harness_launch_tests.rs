@@ -5,10 +5,10 @@ use std::sync::Arc;
 
 use cloud_object_models::HarnessConfig;
 use cloud_objects::ids::ServerId;
-use tempfile::TempDir;
 use cognix_cli::agent::Harness;
 use cognix_features::FeatureFlag;
 use cognix_terminal::shell::ShellType;
+use tempfile::TempDir;
 
 use super::{
     build_local_claude_child_command, build_local_codex_child_command,
@@ -36,7 +36,9 @@ fn local_claude_child_prompt_includes_cognix_cli_messaging_instructions() {
     assert!(prompt.contains("COGNIX_PARENT_RUN_ID"));
     assert!(prompt.contains("run message send --sender-run-id"));
     assert!(prompt.contains("All four send arguments are required"));
-    assert!(prompt.contains("Do not pass \"$COGNIX_PARENT_RUN_ID\" as a positional argument to send"));
+    assert!(
+        prompt.contains("Do not pass \"$COGNIX_PARENT_RUN_ID\" as a positional argument to send")
+    );
     assert!(prompt.contains("run message list \"$COGNIX_RUN_ID\" --limit 25"));
     assert!(prompt.contains("do not rely on --unread"));
     assert!(!prompt.contains("--unread --limit"));
@@ -372,11 +374,9 @@ async fn prepare_local_claude_child_propagates_scope_and_merges_model_env_var() 
         prepared.env_vars.get(&OsString::from("ANTHROPIC_MODEL")),
         Some(&OsString::from("opus"))
     );
-    assert!(
-        !prepared
-            .env_vars
-            .contains_key(&OsString::from(COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV))
-    );
+    assert!(!prepared.env_vars.contains_key(&OsString::from(
+        COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV
+    )));
     assert!(
         !prepared
             .env_vars

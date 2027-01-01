@@ -1,10 +1,10 @@
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{Flex, ParentElement};
 use cognixui::platform::WindowStyle;
 use cognixui::{
     App, Element, Entity, Presenter, SingletonEntity, TypedActionView, View, WindowInvalidation,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use super::render_router_error_card;
 

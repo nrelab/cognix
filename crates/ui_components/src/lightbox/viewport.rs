@@ -1,7 +1,6 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
 use cognixui_core::assets::asset_cache::AssetSource;
 use cognixui_core::elements::new_scrollable::{
@@ -15,6 +14,7 @@ use cognixui_core::event::DispatchedEvent;
 use cognixui_core::prelude::*;
 use cognixui_core::units::IntoPixels;
 use cognixui_core::{AfterLayoutContext, LayoutContext, PaintContext, SizeConstraint};
+use pathfinder_geometry::vector::Vector2F;
 
 #[derive(Clone)]
 pub(super) struct ViewportState {

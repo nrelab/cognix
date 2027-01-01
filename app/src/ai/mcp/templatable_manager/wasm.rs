@@ -2,8 +2,8 @@ use std::collections::{HashMap, HashSet};
 
 use cloud_object_models::{CloudTemplatableMCPServer, TemplatableMCPServer};
 use cloud_objects::ids::ServerId;
-use uuid::Uuid;
 use cognixui::{AppContext, ModelContext};
+use uuid::Uuid;
 
 use super::TemplatableMCPServerManager;
 use crate::ai::mcp::MCPServerUpdate;

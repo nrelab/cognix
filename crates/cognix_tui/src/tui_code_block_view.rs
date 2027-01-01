@@ -4,14 +4,16 @@
 //! decorations into [`TuiEditorElement`] character overlays, and falls back to
 //! lightweight text for pathological inputs.
 
-use rangemap::RangeSet;
-use string_offset::CharOffset;
 use cognix::editor::{CodeEditorModel, CodeEditorModelEvent};
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::content::version::BufferVersion;
 use cognix_editor::model::CoreEditorModel;
-use cognixui_core::elements::tui::{Color, TuiElement, TuiFlex, TuiParentElement, TuiStyle, TuiText};
+use cognixui_core::elements::tui::{
+    Color, TuiElement, TuiFlex, TuiParentElement, TuiStyle, TuiText,
+};
 use cognixui_core::{AppContext, Entity, ModelHandle, TuiView, ViewContext};
+use rangemap::RangeSet;
+use string_offset::CharOffset;
 
 use crate::editor_element::{TuiEditorElement, TuiEditorStyles};
 use crate::tui_builder::TuiUiBuilder;

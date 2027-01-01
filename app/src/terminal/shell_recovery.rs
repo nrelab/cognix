@@ -4,11 +4,11 @@ use std::path::PathBuf;
 
 use ai_types::AIAgentActionId;
 use chrono::{DateTime, Local};
-use instant::Instant;
-use uuid::Uuid;
 use cognix_core::SessionId;
 use cognix_terminal::event::ObservedExitStatus;
 use cognix_terminal::model::BlockId;
+use instant::Instant;
+use uuid::Uuid;
 
 #[derive(Clone)]
 pub struct ShellReplacementRequest {

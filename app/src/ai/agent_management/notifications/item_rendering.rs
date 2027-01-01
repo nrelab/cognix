@@ -1,11 +1,10 @@
 use std::sync::Arc;
 
-use pathfinder_color::ColorU;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::{Appearance as CoreAppearance, Appearance};
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::clipboard::ClipboardContent;
 use cognixui::elements::{
     ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, DispatchEventResult,
@@ -15,6 +14,7 @@ use cognixui::elements::{
 use cognixui::fonts::Weight;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{View, ViewContext, ViewHandle};
+use pathfinder_color::ColorU;
 
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::agent_management::notifications::item::NotificationSourceAgent;

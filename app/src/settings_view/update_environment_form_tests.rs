@@ -1,6 +1,5 @@
 use cloud_object_models::{BaseImage, GithubRepo};
 use cloud_objects::ids::{ClientId, SyncId};
-use url::Url;
 use cognix_core::ui::appearance::Appearance;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::elements::{Empty, MouseStateHandle};
@@ -9,6 +8,7 @@ use cognixui::{
     AddSingletonModel, App, AppContext, Element, Entity, SingletonEntity, TypedActionView, View,
     WindowId,
 };
+use url::Url;
 
 use super::{
     EnvironmentFormCopy, EnvironmentFormInitArgs, EnvironmentFormValues, SuggestImageState,
@@ -39,8 +39,9 @@ fn test_parse_repo_input_owner_repo() {
 
 #[test]
 fn test_parse_repo_input_github_url() {
-    let (owner, repo) = UpdateEnvironmentForm::parse_repo_input("https://github.com/cognix/cognix.git")
-        .expect("expected github url to parse");
+    let (owner, repo) =
+        UpdateEnvironmentForm::parse_repo_input("https://github.com/cognix/cognix.git")
+            .expect("expected github url to parse");
     assert_eq!(owner, "cognix");
     assert_eq!(repo, "cognix");
 }

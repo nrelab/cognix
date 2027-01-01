@@ -10,6 +10,7 @@ use std::sync::{Arc, OnceLock};
 
 use anyhow::{Result, anyhow};
 use chrono::Utc;
+use cognix_errors::report_error;
 use futures::future::join_all;
 use futures::prelude::*;
 use instant::Instant;
@@ -19,7 +20,6 @@ use parking_lot::Mutex;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
 use rustc_hash::FxHashMap;
-use cognix_errors::report_error;
 
 use super::{
     ActionCallback, BlurContext, FocusContext, GlobalActionCallback, GlobalShortcut,

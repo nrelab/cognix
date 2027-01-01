@@ -16,11 +16,11 @@ use ai::skills::{
     read_skills, resolve_skills_dirs,
 };
 use cloud_object_models::SourceRepo;
+use cognix_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
+use cognixui::ModelSpawner;
 use serde::Serialize;
 use serde_json::{Value, json};
 use walkdir::WalkDir;
-use cognix_cli::agent::{RepositoryForge, RepositoryHeadRef, RepositoryIdentity};
-use cognixui::ModelSpawner;
 
 use super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutReport, CheckoutRequest, MAX_CHECKOUT_REQUESTS,

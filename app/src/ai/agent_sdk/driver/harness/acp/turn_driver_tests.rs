@@ -1,6 +1,13 @@
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
+use cognix_harness_usage::ExtractionOutcome;
+use cognix_harness_usage::api::{AntigravityUsage, CoverageStatus, HarnessUsageSnapshot};
+use cognix_multi_agent_api::client_action::Action;
+use cognix_multi_agent_api::message::Message as MessageKind;
+use cognix_multi_agent_api::response_event::StreamInit;
+use cognix_multi_agent_api::{CognixUser, QueryAuthor, query_author};
+use cognixui::r#async::executor::Background;
 use event_listener::Event;
 use futures::channel::{mpsc, oneshot};
 use futures::executor::block_on;
@@ -8,13 +15,6 @@ use futures::future::join;
 use futures::io::{AsyncBufReadExt as _, AsyncRead, AsyncWrite, AsyncWriteExt as _, BufReader};
 use serde_json::{Value, json};
 use session_sharing_protocol::common::AgentAttachment;
-use cognix_harness_usage::ExtractionOutcome;
-use cognix_harness_usage::api::{AntigravityUsage, CoverageStatus, HarnessUsageSnapshot};
-use cognix_multi_agent_api::client_action::Action;
-use cognix_multi_agent_api::message::Message as MessageKind;
-use cognix_multi_agent_api::response_event::StreamInit;
-use cognix_multi_agent_api::{QueryAuthor, CognixUser, query_author};
-use cognixui::r#async::executor::Background;
 
 use super::super::connection::AgentRequestHandler;
 use super::super::mcp_projection::KnownMcpServers;

@@ -9,13 +9,13 @@ use ai::hooks::{
 };
 use ai::llm_id::LLMId;
 use ai_types::{AIAgentActionId, AIConversationId};
-use repo_metadata::repositories::DetectedRepositories;
-use uuid::Uuid;
 use cognix_core::channel::ChannelState;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{AppContext, ModelHandle, SingletonEntity};
+use repo_metadata::repositories::DetectedRepositories;
+use uuid::Uuid;
 
 use super::{HookRuntime, RunSurface};
 use crate::ai::agent::{AIAgentAction, CancellationReason};

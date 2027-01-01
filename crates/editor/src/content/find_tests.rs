@@ -2,12 +2,12 @@ use std::iter;
 use std::pin::pin;
 use std::sync::Once;
 
+use cognixui_core::App;
 use futures_lite::future;
 use itertools::Itertools;
 use rangemap::RangeSet;
 use string_offset::CharOffset;
 use sum_tree::SumTree;
-use cognixui_core::App;
 
 use super::{Engine, Match, SearchConfig};
 use crate::content::buffer::Buffer;

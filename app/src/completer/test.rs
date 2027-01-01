@@ -2,14 +2,14 @@ use std::collections::{HashMap, HashSet};
 use std::iter::FromIterator;
 use std::sync::Arc;
 
+use cognix_completer::completer::{CompletionContext, EngineDirEntry, PathCompletionContext};
+use cognix_completer::signatures::CommandRegistry;
+use cognixui::App;
 use itertools::Itertools;
 use typed_path::{TypedPath, TypedPathBuf};
 #[cfg(windows)]
 use typed_path::{UnixComponent, WindowsComponent, WindowsPrefix};
 use virtual_fs::{Stub, VirtualFS};
-use cognix_completer::completer::{CompletionContext, EngineDirEntry, PathCompletionContext};
-use cognix_completer::signatures::CommandRegistry;
-use cognixui::App;
 
 use crate::completer::SessionContext;
 use crate::terminal::model::session::command_executor::testing::TestCommandExecutor;

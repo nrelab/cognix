@@ -2,9 +2,6 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use async_channel::TryRecvError;
-use parking_lot::Mutex;
-use string_offset::CharOffset;
-use tempfile::tempdir;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::mermaid_diagram::mermaid_asset_source;
 use cognix_editor::render::element::RichTextAction;
@@ -23,7 +20,12 @@ use cognixui::platform::WindowStyle;
 use cognixui::presenter::ChildView;
 use cognixui::units::Pixels;
 use cognixui::windowing::WindowManager;
-use cognixui::{App, Element, Entity, SingletonEntity, TypedActionView, View, ViewHandle, WindowId};
+use cognixui::{
+    App, Element, Entity, SingletonEntity, TypedActionView, View, ViewHandle, WindowId,
+};
+use parking_lot::Mutex;
+use string_offset::CharOffset;
+use tempfile::tempdir;
 
 use super::{EditorViewAction, LayoutAffectingAssetLoad, RichTextEditorConfig, RichTextEditorView};
 use crate::cloud_object::model::persistence::CloudModel;

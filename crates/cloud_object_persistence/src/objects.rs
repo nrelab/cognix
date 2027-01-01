@@ -6,6 +6,9 @@ use cloud_objects::cloud_object::{
     ObjectType, Owner, Revision, RevisionAndLastEditor, ServerCreationInfo,
 };
 use cloud_objects::ids::{ClientId, FolderId, HashableId, SyncId, ToServerId};
+use cognix_features::FeatureFlag;
+use cognix_graphql::scalars::time::ServerTimestamp;
+use cognix_server_auth::user_uid::UserUid;
 use diesel::result::Error;
 use diesel::{Connection, ExpressionMethods, QueryDsl, RunQueryDsl, SqliteConnection};
 use persistence::model::{
@@ -13,9 +16,6 @@ use persistence::model::{
     NewObjectPermissions, ObjectMetadata, ObjectPermissions,
 };
 use persistence::schema;
-use cognix_features::FeatureFlag;
-use cognix_graphql::scalars::time::ServerTimestamp;
-use cognix_server_auth::user_uid::UserUid;
 
 use crate::{decode_guests, decode_link_sharing, encode_guests, encode_link_sharing};
 

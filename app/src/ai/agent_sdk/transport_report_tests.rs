@@ -2,8 +2,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use instant::Instant;
 use cognix_server_client::graphql_helpers::AUTH_REJECTED_MESSAGE;
+use instant::Instant;
 
 use super::*;
 use crate::server::server_api::harness_support::MockHarnessSupportClient;

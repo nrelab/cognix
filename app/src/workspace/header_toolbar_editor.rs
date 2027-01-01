@@ -1,7 +1,7 @@
-use settings::Setting as _;
 use cognix_errors::report_if_error;
 use cognixui::keymap::FixedBinding;
 use cognixui::{AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use settings::Setting as _;
 
 use crate::Appearance;
 use crate::chip_configurator::{

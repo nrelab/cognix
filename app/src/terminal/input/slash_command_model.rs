@@ -1,9 +1,9 @@
 use ai::skills::SkillReference;
-use input_classifier::InputType;
-use settings::Setting as _;
 use cognix_features::FeatureFlag;
 use cognix_search_core::inline_menu::InputDrivenInlineMenuLifecycle;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use input_classifier::InputType;
+use settings::Setting as _;
 
 use crate::ai::blocklist::{
     BlocklistAIInputEvent, BlocklistAIInputModel, InputTypeAutoDetectionSource,

@@ -2,7 +2,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use command::blocking::Command;
 use cognix::integration_testing::code_review::{
     ScrollRegion, assert_code_review_anchor, assert_code_review_line_text,
     assert_code_review_loaded, assert_code_review_scroll_region, assert_min_hidden_sections,
@@ -15,6 +14,7 @@ use cognix::workspace::WorkspaceAction;
 use cognix_features::FeatureFlag;
 use cognixui_core::integration::{AssertionCallback, TestStep};
 use cognixui_core::{App, WindowId, async_assert};
+use command::blocking::Command;
 
 use super::new_builder;
 use crate::Builder;
@@ -157,7 +157,10 @@ fn code_review_scroll_anchor_builder(
                 .expect("should write initial committed contents");
             run_git(&repo_dir, &["init", "-b", "main"]);
             run_git(&repo_dir, &["config", "user.email", "test@example.com"]);
-            run_git(&repo_dir, &["config", "user.name", "Cognix Integration Test"]);
+            run_git(
+                &repo_dir,
+                &["config", "user.name", "Cognix Integration Test"],
+            );
             run_git(&repo_dir, &["add", TEST_FILE_NAME]);
             run_git(&repo_dir, &["commit", "-m", "Initial commit"]);
 
@@ -315,7 +318,10 @@ pub fn test_code_review_scroll_preserved_deleted_range() -> Builder {
                 .expect("should write initial committed contents");
             run_git(&repo_dir, &["init", "-b", "main"]);
             run_git(&repo_dir, &["config", "user.email", "test@example.com"]);
-            run_git(&repo_dir, &["config", "user.name", "Cognix Integration Test"]);
+            run_git(
+                &repo_dir,
+                &["config", "user.name", "Cognix Integration Test"],
+            );
             run_git(&repo_dir, &["add", TEST_FILE_NAME]);
             run_git(&repo_dir, &["commit", "-m", "Initial commit"]);
 
@@ -395,7 +401,10 @@ pub fn test_code_review_scroll_preserved_header_range() -> Builder {
                 .expect("should write initial committed contents");
             run_git(&repo_dir, &["init", "-b", "main"]);
             run_git(&repo_dir, &["config", "user.email", "test@example.com"]);
-            run_git(&repo_dir, &["config", "user.name", "Cognix Integration Test"]);
+            run_git(
+                &repo_dir,
+                &["config", "user.name", "Cognix Integration Test"],
+            );
             run_git(&repo_dir, &["add", TEST_FILE_NAME]);
             run_git(&repo_dir, &["commit", "-m", "Initial commit"]);
 
@@ -488,7 +497,10 @@ pub fn test_code_review_scroll_preserved_footer_range() -> Builder {
 
             run_git(&repo_dir, &["init", "-b", "main"]);
             run_git(&repo_dir, &["config", "user.email", "test@example.com"]);
-            run_git(&repo_dir, &["config", "user.name", "Cognix Integration Test"]);
+            run_git(
+                &repo_dir,
+                &["config", "user.name", "Cognix Integration Test"],
+            );
             run_git(&repo_dir, &["add", FIRST_FILE_NAME, SECOND_FILE_NAME]);
             run_git(&repo_dir, &["commit", "-m", "Initial commit"]);
 
@@ -582,7 +594,10 @@ pub fn test_code_review_scroll_preserved_second_file() -> Builder {
 
             run_git(&repo_dir, &["init", "-b", "main"]);
             run_git(&repo_dir, &["config", "user.email", "test@example.com"]);
-            run_git(&repo_dir, &["config", "user.name", "Cognix Integration Test"]);
+            run_git(
+                &repo_dir,
+                &["config", "user.name", "Cognix Integration Test"],
+            );
             run_git(&repo_dir, &["add", FIRST_FILE_NAME, SECOND_FILE_NAME]);
             run_git(&repo_dir, &["commit", "-m", "Initial commit"]);
 
@@ -677,7 +692,10 @@ pub fn test_code_review_double_click_fully_expands_hidden_section() -> Builder {
                 .expect("should write initial committed contents");
             run_git(&repo_dir, &["init", "-b", "main"]);
             run_git(&repo_dir, &["config", "user.email", "test@example.com"]);
-            run_git(&repo_dir, &["config", "user.name", "Cognix Integration Test"]);
+            run_git(
+                &repo_dir,
+                &["config", "user.name", "Cognix Integration Test"],
+            );
             run_git(&repo_dir, &["add", TEST_FILE_NAME]);
             run_git(&repo_dir, &["commit", "-m", "Initial commit"]);
 

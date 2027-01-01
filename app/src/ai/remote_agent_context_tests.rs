@@ -1,11 +1,11 @@
+use cognixui::App;
 use repo_metadata::repositories::DetectedRepositories;
 use repo_metadata::{DirectoryWatcher, RepoMetadataModel};
-use cognixui::App;
 use watcher::HomeDirectoryWatcher;
 
 use super::*;
-use crate::settings::AISettings;
 use crate::cognix_managed_paths_watcher::CognixManagedPathsWatcher;
+use crate::settings::AISettings;
 
 fn bundled_skill(
     id: &str,

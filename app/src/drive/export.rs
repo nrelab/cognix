@@ -9,14 +9,14 @@ use aho_corasick::{AhoCorasick, MatchKind};
 #[cfg(feature = "local_fs")]
 use anyhow::{Context, anyhow};
 use cloud_objects::drive::CloudObjectTypeAndId;
-#[cfg(feature = "local_fs")]
-use futures::AsyncWriteExt;
 use cognix_core::safe_warn;
 use cognix_util::path::ShellFamily;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::platform::file_picker::FilePickerError;
 use cognixui::platform::{FilePickerConfiguration, OperatingSystem};
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity, WindowId};
+#[cfg(feature = "local_fs")]
+use futures::AsyncWriteExt;
 
 use crate::cloud_object::Space;
 use crate::cloud_object::model::persistence::CloudModel;

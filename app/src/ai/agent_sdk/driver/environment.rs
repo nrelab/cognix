@@ -10,11 +10,6 @@ use ai::index::full_source_code_embedding::manager::{
 };
 use chrono::Utc;
 use cloud_object_models::{AmbientAgentEnvironment, CodeForge, SourceRepo};
-use futures::channel::oneshot;
-use futures::future::{Either, join_all, select};
-use instant::Instant;
-use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
-use secret_redaction::redact_secrets;
 use cognix_cli::agent::{
     RepositoryForge, RepositoryHeadRef, RepositoryIdentity, RepositoryPreparationOverride,
 };
@@ -25,6 +20,11 @@ use cognix_terminal::model::BlockId;
 use cognix_terminal::shell::{ShellType, shell_escape_single_quotes};
 use cognixui::r#async::{FutureExt, Timer};
 use cognixui::{ModelContext, ModelSpawner, SingletonEntity};
+use futures::channel::oneshot;
+use futures::future::{Either, join_all, select};
+use instant::Instant;
+use repo_metadata::repositories::{DetectedRepositories, RepoDetectionSource};
+use secret_redaction::redact_secrets;
 
 #[cfg(feature = "local_fs")]
 use super::cache_setup;

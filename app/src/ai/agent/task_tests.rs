@@ -4,8 +4,8 @@ use ai::agent::action_result::{AIAgentActionResultType, ScreenshotSource, UseCom
 use ai::llm_id::LLMId;
 use ai::skills::SkillPathOrigin;
 use ai_types::TaskId;
-use prost_types::FieldMask;
 use cognix_multi_agent_api as api;
+use prost_types::FieldMask;
 
 use super::{ExtractMessagesError, Task, TaskMessageContext, UpdateTaskError};
 use crate::ai::agent::{

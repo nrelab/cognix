@@ -4,11 +4,11 @@ use std::env;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+use cognixui::{App, Entity, ModelHandle};
 use futures::stream::AbortHandle;
 use repo_metadata::repositories::RepoDetectionSource;
 use repo_metadata::{RepositoryUpdate, TargetFile};
 use settings::SettingsMode;
-use cognixui::{App, Entity, ModelHandle};
 
 use super::{
     FileMCPConfigDiagnosticKind, FileMCPConfigParseOutcome, FileMCPWatcher, FileMCPWatcherEvent,

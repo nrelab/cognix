@@ -12,13 +12,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::Utc;
+use cognix_errors::report_error;
+use cognixui_core::r#async::Timer;
+use cognixui_core::r#async::executor::Background;
 use log::LevelFilter;
 use lsp::supported_servers::LSPServerType;
 use lsp::{LspServerConfig, LspService, LspServiceInitializationResult, spawn_lsp_service};
 use lsp_types::Position;
-use cognix_errors::report_error;
-use cognixui_core::r#async::Timer;
-use cognixui_core::r#async::executor::Background;
 
 fn init_logging() {
     let mut base_logger = env_logger::builder();

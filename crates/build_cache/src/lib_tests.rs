@@ -8,10 +8,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use async_io::Timer;
+use cognix_errors::ErrorExt as _;
 use command::r#async::Command;
 #[cfg(unix)]
 use instant::Instant;
-use cognix_errors::ErrorExt as _;
 
 use super::{
     CacheConfiguration, CacheScope, CacheSetupError, CacheSetupPlan, CacheSetupReport,

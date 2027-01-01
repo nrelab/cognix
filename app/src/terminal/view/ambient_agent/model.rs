@@ -6,10 +6,6 @@ use cloud_object_models::{
     AgentConfigSnapshot, CloudAmbientAgentEnvironment, HarnessAuthSecretsConfig, HarnessConfig,
 };
 use cloud_objects::ids::{ServerId, SyncId};
-#[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
-use futures::channel::oneshot;
-use instant::Instant;
-use session_sharing_protocol::common::SessionId;
 use cognix_cli::agent::Harness;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::report_error;
@@ -17,6 +13,10 @@ use cognix_features::FeatureFlag;
 use cognix_terminal::model::BlockId;
 use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity, WeakViewHandle};
+#[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
+use futures::channel::oneshot;
+use instant::Instant;
+use session_sharing_protocol::common::SessionId;
 
 use super::AmbientAgentProgressUIState;
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;

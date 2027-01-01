@@ -1,6 +1,4 @@
 use cloud_objects::drive::sharing::SharingAccessLevel;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
 use cognixui::elements::{
@@ -11,6 +9,8 @@ use cognixui::fonts::Weight;
 use cognixui::ui_components::button::{ButtonVariant, TextAndIcon, TextAndIconAlignment};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{Element, ViewContext};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
 
 use crate::drive::sharing::ContentEditability;
 use crate::env_vars::active_env_var_collection_data::TrashStatus;

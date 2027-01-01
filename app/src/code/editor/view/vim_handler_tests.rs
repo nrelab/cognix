@@ -3,9 +3,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use ::settings::Setting;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use unindent::Unindent;
-use vim::vim::{MotionType, VimMode};
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::{InitialBufferState, ToBufferCharOffset, ToBufferPoint};
 use cognix_editor::model::CoreEditorModel;
@@ -22,6 +19,9 @@ use cognixui::{
     App, EntityId, EntityIdSet, Event, Presenter, SingletonEntity, TypedActionView, UpdateModel,
     ViewHandle, WindowId, WindowInvalidation,
 };
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use unindent::Unindent;
+use vim::vim::{MotionType, VimMode};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::code::editor::find::view::CodeEditorFind;

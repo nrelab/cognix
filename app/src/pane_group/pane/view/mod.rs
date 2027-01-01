@@ -1,13 +1,6 @@
 pub mod header;
 pub mod header_content;
 
-use header::PaneHeader;
-pub use header::PaneHeaderAction;
-pub use header::PaneHeaderAction::CustomAction as PaneHeaderCustomAction;
-pub use header_content::{
-    HeaderContent, HeaderRenderContext, StandardHeader, StandardHeaderOptions,
-};
-use pathfinder_geometry::rect::RectF;
 use cognix_core::ui::appearance::Appearance;
 use cognixui::elements::{
     Border, ConstrainedBox, Container, DropTarget, DropTargetData, Flex, MainAxisSize,
@@ -19,6 +12,13 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use header::PaneHeader;
+pub use header::PaneHeaderAction;
+pub use header::PaneHeaderAction::CustomAction as PaneHeaderCustomAction;
+pub use header_content::{
+    HeaderContent, HeaderRenderContext, StandardHeader, StandardHeaderOptions,
+};
+use pathfinder_geometry::rect::RectF;
 
 use super::{
     BackingView, PaneConfiguration, PaneConfigurationEvent, PaneId, PaneStack, PaneStackEvent,

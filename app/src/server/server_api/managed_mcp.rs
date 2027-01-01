@@ -3,9 +3,6 @@
 
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use cynic::MutationBuilder;
-#[cfg(test)]
-use mockall::automock;
 use cognix_graphql::client::{get_request_context, get_user_facing_error_message};
 use cognix_graphql::mutations::create_managed_mcp_client_config::{
     CreateManagedMcpClientConfig, CreateManagedMcpClientConfigInput,
@@ -16,6 +13,9 @@ use cognix_graphql::mutations::create_managed_mcp_client_configs::{
     CreateManagedMcpClientConfigs, CreateManagedMcpClientConfigsInput,
     CreateManagedMcpClientConfigsResult, CreateManagedMcpClientConfigsVariables,
 };
+use cynic::MutationBuilder;
+#[cfg(test)]
+use mockall::automock;
 
 use super::ServerApi;
 

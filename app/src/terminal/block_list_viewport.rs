@@ -2,9 +2,6 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::MutexGuard;
 
-use pathfinder_geometry::vector::Vector2F;
-use serde::{Deserialize, Serialize};
-use sum_tree::{Cursor, SeekBias};
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::BlockIndex;
 use cognix_terminal::model::index::Point as IndexPoint;
@@ -12,6 +9,9 @@ use cognix_terminal::model::selection::SelectionPoint;
 use cognixui::elements::ClippedScrollStateHandle;
 use cognixui::units::{IntoLines, IntoPixels, Lines, Pixels};
 use cognixui::{AppContext, ModelHandle};
+use pathfinder_geometry::vector::Vector2F;
+use serde::{Deserialize, Serialize};
+use sum_tree::{Cursor, SeekBias};
 
 use super::block_list_element::{
     GridType, SnackbarHeader, SnackbarHeaderState, SnackbarPoint, VisibleItem,

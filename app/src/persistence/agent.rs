@@ -1,6 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
 use chrono::NaiveDateTime;
+use cognix_errors::report_error;
+use cognix_multi_agent_api as api;
 use diesel::SqliteConnection;
 use diesel::associations::HasTable;
 use diesel::prelude::*;
@@ -11,8 +13,6 @@ use persistence::model::{
 };
 use persistence::schema::{self, agent_conversations, agent_tasks};
 use prost::Message;
-use cognix_errors::report_error;
-use cognix_multi_agent_api as api;
 
 use super::ConversationSummaryBackfill;
 

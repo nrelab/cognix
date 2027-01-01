@@ -1,6 +1,3 @@
-/// Common functionality used across different AI Assistant components.
-use markdown_parser::{CodeBlockText, FormattedText, FormattedTextLine, parse_markdown};
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -11,6 +8,9 @@ use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, ModelHandle};
+/// Common functionality used across different AI Assistant components.
+use markdown_parser::{CodeBlockText, FormattedText, FormattedTextLine, parse_markdown};
+use pathfinder_color::ColorU;
 
 use super::panel::AIAssistantAction;
 use super::requests::Requests;

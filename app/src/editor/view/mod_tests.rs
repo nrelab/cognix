@@ -1,8 +1,4 @@
 use anyhow::Error;
-use itertools::Itertools;
-use pathfinder_geometry::vector::vec2f;
-use settings::ToggleableSetting;
-use unindent::Unindent;
 use cognix_errors::report_if_error;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::color::ColorU;
@@ -10,6 +6,10 @@ use cognixui::platform::WindowStyle;
 use cognixui::text_layout::TextFrame;
 use cognixui::windowing::WindowManager;
 use cognixui::{AddSingletonModel, App, UpdateModel, UpdateView};
+use itertools::Itertools;
+use pathfinder_geometry::vector::vec2f;
+use settings::ToggleableSetting;
+use unindent::Unindent;
 
 use super::*;
 use crate::editor::EditorView;
@@ -3290,8 +3290,11 @@ fn test_add_next_occurrence() {
         initialize_app(&mut app);
 
         app.add_window(WindowStyle::NotStealFocus, |ctx| {
-            let mut editor =
-                EditorView::new_with_base_text("cognixwordcognixwordcognix", Default::default(), ctx);
+            let mut editor = EditorView::new_with_base_text(
+                "cognixwordcognixwordcognix",
+                Default::default(),
+                ctx,
+            );
             editor
                 .select_ranges(vec![DisplayPoint::new(0, 0)..DisplayPoint::new(0, 4)], ctx)
                 .unwrap();

@@ -5,11 +5,11 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use ai_types::AIConversationId;
+use cognixui::{Entity, SingletonEntity};
 #[cfg(feature = "local_fs")]
 use diesel::SqliteConnection;
 #[cfg(test)]
 use persistence::model::AgentConversation;
-use cognixui::{Entity, SingletonEntity};
 
 use crate::ai::agent::conversation::AIConversation;
 #[cfg_attr(not(any(feature = "local_fs", test)), allow(unused_imports))]

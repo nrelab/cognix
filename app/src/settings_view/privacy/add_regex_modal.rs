@@ -1,4 +1,3 @@
-use regex::Regex;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::editor::NavigationKey;
 use cognixui::elements::{
@@ -10,6 +9,7 @@ use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use regex::Regex;
 
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,

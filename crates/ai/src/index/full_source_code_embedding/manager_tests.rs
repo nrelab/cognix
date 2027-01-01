@@ -3,9 +3,9 @@ use std::sync::Arc;
 
 #[cfg(feature = "local_fs")]
 use chrono::Utc;
+use cognixui_core::App;
 #[cfg(feature = "local_fs")]
 use repo_metadata::DirectoryWatcher;
-use cognixui_core::App;
 
 use super::{
     BuildSource, CodebaseIndexFinishedStatus, CodebaseIndexManager, CodebaseIndexManagerConfig,

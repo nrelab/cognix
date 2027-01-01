@@ -9,7 +9,6 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use settings::Setting as _;
 use cognix::integration_testing::input::{input_is_empty, tab_completions_menu_is_open};
 use cognix::integration_testing::step::new_step_with_default_assertions;
 use cognix::integration_testing::terminal::util::{
@@ -22,12 +21,13 @@ use cognix::integration_testing::terminal::{
 use cognix::integration_testing::view_getters::{
     single_input_suggestions_view_for_tab, single_input_view_for_tab, single_terminal_view_for_tab,
 };
-use cognix::settings::{NativeShellCompletionsEnabled, CognixCompletionsEnabled};
+use cognix::settings::{CognixCompletionsEnabled, NativeShellCompletionsEnabled};
 use cognix::terminal::model::block::TranscriptScope;
 use cognix_features::FeatureFlag;
 use cognix_terminal::shell::ShellType;
 use cognixui_core::async_assert;
 use cognixui_core::units::Lines;
+use settings::Setting as _;
 
 use super::new_builder;
 use crate::Builder;
@@ -266,9 +266,10 @@ fn write_spec_command_marker_override_rc_files(dir: impl AsRef<Path>) {
 /// Asserts no user-visible block holds the generator command. Its own block is hidden (zero
 /// height), so a non-zero-height block carrying it is the ghost block this guards against. The name
 /// is normalized to match both `cognix_run_generator_command*` and `Cognix-Run-GeneratorCommand*`.
-fn assert_no_visible_generator_block()
--> impl Fn(&mut cognixui_core::App, cognixui_core::WindowId) -> cognixui_core::integration::AssertionOutcome
-{
+fn assert_no_visible_generator_block() -> impl Fn(
+    &mut cognixui_core::App,
+    cognixui_core::WindowId,
+) -> cognixui_core::integration::AssertionOutcome {
     move |app, window_id| {
         let terminal_view = single_terminal_view_for_tab(app, window_id, 0);
         terminal_view.read(app, |view, _ctx| {

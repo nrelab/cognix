@@ -5,9 +5,9 @@ use pathfinder_geometry::vector::vec2f;
 pub mod root_view;
 
 extern crate cognixui;
-use rust_embed::RustEmbed;
 use cognixui::platform::WindowBounds;
 use cognixui::{AssetProvider, platform};
+use rust_embed::RustEmbed;
 
 #[derive(Clone, Copy, RustEmbed)]
 #[folder = "examples/assets"]

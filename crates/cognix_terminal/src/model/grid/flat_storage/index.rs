@@ -24,10 +24,10 @@ use std::num::NonZeroU16;
 use std::ops::Range;
 
 use cfg_if::cfg_if;
+use cognix_errors::report_error;
 use get_size::GetSize;
 use string_offset::ByteOffset;
 use thiserror::Error;
-use cognix_errors::report_error;
 
 use super::grapheme::Grapheme;
 use crate::model::Point;

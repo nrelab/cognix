@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
-use futures_util::FutureExt as _;
-use itertools::Itertools as _;
 use cognix_core::channel::ChannelState;
 use cognix_errors::report_if_error;
 use cognixui::r#async::executor::BackgroundTask;
 use cognixui::{AppContext, SingletonEntity};
+use futures_util::FutureExt as _;
+use itertools::Itertools as _;
 use zbus::{interface, proxy, zvariant};
 
 /// Initializes application services.

@@ -4,10 +4,10 @@ use std::time::Duration;
 
 use anyhow::{Result, bail, ensure};
 use chrono::{DateTime, Utc};
+use cognixui::r#async::Timer;
 use futures::future::BoxFuture;
 use futures::stream::FuturesUnordered;
 use futures::{FutureExt as _, StreamExt as _};
-use cognixui::r#async::Timer;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);
 const EXIT_MARGIN: Duration = Duration::from_secs(15);

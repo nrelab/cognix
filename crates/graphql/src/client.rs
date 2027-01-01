@@ -1,14 +1,14 @@
 use std::borrow::Cow;
 
+use cognix_core::channel::ChannelState;
+use cognix_core::operating_system_info::OperatingSystemInfo;
+use cognix_errors::{ErrorExt, register_error};
 use cynic::{GraphQlResponse, QueryFragment, QueryVariables};
 use http::{HeaderMap, HeaderValue, StatusCode};
 use instant::Duration;
 use reqwest::header::CONTENT_TYPE;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use cognix_core::channel::ChannelState;
-use cognix_core::operating_system_info::OperatingSystemInfo;
-use cognix_errors::{ErrorExt, register_error};
 
 use crate::error::{UserFacingError, UserFacingErrorInterface};
 use crate::request_context::{ClientContext, OsContext, RequestContext};

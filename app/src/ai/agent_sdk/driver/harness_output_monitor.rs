@@ -5,10 +5,10 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use regex::escape;
-use regex_dfas::RegexDFAs;
 use cognix_terminal::model::BlockId;
 use cognixui::ModelSpawner;
+use regex::escape;
+use regex_dfas::RegexDFAs;
 
 use super::AgentDriver;
 use super::terminal::BlockOutputMatch;

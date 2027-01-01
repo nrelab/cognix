@@ -1,6 +1,6 @@
+use cognix_util::path::EscapeChar;
 use itertools::Itertools;
 use string_offset::ByteOffset;
-use cognix_util::path::EscapeChar;
 
 use super::LocationType;
 use crate::completer::CompletionContext;

@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 
 use cognix_core::ui::icons::Icon;
-use cognix_graphql::queries::get_runners::{RunnerArch, RunnerConfig, RunnerMacOsVersion, RunnerOs};
+use cognix_graphql::queries::get_runners::{
+    RunnerArch, RunnerConfig, RunnerMacOsVersion, RunnerOs,
+};
 
 use super::{RunPlatform, RunnerPlatform, resolve_run_platform};
 

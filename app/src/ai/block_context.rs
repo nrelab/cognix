@@ -1,9 +1,9 @@
 use channel_versions::overrides::TargetOS;
 use chrono::{DateTime, Local};
-use parking_lot::FairMutex;
-use serde::{Deserialize, Serialize};
 use cognix_core::command::ExitCode;
 use cognix_terminal::model::{BlockId, BlockIndex};
+use parking_lot::FairMutex;
+use serde::{Deserialize, Serialize};
 
 use crate::terminal::event::UserBlockCompleted;
 use crate::terminal::model::TerminalModel;

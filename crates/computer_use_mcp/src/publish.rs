@@ -202,7 +202,9 @@ async fn upload_artifact(
     let output = tokio::time::timeout_at(deadline, command.output())
         .await
         .map_err(|_| format!("Timed out uploading the {subject}."))?
-        .map_err(|error| format!("Failed to run the Cognix CLI to upload the {subject}: {error}"))?;
+        .map_err(|error| {
+            format!("Failed to run the Cognix CLI to upload the {subject}: {error}")
+        })?;
     if !output.status.success() {
         return Err(format!(
             "Uploading the {subject} failed ({}): {}",

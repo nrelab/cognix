@@ -5,9 +5,6 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use lazy_static::lazy_static;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use settings::ToggleableSetting;
 use cognix::cmd_or_ctrl_shift;
 use cognix::integration_testing::clipboard::assert_clipboard_contains_string;
 use cognix::integration_testing::step::new_step_with_default_assertions;
@@ -22,6 +19,9 @@ use cognix_multi_agent_api as api;
 use cognixui_core::integration::TestStep;
 use cognixui_core::text::SelectionType;
 use cognixui_core::{Event, SingletonEntity, async_assert};
+use lazy_static::lazy_static;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use settings::ToggleableSetting;
 
 use super::new_builder;
 use crate::Builder;

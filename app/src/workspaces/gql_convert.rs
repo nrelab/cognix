@@ -7,8 +7,6 @@ use cloud_object_models::{
     WriteToPtyPermission,
 };
 use cloud_objects::ids::ServerId;
-use ordered_float::OrderedFloat;
-use regex::Regex;
 use cognix_errors::report_error;
 use cognix_graphql::billing::{
     AiAutonomyPolicy as GqlAiAutonomyPolicy, AmbientAgentsPolicy as GqlAmbientAgentsPolicy,
@@ -16,7 +14,8 @@ use cognix_graphql::billing::{
     BonusGrant as GqlBonusGrant, BonusGrantScope as GqlBonusGrantScope,
     ByoApiKeyPolicy as GqlByoApiKeyPolicy, ByoEndpointPolicy as GqlByoEndpointPolicy,
     ChargeUnit as GqlChargeUnit, CodebaseContextPolicy as GqlCodebaseContextPolicy,
-    CustomerType as GqlCustomerType, DelinquencyStatus as GqlDelinquencyStatus,
+    CognixAiPolicy as GqlCognixAiPolicy, CustomerType as GqlCustomerType,
+    DelinquencyStatus as GqlDelinquencyStatus,
     EnterpriseCreditsAutoReloadPolicy as GqlEnterpriseCreditsAutoReloadPolicy,
     EnterprisePayAsYouGoPolicy as GqlEnterprisePayAsYouGoPolicy, InstanceShape as GqlInstanceShape,
     ManagedByokByoePolicy as GqlManagedByokByoePolicy, MultiAdminPolicy as GqlMultiAdminPolicy,
@@ -30,7 +29,7 @@ use cognix_graphql::billing::{
     UgcDataCollectionPolicy as GqlUgcDataCollectionPolicy,
     UsageBasedPricingPolicy as GqlUsageBasedPricingPolicy,
     UsageVisibilityGranularity as GqlUsageVisibilityGranularity,
-    UsageVisibilityPolicy as GqlUsageVisibilityPolicy, CognixAiPolicy as GqlCognixAiPolicy,
+    UsageVisibilityPolicy as GqlUsageVisibilityPolicy,
 };
 use cognix_graphql::queries::get_conversation_usage as gql_usage;
 use cognix_graphql::queries::get_workspaces_metadata_for_user::User as GqlUser;
@@ -57,6 +56,8 @@ use cognix_graphql::workspace::{
     WriteToPtyAutonomyValue as GqlWriteToPtyAutonomyValue,
 };
 use cognix_server_auth::user_uid::UserUid;
+use ordered_float::OrderedFloat;
+use regex::Regex;
 
 use super::team::{
     DiscoverableTeam, DiscoverableWorkspace, MembershipRole, Team, TeamMember, TeamVisibility,
@@ -66,16 +67,16 @@ use super::workspace::{
     AIAutonomyPolicy, AddonCreditsSettings, AdminEnablementSetting, AiAutonomySettings,
     AiPermissionsSettings, AmbientAgentsPolicy, BillingCycleUsageData, BillingCycleUsageEntry,
     BillingCycleUsageSummary, BillingMetadata, ByoEndpointMetadata, ByoEndpointModelMetadata,
-    ByoFirstPartyKey, CloudConversationStorageSettings, CodebaseContextSettings, CustomerType,
-    DelinquencyStatus, EmailInvite, EnforceableSetting, EnterpriseSecretRegex,
+    ByoFirstPartyKey, CloudConversationStorageSettings, CodebaseContextSettings, CognixAiPolicy,
+    CustomerType, DelinquencyStatus, EmailInvite, EnforceableSetting, EnterpriseSecretRegex,
     HostEnablementSetting, InstanceShape, LinkSharingSettings, LlmSettings, MaxPriorCycles,
     SandboxedAgentSettings, SecretRedactionSettings, SessionSharingPolicy, SharedNotebooksPolicy,
     SharedWorkflowsPolicy, SplitListSetting, TeamAiAutonomySettings, TeamAiPermissionsSettings,
     TeamByoSettings, TeamLinkSharingSettings, TeamSandboxedAgentSettings,
     TeamSecretRedactionSettings, TeamSettings, TelemetryDataCollectionPolicy, TelemetrySettings,
     Tier, UgcCollectionEnablementSetting, UgcCollectionSettings, UgcDataCollectionPolicy,
-    UsageBasedPricingPolicy, UsageVisibilityGranularity, UsageVisibilityPolicy, CognixAiPolicy,
-    Workspace, WorkspaceMember, WorkspaceMemberUsageInfo, WorkspaceSettings, WorkspaceSizePolicy,
+    UsageBasedPricingPolicy, UsageVisibilityGranularity, UsageVisibilityPolicy, Workspace,
+    WorkspaceMember, WorkspaceMemberUsageInfo, WorkspaceSettings, WorkspaceSizePolicy,
 };
 use crate::ai::blocklist::usage::conversation_usage_view::ConversationUsageInfo;
 use crate::ai::llms::ModelsByFeature;

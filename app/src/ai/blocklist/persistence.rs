@@ -13,10 +13,10 @@ use ai::llm_id::LLMId;
 use ai_types::AIConversationId;
 use anyhow::anyhow;
 use chrono::{DateTime, Local};
-use serde::{Deserialize, Deserializer, Serialize};
-use uuid::Uuid;
 use cognix_terminal::model::BlockId;
 use cognixui::{AppContext, EntityId, SingletonEntity};
+use serde::{Deserialize, Deserializer, Serialize};
+use uuid::Uuid;
 
 use super::history_model::{
     AIQueryHistoryOutputStatus, BlocklistAIHistoryEvent, BlocklistAIHistoryModel,

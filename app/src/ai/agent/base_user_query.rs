@@ -20,17 +20,17 @@ use std::fmt;
 #[cfg(any(test, feature = "local_tty", not(target_family = "wasm")))]
 use base64::Engine as _;
 #[cfg(any(test, feature = "local_tty", not(target_family = "wasm")))]
-use prost::Message as _;
-use serde_json::Value;
-#[cfg(any(test, feature = "local_tty"))]
-use session_sharing_protocol::common::ProfileData;
-#[cfg(any(test, feature = "local_tty", not(target_family = "wasm")))]
 use cognix_errors::report_error;
 use cognix_multi_agent_api as api;
 use cognix_multi_agent_api::external_message::Platform;
 use cognix_multi_agent_api::query_author::Principal;
 use cognix_multi_agent_api::user_query_origin::Variant;
 use cognix_multi_agent_api::{AgentType, IdentityResolution};
+#[cfg(any(test, feature = "local_tty", not(target_family = "wasm")))]
+use prost::Message as _;
+use serde_json::Value;
+#[cfg(any(test, feature = "local_tty"))]
+use session_sharing_protocol::common::ProfileData;
 
 use super::api::convert_user_query_mode;
 use super::{UserQueryMode, extract_user_query_mode};
@@ -190,9 +190,9 @@ impl BaseUserQuery {
             .as_ref()
             .and_then(|origin| origin.variant.as_ref())
         {
-            Some(Variant::CognixClient(_) | Variant::PublicApi(_) | Variant::ExternalPlatform(_)) => {
-                author_uid
-            }
+            Some(
+                Variant::CognixClient(_) | Variant::PublicApi(_) | Variant::ExternalPlatform(_),
+            ) => author_uid,
             Some(Variant::Automation(automation))
                 if self.is_human_slack_automation_message(&automation.matched_event_kind) =>
             {

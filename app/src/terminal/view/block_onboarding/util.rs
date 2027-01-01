@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -12,6 +11,7 @@ use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::ui_components::text_input::TextInput;
 use cognixui::{Action, AppContext, Element, SingletonEntity, ViewHandle};
+use pathfinder_color::ColorU;
 
 use crate::editor::EditorView;
 

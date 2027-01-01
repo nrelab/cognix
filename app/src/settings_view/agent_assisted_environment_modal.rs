@@ -12,9 +12,6 @@ use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
     not(any(test, feature = "integration_tests"))
 ))]
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManagerEvent;
-#[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
-use git2::Repository as GitRepository;
-use pathfinder_color::ColorU;
 use cognix_core::paths::home_relative_path;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
@@ -31,7 +28,12 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::platform::FilePickerConfiguration;
 use cognixui::platform::file_picker::FilePickerError;
 use cognixui::ui_components::components::UiComponent;
-use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use cognixui::{
+    AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
+};
+#[cfg(all(feature = "local_fs", not(target_family = "wasm")))]
+use git2::Repository as GitRepository;
+use pathfinder_color::ColorU;
 
 use crate::modal::MODAL_BACKDROP_OPACITY;
 use crate::ui_components::buttons::icon_button;

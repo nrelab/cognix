@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_search_core::result_renderer::ItemHighlightState;
 use cognix_terminal::SizeInfo;
@@ -12,6 +11,7 @@ use cognixui::fonts::{Properties, Weight};
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::units::IntoPixels;
 use cognixui::{AppContext, Element, SingletonEntity};
+use pathfinder_geometry::vector::vec2f;
 
 use crate::context_chips::display_chip::{
     GitLineChanges, UdiChipConfig, chip_container, render_git_diff_stats_content, render_udi_chip,

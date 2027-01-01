@@ -3,13 +3,13 @@
 
 use std::sync::Arc;
 
+use cognix_core::safe_warn;
+use cognix_errors::report_error;
 use itertools::Itertools;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use regex_dfas::RegexDFAs;
 use string_offset::StringRange;
-use cognix_core::safe_warn;
-use cognix_errors::report_error;
 
 /// The character used to replace each redacted character of a detected secret.
 pub const SECRET_REDACTION_REPLACEMENT_CHARACTER: &str = "*";

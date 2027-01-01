@@ -1,4 +1,3 @@
-use instant::Instant;
 use cognix::tui_export::{
     BlocklistAIHistoryModel, CloudAgentStartupAuthFlow, CloudAgentStartupPresentation,
     ConversationStatus, loaded_subtree_rollup,
@@ -16,6 +15,7 @@ use cognixui_core::platform::TerminationMode;
 use cognixui_core::{
     AppContext, Entity, EntityId, ModelHandle, TuiView, TypedActionView, ViewContext, ViewHandle,
 };
+use instant::Instant;
 
 use crate::agent_message::{conversation_status_glyph, conversation_status_glyph_style};
 use crate::cloud_run::{TuiCloudRunStartup, TuiCloudRunState};

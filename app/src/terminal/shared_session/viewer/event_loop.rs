@@ -3,14 +3,14 @@ use std::io::{Sink, sink};
 use std::sync::Arc;
 
 use ai_types::AIAgentActionId;
-use parking_lot::FairMutex;
-use session_sharing_protocol::common::{
-    OrderedTerminalEvent, OrderedTerminalEventType, Scrollback, WindowSize,
-};
 use cognix_features::FeatureFlag;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognix_terminal::model::ansi::{self};
 use cognixui::{Entity, ModelContext, SingletonEntity, WeakViewHandle};
+use parking_lot::FairMutex;
+use session_sharing_protocol::common::{
+    OrderedTerminalEvent, OrderedTerminalEventType, Scrollback, WindowSize,
+};
 
 use crate::ai::blocklist::block::cli_controller::LongRunningCommandControlState;
 use crate::ai::blocklist::history_model::BlocklistAIHistoryModel;

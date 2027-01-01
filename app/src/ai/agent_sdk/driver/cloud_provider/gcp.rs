@@ -6,12 +6,12 @@ use std::time::Duration;
 
 use anyhow::Context as _;
 use cloud_object_models::GcpProviderConfig;
-use command::r#async::Command;
 use cognix_core::{safe_info, safe_warn};
 use cognix_managed_secrets::{GcpCredentials, GcpFederationConfig};
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::r#async::FutureExt as _;
 use cognixui::{ModelSpawner, SingletonEntity as _};
+use command::r#async::Command;
 
 use super::super::terminal::TerminalDriver;
 use super::{CloudProvider, CloudProviderSetupError, Result};

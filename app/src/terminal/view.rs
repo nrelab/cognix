@@ -20,6 +20,10 @@ pub(crate) mod init_environment;
 mod init_project;
 use ai::agent::action_result::{AIAgentActionResultType, RequestFileEditsResult};
 use cloud_object_models::{CloudEnvVarCollection, EnvVar, Workflow};
+use cognix_core::ui::theme::CognixTheme;
+use cognix_terminal::model::block_filter::BlockFilterQuery;
+use cognix_util::remote_path::RemotePath;
+use cognix_util::standardized_path::StandardizedPath;
 pub use init_project::{
     InitActionResult, InitProjectModel, InitProjectModelEvent, InitStepBlock, InitStepKind,
     ProjectScopedRulesResult,
@@ -28,10 +32,6 @@ use onboarding::callout::{FinalState, OnboardingCalloutViewEvent, OnboardingQuer
 use onboarding::{OnboardingCalloutView, OnboardingKeybindings};
 use remote_server::setup::RemoteServerSetupState;
 use repo_metadata::CanonicalizedPath;
-use cognix_core::ui::theme::CognixTheme;
-use cognix_terminal::model::block_filter::BlockFilterQuery;
-use cognix_util::remote_path::RemotePath;
-use cognix_util::standardized_path::StandardizedPath;
 
 use crate::ai::block_context::BlockContext;
 use crate::global_resource_handles::GlobalResourceHandlesProvider;
@@ -96,64 +96,6 @@ use cloud_object_client::ObjectActionType;
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ObjectUid, SyncId};
-use command_corrections::rules::generic::history::History as CommandCorrectionsHistoryRule;
-use command_corrections::rules::{Rule, RuleId as CommandCorrectionsRuleId};
-use command_corrections::{Command, Correction, HistoryItem, SessionMetadata, correct_command};
-use enclose::enclose;
-use futures::channel::oneshot;
-pub use init::{
-    CANCEL_COMMAND_KEYBINDING, TOGGLE_AUTOEXECUTE_MODE_KEYBINDING,
-    TOGGLE_HIDE_CLI_RESPONSES_KEYBINDING, TOGGLE_QUEUE_NEXT_PROMPT_KEYBINDING, init,
-};
-use init::{INPUT_BOX_VISIBLE_KEY, TOGGLE_BLOCK_FILTER_KEYBINDING};
-use inline_banner::{
-    AliasExpansionBanner, AliasExpansionBannerAction, AwsBedrockLoginBannerAction,
-    AwsBedrockLoginBannerState, AwsCliNotInstalledBannerAction, AwsCliNotInstalledBannerState,
-    ByoLlmAuthBannerSessionState, OpenInCognixBannerState, VimModeBannerAction,
-    render_alias_expansion_banner, render_aws_bedrock_login_banner,
-    render_aws_cli_not_installed_banner, render_inline_notifications_discovery_banner,
-    render_inline_notifications_error_banner, render_inline_shared_session_ended_banner,
-    render_inline_shared_session_started_banner, render_open_in_cognix_banner,
-    render_shell_process_terminated_banner, render_vim_mode_banner,
-};
-pub use inline_banner::{NotificationsDiscoveryBannerAction, NotificationsErrorBannerAction};
-use input_classifier::InputType;
-use instant::Instant;
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use markdown_parser::FormattedTextFragment;
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
-use regex::Regex;
-#[cfg(not(target_family = "wasm"))]
-use repo_metadata::repositories::DetectedRepositories;
-use repo_metadata::repositories::RepoDetectionSource;
-use secret_redaction::redact_secrets;
-use serde::Serialize;
-use serde_json::json;
-use session_sharing_protocol::common::{
-    AgentAttachment, LongRunningCommandAgentInteraction, LongRunningCommandAgentInteractionState,
-    ParticipantId, Role, RoleRequestId, RoleRequestResponse,
-    ServerConversationToken as SessionSharingServerConversationToken,
-    WindowSize as SessionSharingWindowSize,
-};
-use session_sharing_protocol::sharer::{
-    RoleUpdateReason, SessionEndedReason, SessionRetentionReason,
-};
-use settings::{Setting, ToggleableSetting};
-use shared_session::cloud_conversation_continuation::CloudConversationContinuationUiState;
-pub(crate) use shared_session::cloud_conversation_continuation::{
-    AIQueryRouting, CloudRoutingIndicator, CompletedChildPresentation, ConversationAccess,
-    completed_child_conversation_access, completed_child_presentation,
-    is_retained_setup_failure_debug_editable_for_task, resolve_ai_query_routing,
-    resolve_ambient_agent_task_id,
-};
-use shared_session::{SharedSessionAdapter, Viewer};
-use ssh_file_upload::{FileUpload, FileUploadEvent};
-use sum_tree::SeekBias;
-use use_agent_footer::UseAgentToolbar;
-use uuid::Uuid;
-use vec1::vec1;
 use cognix_completer::meta::Span;
 use cognix_core::r#async::debounce;
 use cognix_core::channel::ChannelState;
@@ -231,11 +173,72 @@ use cognixui::{
     View, ViewAsRef, ViewContext, ViewHandle, WeakModelHandle, WeakViewHandle, WindowId,
     end_trace_after_next, record_trace_event, windowing,
 };
+use command_corrections::rules::generic::history::History as CommandCorrectionsHistoryRule;
+use command_corrections::rules::{Rule, RuleId as CommandCorrectionsRuleId};
+use command_corrections::{Command, Correction, HistoryItem, SessionMetadata, correct_command};
+use enclose::enclose;
+use futures::channel::oneshot;
+pub use init::{
+    CANCEL_COMMAND_KEYBINDING, TOGGLE_AUTOEXECUTE_MODE_KEYBINDING,
+    TOGGLE_HIDE_CLI_RESPONSES_KEYBINDING, TOGGLE_QUEUE_NEXT_PROMPT_KEYBINDING, init,
+};
+use init::{INPUT_BOX_VISIBLE_KEY, TOGGLE_BLOCK_FILTER_KEYBINDING};
+use inline_banner::{
+    AliasExpansionBanner, AliasExpansionBannerAction, AwsBedrockLoginBannerAction,
+    AwsBedrockLoginBannerState, AwsCliNotInstalledBannerAction, AwsCliNotInstalledBannerState,
+    ByoLlmAuthBannerSessionState, OpenInCognixBannerState, VimModeBannerAction,
+    render_alias_expansion_banner, render_aws_bedrock_login_banner,
+    render_aws_cli_not_installed_banner, render_inline_notifications_discovery_banner,
+    render_inline_notifications_error_banner, render_inline_shared_session_ended_banner,
+    render_inline_shared_session_started_banner, render_open_in_cognix_banner,
+    render_shell_process_terminated_banner, render_vim_mode_banner,
+};
+pub use inline_banner::{NotificationsDiscoveryBannerAction, NotificationsErrorBannerAction};
+use input_classifier::InputType;
+use instant::Instant;
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use markdown_parser::FormattedTextFragment;
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use regex::Regex;
+#[cfg(not(target_family = "wasm"))]
+use repo_metadata::repositories::DetectedRepositories;
+use repo_metadata::repositories::RepoDetectionSource;
+use secret_redaction::redact_secrets;
+use serde::Serialize;
+use serde_json::json;
+use session_sharing_protocol::common::{
+    AgentAttachment, LongRunningCommandAgentInteraction, LongRunningCommandAgentInteractionState,
+    ParticipantId, Role, RoleRequestId, RoleRequestResponse,
+    ServerConversationToken as SessionSharingServerConversationToken,
+    WindowSize as SessionSharingWindowSize,
+};
+use session_sharing_protocol::sharer::{
+    RoleUpdateReason, SessionEndedReason, SessionRetentionReason,
+};
+use settings::{Setting, ToggleableSetting};
+use shared_session::cloud_conversation_continuation::CloudConversationContinuationUiState;
+pub(crate) use shared_session::cloud_conversation_continuation::{
+    AIQueryRouting, CloudRoutingIndicator, CompletedChildPresentation, ConversationAccess,
+    completed_child_conversation_access, completed_child_presentation,
+    is_retained_setup_failure_debug_editable_for_task, resolve_ai_query_routing,
+    resolve_ambient_agent_task_id,
+};
+use shared_session::{SharedSessionAdapter, Viewer};
+use ssh_file_upload::{FileUpload, FileUploadEvent};
+use sum_tree::SeekBias;
+use use_agent_footer::UseAgentToolbar;
+use uuid::Uuid;
+use vec1::vec1;
 
 use self::link_detection::HighlightedLinkOption;
 pub use self::link_detection::{GridHighlightedLink, RichContentLink, RichContentLinkTooltipInfo};
 use super::available_shells::AvailableShell;
 use super::block_list_viewport::FindMatchScrollLocation;
+use super::cognixify::CognixificationSource;
+use super::cognixify::success_block::{CognixifySuccessBlock, CognixifySuccessBlockEvent};
+use super::cognixify::trigger_state::{CognixifyState, SshBlockState};
 use super::event::SshLoginStatus;
 use super::find::FindOptions;
 use super::model::block::{
@@ -247,9 +250,6 @@ use super::model::secrets::RichContentSecretTooltipInfo;
 use super::model::session::SessionBootstrappedEvent;
 use super::settings::AltScreenPaddingMode;
 use super::ssh::util::{InteractiveSshCommand, SshCognixifyCommand, parse_interactive_ssh_command};
-use super::cognixify::CognixificationSource;
-use super::cognixify::success_block::{CognixifySuccessBlock, CognixifySuccessBlockEvent};
-use super::cognixify::trigger_state::{SshBlockState, CognixifyState};
 use super::{CLIAgent, GridType, cli_agent, should_right_click_paste};
 #[cfg(any(test, feature = "integration_tests"))]
 use crate::ai::agent::UserQueryMode;
@@ -442,6 +442,9 @@ use crate::terminal::cli_agent_sessions::{
     CLIAgentSessionContext, CLIAgentSessionStatus, CLIAgentSessionsModel,
     CLIAgentSessionsModelEvent,
 };
+use crate::terminal::cognixify::SubshellSource;
+use crate::terminal::cognixify::render::render_subshell_separator;
+use crate::terminal::cognixify::settings::CognixifySettings;
 use crate::terminal::color::List;
 use crate::terminal::command_corrections_denylist::COMMAND_CORRECTIONS_PREFERRED_DENYLIST;
 use crate::terminal::event::{
@@ -523,9 +526,6 @@ use crate::terminal::view::ssh_tmux_deprecation_banner::{
 };
 use crate::terminal::view::telemetry::PromptSuggestionFallbackReason;
 use crate::terminal::view::zero_state_block::TerminalViewZeroStateBlock;
-use crate::terminal::cognixify::SubshellSource;
-use crate::terminal::cognixify::render::render_subshell_separator;
-use crate::terminal::cognixify::settings::CognixifySettings;
 use crate::terminal::waterfall_gap_element::WaterfallGapElement;
 use crate::terminal::writeable_pty::{PtyIntent, PtyIntentEvent, TerminalSurface};
 use crate::terminal::{
@@ -696,8 +696,7 @@ const MIN_DELTA_FOR_TEXT_SELECTION: f32 = 0.5;
 /// TODO (suraj): add documentation for notifications in docs
 const NOTIFICATIONS_LEARN_MORE_URL: &str =
     "https://docs.khulnasoft.com/terminal/more-features/notifications";
-pub const NOTIFICATIONS_TROUBLESHOOT_URL: &str =
-    "https://docs.khulnasoft.com/terminal/more-features/notifications#troubleshooting-notifications";
+pub const NOTIFICATIONS_TROUBLESHOOT_URL: &str = "https://docs.khulnasoft.com/terminal/more-features/notifications#troubleshooting-notifications";
 
 const DEBOUNCE_PERIOD: Duration = Duration::from_millis(40);
 
@@ -8944,7 +8943,8 @@ impl TerminalView {
 
         let active_command_block = model.block_list().active_block();
         let is_active_and_long_running = active_command_block.is_active_and_long_running();
-        let is_cognix_env_startup_command = active_command_block.is_cognix_environment_startup_command();
+        let is_cognix_env_startup_command =
+            active_command_block.is_cognix_environment_startup_command();
         let is_running_in_band_command =
             model.block_list().is_writing_or_executing_in_band_command();
 
@@ -10376,7 +10376,10 @@ impl TerminalView {
         triggered_by_rc_file_snippet: bool,
         ctx: &mut ViewContext<Self>,
     ) {
-        self.dismiss_cognixify_banner(&RememberForCognixification::DoNotRememberSubshellCommand, ctx);
+        self.dismiss_cognixify_banner(
+            &RememberForCognixification::DoNotRememberSubshellCommand,
+            ctx,
+        );
 
         // Record the active long-running block so we can hide it later once the remote
         // actually confirms subshell bootstrap is in progress.
@@ -12740,7 +12743,8 @@ impl TerminalView {
 
                 // If this block ran a possible subshell command, and it exited before the 1s timer
                 // completed, abort showing the banner.
-                if let Some(abort_handle) = self.cognixify_state.take_subshell_banner_abort_handle() {
+                if let Some(abort_handle) = self.cognixify_state.take_subshell_banner_abort_handle()
+                {
                     abort_handle.abort();
                 }
 
@@ -14563,7 +14567,8 @@ impl TerminalView {
         // cognixifies. The end-of-ssh-login path (`handle_detected_end_of_ssh_login`) only
         // fires for sessions that stay uncognixified, since cognixification replaces the
         // original ssh block before login detection can confirm completion.
-        if is_cognixified_remote && CognixifySettings::as_ref(ctx).should_show_tmux_deprecation_notice()
+        if is_cognixified_remote
+            && CognixifySettings::as_ref(ctx).should_show_tmux_deprecation_notice()
         {
             self.show_ssh_tmux_deprecation_banner(session_id, ctx);
         }
@@ -17601,7 +17606,9 @@ impl TerminalView {
                             if renders_in_cognix_notebook_viewer(&path) {
                                 items.push(
                                     MenuItemFields::new("Open in Cognix")
-                                        .with_on_select_action(TerminalAction::OpenFileInCognix(path))
+                                        .with_on_select_action(TerminalAction::OpenFileInCognix(
+                                            path,
+                                        ))
                                         .into_item(),
                                 );
                                 // Because the default for cmd-click is to open in Cognix, we also

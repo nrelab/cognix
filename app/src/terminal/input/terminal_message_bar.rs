@@ -1,7 +1,5 @@
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::CognixTheme;
@@ -10,6 +8,8 @@ use cognixui::keymap::Keystroke;
 use cognixui::{
     AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
 };
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
 
 use super::buffer_model::InputBufferModel;
 use super::message_bar::common::render_terminal_message;

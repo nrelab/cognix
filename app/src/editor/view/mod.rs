@@ -21,35 +21,6 @@ use anyhow::Result;
 use async_fs;
 use base64::Engine as _;
 use base64::engine::general_purpose;
-use element::CommandXRayMouseStateHandle;
-use figma_utils::is_figma_png;
-use input_classifier::InputType;
-use itertools::{Either, Itertools};
-use mime_guess::from_path;
-use model::{
-    Anchor, AnchorBias, Bias, DisplayMap, DrawableSelection, EditorModel, EditorModelEvent, Edits,
-    LocalPendingSelection, LocalSelection, MarkedTextState, MovementResult, SelectionMode,
-    SubwordBoundaries, ToBufferOffset, ToCharOffset, ToDisplayPoint, ToPoint,
-};
-use num_traits::SaturatingSub;
-use parking_lot::Mutex;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::Vector2F;
-use settings::Setting as _;
-use snapshot::{EditorHeightShrinkDelay, ViewSnapshot};
-use string_offset::{ByteOffset, CharOffset};
-use vec1::{Vec1, vec1};
-use vim::vim::{
-    BracketChar, CharacterMotion, Direction, FindCharMotion, FirstNonWhitespaceMotion,
-    InsertPosition, LineMotion, ModeTransition, MotionType, TextObjectInclusion, TextObjectType,
-    VimHandler, VimMode, VimModel, VimMotion, VimOperand, VimOperator, VimState, VimSubscriber,
-    VimTextObject, WordBound, WordMotion, WordType,
-};
-use vim::{
-    vim_a_block, vim_a_paragraph, vim_a_quote, vim_a_word, vim_all_lines, vim_inner_block,
-    vim_inner_line, vim_inner_paragraph, vim_inner_quote, vim_inner_word,
-    vim_word_iterator_from_offset,
-};
 use cognix_completer::completer::Description;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::semantic_selection::SemanticSelection;
@@ -87,6 +58,35 @@ use cognixui::{
     AppContext, BlurContext, CursorInfo, Element, Entity, EntityId, FocusContext, ModelAsRef,
     ModelContext, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WindowId, elements, windowing,
+};
+use element::CommandXRayMouseStateHandle;
+use figma_utils::is_figma_png;
+use input_classifier::InputType;
+use itertools::{Either, Itertools};
+use mime_guess::from_path;
+use model::{
+    Anchor, AnchorBias, Bias, DisplayMap, DrawableSelection, EditorModel, EditorModelEvent, Edits,
+    LocalPendingSelection, LocalSelection, MarkedTextState, MovementResult, SelectionMode,
+    SubwordBoundaries, ToBufferOffset, ToCharOffset, ToDisplayPoint, ToPoint,
+};
+use num_traits::SaturatingSub;
+use parking_lot::Mutex;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::Vector2F;
+use settings::Setting as _;
+use snapshot::{EditorHeightShrinkDelay, ViewSnapshot};
+use string_offset::{ByteOffset, CharOffset};
+use vec1::{Vec1, vec1};
+use vim::vim::{
+    BracketChar, CharacterMotion, Direction, FindCharMotion, FirstNonWhitespaceMotion,
+    InsertPosition, LineMotion, ModeTransition, MotionType, TextObjectInclusion, TextObjectType,
+    VimHandler, VimMode, VimModel, VimMotion, VimOperand, VimOperator, VimState, VimSubscriber,
+    VimTextObject, WordBound, WordMotion, WordType,
+};
+use vim::{
+    vim_a_block, vim_a_paragraph, vim_a_quote, vim_a_word, vim_all_lines, vim_inner_block,
+    vim_inner_line, vim_inner_paragraph, vim_inner_quote, vim_inner_word,
+    vim_word_iterator_from_offset,
 };
 /// The editor interfaces that we publicly expose to consumers.
 /// This should be a very limited set; if you need to add something here,
@@ -8507,9 +8507,12 @@ impl TypedActionView for EditorView {
         ctx: &mut ViewContext<Self>,
     ) -> ActionAccessibilityContent {
         match action {
-            EditorAction::UserInsert(text) => ActionAccessibilityContent::Custom(
-                AccessibilityContent::new_without_help(text.to_string(), CognixA11yRole::UserAction),
-            ),
+            EditorAction::UserInsert(text) => {
+                ActionAccessibilityContent::Custom(AccessibilityContent::new_without_help(
+                    text.to_string(),
+                    CognixA11yRole::UserAction,
+                ))
+            }
             EditorAction::SelectLeft
             | EditorAction::SelectToLineEnd
             | EditorAction::SelectLine(_)

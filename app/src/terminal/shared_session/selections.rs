@@ -1,5 +1,5 @@
-use session_sharing_protocol::common::BlockPoint;
 use cognix_terminal::model::index::Point;
+use session_sharing_protocol::common::BlockPoint;
 
 use crate::terminal::model::blocks::BlockList;
 use crate::terminal::model::terminal_model::WithinBlock;

@@ -3,7 +3,6 @@ use std::collections::HashMap;
 
 use anyhow::Error;
 use cloud_objects::ids::SyncId;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -20,6 +19,7 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity as _, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::TelemetryEvent;
 use crate::cloud_object::CloudObject;

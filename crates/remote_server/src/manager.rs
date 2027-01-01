@@ -4,9 +4,6 @@ use std::sync::Arc;
 #[cfg(not(target_family = "wasm"))]
 use std::time::Duration;
 
-use futures::channel::oneshot;
-use repo_metadata::RepoMetadataUpdate;
-use serde::Serialize;
 use cognix_core::SessionId;
 #[cfg(not(target_family = "wasm"))]
 use cognix_core::channel::ChannelState;
@@ -17,6 +14,9 @@ use cognix_util::standardized_path::StandardizedPath;
 #[cfg(not(target_family = "wasm"))]
 use cognixui_core::r#async::FutureExt as _;
 use cognixui_core::{Entity, ModelContext, ModelSpawner, SingletonEntity};
+use futures::channel::oneshot;
+use repo_metadata::RepoMetadataUpdate;
+use serde::Serialize;
 
 use crate::auth::RemoteServerAuthContext;
 #[cfg(not(target_family = "wasm"))]

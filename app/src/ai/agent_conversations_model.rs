@@ -10,16 +10,6 @@ use chrono::{DateTime, Utc};
 use clap::ValueEnum;
 use cloud_object_models::CloudAmbientAgentEnvironment;
 use cloud_objects::ids::{ServerId, SyncId};
-pub use entry::{
-    AgentConversationEntry, AgentConversationEntryId, AgentConversationNavigationSubject,
-    AgentConversationProvenance,
-};
-use futures::stream::AbortHandle;
-use fuzzy_match::FuzzyMatchResult;
-use instant::Instant;
-use itertools::Itertools;
-pub use query::query_conversation_entries;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use cognix_cli::agent::Harness;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_core::ui::icons::Icon;
@@ -36,6 +26,16 @@ use cognixui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, RequestState, SingletonEntity,
     WindowId, duration_with_jitter,
 };
+pub use entry::{
+    AgentConversationEntry, AgentConversationEntryId, AgentConversationNavigationSubject,
+    AgentConversationProvenance,
+};
+use futures::stream::AbortHandle;
+use fuzzy_match::FuzzyMatchResult;
+use instant::Instant;
+use itertools::Itertools;
+pub use query::query_conversation_entries;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::ai::active_agent_views_model::ActiveAgentViewsModel;
 use crate::ai::agent::api::ServerConversationToken;

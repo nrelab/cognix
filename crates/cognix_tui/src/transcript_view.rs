@@ -6,7 +6,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use ai_types::{AIAgentActionId, AIConversationId};
-use parking_lot::FairMutex;
 #[cfg(test)]
 use cognix::tui_export::AIBlockModel;
 use cognix::tui_export::{
@@ -24,6 +23,7 @@ use cognixui_core::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TuiView, TypedActionView,
     ViewContext, ViewHandle,
 };
+use parking_lot::FairMutex;
 
 use super::agent_block::{TuiAIBlock, TuiAIBlockEvent};
 use super::handoff::{TuiHandoffBlock, TuiHandoffBlockEvent};

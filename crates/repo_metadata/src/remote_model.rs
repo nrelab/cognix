@@ -7,9 +7,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use futures::future::{self, BoxFuture, FutureExt as _};
 use cognix_util::host_id::HostId;
 use cognixui_core::ModelContext;
+use futures::future::{self, BoxFuture, FutureExt as _};
 
 use super::local_model::collect_contents_recursive;
 use crate::RepoMetadataError;

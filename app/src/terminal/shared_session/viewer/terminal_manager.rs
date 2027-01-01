@@ -3,6 +3,16 @@ use std::sync::Arc;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 use async_broadcast::InactiveReceiver;
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_terminal::event_listener::ChannelEventListener;
+use cognix_terminal::model::secrets::ObfuscateSecrets;
+#[cfg(target_family = "wasm")]
+use cognix_web_event_bus::{CognixEvent, emit_event};
+use cognixui::{
+    AppContext, ModelContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle,
+    WeakViewHandle, WindowId,
+};
 use parking_lot::FairMutex;
 use pathfinder_geometry::vector::Vector2F;
 use session_sharing_protocol::common::{
@@ -14,16 +24,6 @@ use session_sharing_protocol::common::{
 use session_sharing_protocol::sharer::SessionSourceType;
 use session_sharing_protocol::viewer::SessionEndedReason;
 use settings::Setting as _;
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognix_terminal::event_listener::ChannelEventListener;
-use cognix_terminal::model::secrets::ObfuscateSecrets;
-#[cfg(target_family = "wasm")]
-use cognix_web_event_bus::{CognixEvent, emit_event};
-use cognixui::{
-    AppContext, ModelContext, ModelHandle, SingletonEntity, ViewContext, ViewHandle,
-    WeakViewHandle, WindowId,
-};
 
 use super::event_loop::SharedSessionInitialLoadMode;
 use super::network::{
@@ -47,7 +47,7 @@ use crate::context_chips::prompt_type::PromptType;
 use crate::network::{NetworkStatus, NetworkStatusEvent, NetworkStatusKind};
 use crate::pane_group::TerminalViewResources;
 use crate::pane_group::pane::DetachType;
-use crate::settings::{InputModeSettings, CognixPromptSeparator};
+use crate::settings::{CognixPromptSeparator, InputModeSettings};
 use crate::terminal::cli_agent_sessions::{
     CLIAgentInputState, CLIAgentSessionsModel, CLIAgentSessionsModelEvent,
 };

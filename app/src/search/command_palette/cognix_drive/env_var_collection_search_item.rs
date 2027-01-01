@@ -1,8 +1,6 @@
 use cloud_object_models::CloudEnvVarCollection;
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
-use itertools::Itertools;
-use ordered_float::OrderedFloat;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_search_core::item::{IconLocation, SearchItem};
@@ -10,6 +8,8 @@ use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{Container, Flex, Highlight, ParentElement, Text};
 use cognixui::fonts::{Properties, Weight};
 use cognixui::{AppContext, Element, SingletonEntity};
+use itertools::Itertools;
+use ordered_float::OrderedFloat;
 
 use crate::cloud_object::CloudObject;
 use crate::drive::DriveObjectType;

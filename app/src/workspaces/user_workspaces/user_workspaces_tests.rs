@@ -10,9 +10,6 @@ use cloud_object_models::{
 use cloud_objects::cloud_object::CloudObjectGuest;
 use cloud_objects::drive::sharing::{SharingAccessLevel, Subject, UserKind};
 use cloud_objects::ids::ClientId;
-use mockall::Sequence;
-use regex::Regex;
-use settings::{PrivatePreferences, PublicPreferences};
 use cognix_features::FeatureFlag;
 use cognix_graphql::billing::{
     BillingMetadata as GqlBillingMetadata, BonusGrantsInfo as GqlBonusGrantsInfo,
@@ -62,6 +59,9 @@ use cognixui::elements::Empty;
 use cognixui::platform::WindowStyle;
 use cognixui::{AddSingletonModel, App, Element, TypedActionView, View, ViewHandle, WindowId};
 use cognixui_extras::user_preferences;
+use mockall::Sequence;
+use regex::Regex;
+use settings::{PrivatePreferences, PublicPreferences};
 
 use super::*;
 use crate::ai::blocklist::is_agent_mode_autonomy_allowed;

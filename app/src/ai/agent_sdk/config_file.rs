@@ -2,9 +2,9 @@ use std::path::Path;
 
 use anyhow::Context as _;
 use cloud_object_models::AgentConfigSnapshot;
-use serde_json::{Map, Value};
 use cognix_cli::mcp::MCPSpec;
 use cognix_features::FeatureFlag;
+use serde_json::{Map, Value};
 
 /// A strict, file-based representation of `AgentConfigSnapshot`.
 ///

@@ -6,15 +6,6 @@ use std::sync::Arc;
 use cloud_object_models::{
     CloudTemplatableMCPServer, MCPServer, TemplatableMCPServer, TransportType,
 };
-#[cfg(feature = "local_fs")]
-#[cfg(not(target_family = "wasm"))]
-use diesel::SqliteConnection;
-#[cfg(feature = "local_fs")]
-use parking_lot::Mutex;
-use pathfinder_geometry::vector::vec2f;
-use secret_redaction::find_secrets_in_text;
-use settings::Setting as _;
-use uuid::Uuid;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -33,6 +24,15 @@ use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
     WeakViewHandle,
 };
+#[cfg(feature = "local_fs")]
+#[cfg(not(target_family = "wasm"))]
+use diesel::SqliteConnection;
+#[cfg(feature = "local_fs")]
+use parking_lot::Mutex;
+use pathfinder_geometry::vector::vec2f;
+use secret_redaction::find_secrets_in_text;
+use settings::Setting as _;
+use uuid::Uuid;
 
 use crate::GlobalResourceHandlesProvider;
 use crate::ai::mcp::parsing::{ParsedTemplatableMCPServerResult, prettify_json, resolve_json};

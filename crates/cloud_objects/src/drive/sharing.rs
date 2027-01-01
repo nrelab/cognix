@@ -1,9 +1,9 @@
 use std::str::FromStr;
 
-use serde::{Deserialize, Serialize};
-use session_sharing_protocol::common::{ProfileData as SessionSharingProfileData, Role};
 use cognix_graphql::object_permissions::AccessLevel;
 use cognix_server_auth::user_uid::UserUid;
+use serde::{Deserialize, Serialize};
+use session_sharing_protocol::common::{ProfileData as SessionSharingProfileData, Role};
 
 use crate::cloud_object::Owner;
 use crate::ids::ServerId;

@@ -3,7 +3,6 @@ use std::ops::Range;
 use std::sync::{Arc, Mutex};
 
 use ai_types::AIConversationId;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
@@ -25,6 +24,7 @@ use cognixui::{
     AppContext, BlurContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WindowId,
 };
+use pathfinder_geometry::vector::Vector2F;
 
 use super::view_model::{ConversationEntry, ConversationListViewModel};
 use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};

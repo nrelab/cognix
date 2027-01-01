@@ -6,16 +6,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai::project_context::model::ProjectContextModel;
-use indexmap::IndexMap;
-use itertools::Itertools;
-#[cfg(feature = "local_fs")]
-use num_traits::SaturatingSub;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use rand::Rng;
-use rand::distributions::Alphanumeric;
-use string_offset::CharOffset;
-use vec1::Vec1;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -58,6 +48,16 @@ use cognixui::{
     AppContext, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle, WindowId,
 };
+use indexmap::IndexMap;
+use itertools::Itertools;
+#[cfg(feature = "local_fs")]
+use num_traits::SaturatingSub;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use rand::Rng;
+use rand::distributions::Alphanumeric;
+use string_offset::CharOffset;
+use vec1::Vec1;
 
 use super::code_review_header::CodeReviewHeader;
 use super::comment_list_view::{CommentListDebugState, CommentListEvent, CommentListView};
@@ -887,9 +887,11 @@ impl CodeReviewView {
             .map(|p| p.to_path_buf())
             .or_else(|| {
                 repo_metadata::repositories::DetectedRepositories::as_ref(ctx)
-                    .get_root_for_path(&cognix_util::local_or_remote_path::LocalOrRemotePath::Local(
-                        path.to_path_buf(),
-                    ))
+                    .get_root_for_path(
+                        &cognix_util::local_or_remote_path::LocalOrRemotePath::Local(
+                            path.to_path_buf(),
+                        ),
+                    )
                     .and_then(|r| r.to_local_path().map(std::path::Path::to_path_buf))
             })
             .or_else(|| path.parent().map(|p| p.to_path_buf()));
@@ -932,9 +934,11 @@ impl CodeReviewView {
             .map(|p| p.to_path_buf())
             .or_else(|| {
                 repo_metadata::repositories::DetectedRepositories::as_ref(ctx)
-                    .get_root_for_path(&cognix_util::local_or_remote_path::LocalOrRemotePath::Local(
-                        path.to_path_buf(),
-                    ))
+                    .get_root_for_path(
+                        &cognix_util::local_or_remote_path::LocalOrRemotePath::Local(
+                            path.to_path_buf(),
+                        ),
+                    )
                     .and_then(|r| r.to_local_path().map(std::path::Path::to_path_buf))
             })
             .or_else(|| path.parent().map(|p| p.to_path_buf()));

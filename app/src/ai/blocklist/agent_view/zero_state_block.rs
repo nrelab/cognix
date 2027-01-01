@@ -4,11 +4,6 @@ use std::path::Path;
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
-use itertools::Itertools as _;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine, parse_markdown};
-use parking_lot::FairMutex;
-use pathfinder_color::ColorU;
-use settings::Setting;
 use cognix_core::ui::Icon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_if_error;
@@ -29,6 +24,11 @@ use cognixui::{
     Action, AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext,
 };
+use itertools::Itertools as _;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine, parse_markdown};
+use parking_lot::FairMutex;
+use pathfinder_color::ColorU;
+use settings::Setting;
 
 use crate::ai::active_agent_views_model::{ActiveAgentViewsModel, ConversationOrTaskId};
 use crate::ai::blocklist::agent_view::{
@@ -263,7 +263,9 @@ impl AgentViewZeroStateBlock {
         let should_hide = matches!(origin, AgentViewEntryOrigin::AcceptedPassiveCodeDiff)
             || is_local_to_cloud_handoff;
         let is_cognix_updates_expanded = !origin.is_cloud_agent()
-            && *AISettings::handle(ctx).as_ref(ctx).should_expand_cognix_updates;
+            && *AISettings::handle(ctx)
+                .as_ref(ctx)
+                .should_expand_cognix_updates;
 
         Self {
             conversation_id,
@@ -1009,7 +1011,10 @@ fn should_render_cognix_updates_section(
     is_cognix_changelog_updates_enabled && should_show_cognix_updates && has_cognix_updates
 }
 
-fn render_cognix_updates(props: CognixUpdatesProps<'_>, app: &AppContext) -> Option<Box<dyn Element>> {
+fn render_cognix_updates(
+    props: CognixUpdatesProps<'_>,
+    app: &AppContext,
+) -> Option<Box<dyn Element>> {
     let changelog_model = ChangelogModel::as_ref(app);
     let should_show_cognix_updates = *AISettings::as_ref(app)
         .should_show_cognix_updates_in_zero_state
@@ -1199,7 +1204,12 @@ fn render_cognix_updates(props: CognixUpdatesProps<'_>, app: &AppContext) -> Opt
             .with_line_height_ratio(1.2)
             .finish();
 
-            if i < changelog_model.cognix_updates.len().min(MAX_COGNIX_UPDATE_COUNT) - 1 {
+            if i < changelog_model
+                .cognix_updates
+                .len()
+                .min(MAX_COGNIX_UPDATE_COUNT)
+                - 1
+            {
                 text = Container::new(text).with_margin_bottom(8.).finish();
             }
             body.add_child(text);

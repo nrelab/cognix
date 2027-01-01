@@ -8,15 +8,6 @@ use cloud_object_models::{
 };
 use cloud_objects::cloud_object::{Owner, Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::{ServerId, SyncId};
-use futures::prelude::*;
-use itertools::Itertools;
-use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
-use markdown_parser::{
-    CodeBlockText, FormattedText, FormattedTextFragment, FormattedTextLine, parse_markdown,
-};
-use pathfinder_geometry::vector::Vector2F;
-use string_offset::CharOffset;
-use vec1::vec1;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::{AutoScrollBehavior, BufferSelectAction, SelectionOffsets};
 use cognix_editor::content::text::{BlockType, BufferBlockStyle, CodeBlockType, TextStyles};
@@ -35,6 +26,15 @@ use cognixui::{
     AddSingletonModel, App, AppContext, Element, Entity, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewHandle,
 };
+use futures::prelude::*;
+use itertools::Itertools;
+use markdown_parser::markdown_parser::RUNNABLE_BLOCK_MARKDOWN_LANG;
+use markdown_parser::{
+    CodeBlockText, FormattedText, FormattedTextFragment, FormattedTextLine, parse_markdown,
+};
+use pathfinder_geometry::vector::Vector2F;
+use string_offset::CharOffset;
+use vec1::vec1;
 
 use super::super::rich_text_styles;
 use super::NotebooksEditorModel;

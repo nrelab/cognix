@@ -1,10 +1,10 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognixui::{AppContext, ModelHandle, SingletonEntity, ViewHandle, WindowId};
+use parking_lot::FairMutex;
+use pathfinder_geometry::vector::Vector2F;
 
 use super::model::session::Sessions;
 use super::model_events::ModelEventDispatcher;

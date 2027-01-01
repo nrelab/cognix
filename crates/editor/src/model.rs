@@ -1,12 +1,12 @@
 use std::ops::Range;
 
+use cognixui_core::clipboard::ClipboardContent;
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle};
 use itertools::{Either, Itertools};
 use line_ending::LineEnding;
 use string_offset::{ByteOffset, CharOffset};
 use vec1::{Vec1, vec1};
-use cognixui_core::clipboard::ClipboardContent;
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::{AppContext, Entity, ModelAsRef, ModelContext, ModelHandle};
 
 use crate::content::anchor::Anchor;
 use crate::content::buffer::{

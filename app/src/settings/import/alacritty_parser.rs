@@ -4,11 +4,11 @@ use std::path::PathBuf;
 
 use async_recursion::async_recursion;
 use async_trait::async_trait;
+use cognix_core::ui::color::hex_color::coloru_from_hex_string;
+use cognix_core::ui::theme::{AnsiColor, AnsiColors, CognixTheme, TerminalColors};
+use cognixui::fonts::FontInfo;
 use pathfinder_color::ColorU;
 use serde::Deserialize;
-use cognix_core::ui::color::hex_color::coloru_from_hex_string;
-use cognix_core::ui::theme::{AnsiColor, AnsiColors, TerminalColors, CognixTheme};
-use cognixui::fonts::FontInfo;
 
 use super::config::{
     Config, ConfigError, ImportableSetting, ParseableConfig, SettingType, ThemeType,

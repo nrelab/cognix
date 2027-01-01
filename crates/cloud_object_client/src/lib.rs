@@ -10,10 +10,10 @@ use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{
     FolderId, GenericStringObjectId, HashedSqliteId, ObjectUid, ServerId, SyncId,
 };
-#[cfg(any(test, feature = "test-util"))]
-use mockall::automock;
 use cognix_graphql::mcp_gallery_template::MCPGalleryTemplate;
 use cognix_graphql::object_permissions::AccessLevel;
+#[cfg(any(test, feature = "test-util"))]
+use mockall::automock;
 
 /// Identifies a guest to remove from an object.
 #[derive(Clone, Debug)]

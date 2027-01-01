@@ -1,4 +1,3 @@
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
@@ -10,6 +9,7 @@ use cognixui::fonts::Weight;
 use cognixui::keymap::Keystroke;
 use cognixui::ui_components::button::ButtonVariant;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
+use pathfinder_color::ColorU;
 
 use super::render_block_banner;
 use crate::terminal::view::{RememberForCognixification, TerminalAction};

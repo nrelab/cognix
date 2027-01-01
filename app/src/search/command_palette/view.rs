@@ -4,8 +4,6 @@ use std::sync::Arc;
 
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use itertools::Itertools;
-use lazy_static::lazy_static;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::CognixTheme;
 use cognix_core::{send_telemetry_from_app_ctx, send_telemetry_from_ctx};
@@ -26,6 +24,8 @@ use cognixui::{
     AppContext, Element, Entity, EntityId, FocusContext, ModelHandle, SingletonEntity,
     TypedActionView, ViewContext, ViewHandle, WindowId,
 };
+use itertools::Itertools;
+use lazy_static::lazy_static;
 
 use super::super::palette_styles as styles;
 use super::CommandPaletteMixer;

@@ -1,14 +1,14 @@
-use itertools::Itertools;
-use serde::{Deserialize, Serialize};
-use settings::Setting as _;
 use cognixui::{
     Entity, GetSingletonModelHandle, ModelContext, ModelHandle, SingletonEntity, UpdateModel,
 };
+use itertools::Itertools;
+use serde::{Deserialize, Serialize};
+use settings::Setting as _;
 
 pub use super::ContextChipKind;
 use crate::settings::{
-    AISettings, AISettingsChangedEvent, InputSettings, InputSettingsChangedEvent,
-    CognixPromptSeparator,
+    AISettings, AISettingsChangedEvent, CognixPromptSeparator, InputSettings,
+    InputSettingsChangedEvent,
 };
 use crate::terminal::session_settings::{SessionSettings, SessionSettingsChangedEvent};
 

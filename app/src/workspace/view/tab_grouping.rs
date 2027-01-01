@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use itertools::{Either, Itertools};
 use cognix_features::FeatureFlag;
 use cognixui::{EntityId, UpdateView, ViewContext};
+use itertools::{Either, Itertools};
 
 use super::{Workspace, group_member_indices};
 use crate::menu::{MenuItem, MenuItemFields};

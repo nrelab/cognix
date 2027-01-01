@@ -3,17 +3,17 @@ use std::path::{Path, PathBuf};
 use std::{io, process};
 
 use anyhow::Context as _;
-use itertools::Itertools as _;
-use serde::{Deserialize, Serialize};
-use typed_path::UnixPathBuf;
 use cognix_core::channel::{Channel, ChannelState};
 use cognix_core::session_id::SessionId;
 use cognix_errors::report_error;
 #[cfg(windows)]
 use cognix_util::path::windows::{powershell_5_path, powershell_7_path, wsl_path};
 use cognix_util::path::{
-    canonicalize_git_bash_path, is_msys2_path, resolve_executable, cognix_shell_path,
+    canonicalize_git_bash_path, cognix_shell_path, is_msys2_path, resolve_executable,
 };
+use itertools::Itertools as _;
+use serde::{Deserialize, Serialize};
+use typed_path::UnixPathBuf;
 
 use crate::bootstrap::{generate_session_id, init_shell_script_for_shell};
 use crate::local_tty::docker_sandbox::DockerSandboxShellStarter;
@@ -248,9 +248,11 @@ impl ShellStarter {
         }
 
         if let Some(cognix_shell_env_var) = cognix_shell_path() {
-            let (cognix_shell_path, shell_type) = supported_shell_path_and_type(&cognix_shell_env_var)
-                .unwrap_or_else(|| {
-                    panic!("Cannot spawn shell; $COGNIX_SHELL_PATH is invalid: {cognix_shell_env_var}")
+            let (cognix_shell_path, shell_type) =
+                supported_shell_path_and_type(&cognix_shell_env_var).unwrap_or_else(|| {
+                    panic!(
+                        "Cannot spawn shell; $COGNIX_SHELL_PATH is invalid: {cognix_shell_env_var}"
+                    )
                 });
             let session_id = generate_session_id();
             let args = arguments_for_session_spawning_command(

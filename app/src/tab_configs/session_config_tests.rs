@@ -151,7 +151,12 @@ fn cognix_no_worktree_same_as_terminal() {
 
 #[test]
 fn cognix_with_worktree_has_worktree_commands_but_no_agent_command() {
-    let config = build_tab_config(&SessionType::Cognix, Path::new("/home/user/repo"), true, false);
+    let config = build_tab_config(
+        &SessionType::Cognix,
+        Path::new("/home/user/repo"),
+        true,
+        false,
+    );
     let expected_worktree_path =
         generated_worktree_path_string("/home/user/repo", "{{worktree_branch_name}}");
 

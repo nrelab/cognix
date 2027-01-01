@@ -1,11 +1,5 @@
 use std::cell::Cell;
 
-use futures::channel::oneshot;
-use markdown_parser::{
-    CodeBlockText, FormattedImage, FormattedIndentTextInline, FormattedTable, FormattedTaskList,
-    FormattedText, FormattedTextFragment, FormattedTextHeader, FormattedTextLine,
-    OrderedFormattedIndentTextInline, parse_markdown, parse_markdown_with_gfm_tables,
-};
 use cognix::tui_export::Appearance;
 use cognixui::AddWindowOptions;
 use cognixui::platform::WindowStyle;
@@ -14,6 +8,12 @@ use cognixui_core::elements::tui::{
 };
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{App, AppContext, ViewHandle, WindowInvalidation};
+use futures::channel::oneshot;
+use markdown_parser::{
+    CodeBlockText, FormattedImage, FormattedIndentTextInline, FormattedTable, FormattedTaskList,
+    FormattedText, FormattedTextFragment, FormattedTextHeader, FormattedTextLine,
+    OrderedFormattedIndentTextInline, parse_markdown, parse_markdown_with_gfm_tables,
+};
 
 use super::{TuiMarkdownBlockHooks, TuiMarkdownPalette, render_formatted_text};
 use crate::test_fixtures::TestHostView;

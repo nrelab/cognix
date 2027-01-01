@@ -2,12 +2,12 @@ use std::cmp::Ordering;
 use std::mem;
 use std::ops::Range;
 
+use cognixui::AppContext;
+use cognixui::text::point::Point;
 use pathfinder_geometry::vector::Vector2F;
 use serde::{Deserialize, Serialize};
 use string_offset::{ByteOffset, CharOffset};
 use vec1::Vec1;
-use cognixui::AppContext;
-use cognixui::text::point::Point;
 
 use super::buffer::{Anchor, Buffer, LamportValue, ToBufferOffset, ToCharOffset, ToPoint};
 use super::display_map::{DisplayMap, ToDisplayPoint};

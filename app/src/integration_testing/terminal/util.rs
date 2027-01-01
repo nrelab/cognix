@@ -3,16 +3,16 @@ use std::iter;
 use std::path::{Path, PathBuf};
 
 use async_io::block_on;
-use command::blocking::Command;
-use rand::distributions::Alphanumeric;
-use rand::{Rng, thread_rng};
-use regex::Regex;
 use cognix_core::command::ExitCode;
 #[cfg(windows)]
 use cognix_core::paths::base_config_dir;
 use cognix_terminal::local_tty::shell::{DirectShellStarter, ShellStarter, ShellStarterSource};
 use cognix_terminal::shell;
 use cognix_terminal::shell::ShellType;
+use command::blocking::Command;
+use rand::distributions::Alphanumeric;
+use rand::{Rng, thread_rng};
+use regex::Regex;
 
 /// Returns the shell starter along with the version of the shell about to be run.
 pub fn current_shell_starter_and_version() -> (DirectShellStarter, String) {

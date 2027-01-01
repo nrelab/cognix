@@ -40,8 +40,10 @@ pub(crate) fn assert_valid_operation<Q: QueryFragment, V: QueryVariables>() {
 
 #[test]
 fn cognix_drive_subscription_is_valid() {
-    assert_valid_operation::<crate::subscriptions::get_cognix_drive_updates::GetCognixDriveUpdates, ()>(
-    );
+    assert_valid_operation::<
+        crate::subscriptions::get_cognix_drive_updates::GetCognixDriveUpdates,
+        (),
+    >();
 }
 
 macro_rules! error_response_test {

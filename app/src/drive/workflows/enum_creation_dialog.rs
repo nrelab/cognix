@@ -3,8 +3,6 @@ use std::rc::Rc;
 use cloud_object_models::EnumVariants;
 use cloud_objects::cloud_object::Revision;
 use cloud_objects::ids::{ClientId, SyncId};
-use strum::IntoEnumIterator;
-use strum_macros::{EnumIter, IntoStaticStr};
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_editor::editor::NavigationKey;
@@ -21,6 +19,8 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use strum::IntoEnumIterator;
+use strum_macros::{EnumIter, IntoStaticStr};
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::editor::{

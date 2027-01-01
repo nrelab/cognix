@@ -48,9 +48,10 @@ fn command_auth_gate_waits_before_executing() {
 }
 
 fn command_line_launch_mode(arguments: &[&str]) -> LaunchMode {
-    let args =
-        cognix_cli::Args::try_parse_from(std::iter::once("cognix").chain(arguments.iter().copied()))
-            .expect("arguments should parse");
+    let args = cognix_cli::Args::try_parse_from(
+        std::iter::once("cognix").chain(arguments.iter().copied()),
+    )
+    .expect("arguments should parse");
     let Some(cognix_cli::Command::CommandLine(command)) = args.command() else {
         panic!("expected a CLI command: {arguments:?}");
     };

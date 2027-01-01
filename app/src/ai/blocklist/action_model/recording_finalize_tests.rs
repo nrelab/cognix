@@ -1,6 +1,6 @@
 use ai::agent::action_result::StopRecordingResult;
-use computer_use::RecordingHandle;
 use cognixui::{App, SingletonEntity};
+use computer_use::RecordingHandle;
 
 use super::super::recording_controller::ActiveRecording;
 use super::*;

@@ -12,12 +12,12 @@ use ai::index::full_source_code_embedding::manager::{
 use ai::index::locations::CodeContextLocation;
 use ai_types::AIAgentActionId;
 use anyhow::{Context as _, anyhow};
-use futures_util::stream::AbortHandle;
-use instant::Instant;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use futures_util::stream::AbortHandle;
+use instant::Instant;
 
 use crate::TelemetryEvent;
 use crate::ai::blocklist::controller::SessionContext;

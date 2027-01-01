@@ -6,7 +6,6 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::CognixTheme;
@@ -16,6 +15,7 @@ use cognixui::elements::{
     MouseStateHandle, ParentElement, SavePosition, Shrinkable, Text,
 };
 use cognixui::{Element, EventContext};
+use pathfinder_color::ColorU;
 
 // ---------------------------------------------------------------------------
 // Callback type aliases

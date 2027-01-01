@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use ai::agent::convert::ConvertToAPITypeError;
-use futures_util::StreamExt;
 use cognix_features::FeatureFlag;
 use cognix_multi_agent_api as api;
+use futures_util::StreamExt;
 
 use super::convert_to::convert_input;
 use super::{RequestParams, ResponseStream};

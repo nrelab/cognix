@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use ai::llm_id::LLMId;
-use itertools::Itertools;
 use cognix_core::ui::Icon;
 use cognixui::elements::{
     ConstrainedBox, Container, CrossAxisAlignment, Flex, ParentElement, SavePosition, Shrinkable,
@@ -9,6 +8,7 @@ use cognixui::elements::{
 };
 use cognixui::fonts::{Properties, Style};
 use cognixui::{Action, AppContext, Element, SingletonEntity as _};
+use itertools::Itertools;
 
 use crate::ai::agent::conversation::AIConversation;
 use crate::ai::custom_model_routers::is_custom_router_id;

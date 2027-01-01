@@ -8,8 +8,6 @@ use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 
 use ai_types::AIConversationId;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_cli::agent::Harness;
 use cognix_core::channel::ChannelState;
 use cognix_core::send_telemetry_from_ctx;
@@ -18,7 +16,7 @@ use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognix_features::FeatureFlag;
 use cognixui::elements::new_scrollable::{NewScrollable, ScrollableAppearance, SingleAxisConfig};
 use cognixui::elements::{
@@ -38,6 +36,8 @@ use cognixui::{
     AppContext, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::agent::conversation::{AIConversation, ConversationStatus, StatusColorStyle};
 use crate::ai::artifacts::Artifact;
@@ -1573,7 +1573,9 @@ fn render_hover_card(
     // Harness chip: prefer the spawn-time `orchestration_harness_type`
     // so child agents report their harness immediately; fall back to
     // Cognix so the chip slot stays populated.
-    let harness = conversation.orchestration_harness().unwrap_or(Harness::Cognix);
+    let harness = conversation
+        .orchestration_harness()
+        .unwrap_or(Harness::Cognix);
     let harness_icon = harness_display::icon_for(harness);
     let harness_label = harness_display::display_name(harness).to_string();
     let harness_color = harness_display::brand_color(harness).unwrap_or(sub_text);
@@ -1819,11 +1821,14 @@ fn render_breadcrumb_pill(
         } else {
             pill_rest_bg
         };
-        let chevron =
-            ConstrainedBox::new(Icon::ChevronLeft.to_cognixui_icon(text_color.into()).finish())
-                .with_width(PILL_ICON_SIZE)
-                .with_height(PILL_ICON_SIZE)
-                .finish();
+        let chevron = ConstrainedBox::new(
+            Icon::ChevronLeft
+                .to_cognixui_icon(text_color.into())
+                .finish(),
+        )
+        .with_width(PILL_ICON_SIZE)
+        .with_height(PILL_ICON_SIZE)
+        .finish();
         let label_text = Text::new(
             label,
             appearance.ui_font_family(),

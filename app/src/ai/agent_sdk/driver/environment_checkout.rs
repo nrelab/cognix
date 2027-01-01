@@ -9,6 +9,9 @@ use async_compat::Compat;
 use build_cache::RepoCacheKey;
 use build_cache::metadata::CacheUsage;
 use cloud_object_models::{CodeForge, SourceRepo};
+use cognix_cli::agent::{RepositoryForge, RepositoryHeadRef};
+use cognix_cli::environment_checkout::EnvironmentCheckoutArgs;
+use cognix_features::FeatureFlag;
 use command::Stdio;
 use command::r#async::Command;
 use futures::{AsyncWriteExt as _, StreamExt as _, stream};
@@ -17,9 +20,6 @@ use tokio::fs;
 use tokio::io::{AsyncRead, AsyncReadExt as _};
 use tracing::Instrument as _;
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
-use cognix_cli::agent::{RepositoryForge, RepositoryHeadRef};
-use cognix_cli::environment_checkout::EnvironmentCheckoutArgs;
-use cognix_features::FeatureFlag;
 
 use super::environment_checkout_protocol::{
     CheckoutBatch, CheckoutFailureKind, CheckoutOutcome, CheckoutReport, CheckoutRequest,

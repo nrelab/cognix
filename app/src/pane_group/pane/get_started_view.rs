@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend as _;
@@ -15,6 +14,7 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity as _, TypedActionView, View,
     ViewContext, ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::TelemetryEvent;
 use crate::coding_entrypoints::clone_repo_view::{CloneRepoEvent, CloneRepoView};
@@ -214,7 +214,8 @@ impl GetStartedView {
             .with_children([
                 Container::new(
                     ConstrainedBox::new(
-                        Icon::new("bundled/svg/cognix-logo-neutral.svg", theme.foreground()).finish(),
+                        Icon::new("bundled/svg/cognix-logo-neutral.svg", theme.foreground())
+                            .finish(),
                     )
                     .with_height(40.)
                     .with_width(40.)

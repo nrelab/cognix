@@ -5,11 +5,11 @@ use chrono::{Local, Utc};
 use cloud_object_models::{AgentConfigSnapshot, HarnessConfig, UserProfileWithUID};
 use cloud_objects::cloud_object::{Revision, ServerMetadata, ServerPermissions};
 use cloud_objects::ids::ServerId;
-use persistence::model::{AgentConversationData, ChargedUsageTotals, ConversationUsageMetadata};
 use cognix_cli::agent::Harness;
 use cognix_multi_agent_api as api;
 use cognix_server_auth::user_uid::UserUid;
 use cognixui::{App, EntityId, SingletonEntity};
+use persistence::model::{AgentConversationData, ChargedUsageTotals, ConversationUsageMetadata};
 
 use super::{ConversationDetailsData, ConversationDetailsPanel, PanelMode};
 use crate::ai::agent::api::ServerConversationToken;

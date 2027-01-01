@@ -1,8 +1,8 @@
+use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
+use cognix_features::FeatureFlag;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use strum_macros::{EnumDiscriminants, EnumIter};
-use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
-use cognix_features::FeatureFlag;
 
 pub const ACCOUNT_FIRST_FLOW_VERSION: &str = "account_first_v1";
 

@@ -4,11 +4,11 @@ use std::time::Duration;
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Result, ensure};
 use chrono::{DateTime, Utc};
+use cognix_harness_usage::api::HarnessUsageRequest;
 use http::header::{CONTENT_TYPE, RETRY_AFTER};
 use http_client::StatusCode;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
-use cognix_harness_usage::api::HarnessUsageRequest;
 
 use super::super::ServerApi;
 mod wire;

@@ -1,7 +1,6 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use string_offset::CharOffset;
 use cognix::editor::CodeEditorModel;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::InitialBufferState;
@@ -15,6 +14,7 @@ use cognixui_core::elements::tui::{
 use cognixui_core::event::KeyEventDetails;
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::{App, AppContext, ModelHandle};
+use string_offset::CharOffset;
 
 use super::{TuiEditorAction, TuiEditorElement, TuiEditorStyles};
 use crate::tui_builder::TuiUiBuilder;

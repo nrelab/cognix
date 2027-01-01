@@ -1,10 +1,10 @@
 use cloud_object_models::{CloudNotebookModel, CloudPreferenceModel, NotebookId, Preference};
 use cloud_objects::ids::{GenericStringObjectId, SyncId};
-use itertools::Itertools;
-use string_offset::CharOffset;
 use cognix_editor::render::model::BlockItem;
 use cognixui::integration::{AssertionCallback, AssertionOutcome, AssertionWithDataCallback};
 use cognixui::{App, ViewHandle, async_assert, async_assert_eq};
+use itertools::Itertools;
+use string_offset::CharOffset;
 
 use crate::cloud_object::model::persistence::CloudModel;
 use crate::integration_testing::cloud_object::assert_metadata_revision;

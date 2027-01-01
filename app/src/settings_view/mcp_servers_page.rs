@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
 use cloud_object_models::TemplatableMCPServer;
-use uuid::Uuid;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_error;
 use cognixui::elements::{ChildView, Container};
@@ -9,6 +8,7 @@ use cognixui::ui_components::components::{Coords, UiComponentStyles};
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use uuid::Uuid;
 
 use crate::ai::mcp::gallery::MCPGalleryManager;
 use crate::ai::mcp::templatable_installation::VariableValue;

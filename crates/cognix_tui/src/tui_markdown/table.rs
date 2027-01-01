@@ -1,11 +1,11 @@
-use markdown_parser::{FormattedTable, FormattedTextInline, Hyperlink, TableAlignment};
-use unicode_width::UnicodeWidthStr;
 use cognixui_core::AppContext;
 use cognixui_core::elements::tui::{
     TuiConstraint, TuiElement, TuiFlex, TuiLayoutContext, TuiPaintContext, TuiPaintSurface,
     TuiParentElement, TuiPresentationContext, TuiScreenPoint, TuiScreenPosition, TuiSize, TuiStyle,
     TuiText,
 };
+use markdown_parser::{FormattedTable, FormattedTextInline, Hyperlink, TableAlignment};
+use unicode_width::UnicodeWidthStr;
 
 use super::{
     TuiFixedWidth, TuiMarkdownPalette, TuiMarkdownRule, blank_row, inline_spans, push_span,

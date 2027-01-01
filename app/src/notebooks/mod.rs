@@ -21,9 +21,9 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::appearance::Appearance;
 use cognixui::AppContext;
+use serde::{Deserialize, Serialize};
 
 use crate::cloud_object::CloudModelType;
 use crate::drive::items::CognixDriveItem;

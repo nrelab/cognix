@@ -5,10 +5,10 @@ use ::settings::{RespectUserSyncSetting, Setting, SupportedPlatforms, SyncToClou
 use anyhow::Error;
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
-use serde::{Deserialize, Serialize};
-use settings_value::SettingsValue;
 use cognix_errors::report_error;
 use cognixui::{AppContext, ModelContext, SingletonEntity};
+use serde::{Deserialize, Serialize};
+use settings_value::SettingsValue;
 
 use crate::cloud_object::CloudObject as _;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};

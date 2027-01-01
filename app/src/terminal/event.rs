@@ -4,7 +4,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use cloud_objects::ids::SyncId;
-use instant::Instant;
 use cognix_core::SessionId;
 use cognix_terminal::event::{ExecutedExecutorCommandEvent, ExitReason, ObservedExitStatus};
 use cognix_terminal::model::ansi::{ExternalShellWidgetSelectionValue, FinishUpdateValue};
@@ -13,6 +12,7 @@ use cognix_terminal::model::{BlockId, BlockIndex};
 use cognix_terminal::shell::ShellType;
 use cognix_terminal::{ClipboardType, ImageProtocol};
 use cognix_util::lazy::Lazy;
+use instant::Instant;
 
 use super::history::HistoryEntry;
 use super::model::lifecycle::LifecycleRecoveryRecord;

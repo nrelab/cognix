@@ -3,6 +3,11 @@ use std::fmt;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::time::{Duration, SystemTime};
 
+use cognix_core::send_telemetry_from_ctx;
+use cognix_errors::report_error;
+use cognix_multi_agent_api as api;
+use cognixui_core::{Entity, ModelContext, SingletonEntity};
+use cognixui_extras::secure_storage::{self, AppContextExt};
 #[cfg(not(target_family = "wasm"))]
 use futures::channel::oneshot;
 use indexmap::IndexMap;
@@ -10,11 +15,6 @@ use serde::{Deserialize, Deserializer, Serialize};
 use sha2::{Digest, Sha256};
 use url::Url;
 use uuid::Uuid;
-use cognix_core::send_telemetry_from_ctx;
-use cognix_errors::report_error;
-use cognix_multi_agent_api as api;
-use cognixui_core::{Entity, ModelContext, SingletonEntity};
-use cognixui_extras::secure_storage::{self, AppContextExt};
 
 use crate::LLMProvider;
 pub use crate::aws_credentials::{AwsCredentials, AwsCredentialsState};

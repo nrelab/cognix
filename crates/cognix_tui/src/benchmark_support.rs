@@ -7,7 +7,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIAgentExchangeId, AIAgentInput, AIAgentOutput, AIAgentOutputMessage, AIAgentOutputMessageType,
     AIAgentText, AIAgentTextSection, AIBlockModel, AIBlockOutputStatus, AIRequestType, Appearance,
@@ -25,6 +24,7 @@ use cognixui_core::elements::tui::{
     TuiViewportVerticalAlignment, TuiViewportedList, TuiViewportedListState,
 };
 use cognixui_core::presenter::tui::TuiPresenter;
+use parking_lot::FairMutex;
 
 use crate::agent_block::TuiAIBlock;
 use crate::terminal_block::{TerminalBlockElement, block_content_rows};
@@ -36,7 +36,7 @@ use crate::tui_block_list_viewport_source::{
 use crate::tui_builder::TuiUiBuilder;
 use crate::zero_state::build_zero_state_layout;
 use crate::zero_state_animation::{
-    LogoProjector, CognixLogoStyles, ZeroStateAnimationConfig, ZeroStateAnimationElement,
+    CognixLogoStyles, LogoProjector, ZeroStateAnimationConfig, ZeroStateAnimationElement,
     ZeroStateInteractionHandle, ZeroStateStarfieldElement, benchmark_logo_projection,
 };
 

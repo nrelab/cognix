@@ -1,10 +1,10 @@
 use std::hint::black_box;
 use std::time::Duration;
 
-use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use cognix_tui::benchmark_support::{
     ZeroStateBenchmark, ZeroStateBenchmarkShape, ZeroStateProjectionBenchmark,
 };
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 
 fn benchmark_zero_state_frame(criterion: &mut Criterion) {
     let mut group = criterion.benchmark_group("tui_zero_state/retained_frame");

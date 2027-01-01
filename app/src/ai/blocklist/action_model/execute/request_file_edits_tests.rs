@@ -4,8 +4,8 @@ use std::rc::Rc;
 use ai::diff_validation::{AIRequestedCodeDiff, DiffType};
 use ai_types::TaskId;
 use async_channel::unbounded;
-use futures::FutureExt;
 use cognixui::{App, AppContext, EntityId};
+use futures::FutureExt;
 
 use super::*;
 use crate::terminal::model::session::Sessions;

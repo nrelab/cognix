@@ -1,6 +1,6 @@
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::icons::Icon;
 use cognix_errors::report_error;
+use serde::{Deserialize, Serialize};
 
 use crate::api_keys::ApiKeys;
 
@@ -99,7 +99,9 @@ impl From<cognix_graphql::queries::get_feature_model_choices::LlmProvider> for L
             }
             cognix_graphql::queries::get_feature_model_choices::LlmProvider::Google => Self::Google,
             cognix_graphql::queries::get_feature_model_choices::LlmProvider::Xai => Self::Xai,
-            cognix_graphql::queries::get_feature_model_choices::LlmProvider::Unknown => Self::Unknown,
+            cognix_graphql::queries::get_feature_model_choices::LlmProvider::Unknown => {
+                Self::Unknown
+            }
             cognix_graphql::queries::get_feature_model_choices::LlmProvider::Other(value) => {
                 report_error!(
                     "Invalid LlmProvider; update client GraphQL types",

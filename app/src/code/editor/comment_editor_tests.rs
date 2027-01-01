@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
-use repo_metadata::RepoMetadataModel;
-use repo_metadata::repositories::DetectedRepositories;
 use cognix_core::ui::appearance::Appearance;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::platform::WindowStyle;
 use cognixui::presenter::ChildView;
 use cognixui::{App, Element, Entity, TypedActionView, View, ViewHandle, WindowId};
+use repo_metadata::RepoMetadataModel;
+use repo_metadata::repositories::DetectedRepositories;
 
 use super::{create_editable_comment_markdown_editor, create_readonly_comment_markdown_editor};
 use crate::cloud_object::model::persistence::CloudModel;

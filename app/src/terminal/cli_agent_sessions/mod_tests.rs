@@ -1,9 +1,9 @@
 use std::time::Duration;
 
-use input_classifier::InputType;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
 use cognixui::r#async::Timer;
 use cognixui::{App, EntityId};
+use input_classifier::InputType;
 
 use super::event::{
     CLIAgentEvent, CLIAgentEventPayload, CLIAgentEventSource, CLIAgentEventType, parse_event,

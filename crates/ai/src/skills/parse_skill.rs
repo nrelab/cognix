@@ -4,10 +4,10 @@ use std::ops::Range;
 use std::path::Path;
 
 use anyhow::Result;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use lazy_static::lazy_static;
 use regex::Regex;
 use thiserror::Error;
-use cognix_util::local_or_remote_path::LocalOrRemotePath;
 
 use super::listed_skill::ReferencedSkillSource;
 use super::parser::parse_markdown_content;

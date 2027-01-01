@@ -1,7 +1,7 @@
-use fuzzy_match::match_indices_case_insensitive;
 use cognix_search_core::data_source::QueryResult;
 use cognix_search_core::mixer::SyncDataSource;
 use cognixui::AppContext;
+use fuzzy_match::match_indices_case_insensitive;
 
 use crate::ai::conversation_navigation::ConversationNavigationData;
 use crate::search::command_palette::conversations::DataSource;

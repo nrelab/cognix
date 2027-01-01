@@ -6,9 +6,6 @@ use std::sync::mpsc::SyncSender;
 use ai::agent::action::StartAgentExecutionMode;
 use ai_types::{AIConversationId, AmbientAgentTaskId};
 #[cfg(not(target_family = "wasm"))]
-use session_sharing_protocol::sharer::SessionSourceType;
-use url::Url;
-#[cfg(not(target_family = "wasm"))]
 use cognix_cli::agent::Harness;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_errors::report_error;
@@ -17,6 +14,9 @@ use cognixui::{
     AppContext, EntityId, ModelHandle, SingletonEntity, ViewContext, ViewHandle, WeakViewHandle,
     WindowId,
 };
+#[cfg(not(target_family = "wasm"))]
+use session_sharing_protocol::sharer::SessionSourceType;
+use url::Url;
 
 #[cfg(not(target_family = "wasm"))]
 use super::local_harness_launch::{PreparedLocalHarnessLaunch, prepare_local_harness_child_launch};

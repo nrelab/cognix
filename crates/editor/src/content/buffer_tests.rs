@@ -2,6 +2,10 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
+use cognix_util::content_version::ContentVersion;
+use cognixui_core::elements::ListIndentLevel;
+use cognixui_core::text::point::Point;
+use cognixui_core::{App, AppContext, ModelContext, ModelHandle, ReadModel};
 use line_ending::LineEnding;
 use markdown_parser::markdown_parser::TABLE_BLOCK_MARKDOWN_LANG;
 use markdown_parser::{
@@ -14,10 +18,6 @@ use rand::rngs::StdRng;
 use serde_yaml::{Mapping, Value};
 use string_offset::{ByteOffset, CharOffset};
 use vec1::{Vec1, vec1};
-use cognix_util::content_version::ContentVersion;
-use cognixui_core::elements::ListIndentLevel;
-use cognixui_core::text::point::Point;
-use cognixui_core::{App, AppContext, ModelContext, ModelHandle, ReadModel};
 
 use super::{BufferEvent, EditResult, ToBufferCharOffset};
 use crate::content::buffer::{
@@ -3460,8 +3460,7 @@ fn test_markdown_escapes() {
 #[test]
 fn test_import_markdown() {
     App::test((), |mut app| async move {
-        let markdown_string =
-            "test\n```cognix-runnable-command\nparagragh\n```\nSome text\nSome ***bold and italic***";
+        let markdown_string = "test\n```cognix-runnable-command\nparagragh\n```\nSome text\nSome ***bold and italic***";
         let (buffer, _selection) = Buffer::mock_from_markdown(
             markdown_string,
             None,

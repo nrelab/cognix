@@ -1,8 +1,6 @@
 use std::collections::HashSet;
 use std::ops::Range;
 
-use itertools::Itertools;
-use lazy_static::lazy_static;
 use cognix_core::ui::appearance::Appearance;
 use cognix_search_core::result_renderer::{QueryResultRenderer, QueryResultRendererStyles};
 use cognixui::elements::{
@@ -16,6 +14,8 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
+use itertools::Itertools;
+use lazy_static::lazy_static;
 
 use super::searcher::{EmbeddingSearchItemAction, EmbeddingSearchMixer};
 use crate::cloud_object::Space;
@@ -373,10 +373,10 @@ impl View for EmbeddingSearchMenu {
 }
 
 pub mod styles {
-    use pathfinder_color::ColorU;
     use cognix_core::ui::appearance::Appearance;
     use cognix_core::ui::theme::Fill;
     use cognixui::elements::{Border, DropShadow, ScrollbarWidth};
+    use pathfinder_color::ColorU;
 
     pub const CORNER_RADIUS: f32 = 6.;
     pub const VIEW_WIDTH: f32 = 450.;

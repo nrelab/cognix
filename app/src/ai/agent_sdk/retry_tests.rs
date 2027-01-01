@@ -2,10 +2,10 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use anyhow::{Result, anyhow};
-use futures::executor::block_on;
-use http::StatusCode;
 use cognix_graphql::client::GraphQLError;
 use cognix_server_client::HttpStatusError;
+use futures::executor::block_on;
+use http::StatusCode;
 
 use super::*;
 

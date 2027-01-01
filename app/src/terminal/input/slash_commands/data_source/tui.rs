@@ -2,11 +2,11 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity as _};
+use parking_lot::FairMutex;
 
 use super::core::subscribe_to_shared_dependencies;
 use super::{

@@ -1,7 +1,7 @@
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::coloru_with_opacity;
 use cognix_core::ui::icons::Icon;
-use cognix_core::ui::theme::{Fill, CognixTheme};
+use cognix_core::ui::theme::{CognixTheme, Fill};
 use cognixui::Element;
 use cognixui::color::ColorU;
 use cognixui::elements::{ConstrainedBox, Container, CornerRadius, Radius};

@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use ai_types::AIConversationId;
-use itertools::Itertools;
 use cognixui::{AppContext, ModelContext, ModelHandle, SingletonEntity};
+use itertools::Itertools;
 
 use super::BlocklistAIController;
 use super::response_stream::{ResponseStream, ResponseStreamId};

@@ -27,8 +27,6 @@ use ai_types::{AIAgentActionId, AIConversationId};
 use cloud_object_models::{
     ActionPermission, AgentModeCommandExecutionPredicate, CodeForge, SourceRepo,
 };
-use instant::Instant;
-use serde_json::{Value, json};
 use cognix_cli::agent::OutputFormat;
 use cognix_core::SessionId;
 use cognix_core::execution_mode::{AppExecutionMode, ExecutionMode};
@@ -44,6 +42,8 @@ use cognixui::platform::WindowStyle;
 use cognixui::{
     App, AppContext, Element, Entity, EntityId, ModelHandle, SingletonEntity, TypedActionView, View,
 };
+use instant::Instant;
+use serde_json::{Value, json};
 
 use super::test_utils::{
     ControllerHarness, HookTestApp, action_model, add_messages_event, controller_harness,
@@ -455,7 +455,10 @@ esac"#,
         });
         fs::write(policy.join("release-go"), "").expect("release the hook");
         let result = finished_result(&mut app, &model, &release).await;
-        assert_eq!(hook_denied_reason(&result), Some("Releases are frcognixen."));
+        assert_eq!(
+            hook_denied_reason(&result),
+            Some("Releases are frcognixen.")
+        );
 
         // When the profile asks, a headless run refuses the command until the conversation opts
         // into auto-approval.

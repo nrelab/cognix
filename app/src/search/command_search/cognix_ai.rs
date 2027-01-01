@@ -3,9 +3,6 @@ use std::sync::Arc;
 
 use ai_types::CognixAiExecutionContext;
 use async_trait::async_trait;
-use itertools::Itertools;
-use ordered_float::OrderedFloat;
-use serde_json::json;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::builder;
 use cognix_core::ui::color::ContrastingColor;
@@ -22,6 +19,9 @@ use cognix_search_core::result_renderer::ItemHighlightState;
 use cognixui::elements::{ConstrainedBox, Container, Text};
 use cognixui::{AppContext, Element, SingletonEntity};
 use cognixui_core::r#async::BoxFuture;
+use itertools::Itertools;
+use ordered_float::OrderedFloat;
+use serde_json::json;
 
 use super::workflows::{WorkflowIdentity, WorkflowSearchItem};
 use crate::ai::AIRequestUsageModel;
@@ -32,7 +32,8 @@ use crate::server::server_api::ai::AIClient;
 use crate::workflows::{AIWorkflowOrigin, WorkflowSource, WorkflowType};
 
 const OPEN_COGNIX_AI_ITEM_BODY_TEXT: &str = "Ask Cognix AI for command suggestions";
-const TRANSLATE_WITH_COGNIX_AI_ITEM_BODY_TEXT: &str = "Translate into shell command using Cognix AI";
+const TRANSLATE_WITH_COGNIX_AI_ITEM_BODY_TEXT: &str =
+    "Translate into shell command using Cognix AI";
 
 #[derive(Clone, Debug)]
 pub enum CognixAISearchItem {

@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use settings::{PrivatePreferences, PublicPreferences, Setting as _, SettingsManager, SyncToCloud};
 use cognix_core::channel::{Channel, ChannelState};
 use cognixui::SingletonEntity as _;
 use cognixui_extras::secure_storage::{self, AppContextExt as _};
 use cognixui_extras::user_preferences;
+use settings::{PrivatePreferences, PublicPreferences, Setting as _, SettingsManager, SyncToCloud};
 
 use super::{
     LocalControlMode, LocalControlModeSetting, LocalControlSettings, default_mode_for_channel,

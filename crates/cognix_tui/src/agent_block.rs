@@ -13,9 +13,6 @@ use std::time::Duration;
 
 use ai_types::{AIAgentActionId, AIConversationId};
 use chrono::TimeDelta;
-use itertools::Itertools;
-use markdown_parser::{FormattedTable, FormattedText};
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIActionStatus, AIAgentAction, AIAgentActionType, AIAgentExchangeId, AIAgentOutputMessageType,
     AIAgentText, AIAgentTextSection, AIAgentTodo, AIBlockModel, AIBlockModelHelper,
@@ -39,6 +36,9 @@ use cognixui_core::{
     AppContext, Entity, EntityId, EntityIdMap, ModelHandle, TuiView, TypedActionView, ViewContext,
     ViewHandle,
 };
+use itertools::Itertools;
+use markdown_parser::{FormattedTable, FormattedText};
+use parking_lot::FairMutex;
 
 use super::tui_ask_question_view::{TuiAskQuestionView, TuiAskQuestionViewEvent};
 use super::tui_file_edits_view::{TuiFileEditsView, TuiFileEditsViewEvent};

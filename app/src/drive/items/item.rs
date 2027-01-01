@@ -1,7 +1,5 @@
 use cloud_objects::cloud_object::Owner;
 use cloud_objects::drive::CloudObjectTypeAndId;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::{ICON_DIMENSIONS, Icon};
 use cognix_core::ui::theme::color::internal_colors;
@@ -18,6 +16,8 @@ use cognixui::presenter::PositionCache;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::ui_components::text::Span;
 use cognixui::{AppContext, Element, SingletonEntity, ViewHandle};
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::Vector2F;
 
 use super::CognixDriveItemId;
 use crate::cloud_object::model::persistence::CloudModel;

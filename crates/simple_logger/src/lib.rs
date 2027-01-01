@@ -3,8 +3,8 @@ use std::sync::{Arc, Weak};
 
 use async_channel::Sender;
 use async_fs::OpenOptions;
-use futures::AsyncWriteExt as _;
 use cognixui_core::r#async::executor::{Background, BackgroundTask};
+use futures::AsyncWriteExt as _;
 
 pub mod manager;
 

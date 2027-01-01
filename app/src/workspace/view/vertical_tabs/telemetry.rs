@@ -1,7 +1,7 @@
-use serde_json::{Value, json};
-use strum_macros::{EnumDiscriminants, EnumIter};
 use cognix_core::telemetry::{EnablementState, TelemetryEvent, TelemetryEventDesc};
 use cognix_features::FeatureFlag;
+use serde_json::{Value, json};
+use strum_macros::{EnumDiscriminants, EnumIter};
 
 use crate::workspace::tab_settings::{
     VerticalTabsCompactSubtitle, VerticalTabsDisplayGranularity, VerticalTabsPrimaryInfo,

@@ -5,6 +5,8 @@ use std::pin::Pin;
 use std::sync::LazyLock;
 
 use async_channel::Sender;
+use cognix_core::safe_warn;
+use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use futures::Future;
 use futures::stream::AbortHandle;
 use regex::Regex;
@@ -15,8 +17,6 @@ use repo_metadata::repositories::{
 use repo_metadata::repository::{Repository, RepositorySubscriber, SubscriberId};
 use repo_metadata::watcher::{DirectoryWatcher, RepositoryUpdate};
 use strum::IntoEnumIterator;
-use cognix_core::safe_warn;
-use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use watcher::HomeDirectoryWatcherEvent;
 
 use crate::HomeDirectoryWatcher;
@@ -209,7 +209,8 @@ impl FileMCPWatcher {
 
         let mut home_provider_watchers = HashMap::new();
         if let Some(home_dir) = home_dir() {
-            for provider in MCPProvider::iter().filter(|provider| *provider != MCPProvider::Cognix) {
+            for provider in MCPProvider::iter().filter(|provider| *provider != MCPProvider::Cognix)
+            {
                 let Some(subdir) = home_subdir_to_watch(provider) else {
                     continue;
                 };

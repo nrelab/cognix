@@ -2,8 +2,6 @@
 //!
 //! Queries are not rendered in blocks corresponding to requested command or requested action responses.
 use chrono::{DateTime, Local};
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::Opacity;
 use cognix_core::ui::icons::Icon;
@@ -18,6 +16,8 @@ use cognixui::fonts::{Properties, Style, Weight};
 use cognixui::ui_components::chip::Chip;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use super::common::{FindContext, render_query_text, render_user_avatar};
 use crate::ai::blocklist::AttachmentType;

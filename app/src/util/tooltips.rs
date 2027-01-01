@@ -3,7 +3,6 @@
 #[cfg(feature = "local_fs")]
 use std::path::Path;
 
-use secret_redaction::SecretLevel;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognixui::elements::{
@@ -11,6 +10,7 @@ use cognixui::elements::{
 };
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, EventContext, SingletonEntity};
+use secret_redaction::SecretLevel;
 
 use crate::settings::PrivacySettings;
 

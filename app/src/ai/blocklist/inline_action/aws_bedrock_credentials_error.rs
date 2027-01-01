@@ -1,4 +1,3 @@
-use settings::Setting as _;
 use cognix_core::ui::Icon;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_errors::report_if_error;
@@ -12,6 +11,7 @@ use cognixui::{
     AppContext, Element, Entity, EventContext, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use settings::Setting as _;
 
 use super::inline_action_icons::icon_size;
 use crate::Appearance;

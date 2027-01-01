@@ -2,9 +2,9 @@ use std::ffi::OsStr;
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
-use command::Stdio;
 use cognix_cli::agent::{Harness, HarnessTransport};
 use cognix_graphql::queries::task_restricted_git_credentials::RestrictedTaskGitCredential;
+use command::Stdio;
 
 use super::*;
 use crate::ai::agent_sdk::driver::git_credentials::gh_config_dir;

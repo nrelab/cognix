@@ -5,12 +5,12 @@ use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
 use cloud_object_models::{AmbientAgentEnvironment, CloudAmbientAgentEnvironmentModel, GithubRepo};
 use cloud_objects::cloud_object::{CloudObjectMetadata, CloudObjectPermissions};
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use instant::Instant;
 use cognix_core::ui::appearance::Appearance;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::elements::Empty;
 use cognixui::platform::WindowStyle;
 use cognixui::{App, AppContext, Element, Entity, TypedActionView, View, WindowId};
+use instant::Instant;
 
 use super::*;
 use crate::ai::ambient_agents::github_auth_notifier::GitHubAuthNotifier;

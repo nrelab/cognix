@@ -3,12 +3,12 @@ use std::path::Path;
 use std::sync::Arc;
 
 use ai::diff_validation::DiffDelta;
-use line_ending::LineEnding;
 use cognix_core::ui::appearance::Appearance;
 use cognix_editor::content::buffer::InitialBufferState;
 use cognix_editor::render::element::VerticalExpansionBehavior;
 use cognixui::App;
 use cognixui::platform::WindowStyle;
+use line_ending::LineEnding;
 
 use super::*;
 use crate::AuthStateProvider;

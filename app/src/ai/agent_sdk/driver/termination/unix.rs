@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
+use cognixui::r#async::executor::{Background, BackgroundTask};
 use futures::channel::oneshot;
 use futures::{StreamExt as _, future};
 use signal_hook::consts::{SIGINT, SIGTERM};
@@ -8,7 +9,6 @@ use signal_hook::iterator::exfiltrator::WithOrigin;
 use signal_hook::low_level::siginfo::{Cause, Process};
 use signal_hook::{SigId, flag};
 use signal_hook_tokio::SignalsInfo;
-use cognixui::r#async::executor::{Background, BackgroundTask};
 
 use super::Interrupt;
 

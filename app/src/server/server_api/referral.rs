@@ -1,10 +1,10 @@
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
+use cognix_graphql::client::get_request_context;
+use cognix_graphql::queries::get_referral_info::{GetReferralInfo, GetReferralInfoVariables};
 use cynic::QueryBuilder;
 #[cfg(test)]
 use mockall::{automock, predicate::*};
-use cognix_graphql::client::get_request_context;
-use cognix_graphql::queries::get_referral_info::{GetReferralInfo, GetReferralInfoVariables};
 
 use super::ServerApi;
 

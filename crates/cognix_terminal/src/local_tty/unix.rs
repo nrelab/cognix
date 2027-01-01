@@ -12,6 +12,14 @@ use std::path::{Path, PathBuf};
 use std::{io, ptr};
 
 use anyhow::{Context as _, Error, Result};
+use cognix_core::channel::ChannelState;
+use cognix_core::cli_agent_protocol::{
+    CLI_AGENT_PROTOCOL_VERSION, COGNIX_CLI_AGENT_PROTOCOL_VERSION_ENV, COGNIX_CLIENT_VERSION_ENV,
+};
+use cognix_core::safe_error;
+use cognix_errors::report_if_error;
+use cognix_features::FeatureFlag;
+use cognixui_core::{AppContext, SingletonEntity};
 use command::blocking::Command;
 use itertools::Itertools;
 use libc::{self, TIOCSCTTY, c_int, winsize};
@@ -21,14 +29,6 @@ use nix::pty::openpty;
 use nix::sys::termios::{self, InputFlags, SetArg};
 use serde::{Deserialize, Serialize};
 use signal_hook_mio::v1_0::Signals;
-use cognix_core::channel::ChannelState;
-use cognix_core::cli_agent_protocol::{
-    CLI_AGENT_PROTOCOL_VERSION, COGNIX_CLI_AGENT_PROTOCOL_VERSION_ENV, COGNIX_CLIENT_VERSION_ENV,
-};
-use cognix_core::safe_error;
-use cognix_errors::report_if_error;
-use cognix_features::FeatureFlag;
-use cognixui_core::{AppContext, SingletonEntity};
 
 use super::event_loop::{PTY_TOKEN, SIGNALS_TOKEN};
 use super::spawner::{PtyHandle, PtySpawnHooks, PtySpawnInfo, PtySpawner};

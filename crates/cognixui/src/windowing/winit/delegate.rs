@@ -11,11 +11,11 @@ use std::sync::{Arc, OnceLock};
 use std::thread::{self, panicking};
 
 use anyhow::Result;
+use cognix_errors::report_error;
 use geometry::rect::RectF;
 use itertools::Itertools;
 use parking_lot::Mutex;
 use serde::de::IntoDeserializer;
-use cognix_errors::report_error;
 use winit::event_loop::{ActiveEventLoop, EventLoopProxy};
 
 #[cfg(not(target_family = "wasm"))]

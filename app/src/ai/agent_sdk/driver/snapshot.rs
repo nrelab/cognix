@@ -32,16 +32,16 @@ use std::time::Duration;
 
 use ai_types::AmbientAgentTaskId;
 use anyhow::{Context as _, Result};
+use cognix_core::safe_info;
+use cognix_errors::report_error;
+use cognixui::r#async::FutureExt as _;
+use cognixui::r#async::executor::Background;
 use command::Stdio;
 use command::r#async::Command;
 use futures::future::join_all;
 use tokio::fs::{self as tokio_fs, OpenOptions};
 use tokio::io::AsyncWriteExt as _;
 use tokio::sync::{mpsc, oneshot};
-use cognix_core::safe_info;
-use cognix_errors::report_error;
-use cognixui::r#async::FutureExt as _;
-use cognixui::r#async::executor::Background;
 
 use crate::ai::agent_sdk::retry::with_bounded_retry;
 use crate::server::server_api::ai::{

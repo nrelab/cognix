@@ -3,6 +3,11 @@ use std::fs;
 use std::path::PathBuf;
 
 use ai::skills::{ParsedSkill, SkillProvider, SkillScope};
+use cognix_util::host_id::HostId;
+use cognix_util::local_or_remote_path::LocalOrRemotePath;
+use cognix_util::remote_path::RemotePath;
+use cognix_util::standardized_path::StandardizedPath;
+use cognixui::App;
 use repo_metadata::entry::{DirectoryEntry, Entry, FileMetadata};
 use repo_metadata::file_tree_store::FileTreeState;
 use repo_metadata::repositories::DetectedRepositories;
@@ -11,11 +16,6 @@ use repo_metadata::{
     StandingQueryContent, StandingQueryResults, StandingQueryResultsDelta, TargetFile,
 };
 use tempfile::TempDir;
-use cognix_util::host_id::HostId;
-use cognix_util::local_or_remote_path::LocalOrRemotePath;
-use cognix_util::remote_path::RemotePath;
-use cognix_util::standardized_path::StandardizedPath;
-use cognixui::App;
 
 use super::super::subscribers::SkillRepositoryMessage;
 use super::{SkillWatcher, parse_project_skill_contents};

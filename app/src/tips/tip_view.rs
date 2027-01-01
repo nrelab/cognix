@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::theme::Fill;
@@ -17,6 +16,7 @@ use cognixui::{
     Action, AppContext, BlurContext, Entity, EntityId, ModelHandle, SingletonEntity,
     TypedActionView, View, ViewContext, WindowId,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use super::WELCOME_TIP_FEATURE_LENGTH;
 use crate::resource_center::{Tip, TipAction, TipsCompleted};

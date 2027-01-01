@@ -1,11 +1,11 @@
 use ai_types::AIAgentActionId;
-use float_cmp::{approx_eq, assert_approx_eq};
-use parking_lot::FairMutex;
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::ansi::Handler;
 use cognixui::App;
 use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
 use cognixui::units::IntoLines;
+use float_cmp::{approx_eq, assert_approx_eq};
+use parking_lot::FairMutex;
 
 use super::*;
 use crate::settings::TerminalSpacing;
@@ -2033,8 +2033,10 @@ fn test_finish_startup_commands_at_block_attaches_and_unhides_command_blocks_sin
 
     block_list.enter_conversation_context(conversation_id, false, true);
 
-    block_list
-        .finish_cognix_environment_startup_commands_at_block(&harness_block_id, Some(conversation_id));
+    block_list.finish_cognix_environment_startup_commands_at_block(
+        &harness_block_id,
+        Some(conversation_id),
+    );
 
     assert!(!block_list.is_executing_cognix_environment_startup_commands());
 

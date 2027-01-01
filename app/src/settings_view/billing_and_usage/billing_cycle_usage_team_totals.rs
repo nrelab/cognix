@@ -1,4 +1,3 @@
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::theme::color::internal_colors;
 use cognix_graphql::billing::{AiCreditsUsageBucket, AiCreditsUsageSource};
@@ -10,6 +9,7 @@ use cognixui::elements::{
     Text,
 };
 use cognixui::fonts::{Properties, Weight};
+use pathfinder_geometry::vector::vec2f;
 
 use crate::settings_view::billing_and_usage::billing_cycle_usage_common::{
     BarSegment, BillingUsageMouseStates, ROW_BORDER_RADIUS, ROW_BORDER_WIDTH, TOOLTIP_GAP,

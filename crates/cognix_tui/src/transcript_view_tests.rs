@@ -3,7 +3,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AIAgentExchangeId, AIAgentInput, AIAgentOutput, AIAgentOutputMessage, AIAgentOutputMessageType,
     AIAgentText, AIAgentTextSection, AIAgentTodo, AIBlockModel, AIBlockOutputStatus,
@@ -24,6 +23,7 @@ use cognixui_core::elements::tui::{
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::presenter::tui::TuiPresenter;
 use cognixui_core::{AppContext, ViewContext, WindowInvalidation};
+use parking_lot::FairMutex;
 
 use super::TuiTranscriptView;
 use crate::agent_block::TuiAIBlock;

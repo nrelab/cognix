@@ -11,13 +11,11 @@ use ai_types::AmbientAgentTaskId;
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use cloud_object_models::{HarnessModelConfig, JSONMCPServer};
-use tempfile::{NamedTempFile, TempDir};
-use uuid::Uuid;
 use cognix_cli::agent::{Harness, HarnessTransport};
 use cognix_cli::{
-    COGNIX_CLI_ENV, COGNIX_HARNESS_ENV, COGNIX_PARENT_RUN_ID_ENV, COGNIX_RUN_ID_ENV, SERVER_ROOT_URL_OVERRIDE_ENV,
-    SESSION_SHARING_SERVER_URL_OVERRIDE_ENV, COGNIX_CLI_ENV, COGNIX_HARNESS_ENV,
-    COGNIX_PARENT_RUN_ID_ENV, COGNIX_RUN_ID_ENV, WS_SERVER_URL_OVERRIDE_ENV,
+    COGNIX_CLI_ENV, COGNIX_HARNESS_ENV, COGNIX_PARENT_RUN_ID_ENV, COGNIX_RUN_ID_ENV,
+    SERVER_ROOT_URL_OVERRIDE_ENV, SESSION_SHARING_SERVER_URL_OVERRIDE_ENV,
+    WS_SERVER_URL_OVERRIDE_ENV,
 };
 use cognix_core::channel::ChannelState;
 use cognix_managed_secrets::ManagedSecretValue;
@@ -25,14 +23,15 @@ use cognix_terminal::model::BlockId;
 use cognix_terminal::shell::ShellType;
 use cognix_util::path::resolve_executable;
 use cognixui::{ModelHandle, ModelSpawner, SingletonEntity};
+use tempfile::{NamedTempFile, TempDir};
+use uuid::Uuid;
 
 use super::gateway::{GatewayLaunchConfig, ResolvedGateway};
 use super::terminal::{CommandHandle, TerminalDriver};
 use super::{
-    AgentDriver, AgentDriverError, HarnessSetupStage,
+    AgentDriver, AgentDriverError, COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
+    COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV, HarnessSetupStage,
     LEGACY_COGNIX_PARENT_LISTENER_MANAGED_EXTERNALLY_ENV, LEGACY_COGNIX_PARENT_STATE_ROOT_ENV,
-    COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV,
-    COGNIX_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV, COGNIX_MESSAGE_LISTENER_STATE_ROOT_ENV,
 };
 use crate::ai::agent::BaseUserQuery;
 use crate::ai::agent::api::ServerConversationToken;

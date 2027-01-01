@@ -3,11 +3,11 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use command::blocking::Command;
-use freedesktop_desktop_entry::DesktopEntry;
 use cognix_errors::report_error;
 use cognix_util::path::LineAndColumnArg;
 use cognixui::AppContext;
+use command::blocking::Command;
+use freedesktop_desktop_entry::DesktopEntry;
 
 use super::Editor;
 

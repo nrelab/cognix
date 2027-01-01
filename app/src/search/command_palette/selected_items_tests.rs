@@ -1,5 +1,5 @@
-use itertools::Itertools;
 use cognixui::keymap::BindingId;
+use itertools::Itertools;
 
 use super::*;
 

@@ -2,11 +2,11 @@
 use ai::agent::action::AIAgentActionType;
 #[cfg(not(target_family = "wasm"))]
 use ai::agent::action_result::{AIAgentActionResultType, ReadMCPResourceResult};
-use futures::FutureExt;
-use futures::future::BoxFuture;
 #[cfg(not(target_family = "wasm"))]
 use cognixui::SingletonEntity;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle};
+use futures::FutureExt;
+use futures::future::BoxFuture;
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 #[cfg(not(target_family = "wasm"))]

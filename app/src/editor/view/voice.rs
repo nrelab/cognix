@@ -1,9 +1,3 @@
-use input_classifier::InputType;
-use settings::Setting as _;
-use voice_input::{
-    StartListeningError, VoiceInput, VoiceInputLifecycle, VoiceInputLifecycleState,
-    VoiceSessionResult,
-};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons;
@@ -16,6 +10,12 @@ use cognixui::platform::Cursor;
 use cognixui::ui_components::button::ButtonTooltipPosition;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Element, SingletonEntity, ViewContext, ViewHandle, elements};
+use input_classifier::InputType;
+use settings::Setting as _;
+use voice_input::{
+    StartListeningError, VoiceInput, VoiceInputLifecycle, VoiceInputLifecycleState,
+    VoiceSessionResult,
+};
 
 use super::{EditorAction, EditorView, VoiceTranscriber, VoiceTranscriptionOptions};
 use crate::editor::EditorElement;

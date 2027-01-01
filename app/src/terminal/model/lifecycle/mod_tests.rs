@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
 
-use instant::Instant;
 use cognix_core::telemetry::TelemetryEvent;
 use cognix_features::FeatureFlag;
+use instant::Instant;
 
 use super::telemetry::{
     LifecycleRecoveryRecord, LifecycleTelemetryEvent, LifecycleTelemetryLimiter,

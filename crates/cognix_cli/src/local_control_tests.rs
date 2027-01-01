@@ -54,8 +54,9 @@ fn rejects_conflicting_instance_selectors() {
 
 #[test]
 fn parses_instance_and_pid_selectors() {
-    let args = ControlArgs::try_parse_from(["cognixctrl", "tab", "create", "--instance", "inst_123"])
-        .expect("instance selector parses");
+    let args =
+        ControlArgs::try_parse_from(["cognixctrl", "tab", "create", "--instance", "inst_123"])
+            .expect("instance selector parses");
     let ControlCommand::Tab(TabCommand::Create(create)) = args.command else {
         panic!("expected tab create command");
     };
@@ -135,9 +136,10 @@ fn parses_catalog_metadata_commands() {
 
 #[test]
 fn parses_control_mode_args_after_hidden_flag() {
-    let args = ControlArgs::try_parse_control_mode_from(["cognix", "--cognixctrl", "tab", "create"])
-        .expect("control mode flag is present")
-        .expect("control mode args parse");
+    let args =
+        ControlArgs::try_parse_control_mode_from(["cognix", "--cognixctrl", "tab", "create"])
+            .expect("control mode flag is present")
+            .expect("control mode args parse");
     assert!(matches!(
         args.command,
         ControlCommand::Tab(TabCommand::Create(_))
@@ -204,7 +206,10 @@ fn instance_list_output_serializes_empty_and_populated_lists() {
         .expect("populated list serializes");
     assert_eq!(populated["instances"][0]["instance_id"], json!(instance_id));
     assert_eq!(populated["instances"][0]["channel"], json!("dev"));
-    assert_eq!(populated["instances"][0]["app_id"], json!("dev.cognix.Cognix"));
+    assert_eq!(
+        populated["instances"][0]["app_id"],
+        json!("dev.cognix.Cognix")
+    );
     assert_eq!(populated["instances"][0]["app_version"], json!("v0.1.0"));
 }
 
@@ -335,12 +340,21 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             ActionKind::WindowCreate,
             vec!["cognixctrl", "window", "create"],
         ),
-        (ActionKind::WindowFocus, vec!["cognixctrl", "window", "focus"]),
-        (ActionKind::WindowClose, vec!["cognixctrl", "window", "close"]),
+        (
+            ActionKind::WindowFocus,
+            vec!["cognixctrl", "window", "focus"],
+        ),
+        (
+            ActionKind::WindowClose,
+            vec!["cognixctrl", "window", "close"],
+        ),
         (ActionKind::TabList, vec!["cognixctrl", "tab", "list"]),
         (ActionKind::TabInspect, vec!["cognixctrl", "tab", "inspect"]),
         (ActionKind::TabCreate, vec!["cognixctrl", "tab", "create"]),
-        (ActionKind::TabActivate, vec!["cognixctrl", "tab", "activate"]),
+        (
+            ActionKind::TabActivate,
+            vec!["cognixctrl", "tab", "activate"],
+        ),
         (
             ActionKind::TabMove,
             vec!["cognixctrl", "tab", "move", "--direction", "next"],
@@ -363,7 +377,10 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             vec!["cognixctrl", "tab", "color", "clear"],
         ),
         (ActionKind::PaneList, vec!["cognixctrl", "pane", "list"]),
-        (ActionKind::PaneInspect, vec!["cognixctrl", "pane", "inspect"]),
+        (
+            ActionKind::PaneInspect,
+            vec!["cognixctrl", "pane", "inspect"],
+        ),
         (
             ActionKind::PaneSplit,
             vec!["cognixctrl", "pane", "split", "--direction", "right"],
@@ -402,7 +419,10 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             ActionKind::PaneResetName,
             vec!["cognixctrl", "pane", "reset-name"],
         ),
-        (ActionKind::SessionList, vec!["cognixctrl", "session", "list"]),
+        (
+            ActionKind::SessionList,
+            vec!["cognixctrl", "session", "list"],
+        ),
         (
             ActionKind::SessionInspect,
             vec!["cognixctrl", "session", "inspect"],
@@ -415,7 +435,10 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             ActionKind::SessionPrevious,
             vec!["cognixctrl", "session", "previous"],
         ),
-        (ActionKind::SessionNext, vec!["cognixctrl", "session", "next"]),
+        (
+            ActionKind::SessionNext,
+            vec!["cognixctrl", "session", "next"],
+        ),
         (
             ActionKind::SessionReopenClosed,
             vec!["cognixctrl", "session", "reopen-closed"],
@@ -474,7 +497,10 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             ActionKind::AppearanceZoomReset,
             vec!["cognixctrl", "appearance", "zoom-reset"],
         ),
-        (ActionKind::SettingList, vec!["cognixctrl", "setting", "list"]),
+        (
+            ActionKind::SettingList,
+            vec!["cognixctrl", "setting", "list"],
+        ),
         (
             ActionKind::SettingGet,
             vec!["cognixctrl", "setting", "get", "font_size"],
@@ -500,7 +526,10 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             ActionKind::ActionInspect,
             vec!["cognixctrl", "action", "inspect", "tab.create"],
         ),
-        (ActionKind::SurfaceList, vec!["cognixctrl", "surface", "list"]),
+        (
+            ActionKind::SurfaceList,
+            vec!["cognixctrl", "surface", "list"],
+        ),
         (
             ActionKind::SurfaceSettingsOpen,
             vec!["cognixctrl", "surface", "settings", "open"],

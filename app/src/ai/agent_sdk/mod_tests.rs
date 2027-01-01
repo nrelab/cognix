@@ -8,11 +8,6 @@ use chrono::Utc;
 use clap::Parser;
 use cloud_object_models::{AgentConfigSnapshot, AmbientAgentEnvironment, CodeForge, SourceRepo};
 use cloud_objects::ids::ServerId;
-use command::blocking::Command as ProcessCommand;
-use futures::FutureExt;
-use http::StatusCode;
-use mockito::{Matcher, Server};
-use serde_json::json;
 use cognix_cli::agent::{
     AgentCommand, Harness, HarnessTransport, OutputFormat, RepositoryForge, RepositoryHeadRef,
     RepositoryPreparationOverride, RunAgentArgs,
@@ -30,6 +25,11 @@ use cognix_graphql::client::GraphQLError;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognix_server_auth::user::{PrincipalType, User};
 use cognixui::{App, SingletonEntity, WindowId};
+use command::blocking::Command as ProcessCommand;
+use futures::FutureExt;
+use http::StatusCode;
+use mockito::{Matcher, Server};
+use serde_json::json;
 
 use super::driver::agent_setup::configured_skills::selected_execution_skills;
 use super::{
@@ -1834,7 +1834,7 @@ fn a_canned_execution_configuration_denies_a_command_through_a_real_hook() {
     use std::os::unix::fs::PermissionsExt;
 
     use ai::agent::action_result::AIAgentActionResultType;
-    use ai::hooks::{HookRegistry, PermissionDecision, PermissionFloors, CognixPermissionResult};
+    use ai::hooks::{CognixPermissionResult, HookRegistry, PermissionDecision, PermissionFloors};
     use cognix_multi_agent_api as api;
 
     use crate::ai::agent::AIAgentActionResult;

@@ -7,10 +7,6 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use enum_iterator::all;
-use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
-use regex::Regex;
-use settings::{Setting, ToggleableSetting};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_if_error;
@@ -26,6 +22,10 @@ use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
     Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, id,
 };
+use enum_iterator::all;
+use markdown_parser::{FormattedText, FormattedTextFragment, FormattedTextLine};
+use regex::Regex;
+use settings::{Setting, ToggleableSetting};
 
 use super::ai_shared::{
     render_ai_feature_switch, render_ai_setting_toggle, render_toolbar_layout_editor, styles,

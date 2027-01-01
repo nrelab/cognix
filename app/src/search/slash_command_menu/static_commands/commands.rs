@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 use cognix_core::channel::ChannelState;
 use cognix_features::FeatureFlag;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use super::{Availability, SlashCommandKind, SlashCommandSurfaces};
 use crate::search::slash_command_menu::StaticCommand;

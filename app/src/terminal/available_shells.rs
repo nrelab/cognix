@@ -6,14 +6,14 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-#[cfg(feature = "local_tty")]
-use settings::Setting as _;
 use cognix_terminal::shell::{ShellLaunchData, ShellType};
 #[cfg(feature = "local_tty")]
 use cognix_util::path::file_exists_and_is_executable;
 #[cfg(feature = "local_tty")]
 use cognixui::{AppContext, ModelContext};
 use cognixui::{Entity, SingletonEntity};
+#[cfg(feature = "local_tty")]
+use settings::Setting as _;
 
 use super::session_settings::{NewSessionShell, StartupShell};
 

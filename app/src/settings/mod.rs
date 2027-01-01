@@ -51,6 +51,7 @@ pub use block_visibility::*;
 pub use changelog::*;
 pub use cloud_preferences::*;
 pub use code::*;
+use cognix_core::user_preferences::GetUserPreferences as _;
 pub use debug::*;
 pub use editor::*;
 pub use emacs_bindings::*;
@@ -80,7 +81,6 @@ pub use tui_theme::*;
 pub use tui_voice::*;
 pub use tui_zero_state::*;
 pub use vim_banner::*;
-use cognix_core::user_preferences::GetUserPreferences as _;
 
 /// Describes errors encountered when loading settings from `settings.toml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -135,17 +135,17 @@ use std::collections::HashMap;
 use std::ops::Mul;
 use std::path::PathBuf;
 
+use cognix_core::ui::theme::CognixTheme;
+use cognix_features::FeatureFlag;
+use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
+use cognixui::keymap::Keystroke;
+use cognixui::{AppContext, DisplayIdx, SingletonEntity};
 use lazy_static::lazy_static;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::Vector2F;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use settings::Setting as _;
-use cognix_core::ui::theme::CognixTheme;
-use cognix_features::FeatureFlag;
-use cognixui::elements::DEFAULT_UI_LINE_HEIGHT_RATIO;
-use cognixui::keymap::Keystroke;
-use cognixui::{AppContext, DisplayIdx, SingletonEntity};
 
 use crate::root_view::QuakeModePinPosition;
 use crate::terminal::{BlockListSettings, BlockPadding};

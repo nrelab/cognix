@@ -1,9 +1,4 @@
 use ai::LLMId;
-use onboarding::{
-    AgentOnboardingView, OfferVariant, OnboardingAuthState, OnboardingIntention, SelectedSettings,
-    UICustomizationSettings,
-};
-use session_sharing_protocol::common::SessionId;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::user_preferences::GetUserPreferences as _;
 use cognix_features::FeatureFlag;
@@ -13,6 +8,11 @@ use cognixui::platform::WindowStyle;
 use cognixui::{
     App, AppContext, Element, Entity, EntityId, SingletonEntity, TypedActionView, View, ViewHandle,
 };
+use onboarding::{
+    AgentOnboardingView, OfferVariant, OnboardingAuthState, OnboardingIntention, SelectedSettings,
+    UICustomizationSettings,
+};
+use session_sharing_protocol::common::SessionId;
 
 use super::{
     AccountFirstCompletion, AuthOnboardingState, AuthOnboardingTarget,

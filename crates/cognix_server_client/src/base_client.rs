@@ -4,10 +4,6 @@ use std::sync::Arc;
 
 use anyhow::{Context as _, Result};
 use chrono::{DateTime, Utc};
-use futures::StreamExt as _;
-use futures::lock::Mutex as AsyncMutex;
-use instant::Duration;
-use parking_lot::{Mutex, RwLock};
 use cognix_graphql::client::RequestOptions;
 use cognix_isolation_platform::{IsolationPlatformError, WorkloadToken, issue_workload_token};
 use cognix_server_auth::auth_state::AuthState;
@@ -15,6 +11,10 @@ use cognix_server_auth::credentials::AuthToken;
 #[cfg(feature = "agent_mode_evals")]
 use cognix_server_auth::credentials::Credentials;
 use cognix_server_auth::user_uid::UserUid;
+use futures::StreamExt as _;
+use futures::lock::Mutex as AsyncMutex;
+use instant::Duration;
+use parking_lot::{Mutex, RwLock};
 
 use crate::auth::{AuthEvent, AuthSession};
 
@@ -25,7 +25,8 @@ pub const AMBIENT_WORKLOAD_TOKEN_HEADER: &str = "X-Cognix-Ambient-Workload-Token
 pub const CLOUD_AGENT_ID_HEADER: &str = "X-Cognix-Cloud-Agent-ID";
 
 pub const PREWARMED_SANDBOX_ID_HEADER: &str = "X-Cognix-Prewarmed-Sandbox-ID";
-pub const PREWARMED_SANDBOX_WORKLOAD_TOKEN_HEADER: &str = "X-Cognix-Prewarmed-Sandbox-Workload-Token";
+pub const PREWARMED_SANDBOX_WORKLOAD_TOKEN_HEADER: &str =
+    "X-Cognix-Prewarmed-Sandbox-Workload-Token";
 
 /// Header used to communicate the source of an agent run.
 pub const AGENT_SOURCE_HEADER: &str = "X-Cognix-Api-Source";

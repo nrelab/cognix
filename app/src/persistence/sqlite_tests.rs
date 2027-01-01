@@ -10,18 +10,18 @@ use cloud_objects::cloud_object::{
     CloudObjectMetadata, CloudObjectPermissions, ObjectIdType, ObjectType, Owner,
 };
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use diesel::connection::SimpleConnection;
-use diesel::prelude::*;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::Vector2F;
-use persistence::model::ObjectPermissions;
-use persistence::schema::{notebooks, object_metadata};
 use cognix_core::SessionId;
 use cognix_core::ui::theme::AnsiColorIdentifier;
 use cognix_features::FeatureFlag;
 use cognix_graphql::scalars::time::ServerTimestamp;
 use cognix_server_auth::user_uid::UserUid;
 use cognix_terminal::shell::ShellLaunchData;
+use diesel::connection::SimpleConnection;
+use diesel::prelude::*;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::Vector2F;
+use persistence::model::ObjectPermissions;
+use persistence::schema::{notebooks, object_metadata};
 
 use super::{
     app_database_file_path, database_file_path_for_current_scope, database_file_path_for_scope,

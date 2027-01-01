@@ -5,11 +5,11 @@ use std::future::Future;
 use std::sync::Arc;
 
 use ai_types::{AIConversationId, AmbientAgentTaskId};
+use cognix_graphql::ai::{AgentTaskState, PlatformErrorCode};
+use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
 use futures::channel::oneshot;
 use session_sharing_protocol::common::SessionId;
 use update_queue::LocalTaskUpdateQueue;
-use cognix_graphql::ai::{AgentTaskState, PlatformErrorCode};
-use cognixui::{Entity, EntityId, ModelContext, SingletonEntity};
 
 use super::history_model::{
     BlocklistAIHistoryEvent, BlocklistAIHistoryModel, ConversationStatusUpdate,

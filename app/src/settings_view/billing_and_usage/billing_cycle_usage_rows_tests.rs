@@ -1,9 +1,9 @@
-use pathfinder_color::ColorU;
 use cognix_graphql::billing::{
     AiCreditsUsageAndCostSubjectType, AiCreditsUsageAndCostType, AiCreditsUsageBucket,
     AiCreditsUsageSource,
 };
 use cognix_server_auth::user_uid::UserUid;
+use pathfinder_color::ColorU;
 
 use super::{
     DISABLED_MEMBER_TOOLTIP_TEXT, MemberUsageRow, SourceFilter, dimmed_row_text_color,
@@ -212,7 +212,10 @@ fn per_member_rows_cover_exactly_the_supplied_roster() {
     );
 
     let named: Vec<_> = rows.iter().map(|r| r.display_name.as_str()).collect();
-    assert_eq!(named, vec!["viewer-uid@khulnasoft.com", "other-uid@khulnasoft.com"]);
+    assert_eq!(
+        named,
+        vec!["viewer-uid@khulnasoft.com", "other-uid@khulnasoft.com"]
+    );
     assert_eq!(rows[0].total_credits, 10.0);
     assert_eq!(rows[1].total_credits, 0.0, "zero-usage roster member");
 

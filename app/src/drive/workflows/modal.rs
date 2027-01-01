@@ -6,9 +6,6 @@ use cloud_object_models::{Argument, CloudWorkflow, Workflow};
 use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, ObjectType, Owner, Revision};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use itertools::Itertools;
-use pathfinder_geometry::vector::vec2f;
-use string_offset::CharOffset;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::{self, ICON_DIMENSIONS, Icon};
 use cognix_core::ui::theme::color::internal_colors;
@@ -32,6 +29,9 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, SingletonEntity, TypedActionView, UpdateView, View,
     ViewContext, ViewHandle,
 };
+use itertools::Itertools;
+use pathfinder_geometry::vector::vec2f;
+use string_offset::CharOffset;
 
 use super::arguments::ArgumentsState;
 use super::enum_creation_dialog::{EnumCreationDialog, EnumCreationDialogEvent, WorkflowEnumData};

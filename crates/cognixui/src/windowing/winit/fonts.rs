@@ -18,6 +18,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::{Result, anyhow, bail};
 use bimap::BiMap;
+use cognixui_core::fonts::{Style, Weight};
 use cosmic_text::{
     Align, Attrs, AttrsList, BidiParagraphs, LayoutGlyph, LayoutLine, ShapeLine, Shaping, Wrap,
 };
@@ -32,7 +33,6 @@ use pathfinder_geometry::vector::{Vector2F, Vector2I, vec2f, vec2i};
 use resvg::usvg::fontdb;
 use resvg::usvg::fontdb::Query;
 use vec1::Vec1;
-use cognixui_core::fonts::{Style, Weight};
 #[cfg(target_os = "windows")]
 use windows::loader;
 

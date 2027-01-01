@@ -1,11 +1,11 @@
 //! Data source for the user query menu.
 
 use ai_types::AIConversationId;
-use itertools::Itertools;
-use ordered_float::OrderedFloat;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, SingletonEntity};
+use itertools::Itertools;
+use ordered_float::OrderedFloat;
 
 use crate::ai::agent::AIAgentExchangeId;
 use crate::ai::blocklist::BlocklistAIHistoryModel;

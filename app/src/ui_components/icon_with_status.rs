@@ -1,12 +1,14 @@
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::icons::Icon as CognixIcon;
 use cognix_core::ui::theme::color::internal_colors;
-use cognix_core::ui::theme::{ColorScheme, Fill as CognixThemeFill, Fill as ThemeFill, CognixTheme};
+use cognix_core::ui::theme::{
+    CognixTheme, ColorScheme, Fill as CognixThemeFill, Fill as ThemeFill,
+};
 use cognixui::elements::{
     ChildAnchor, ConstrainedBox, Container, CornerRadius, Element, OffsetPositioning, ParentAnchor,
     ParentElement, ParentOffsetBounds, Radius, Stack,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::agent::conversation::{ConversationStatus, StatusColorStyle};
 use crate::terminal::CLIAgent;
@@ -269,7 +271,10 @@ pub(crate) fn render_icon_with_status_with_badge_style(
     }
 }
 
-fn cognix_agent_circle_colors(theme: &CognixTheme, is_ambient: bool) -> (CognixThemeFill, CognixThemeFill) {
+fn cognix_agent_circle_colors(
+    theme: &CognixTheme,
+    is_ambient: bool,
+) -> (CognixThemeFill, CognixThemeFill) {
     if is_ambient {
         return (
             ThemeFill::Solid(COGNIX_AMBIENT_BACKGROUND_COLOR),
@@ -386,11 +391,13 @@ fn render_with_cloud_status_badge(
         Some(status) => {
             let (icon, color) = status.status_icon_and_color(theme, StatusColorStyle::Cloud);
             let inner = status_in_cloud_size(total_size);
-            let status_icon =
-                ConstrainedBox::new(icon.to_cognixui_icon(CognixThemeFill::Solid(color)).finish())
-                    .with_width(inner)
-                    .with_height(inner)
-                    .finish();
+            let status_icon = ConstrainedBox::new(
+                icon.to_cognixui_icon(CognixThemeFill::Solid(color))
+                    .finish(),
+            )
+            .with_width(inner)
+            .with_height(inner)
+            .finish();
             let mut stack = Stack::new().with_child(cloud);
             // The CloudFilled SVG's visual center of mass sits below the container's
             // geometric center (the cloud is wider at the bottom than the top), so we
@@ -456,10 +463,13 @@ fn render_with_optional_status_badge(
     let (icon, color) = status.status_icon_and_color(theme, StatusColorStyle::Standard);
     let badge_icon_diameter = badge_icon_size(total_size, badge_style);
     let pad = badge_padding(total_size, badge_style);
-    let badge_icon = ConstrainedBox::new(icon.to_cognixui_icon(CognixThemeFill::Solid(color)).finish())
-        .with_width(badge_icon_diameter)
-        .with_height(badge_icon_diameter)
-        .finish();
+    let badge_icon = ConstrainedBox::new(
+        icon.to_cognixui_icon(CognixThemeFill::Solid(color))
+            .finish(),
+    )
+    .with_width(badge_icon_diameter)
+    .with_height(badge_icon_diameter)
+    .finish();
     let inner_radius = match badge_style.inner_shape {
         BadgeInnerShape::Circle => Radius::Percentage(50.),
         BadgeInnerShape::RoundedSquare { radius_px } => Radius::Pixels(radius_px),

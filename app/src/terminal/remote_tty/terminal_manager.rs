@@ -3,13 +3,13 @@ use std::sync::Arc;
 use std::sync::mpsc::SyncSender;
 
 use async_channel::{Receiver, Sender, TrySendError};
-use parking_lot::FairMutex;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_terminal::SizeInfo;
 use cognix_terminal::event_listener::ChannelEventListener;
 use cognix_terminal::shell::{ShellName, ShellType};
 use cognix_terminal::writeable_pty::Message;
 use cognixui::{AppContext, ModelHandle, ViewHandle, WindowId};
+use parking_lot::FairMutex;
+use pathfinder_geometry::vector::Vector2F;
 
 use crate::ai::blocklist::InputConfig;
 use crate::context_chips::prompt_type::PromptType;

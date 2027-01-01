@@ -8,10 +8,6 @@ use std::path::PathBuf;
 
 #[cfg(feature = "local_fs")]
 use ::remote_server::manager::RemoteServerManager;
-#[cfg(feature = "local_fs")]
-use indexmap::IndexSet;
-#[cfg(feature = "local_fs")]
-use repo_metadata::repositories::DetectedRepositories;
 use cognix_core::SessionId;
 #[cfg(feature = "local_fs")]
 use cognix_errors::report_error;
@@ -21,6 +17,10 @@ use cognix_util::remote_path::RemotePath;
 #[cfg(feature = "local_fs")]
 use cognixui::{AppContext, SingletonEntity as _};
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle, ViewHandle};
+#[cfg(feature = "local_fs")]
+use indexmap::IndexSet;
+#[cfg(feature = "local_fs")]
+use repo_metadata::repositories::DetectedRepositories;
 
 #[cfg(feature = "local_fs")]
 use crate::code::file_tree::FileTreeView;

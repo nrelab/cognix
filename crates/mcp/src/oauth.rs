@@ -1,5 +1,8 @@
 use std::collections::HashMap;
 
+use cognix_core::channel::ChannelState;
+use cognix_errors::report_error;
+use cognixui_extras::secure_storage::AppContextExt as _;
 use futures::future::BoxFuture;
 use oauth2::{RefreshToken, TokenResponse as _};
 use rmcp::transport::auth::{
@@ -11,9 +14,6 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use url::Url;
 use uuid::Uuid;
-use cognix_core::channel::ChannelState;
-use cognix_errors::report_error;
-use cognixui_extras::secure_storage::AppContextExt as _;
 mod loopback;
 
 pub const TEMPLATABLE_MCP_CREDENTIALS_KEY: &str = "TemplatableMcpCredentials";
@@ -393,7 +393,9 @@ pub async fn make_authenticated_client(
         // Try dynamic client registration.
         let mut oauth_state = OAuthState::Unauthorized(auth_manager);
         oauth_state
-            .start_authorization(AuthorizationRequest::new(&redirect_uri).with_client_name("Cognix"))
+            .start_authorization(
+                AuthorizationRequest::new(&redirect_uri).with_client_name("Cognix"),
+            )
             .await?;
         oauth_state
     };

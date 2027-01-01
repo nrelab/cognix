@@ -1,7 +1,6 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use parking_lot::FairMutex;
 use cognix::terminal::model::session::SessionInfo;
 use cognix::tui_export::{TermMode, TerminalModel};
 use cognix_terminal::model::ansi::{self, Handler};
@@ -19,6 +18,7 @@ use cognixui_core::event::{KeyEventDetails, KeyState, ModifiersState};
 use cognixui_core::keymap::Keystroke;
 use cognixui_core::platform::keyboard::KeyCode;
 use cognixui_core::{App, AppContext};
+use parking_lot::FairMutex;
 
 use super::{
     ForwardedPtyInput, MouseReportPolicy, TuiTerminalContentElement, forwarded_pty_input_for_event,

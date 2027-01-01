@@ -4,10 +4,6 @@ pub mod model;
 use std::path::{Path, PathBuf};
 
 use ai::index::full_source_code_embedding::manager::CodebaseIndexManager;
-use lsp::supported_servers::LSPServerType;
-use lsp_server_selector::{LSPServerInfo, create_lsp_server_selector};
-pub use model::{InitProjectModel, InitProjectModelEvent, InitStepKind};
-use model::{InitStepData, InitStepStatus};
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -24,6 +20,10 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle,
 };
+use lsp::supported_servers::LSPServerType;
+use lsp_server_selector::{LSPServerInfo, create_lsp_server_selector};
+pub use model::{InitProjectModel, InitProjectModelEvent, InitStepKind};
+use model::{InitStepData, InitStepStatus};
 
 use crate::TelemetryEvent;
 use crate::ai::agent::icons::{in_progress_icon, yellow_stop_icon};

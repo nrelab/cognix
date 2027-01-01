@@ -4,12 +4,12 @@ use std::sync::Arc;
 use chrono::{DateTime, Local, TimeZone as _};
 use cloud_object_models::{Workflow, WorkflowId};
 use cloud_objects::ids::{ClientId, HashableId as _, SyncId};
-use futures::Future;
-use serde::{Deserialize, Serialize};
 use cognix_core::command::ExitCode;
 use cognix_errors::report_error;
 use cognix_terminal::shell::ShellType;
 use cognixui::{AppContext, Entity, ModelContext, SingletonEntity};
+use futures::Future;
+use serde::{Deserialize, Serialize};
 
 use super::model::block::{AgentInteractionMetadata, Block, SerializedAIMetadata, SerializedBlock};
 use crate::cloud_object::Space;
@@ -21,8 +21,8 @@ use crate::workflows::local_workflows::LocalWorkflows;
 use crate::workflows::{WorkflowSource, WorkflowType};
 
 mod up_arrow;
-pub use up_arrow::UpArrowHistoryConfig;
 use cognix_core::SessionId;
+pub use up_arrow::UpArrowHistoryConfig;
 
 /// Data model for a history command persisted to sqlite, used as an intermediate representation
 /// between the sqlite schema (sqlite::model::Command) and the [`History`] model.

@@ -1,8 +1,8 @@
 use ai_types::{AIConversationId, AmbientAgentTaskId};
-use session_sharing_protocol::common::SessionId;
-use uuid::Uuid;
 use cognix_errors::report_error;
 use cognixui::{SingletonEntity, ViewContext};
+use session_sharing_protocol::common::SessionId;
+use uuid::Uuid;
 
 use super::materialization::{ChildPaneMaterialization, decide_child_pane_materialization};
 use crate::ai::agent::api::ServerConversationToken;

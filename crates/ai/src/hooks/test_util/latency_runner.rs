@@ -3,10 +3,10 @@ use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use cognixui_core::r#async::Timer;
 use futures::FutureExt;
 use futures::future::BoxFuture;
 use instant::Instant;
-use cognixui_core::r#async::Timer;
 
 use crate::hooks::model::HookBindingId;
 use crate::hooks::runner::{HookInvocation, HookProcessOutcome, HookRunner, ProcessExit};

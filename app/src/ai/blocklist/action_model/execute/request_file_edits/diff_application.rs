@@ -13,11 +13,11 @@ use ai::diff_validation::{
     SearchAndReplace, V4AHunk, fuzzy_match_diffs, fuzzy_match_v4a_diffs,
 };
 use ai::paths::host_native_absolute_path;
-use itertools::Itertools;
-use vec1::Vec1;
 use cognix_core::{safe_debug, safe_warn};
 use cognix_server_auth::auth_state::AuthState;
 use cognixui::r#async::executor::Background;
+use itertools::Itertools;
+use vec1::Vec1;
 
 use super::telemetry::{
     DiffInvalidFileEvent, DiffMatchFailedEvent, MissingLineNumbersEvent,

@@ -1,9 +1,9 @@
-use instant::Instant;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{
     CacheOption, ConstrainedBox, CrossAxisAlignment, Flex, Image, ParentElement, Shrinkable, Stack,
 };
 use cognixui::{AppContext, Element, Entity, TypedActionView, View};
+use instant::Instant;
 
 pub struct RootView {
     animation_start_time: Instant,

@@ -1,7 +1,7 @@
-use serde::{Deserialize, Serialize};
 use cognix_core::ui::icons::Icon;
 use cognix_features::FeatureFlag;
 use cognixui::SingletonEntity;
+use serde::{Deserialize, Serialize};
 
 use super::editor::AgentToolbarEditorMode;
 use crate::context_chips::{ContextChipKind, agent_footer_available_chips, available_chips};

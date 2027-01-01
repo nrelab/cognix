@@ -3,12 +3,12 @@ use std::pin::pin;
 use std::time::Duration;
 
 use chrono::TimeZone;
-use float_cmp::assert_approx_eq;
-use futures_lite::stream::StreamExt;
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::ansi::{Attr, Handler};
 use cognix_terminal::model::cell::Flags;
 use cognix_terminal::test_util::mock_blockgrid;
+use float_cmp::assert_approx_eq;
+use futures_lite::stream::StreamExt;
 
 use super::*;
 use crate::terminal::model::header_grid::PromptEndPoint;

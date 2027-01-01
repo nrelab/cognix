@@ -2,7 +2,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_types::{AIAgentActionId, AIConversationId};
-use parking_lot::FairMutex;
 use cognix::tui_export::{
     AgentInteractionMetadata, Appearance, BlockId, TerminalModel, TranscriptScope,
 };
@@ -12,6 +11,7 @@ use cognixui_core::elements::tui::{
     Color, Modifier, TuiBufferExt, TuiClipped, TuiElement, TuiRect, TuiSize,
 };
 use cognixui_core::presenter::tui::TuiPresenter;
+use parking_lot::FairMutex;
 
 use super::{
     TerminalBlockElement, block_content_rows, should_render_terminal_block, terminal_block_cursor,

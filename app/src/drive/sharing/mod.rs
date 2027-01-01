@@ -4,13 +4,13 @@ use ai_types::AIConversationId;
 use chrono::{DateTime, Local};
 use cloud_object_client::GuestIdentifier;
 use cloud_objects::ids::ServerId;
-use session_sharing_protocol::common::SessionId;
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognixui::color::ColorU;
 use cognixui::ui_components::components::{UiComponent, UiComponentStyles};
 use cognixui::{AppContext, SingletonEntity, WeakViewHandle};
+use session_sharing_protocol::common::SessionId;
 
 use crate::ai::blocklist::BlocklistAIHistoryModel;
 use crate::cloud_object::model::persistence::CloudModel;

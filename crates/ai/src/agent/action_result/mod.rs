@@ -5,13 +5,13 @@ use std::ops::Range;
 use std::time::{Duration, SystemTime};
 
 use chrono::{DateTime, Local};
-use itertools::Itertools as _;
-use serde::{Deserialize, Serialize};
 use cognix_core::command::ExitCode;
 use cognix_multi_agent_api::StoredScreenshotRef;
 use cognix_multi_agent_api::apply_file_diffs_result::success::UpdatedFileContent;
 use cognix_terminal::event::ObservedExitStatus;
 use cognix_terminal::model::BlockId;
+use itertools::Itertools as _;
+use serde::{Deserialize, Serialize};
 
 use crate::agent::FileLocations;
 use crate::document::{AIDocumentId, AIDocumentVersion};

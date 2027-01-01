@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 use cognix_features::FeatureFlag;
 use cognix_search_core::data_source::{DataSourceSearchError, Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use fuzzy_match::{FuzzyMatchResult, match_indices_case_insensitive};
 
 use super::new_session_option::{
     Direction, NewSessionConfig, NewSessionOption, NewSessionOptionId,
@@ -302,13 +302,13 @@ mod full_text_searcher {
     use std::collections::HashMap;
     use std::sync::Arc;
 
-    use fuzzy_match::FuzzyMatchResult;
     use cognix_search_core::data_source::QueryResult;
     use cognix_search_core::define_search_schema;
     use cognix_search_core::searcher::{
         AsyncSearcher, DEFAULT_MEMORY_BUDGET, MIN_MEMORY_BUDGET, SCORE_CONVERSION_FACTOR,
     };
     use cognixui::r#async::executor::Background;
+    use fuzzy_match::FuzzyMatchResult;
 
     use crate::search::command_palette::new_session::data_source::{
         NewSessionSearcher, SEARCHER_BASE_STRINGS, SearcherAction,

@@ -24,8 +24,8 @@ use cognixui::{
 };
 
 use crate::ai::blocklist::inline_action::orchestration_controls::{
-    self as oc, ORCHESTRATION_PICKER_BORDER_WIDTH, ORCHESTRATION_PICKER_FONT_SIZE,
-    ORCHESTRATION_PICKER_HEIGHT, ORCHESTRATION_PICKER_RADIUS, ORCHESTRATION_COGNIX_WORKER_HOST,
+    self as oc, ORCHESTRATION_COGNIX_WORKER_HOST, ORCHESTRATION_PICKER_BORDER_WIDTH,
+    ORCHESTRATION_PICKER_FONT_SIZE, ORCHESTRATION_PICKER_HEIGHT, ORCHESTRATION_PICKER_RADIUS,
 };
 use crate::editor::{
     EditorView, Event as EditorEvent, PropagateAndNoOpNavigationKeys, SingleLineEditorOptions,

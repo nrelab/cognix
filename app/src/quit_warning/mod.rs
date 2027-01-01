@@ -1,13 +1,13 @@
 use std::fmt::Write;
 
-use itertools::Itertools;
-use settings::ToggleableSetting as _;
 use cognix_core::send_telemetry_from_app_ctx;
 use cognix_errors::report_if_error;
 use cognixui::modals::{AlertDialogWithCallbacks, AppModalCallback, ModalButton};
 use cognixui::{
     AppContext, EntityId, SingletonEntity, ViewContext, ViewHandle, WeakViewHandle, WindowId,
 };
+use itertools::Itertools;
+use settings::ToggleableSetting as _;
 
 use crate::TelemetryEvent;
 use crate::code::editor_management::{CodeEditorStatus, CodeEditorSummary};

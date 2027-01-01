@@ -1,4 +1,3 @@
-use itertools::Itertools;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
 use cognix_errors::report_if_error;
@@ -6,6 +5,7 @@ use cognixui::elements::{Container, CrossAxisAlignment, Flex, ParentElement, Shr
 use cognixui::presenter::ChildView;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
+use itertools::Itertools;
 
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
 use crate::server::telemetry::TelemetryEvent;

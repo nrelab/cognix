@@ -6,13 +6,6 @@ use std::sync::Arc;
 use anyhow::{Context as _, Result, anyhow};
 use async_trait::async_trait;
 use cloud_objects::ids::{ApiKeyUid, ServerId};
-use cynic::{MutationBuilder, QueryBuilder};
-use firebase::FirebaseError;
-use instant::Duration;
-#[cfg(any(test, feature = "test-util"))]
-use mockall::automock;
-pub use session::*;
-use thiserror::Error;
 use cognix_errors::{AnyhowErrorExt, ErrorExt, register_error};
 use cognix_graphql::client::Operation;
 use cognix_graphql::mutations::create_anonymous_user::{
@@ -24,7 +17,9 @@ use cognix_graphql::mutations::expire_api_key::{
 use cognix_graphql::mutations::generate_api_key::{
     GenerateApiKey, GenerateApiKeyInput, GenerateApiKeyResult, GenerateApiKeyVariables,
 };
-use cognix_graphql::mutations::mint_custom_token::{MintCustomTokenResult, MintCustomTokenVariables};
+use cognix_graphql::mutations::mint_custom_token::{
+    MintCustomTokenResult, MintCustomTokenVariables,
+};
 use cognix_graphql::mutations::set_user_is_onboarded::{
     SetUserIsOnboarded, SetUserIsOnboardedResult, SetUserIsOnboardedVariables,
 };
@@ -38,6 +33,13 @@ use cognix_graphql::queries::api_keys::{
 use cognix_graphql::queries::get_user::{GetUser, GetUserVariables, UserOutput as GqlUserOutput};
 use cognix_graphql::queries::get_user_settings::{GetUserSettings, GetUserSettingsVariables};
 use cognix_server_auth::credentials::{AuthToken, Credentials, FirebaseToken, LoginToken};
+use cynic::{MutationBuilder, QueryBuilder};
+use firebase::FirebaseError;
+use instant::Duration;
+#[cfg(any(test, feature = "test-util"))]
+use mockall::automock;
+pub use session::*;
+use thiserror::Error;
 
 use crate::base_client::{BaseClient, TEAM_UID_HEADER};
 use crate::graphql_helpers::{send_graphql_request, send_graphql_request_with_options};
@@ -324,7 +326,9 @@ impl AuthClient for AuthClientImpl {
         .data
         .ok_or_else(|| anyhow!("Expected valid response.data"))?;
         match response.user {
-            cognix_graphql::queries::get_user::UserResult::UserOutput(user_output) => Ok(user_output),
+            cognix_graphql::queries::get_user::UserResult::UserOutput(user_output) => {
+                Ok(user_output)
+            }
             cognix_graphql::queries::get_user::UserResult::Unknown => {
                 Err(anyhow!("Unable to fetch user"))
             }

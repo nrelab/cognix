@@ -4,6 +4,11 @@ use std::time::Duration;
 
 use anyhow::Context as _;
 use base64::Engine;
+use cognix_errors::report_error;
+use cognixui_core::r#async::SpawnedFutureHandle;
+use cognixui_core::event::KeyState;
+use cognixui_core::platform::MicrophoneAccessState;
+use cognixui_core::{Entity, ModelContext, SingletonEntity};
 use cpal::traits::{DeviceTrait, HostTrait};
 use cpal::{Sample, StreamConfig};
 use futures::channel::oneshot;
@@ -12,11 +17,6 @@ use rubato::{
     Resampler, SincFixedIn, SincInterpolationParameters, SincInterpolationType, WindowFunction,
 };
 use thiserror::Error;
-use cognix_errors::report_error;
-use cognixui_core::r#async::SpawnedFutureHandle;
-use cognixui_core::event::KeyState;
-use cognixui_core::platform::MicrophoneAccessState;
-use cognixui_core::{Entity, ModelContext, SingletonEntity};
 
 const DEFAULT_CHUNK_SIZE: u32 = 512;
 // We only support mono for now.

@@ -1,5 +1,5 @@
-use thiserror::Error;
 use cognix_server_client::auth::UserAuthenticationError;
+use thiserror::Error;
 
 #[derive(Error, Debug)]
 /// Error type when creating anonymous users.

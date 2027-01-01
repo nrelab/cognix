@@ -10,12 +10,12 @@ use cloud_objects::cloud_object::{
     GenericCloudObject, GenericStringObjectFormat, JsonObjectType, ObjectType,
 };
 use cloud_objects::ids::GenericStringObjectId;
-use lazy_static::lazy_static;
-use regex::Regex;
 use cognix_features::FeatureFlag;
 use cognix_graphql::generic_string_object::GenericStringObjectFormat as GraphQLFormat;
 use cognix_terminal::model::BlockId;
 use cognixui::{AppContext, SingletonEntity};
+use lazy_static::lazy_static;
+use regex::Regex;
 
 use crate::ai::agent::{
     AIAgentAttachment, AIAgentContext, DocumentContentAttachmentSource, DriveObjectPayload,

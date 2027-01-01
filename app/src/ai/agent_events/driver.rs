@@ -3,12 +3,12 @@ use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use futures::StreamExt;
-use futures::future::Either;
-use instant::Instant;
 use cognix_errors::{AnyhowErrorExt as _, report_error};
 use cognix_server_client::HttpStatusError;
 use cognixui::r#async::Timer;
+use futures::StreamExt;
+use futures::future::Either;
+use instant::Instant;
 
 use crate::server::retry_strategies::{is_auth_error, is_transient_http_error};
 use crate::server::server_api::ServerApi;

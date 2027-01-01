@@ -3,8 +3,6 @@
 //! This modal is displayed when users click "New agent" to choose between
 //! cloud and local agent modes.
 
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::icons::Icon;
@@ -19,6 +17,8 @@ use cognixui::keymap::{FixedBinding, Keystroke};
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use cognixui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext};
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 // Modal dimensions based on Figma design.
 const MODAL_WIDTH: f32 = 440.;

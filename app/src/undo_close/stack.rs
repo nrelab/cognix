@@ -1,4 +1,3 @@
-use uuid::Uuid;
 use cognix_core::send_telemetry_from_app_ctx;
 use cognix_errors::report_error;
 use cognixui::r#async::SpawnedFutureHandle;
@@ -6,6 +5,7 @@ use cognixui::{
     AppContext, ClosedWindowData, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity,
     ViewHandle, WeakViewHandle, WindowId,
 };
+use uuid::Uuid;
 
 use super::UndoCloseSettings;
 use super::settings::UndoCloseSettingsChangedEvent;

@@ -4,8 +4,6 @@ use cloud_object_models::CloudAmbientAgentEnvironment;
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType, Owner};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use instant::Instant;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::color::blend::Blend;
 use cognix_core::ui::icons::Icon;
@@ -29,6 +27,8 @@ use cognixui::{
     AppContext, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WeakViewHandle,
 };
+use instant::Instant;
+use pathfinder_geometry::vector::vec2f;
 
 use super::agent_assisted_environment_modal::{
     AgentAssistedEnvironmentModal, AgentAssistedEnvironmentModalEvent,

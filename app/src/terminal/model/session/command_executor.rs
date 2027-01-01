@@ -20,6 +20,12 @@ use std::sync::Arc;
 use anyhow::Result;
 use async_channel::{Receiver, Sender};
 use async_trait::async_trait;
+use cognix_completer::completer::CommandOutput;
+#[cfg(feature = "local_tty")]
+use cognix_errors::report_error;
+use cognix_terminal::event::ExecutedExecutorCommandEvent;
+use cognix_terminal::shell::Shell;
+use cognixui::ModelContext;
 pub use in_band_command_executor::{
     InBandCommand, InBandCommandCancelledEvent, InBandCommandExecutor, InBandCommandOutputReceiver,
     is_in_band_command,
@@ -30,12 +36,6 @@ pub use noop_command_executor::NoOpCommandExecutor;
 #[cfg(feature = "local_tty")]
 pub use remote_command_executor::RemoteCommandExecutor;
 pub use shared::ExecutorCommandEvent;
-use cognix_completer::completer::CommandOutput;
-#[cfg(feature = "local_tty")]
-use cognix_errors::report_error;
-use cognix_terminal::event::ExecutedExecutorCommandEvent;
-use cognix_terminal::shell::Shell;
-use cognixui::ModelContext;
 
 use super::SessionInfo;
 use crate::terminal::model::session::Sessions;
@@ -149,12 +149,12 @@ fn new_command_executor_for_local_tty_session(
     ctx: &mut ModelContext<Sessions>,
 ) -> Arc<dyn CommandExecutor> {
     use ::remote_server::manager::RemoteServerManager;
-    use msys2_command_executor::MSYS2CommandExecutor;
-    use remote_server_executor::RemoteServerCommandExecutor;
-    use settings::Setting as _;
     use cognix_features::FeatureFlag;
     use cognix_terminal::shell::{ShellLaunchData, ShellType};
     use cognixui::SingletonEntity as _;
+    use msys2_command_executor::MSYS2CommandExecutor;
+    use remote_server_executor::RemoteServerCommandExecutor;
+    use settings::Setting as _;
     use wsl_command_executor::WslCommandExecutor;
 
     use super::IsSSHWrapperSession;
@@ -352,9 +352,9 @@ fn new_command_executor_for_local_tty_session(
 #[cfg(any(test, feature = "test-util"))]
 pub mod testing {
     use anyhow::anyhow;
-    use command::r#async::Command;
     use cognix_completer::completer::CommandOutput;
     use cognix_terminal::shell::ShellType;
+    use command::r#async::Command;
 
     use super::*;
 

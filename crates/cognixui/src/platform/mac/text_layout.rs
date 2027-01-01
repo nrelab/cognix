@@ -7,6 +7,12 @@ use std::rc::Rc;
 use std::slice;
 
 use block::{Block, ConcreteBlock};
+use cognixui_core::fonts::GlyphId;
+use cognixui_core::platform::LineStyle;
+use cognixui_core::text_layout::{
+    CaretPosition, ClipConfig, Glyph, Line, Run, StyleAndFont, TextAlignment, TextBorder,
+    TextFrame, TextStyle,
+};
 use core_foundation::array::CFArray;
 use core_foundation::attributed_string::{CFMutableAttributedString, CFMutableAttributedStringRef};
 use core_foundation::base::{CFRange, CFType, CFTypeID, TCFType};
@@ -31,12 +37,6 @@ use itertools::Itertools;
 use ordered_float::OrderedFloat;
 use pathfinder_geometry::vector::vec2f;
 use vec1::Vec1;
-use cognixui_core::fonts::GlyphId;
-use cognixui_core::platform::LineStyle;
-use cognixui_core::text_layout::{
-    CaretPosition, ClipConfig, Glyph, Line, Run, StyleAndFont, TextAlignment, TextBorder,
-    TextFrame, TextStyle,
-};
 
 use super::fonts::FontDB;
 use super::utils::{cg_color_to_color_u, color_u_to_cg_color};

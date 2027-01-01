@@ -18,8 +18,8 @@ use ai::llm_provider::LLMProvider;
 /// Nested proto types live under the snake_cased parent message module, exactly
 /// like `custom_model_providers::{CustomModelProvider, CustomModel}`.
 use api::request::settings::custom_model_routers as proto;
-use serde::{Deserialize, Serialize};
 use cognix_multi_agent_api as api;
+use serde::{Deserialize, Serialize};
 
 use super::llms::{LLMContextWindow, LLMInfo, LLMUsageMetadata};
 /// The shared `config_key` namespace prefix for all custom model routers.

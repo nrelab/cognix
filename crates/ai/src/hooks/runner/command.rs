@@ -18,12 +18,12 @@ use std::time::Duration;
 
 use async_lock::Semaphore;
 use async_process::Child;
+use cognixui_core::r#async::Timer;
 use command::r#async::{Command, JobGuard};
 use futures::FutureExt;
 use futures::future::{BoxFuture, Fuse, FusedFuture};
 use futures::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use instant::Instant;
-use cognixui_core::r#async::Timer;
 
 use super::env::{RunnerEnvironment, host_environment};
 use super::{HookInvocation, HookProcessOutcome, HookRunner, PathCapture, ProcessExit};

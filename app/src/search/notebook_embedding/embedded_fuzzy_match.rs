@@ -1,6 +1,6 @@
+use cognix_errors::report_error;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use cognix_errors::report_error;
 
 // Embedded objects are matched on object name and its drive location breadcrumb.
 #[derive(Clone, Debug)]

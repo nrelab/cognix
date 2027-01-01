@@ -9,6 +9,17 @@ use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 use cocoa::base::id;
+use cognixui_core::accessibility::AccessibilityContent;
+use cognixui_core::actions::StandardAction;
+use cognixui_core::r#async::{Timer, executor};
+use cognixui_core::event::ModifiersState;
+use cognixui_core::platform::{
+    self, FilePickerCallback, FilePickerConfiguration, FullscreenState, GraphicsBackend,
+    TerminationMode, WindowBounds, WindowFocusBehavior, WindowOptions, WindowStyle, file_picker,
+};
+use cognixui_core::rendering::GPUPowerPreference;
+use cognixui_core::windowing::WindowCallbacks;
+use cognixui_core::{DisplayId, DisplayIdx, Event, OptionalPlatformWindow, Scene, WindowId};
 use instant::Instant;
 use num_traits::FromPrimitive;
 use objc::runtime::Object;
@@ -23,17 +34,6 @@ use objc2_metal::{MTLCopyAllDevices, MTLCreateSystemDefaultDevice, MTLDevice};
 use objc2_quartz_core::CAMetalLayer;
 use pathfinder_geometry::rect::RectF;
 use pathfinder_geometry::vector::{Vector2F, vec2f};
-use cognixui_core::accessibility::AccessibilityContent;
-use cognixui_core::actions::StandardAction;
-use cognixui_core::r#async::{Timer, executor};
-use cognixui_core::event::ModifiersState;
-use cognixui_core::platform::{
-    self, FilePickerCallback, FilePickerConfiguration, FullscreenState, GraphicsBackend,
-    TerminationMode, WindowBounds, WindowFocusBehavior, WindowOptions, WindowStyle, file_picker,
-};
-use cognixui_core::rendering::GPUPowerPreference;
-use cognixui_core::windowing::WindowCallbacks;
-use cognixui_core::{DisplayId, DisplayIdx, Event, OptionalPlatformWindow, Scene, WindowId};
 
 use super::delegate::DispatchDelegate;
 use super::rendering::{self, Device, RendererManager, is_integrated_gpu};
@@ -1279,7 +1279,10 @@ fn dispatch_window_resized(window: &Rc<WindowState>, force_async: bool) {
 }
 
 #[unsafe(no_mangle)]
-extern "C-unwind" fn cognix_view_did_change_backing_properties(this: &Object, async_callback: bool) {
+extern "C-unwind" fn cognix_view_did_change_backing_properties(
+    this: &Object,
+    async_callback: bool,
+) {
     // SAFETY: `this` is a CognixHostView carrying the window-state ivar; its backing
     // layer is always a CAMetalLayer.
     let (window, layer) = unsafe {
@@ -1425,10 +1428,9 @@ extern "C-unwind" fn cognix_update_layer(this: &Object) {
 
         // SAFETY: cognix_update_layer should only be invoked for windows
         // created via Window::open(), which always sets a non-None device.
-        let device = window
-            .device
-            .as_ref()
-            .expect("cognix_update_layer should not be called for a window that has no real display");
+        let device = window.device.as_ref().expect(
+            "cognix_update_layer should not be called for a window that has no real display",
+        );
         // SAFETY: cognix_update_layer is only invoked by the event loop,
         // which should never attempt to draw a window while it is already
         // being drawn.
@@ -1660,7 +1662,9 @@ pub extern "C-unwind" fn cognix_dealloc_window(native_window: &mut Object) {
         );
 
         // Remove the window state from the NSWindowDelegate and drop a reference.
-        let native_window_delegate = window.delegate().expect("CognixWindow always has a delegate");
+        let native_window_delegate = window
+            .delegate()
+            .expect("CognixWindow always has a delegate");
         let _ = remove_state_ivar_from_object(
             &mut *Retained::as_ptr(&native_window_delegate)
                 .cast::<Object>()

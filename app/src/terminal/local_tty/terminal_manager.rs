@@ -12,13 +12,6 @@ use std::time::Duration;
 use ai::api_keys::ApiKeyManager;
 use anyhow::Context as _;
 use async_broadcast::InactiveReceiver;
-use instant::Instant;
-#[cfg(unix)]
-use nix::sys::termios::LocalFlags;
-use parking_lot::FairMutex;
-use pathfinder_geometry::vector::Vector2F;
-use settings::Setting as _;
-use uuid::Uuid;
 use cognix_core::SessionId;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
@@ -41,6 +34,13 @@ use cognix_terminal::writeable_pty::Message;
 use cognixui::r#async::Timer;
 use cognixui::r#async::executor::Background;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity, ViewHandle};
+use instant::Instant;
+#[cfg(unix)]
+use nix::sys::termios::LocalFlags;
+use parking_lot::FairMutex;
+use pathfinder_geometry::vector::Vector2F;
+use settings::Setting as _;
+use uuid::Uuid;
 
 use crate::ai::aws_credentials::AwsCredentialRefresher as _;
 use crate::ai::blocklist::SerializedBlockListItem;
@@ -54,6 +54,7 @@ use crate::server::telemetry::{
 };
 use crate::settings::{DebugSettings, PrivacySettings, SshSettings};
 use crate::terminal::available_shells::{AvailableShell, AvailableShells};
+use crate::terminal::cognixify::settings::CognixifySettings;
 use crate::terminal::color::List as ColorList;
 use crate::terminal::model::session::{Sessions, SessionsEvent};
 use crate::terminal::model::terminal_model::ShellProcessInfo;
@@ -65,7 +66,6 @@ use crate::terminal::shared_session::sharer::network::Network;
 use crate::terminal::shared_session::{IsSharedSessionCreator, SharedSessionStatus};
 use crate::terminal::shell_recovery::{CloudShellRecoveryRequest, ShellReplacementRequest};
 use crate::terminal::terminal_manager::BlockSpacing;
-use crate::terminal::cognixify::settings::CognixifySettings;
 use crate::terminal::writeable_pty::pty_controller::{EventLoopSendError, EventLoopSender};
 use crate::terminal::writeable_pty::terminal_manager_util::{
     init_pty_controller_model, init_remote_server_controller, wire_up_pty_controller_with_surface,

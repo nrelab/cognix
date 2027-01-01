@@ -8,19 +8,6 @@ use cfg_if::cfg_if;
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType, ObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::{ServerId, SyncId};
-use itertools::Itertools;
-use lazy_static::lazy_static;
-use onboarding::{
-    AgentOnboardingEvent, AgentOnboardingView, OfferVariant, OnboardingEvent, OnboardingIntention,
-    SelectedSettings,
-};
-use parking_lot::Mutex;
-use pathfinder_geometry::rect::RectF;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
-use serde::{Deserialize, Serialize};
-use session_sharing_protocol::common::SessionId;
-use settings::Setting as _;
-use url::Url;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::interval_timer::IntervalTimer;
 use cognix_core::ui::appearance::Appearance;
@@ -47,6 +34,19 @@ use cognixui::{
     NextNewWindowsHasThisWindowsBoundsUponClose, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WindowId, id,
 };
+use itertools::Itertools;
+use lazy_static::lazy_static;
+use onboarding::{
+    AgentOnboardingEvent, AgentOnboardingView, OfferVariant, OnboardingEvent, OnboardingIntention,
+    SelectedSettings,
+};
+use parking_lot::Mutex;
+use pathfinder_geometry::rect::RectF;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
+use serde::{Deserialize, Serialize};
+use session_sharing_protocol::common::SessionId;
+use settings::Setting as _;
+use url::Url;
 
 use crate::ai::AIRequestUsageModel;
 use crate::ai::agent::api::ServerConversationToken;
@@ -98,7 +98,7 @@ use crate::terminal::general_settings::GeneralSettings;
 use crate::terminal::keys_settings::KeysSettings;
 use crate::terminal::view::{TerminalAction, cell_size_and_padding};
 use crate::themes::onboarding_theme_picker_themes;
-use crate::themes::theme::{ThemeKind, CognixThemeConfig};
+use crate::themes::theme::{CognixThemeConfig, ThemeKind};
 use crate::uri::{OpenMCPSettingsArgs, OpenSettingsArgs, url_reports_checkout_success};
 use crate::util::bindings::{self, is_binding_pty_compliant};
 use crate::util::traffic_lights::{TrafficLightData, TrafficLightMouseStates, traffic_light_data};
@@ -3175,11 +3175,12 @@ impl RootView {
                         return false;
                     }
 
-                    let item_id =
-                        CognixDriveItemId::Object(CloudObjectTypeAndId::from_generic_string_object(
+                    let item_id = CognixDriveItemId::Object(
+                        CloudObjectTypeAndId::from_generic_string_object(
                             GenericStringObjectFormat::Json(JsonObjectType::EnvVarCollection),
                             SyncId::ServerId(arg.server_id),
-                        ));
+                        ),
+                    );
 
                     handle.update(ctx, |workspace, ctx| {
                         let initialized_section_states =
@@ -3845,8 +3846,8 @@ impl RootView {
         key_code: &cognixui::platform::keyboard::KeyCode,
         ctx: &mut ViewContext<Self>,
     ) -> bool {
-        use voice_input::{VoiceInput, VoiceInputState, VoiceInputToggledFrom};
         use cognixui::event::KeyState;
+        use voice_input::{VoiceInput, VoiceInputState, VoiceInputToggledFrom};
 
         use crate::settings::AISettings;
 

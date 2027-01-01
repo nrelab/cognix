@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
-use itertools::Itertools;
-use session_sharing_protocol::common::SessionId;
 use cognixui::{
     AppContext, Entity, EntityId, ModelContext, SingletonEntity, ViewHandle, WeakViewHandle,
     WindowId,
 };
+use itertools::Itertools;
+use session_sharing_protocol::common::SessionId;
 
 use super::{SharedSessionActionSource, SharedSessionStatus};
 use crate::terminal::TerminalView;

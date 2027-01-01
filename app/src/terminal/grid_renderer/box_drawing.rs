@@ -1,8 +1,8 @@
 //! Procedural geometry for supported solid Unicode box-drawing glyphs.
 
-use smallvec::SmallVec;
 use cognixui::geometry::rect::RectF;
 use cognixui::geometry::vector::vec2f;
+use smallvec::SmallVec;
 
 /// Weight of a box-drawing stroke.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

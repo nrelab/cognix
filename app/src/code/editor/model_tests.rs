@@ -1,12 +1,12 @@
 use std::path::Path;
 
-use futures::channel::oneshot;
-use line_ending::LineEnding;
-use vec1::vec1;
 use cognix_editor::content::buffer::{InitialBufferState, SelectionOffsets};
 use cognix_editor::multiline::MultilineString;
 use cognix_util::content_version::ContentVersion;
 use cognixui::App;
+use futures::channel::oneshot;
+use line_ending::LineEnding;
+use vec1::vec1;
 
 use super::*;
 use crate::code::editor::line::EditorLineLocation;

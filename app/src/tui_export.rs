@@ -25,14 +25,6 @@ pub use ai::skills::SkillReference;
 pub use ai_types::{AIAgentActionId, AIConversationId, AmbientAgentTaskId, TaskId};
 pub use cloud_object_models::AgentConfigSnapshot;
 pub use cloud_objects::ids::{ServerId, SyncId};
-pub use input_classifier::InputType;
-pub use persistence::model::ChargedUsageTotals;
-pub use repo_metadata::repositories::RepoDetectionSource;
-#[cfg(feature = "voice_input")]
-pub use voice_input::{
-    StartListeningError, VoiceInput, VoiceInputLifecycle, VoiceInputLifecycleState,
-    VoiceInputState, VoiceInputToggledFrom, VoiceSession, VoiceSessionResult,
-};
 pub use cognix_cli::agent::Harness;
 use cognix_completer::completer::{CompletionContext as _, TopLevelCommandCaseSensitivity};
 use cognix_completer::signatures::CommandRegistry;
@@ -48,6 +40,14 @@ pub use cognix_terminal::model::grid::grid_handler::{GridHandler, TermMode};
 pub use cognix_terminal::model::{BlockId, BlockIndex};
 pub use cognix_terminal::shell::ShellLaunchData;
 use cognixui::SingletonEntity as _;
+pub use input_classifier::InputType;
+pub use persistence::model::ChargedUsageTotals;
+pub use repo_metadata::repositories::RepoDetectionSource;
+#[cfg(feature = "voice_input")]
+pub use voice_input::{
+    StartListeningError, VoiceInput, VoiceInputLifecycle, VoiceInputLifecycleState,
+    VoiceInputState, VoiceInputToggledFrom, VoiceSession, VoiceSessionResult,
+};
 
 pub use self::history::{TuiUpArrowHistoryItem, TuiUpArrowHistoryItemKind, tui_up_arrow_history};
 pub use crate::ai::agent::api::ServerConversationToken;
@@ -150,7 +150,8 @@ pub use crate::ai::blocklist::{
     finish_local_cognix_child_conversation, prepare_local_cognix_child_launch,
 };
 pub use crate::ai::cloud_environments::{
-    CloudEnvironment, CloudEnvironmentCatalog, CloudEnvironmentCatalogEvent, COGNIX_ENVIRONMENTS_URL,
+    COGNIX_ENVIRONMENTS_URL, CloudEnvironment, CloudEnvironmentCatalog,
+    CloudEnvironmentCatalogEvent,
 };
 pub use crate::ai::connected_self_hosted_workers::{
     ConnectedSelfHostedWorkersEvent, ConnectedSelfHostedWorkersModel,
@@ -171,14 +172,14 @@ pub use crate::ai::llms::{
 pub use crate::ai::orchestration::{
     AuthSecretSelection, CloudAgentStartupAuthFlow, CloudAgentStartupBlocker,
     CloudAgentStartupFailure, CloudAgentStartupIssue, CloudAgentStartupPresentation,
-    ORCHESTRATION_ENV_NONE_LABEL, ORCHESTRATION_COGNIX_WORKER_HOST, OptionBadge, OptionFooter,
+    ORCHESTRATION_COGNIX_WORKER_HOST, ORCHESTRATION_ENV_NONE_LABEL, OptionBadge, OptionFooter,
     OptionRow, OptionSnapshot, OptionSourceStatus, OrchestrationConfigState,
     OrchestrationEditState, PrepareRemoteChildLaunchError, PreparedRemoteChildLaunch,
     RemoteChildLaunchConfig, accept_disabled_reason_with_auth, api_key_snapshot,
-    auth_secret_selection_required, classify_cloud_agent_startup_error,
-    empty_env_recommendation_message, environment_snapshot, harness_is_selectable,
-    harness_snapshot, host_snapshot, location_snapshot, model_snapshot, cognix_model_snapshot,
-    cognix_run_url, persist_environment_selection, persist_host_selection, prepare_remote_child_launch,
+    auth_secret_selection_required, classify_cloud_agent_startup_error, cognix_model_snapshot,
+    cognix_run_url, empty_env_recommendation_message, environment_snapshot, harness_is_selectable,
+    harness_snapshot, host_snapshot, location_snapshot, model_snapshot,
+    persist_environment_selection, persist_host_selection, prepare_remote_child_launch,
     resolve_auth_secret_selection_for_harness, resolve_default_environment_id,
     resolve_default_host_slug, should_show_auth_secret_picker,
 };

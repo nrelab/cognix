@@ -1,8 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use itertools::Itertools as _;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
 use cognix_core::channel::ChannelState;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -21,6 +18,9 @@ use cognixui::elements::{
 use cognixui::platform::Cursor;
 use cognixui::ui_components::components::UiComponent;
 use cognixui::{AppContext, Element, EventContext, SingletonEntity};
+use itertools::Itertools as _;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
 
 use crate::ai::AIRequestUsageModel;
 use crate::settings_view::billing_and_usage::billing_cycle_usage_common::{

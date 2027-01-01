@@ -10,9 +10,9 @@ use cognixui_core::elements::tui::{
 };
 use cognixui_core::elements::{CrossAxisAlignment, MouseStateHandle};
 
+use crate::cognixing_indicator::render_spinner;
 use crate::transient_hint::TransientHintTone;
 use crate::tui_builder::TuiUiBuilder;
-use crate::cognixing_indicator::render_spinner;
 use crate::zero_state_animation::{
     CognixLogoStyles, ZeroStateAnimationConfig, ZeroStateAnimationElement,
     ZeroStateInteractionHandle, ZeroStateStarfieldElement,

@@ -2,16 +2,16 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use pathfinder_color::ColorU;
-use serde::Serialize;
-use strum_macros::EnumIter;
-use thiserror::Error;
 use cognix_core::interval_timer::IntervalTimer;
 use cognix_core::ui::color::hex_color::HexColorError as UiHexColorError;
 use cognix_core::ui::theme::{AnsiColors, CognixTheme};
 use cognixui::DisplayIdx;
 use cognixui::fonts::FontInfo;
 use cognixui::keymap::Keystroke;
+use pathfinder_color::ColorU;
+use serde::Serialize;
+use strum_macros::EnumIter;
+use thiserror::Error;
 
 use super::alacritty_parser::AlacrittyConfig;
 #[cfg(target_os = "macos")]
@@ -26,7 +26,10 @@ use crate::{themes::theme_creator_body::ThemeCreatorBody, user_config};
 
 #[derive(Debug)]
 pub enum ThemeType {
-    LightAndDark { light: CognixTheme, dark: CognixTheme },
+    LightAndDark {
+        light: CognixTheme,
+        dark: CognixTheme,
+    },
     Single(CognixTheme),
 }
 

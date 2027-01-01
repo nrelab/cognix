@@ -1,8 +1,8 @@
-use vim::vim::VimMode;
 use cognix_features::FeatureFlag;
 use cognixui::App;
 use cognixui::keymap::Keystroke;
 use cognixui::platform::WindowStyle;
+use vim::vim::VimMode;
 
 use super::initialize_app;
 use crate::editor::{DisplayPoint, EditorOptions, EditorView};

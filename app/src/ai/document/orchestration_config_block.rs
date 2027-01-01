@@ -5,7 +5,6 @@
 use ai::agent::action::RunAgentsExecutionMode;
 use ai::agent::orchestration_config::OrchestrationConfigStatus;
 use ai_types::AIConversationId;
-use pathfinder_geometry::vector::vec2f;
 use cognix_cli::agent::Harness;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -23,6 +22,7 @@ use cognixui::ui_components::switch::SwitchStateHandle;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use pathfinder_geometry::vector::vec2f;
 
 use crate::BlocklistAIHistoryModel;
 use crate::ai::blocklist::BlocklistAIHistoryEvent;
@@ -988,7 +988,9 @@ impl View for OrchestrationConfigBlockView {
         let card = Container::new(column.finish())
             .with_uniform_padding(12.)
             .with_corner_radius(CornerRadius::with_all(Radius::Pixels(4.)))
-            .with_background(cognix_core::ui::theme::color::internal_colors::accent_overlay_1(theme))
+            .with_background(
+                cognix_core::ui::theme::color::internal_colors::accent_overlay_1(theme),
+            )
             .with_border(cognixui::elements::Border::all(1.).with_border_fill(theme.accent()))
             .finish();
 

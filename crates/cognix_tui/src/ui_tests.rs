@@ -174,7 +174,10 @@ fn waiting_login_renders_copy_feedback() {
 
 #[test]
 fn compact_footer_path_elides_middle_components() {
-    assert_eq!(compact_footer_path("~/Documents/GitHub/cognix"), "~/…/cognix");
+    assert_eq!(
+        compact_footer_path("~/Documents/GitHub/cognix"),
+        "~/…/cognix"
+    );
     assert_eq!(compact_footer_path("/long/path/to/project"), "/…/project");
     assert_eq!(
         compact_footer_path(r"C:\Users\erica\project"),

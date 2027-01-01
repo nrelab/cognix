@@ -9,7 +9,6 @@ use ai::llm_id::LLMId;
 use ai_types::{AIAgentActionId, AIConversationId, TaskId};
 use async_channel::unbounded;
 use chrono::Local;
-use parking_lot::FairMutex;
 use cognix_multi_agent_api::client_action::{AddMessagesToTask, CreateTask};
 use cognix_multi_agent_api::message::tool_call::{RunShellCommand, Tool};
 use cognix_multi_agent_api::message::{AgentOutput, Message as MessageKind, ToolCall};
@@ -22,6 +21,7 @@ use cognixui::r#async::Timer;
 use cognixui::{
     App, AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, ViewHandle,
 };
+use parking_lot::FairMutex;
 
 use super::HookRuntime;
 use crate::ai::agent::AIAgentAction;

@@ -4,9 +4,9 @@ use ai::agent::action::{AIAgentActionType, EditDocumentsRequest};
 use ai::agent::action_result::{DocumentContext, EditDocumentsResult};
 use ai::diff_validation::DiffDelta;
 use ai::document::AIDocumentId;
+use cognixui::{Entity, ModelContext, SingletonEntity};
 use futures::FutureExt;
 use futures::future::BoxFuture;
-use cognixui::{Entity, ModelContext, SingletonEntity};
 
 use super::{ActionExecution, AnyActionExecution, ExecuteActionInput, PreprocessActionInput};
 use crate::ai::agent::AIAgentAction;

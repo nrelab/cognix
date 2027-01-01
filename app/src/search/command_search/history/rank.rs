@@ -3,9 +3,9 @@
 //! bounded multiplier built from recency, session, and exit status.
 
 use chrono::{DateTime, Local};
+use cognix_core::SessionId;
 use fuzzy_match::FuzzyMatchResult;
 use ordered_float::OrderedFloat;
-use cognix_core::SessionId;
 
 use crate::terminal::HistoryEntry;
 

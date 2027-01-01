@@ -1,16 +1,16 @@
 use std::collections::{HashMap, HashSet};
 use std::iter;
 
-use itertools::Itertools;
-use session_sharing_protocol::common::{
-    ParticipantId, ParticipantInfo, ParticipantList, ProfileData, Role, Selection, Sharer, Viewer,
-};
 use cognix_core::command::ExitCode;
 use cognix_server_auth::user_uid::UserUid;
 use cognix_terminal::model::ansi::{
     CommandFinishedValue, CompletionMetadata, Handler, PrecmdValue, PromptMetadata,
 };
 use cognixui::App;
+use itertools::Itertools;
+use session_sharing_protocol::common::{
+    ParticipantId, ParticipantInfo, ParticipantList, ProfileData, Role, Selection, Sharer, Viewer,
+};
 
 use crate::terminal::model::blocks::BlockList;
 use crate::terminal::model::test_utils::TestBlockListBuilder;

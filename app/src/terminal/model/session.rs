@@ -14,18 +14,6 @@ use std::sync::Arc;
 use ::remote_server::manager::{RemoteServerManager, RemoteServerManagerEvent};
 use anyhow::Result;
 use async_channel::Sender;
-#[cfg(feature = "local_tty")]
-use command_executor::remote_server_executor::RemoteServerCommandExecutor;
-pub use command_executor::*;
-use futures::FutureExt;
-use futures::future::{BoxFuture, Shared};
-use instant::Instant;
-use once_cell::sync::OnceCell;
-use parking_lot::{Mutex, RwLock};
-use remote_server::setup::RemoteServerSetupState;
-use smol_str::SmolStr;
-use typed_path::{TypedPath, TypedPathBuf, WindowsPath};
-use version_compare::Version;
 use cognix_completer::completer::{
     CommandExitStatus, CommandOutput, PathSeparators, TopLevelCommandCaseSensitivity,
 };
@@ -45,6 +33,18 @@ use cognix_util::path::{
 };
 use cognixui::platform::OperatingSystem;
 use cognixui::{Entity, ModelContext, SingletonEntity};
+#[cfg(feature = "local_tty")]
+use command_executor::remote_server_executor::RemoteServerCommandExecutor;
+pub use command_executor::*;
+use futures::FutureExt;
+use futures::future::{BoxFuture, Shared};
+use instant::Instant;
+use once_cell::sync::OnceCell;
+use parking_lot::{Mutex, RwLock};
+use remote_server::setup::RemoteServerSetupState;
+use smol_str::SmolStr;
+use typed_path::{TypedPath, TypedPathBuf, WindowsPath};
+use version_compare::Version;
 
 use super::terminal_model::{HistoryEntry, SubshellInitializationInfo};
 use crate::server::telemetry::{BootstrappingInfo, TelemetryEvent};
@@ -922,7 +922,9 @@ impl From<BootstrapSessionType> for SessionType {
     fn from(bst: BootstrapSessionType) -> Self {
         match bst {
             BootstrapSessionType::Local => SessionType::Local,
-            BootstrapSessionType::CognixifiedRemote => SessionType::CognixifiedRemote { host_id: None },
+            BootstrapSessionType::CognixifiedRemote => {
+                SessionType::CognixifiedRemote { host_id: None }
+            }
         }
     }
 }

@@ -24,10 +24,10 @@
 
 use std::collections::HashMap;
 
-use persistence::model::{ModelTokenUsage, PRIMARY_AGENT_CATEGORY};
 use cognix_core::ui::appearance::Appearance;
 use cognixui::App;
 use cognixui::platform::WindowStyle;
+use persistence::model::{ModelTokenUsage, PRIMARY_AGENT_CATEGORY};
 
 use super::*;
 use crate::settings::UsageDisplayUnit;

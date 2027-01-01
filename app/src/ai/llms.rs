@@ -7,14 +7,14 @@ use ai::api_keys::{
 use ai::llm_id::LLMId;
 use ai::llm_provider::LLMProvider;
 use cloud_objects::ids::ServerId;
-use parking_lot::FairMutex;
-use serde::{Deserialize, Serialize, de};
 use cognix_core::ui::Icon;
 use cognix_errors::report_error;
 use cognix_features::FeatureFlag;
 use cognix_multi_agent_api as api;
 use cognix_server_auth::auth_state::AuthStateProvider;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use parking_lot::FairMutex;
+use serde::{Deserialize, Serialize, de};
 
 use super::agent::conversation::AIConversation;
 use super::custom_model_routers::{self, CustomModelRouter, ModelConfigError};
@@ -1515,7 +1515,9 @@ impl LLMPreferences {
         });
         if !validation_errors.is_empty() {
             CognixConfig::handle(ctx).update(ctx, |_, ctx| {
-                ctx.emit(CognixConfigUpdateEvent::ModelConfigErrors(validation_errors));
+                ctx.emit(CognixConfigUpdateEvent::ModelConfigErrors(
+                    validation_errors,
+                ));
             });
         }
 

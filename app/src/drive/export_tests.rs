@@ -12,11 +12,11 @@ use cloud_objects::cloud_object::{
 };
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::ids::SyncId;
+use cognix_util::path::ShellFamily;
+use cognixui::{AddSingletonModel, App, SingletonEntity, WindowId};
 use futures::channel::oneshot;
 use parking_lot::Mutex;
 use tempfile::TempDir;
-use cognix_util::path::ShellFamily;
-use cognixui::{AddSingletonModel, App, SingletonEntity, WindowId};
 
 use super::{ExportEvent, ExportId, ExportManager, safe_filename};
 use crate::cloud_object::Space;

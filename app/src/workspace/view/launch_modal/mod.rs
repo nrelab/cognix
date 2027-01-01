@@ -1,17 +1,15 @@
 // Specific slide implementations
-pub mod cta_button;
 pub mod cognix_launch;
+pub mod cta_button;
 
 use std::collections::HashMap;
 
-use markdown_parser::{FormattedText, FormattedTextLine, parse_markdown};
-// Re-export slide types for convenience
-pub use cognix_launch::CognixLaunchSlide;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
 use cognix_core::ui::theme::color::internal_colors;
+// Re-export slide types for convenience
+pub use cognix_launch::CognixLaunchSlide;
 use cognixui::assets::asset_cache::AssetSource;
 use cognixui::elements::{
     Align, Border, CacheOption, ChildAnchor, Clipped, ConstrainedBox, Container, CornerRadius,
@@ -28,6 +26,8 @@ use cognixui::ui_components::components::UiComponent;
 use cognixui::{
     AppContext, Element, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
+use markdown_parser::{FormattedText, FormattedTextLine, parse_markdown};
+use pathfinder_color::ColorU;
 
 use crate::settings::PrivacySettings;
 use crate::view_components::action_button::{ActionButton, PrimaryTheme, SecondaryTheme};

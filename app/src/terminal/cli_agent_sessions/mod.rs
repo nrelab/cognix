@@ -6,10 +6,10 @@ pub(crate) mod plugin_manager;
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use event::{CLIAgentEvent, CLIAgentEventSource, CLIAgentEventType};
 use cognix_core::execution_mode::AppExecutionMode;
 use cognixui::r#async::SpawnedFutureHandle;
 use cognixui::{Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use event::{CLIAgentEvent, CLIAgentEventSource, CLIAgentEventType};
 
 use self::listener::CLIAgentSessionListener;
 use super::CLIAgent;

@@ -1,7 +1,7 @@
 //! Tests for the Grid.
 
-use grid_handler::GridHandler;
 use cognix_features::FeatureFlag;
+use grid_handler::GridHandler;
 
 use super::*;
 use crate::SizeInfo;

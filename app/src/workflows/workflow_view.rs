@@ -9,14 +9,6 @@ use cloud_objects::cloud_object::{CloudObjectEventEntrypoint, ObjectType, Owner,
 use cloud_objects::drive::CloudObjectTypeAndId;
 use cloud_objects::drive::sharing::SharingAccessLevel;
 use cloud_objects::ids::{ClientId, ServerId, SyncId};
-use env_var_selector::{EnvVarSelector, EnvVarSelectorEvent};
-use itertools::Itertools;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::vec2f;
-use secret_redaction::find_secrets_in_text;
-use string_offset::CharOffset;
-use syntax_highlightable::SyntaxHighlightable;
-use url::Url;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_core::ui::appearance::Appearance;
@@ -43,6 +35,14 @@ use cognixui::{
     AppContext, Element, Entity, FocusContext, ModelHandle, SingletonEntity, TypedActionView, View,
     ViewContext, ViewHandle, WindowId,
 };
+use env_var_selector::{EnvVarSelector, EnvVarSelectorEvent};
+use itertools::Itertools;
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::vec2f;
+use secret_redaction::find_secrets_in_text;
+use string_offset::CharOffset;
+use syntax_highlightable::SyntaxHighlightable;
+use url::Url;
 
 use super::aliases::WorkflowAliases;
 use super::command_parser::WorkflowCommandDisplayData;

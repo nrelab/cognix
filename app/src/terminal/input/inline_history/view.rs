@@ -2,7 +2,6 @@
 use std::collections::HashSet;
 
 use ai_types::AIConversationId;
-use pathfinder_color::ColorU;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
 use cognix_core::ui::theme::Fill;
@@ -12,6 +11,7 @@ use cognix_search_core::data_source::{Query, QueryFilter};
 use cognix_search_core::mixer::{SearchMixer, SearchMixerEvent};
 use cognixui::elements::ChildView;
 use cognixui::{AppContext, Element, Entity, EntityId, ModelHandle, View, ViewContext, ViewHandle};
+use pathfinder_color::ColorU;
 
 use crate::ai::blocklist::agent_view::{AgentViewController, AgentViewControllerEvent};
 use crate::settings_view::SettingsSection;

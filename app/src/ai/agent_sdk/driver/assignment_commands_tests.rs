@@ -7,12 +7,12 @@ use std::process::{Child, ChildStdin, ChildStdout, Stdio};
 use std::sync::Arc;
 use std::time::Duration;
 
-use command::blocking::Command;
-use futures::future::{Either, select};
 use cognix_cli::agent::Harness;
 use cognix_terminal::model::BlockId;
 use cognixui::r#async::FutureExt as _;
 use cognixui::{App, ModelHandle};
+use command::blocking::Command;
+use futures::future::{Either, select};
 
 use super::TerminalDriver;
 use crate::ai::agent_sdk::driver::agent_setup::GlobalSkillResolution;

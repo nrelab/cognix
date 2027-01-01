@@ -3,14 +3,6 @@ use std::result::Result as StdResult;
 use std::sync::Arc;
 
 use anyhow::{Context as _, Result, bail};
-use firebase::{FetchAccessTokenResponse, FirebaseError};
-use futures::lock::Mutex as AsyncMutex;
-use http::StatusCode;
-use http::header::RETRY_AFTER;
-use instant::{Duration, Instant};
-use oauth2::TokenResponse as _;
-use parking_lot::Mutex;
-use url::Url;
 use cognix_core::channel::ChannelState;
 use cognix_errors::{ErrorExt, register_error};
 use cognix_server_auth::auth_state::AuthState;
@@ -19,6 +11,14 @@ use cognix_server_auth::credentials::{
 };
 use cognix_server_auth::user::FirebaseAuthTokens;
 use cognixui_core::r#async::{BoxFuture, Timer};
+use firebase::{FetchAccessTokenResponse, FirebaseError};
+use futures::lock::Mutex as AsyncMutex;
+use http::StatusCode;
+use http::header::RETRY_AFTER;
+use instant::{Duration, Instant};
+use oauth2::TokenResponse as _;
+use parking_lot::Mutex;
+use url::Url;
 
 use super::UserAuthenticationError;
 

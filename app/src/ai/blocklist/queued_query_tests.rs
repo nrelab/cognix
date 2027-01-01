@@ -9,8 +9,8 @@ use std::rc::Rc;
 use ai::hooks::test_util::{test_binding_id, test_source_id};
 use ai::hooks::{FollowUpChainId, PromptProvenance};
 use ai_types::AIConversationId;
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
 use cognixui::{App, SingletonEntity};
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
 
 use super::{
     AutofireAction, QueuedPromptDeliveryMode, QueuedQuery, QueuedQueryEvent, QueuedQueryId,

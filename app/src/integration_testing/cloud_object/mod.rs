@@ -4,10 +4,10 @@ use std::future::Future;
 use std::pin::Pin;
 
 pub use assertion::*;
+use cognixui::{App, SingletonEntity};
 use futures::FutureExt;
 use futures::future::join_all;
 use itertools::Itertools;
-use cognixui::{App, SingletonEntity};
 
 use crate::cloud_object::Space;
 use crate::cloud_object::model::persistence::CloudModel;

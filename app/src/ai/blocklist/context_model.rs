@@ -9,7 +9,6 @@ use ai::agent::action_result::{AnyFileContent, FileContext};
 use ai::document::AIDocumentId;
 use ai::project_context::model::ProjectContextModel;
 use ai_types::AIConversationId;
-use parking_lot::FairMutex;
 use cognix_core::execution_mode::AppExecutionMode;
 use cognix_features::FeatureFlag;
 use cognix_terminal::model::BlockId;
@@ -17,6 +16,7 @@ use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakModelHandle,
 };
+use parking_lot::FairMutex;
 
 use super::agent_view::{AgentViewEntryOrigin, EnterAgentViewError};
 use super::block::DirectoryContext;

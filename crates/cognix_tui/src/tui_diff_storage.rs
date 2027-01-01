@@ -11,8 +11,6 @@ use std::sync::Arc;
 
 use ai::agent::action_result::RequestFileEditsResult;
 use ai::diff_validation::{DiffDelta, DiffType};
-use futures::FutureExt;
-use futures::future::BoxFuture;
 use cognix::tui_export::{
     DiffSessionType, DiffStorage, DiffStorageHelper, FileDiff, FileSnapshot, RegisteredDiffStorage,
     SaveFuture, UpdatedFileState, changed_lines_from_op,
@@ -22,6 +20,8 @@ use cognix_util::content_version::ContentVersion;
 use cognix_util::file::{FileId, FileSaveError};
 use cognix_util::standardized_path::StandardizedPath;
 use cognixui::{AppContext, Entity, ModelContext, ModelHandle, SingletonEntity};
+use futures::FutureExt;
+use futures::future::BoxFuture;
 
 /// Derives the final file content for a diff from its base content and deltas.
 ///

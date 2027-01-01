@@ -30,12 +30,6 @@ use ai_types::{
 };
 use anyhow::anyhow;
 use chrono::{DateTime, Local};
-use input_context::{input_context_for_request, parse_context_attachments};
-use itertools::Itertools;
-use parking_lot::FairMutex;
-use pending_response_streams::PendingResponseStreams;
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
-pub use slash_command::*;
 use cognix_core::assertions::safe_assert;
 use cognix_core::send_telemetry_from_ctx;
 use cognix_errors::report_error;
@@ -48,6 +42,12 @@ use cognixui::r#async::{SpawnedFutureHandle, Timer};
 use cognixui::{
     AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity, WeakViewHandle,
 };
+use input_context::{input_context_for_request, parse_context_attachments};
+use itertools::Itertools;
+use parking_lot::FairMutex;
+use pending_response_streams::PendingResponseStreams;
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
+pub use slash_command::*;
 
 use self::response_stream::{PendingResume, RecoveryBudget, ResponseStream, ResponseStreamEvent};
 use super::action_model::{BlocklistAIActionEvent, BlocklistAIActionModel};
@@ -147,7 +147,10 @@ impl SessionContext {
     /// Returns `true` if this is a remote session (regardless of whether
     /// the remote server client is connected).
     pub fn is_remote(&self) -> bool {
-        matches!(self.session_type, Some(SessionType::CognixifiedRemote { .. }))
+        matches!(
+            self.session_type,
+            Some(SessionType::CognixifiedRemote { .. })
+        )
     }
 
     pub fn skill_path_origin(&self) -> SkillPathOrigin {

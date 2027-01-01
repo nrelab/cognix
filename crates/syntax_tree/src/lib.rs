@@ -4,14 +4,6 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use arborium::tree_sitter::{InputEdit, Parser, Tree};
-use futures::stream::AbortHandle;
-use languages::Language;
-use parking_lot::Mutex;
-use queries::highlight_query::HighlightQuery;
-pub use queries::highlight_query::{ColorMap, TextSlice};
-use queries::indent_query::{IndentDelta, indentation_delta};
-use rangemap::{RangeMap, RangeSet};
-use string_offset::{ByteOffset, CharOffset};
 use cognix_editor::content::buffer::{Buffer, BufferSnapshot};
 use cognix_editor::content::edit::PreciseDelta;
 use cognix_editor::content::text::IndentUnit;
@@ -20,6 +12,14 @@ use cognix_editor::decoration::DecorationLayer;
 use cognixui_core::color::ColorU;
 use cognixui_core::text::point::Point;
 use cognixui_core::{AppContext, Entity, ModelContext, WeakModelHandle};
+use futures::stream::AbortHandle;
+use languages::Language;
+use parking_lot::Mutex;
+use queries::highlight_query::HighlightQuery;
+pub use queries::highlight_query::{ColorMap, TextSlice};
+use queries::indent_query::{IndentDelta, indentation_delta};
+use rangemap::{RangeMap, RangeSet};
+use string_offset::{ByteOffset, CharOffset};
 
 const MAX_SYNTAX_TREES: usize = 3;
 

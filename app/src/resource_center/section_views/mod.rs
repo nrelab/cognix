@@ -1,8 +1,8 @@
 pub mod feature_section;
 pub use feature_section::FeatureSectionView;
 pub mod content_section;
-pub use content_section::ContentSectionView;
 use cognix_features::FeatureFlag;
+pub use content_section::ContentSectionView;
 pub mod changelog_section;
 pub use changelog_section::ChangelogSectionView;
 use cognix_core::ui::appearance::Appearance;

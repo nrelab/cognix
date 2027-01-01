@@ -1,6 +1,6 @@
 use cloud_objects::drive::sharing::SharingAccessLevel;
-use session_sharing_protocol::common::{Guest, PendingGuest, Role, SessionId, TeamAclData};
 use cognixui::{Entity, ModelContext, SingletonEntity};
+use session_sharing_protocol::common::{Guest, PendingGuest, Role, SessionId, TeamAclData};
 pub struct SessionPermissionsManager {}
 
 impl SessionPermissionsManager {

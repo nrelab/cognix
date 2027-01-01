@@ -1,6 +1,6 @@
 //! Exports helper test-only methods for use in unit and integration tests.
-use itertools::Itertools;
 use cognix_terminal::model::BlockIndex;
+use itertools::Itertools;
 
 use super::block_list::BlockListMatch;
 use super::{BlockListFindRun, TerminalFindModel};

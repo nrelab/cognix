@@ -5,6 +5,9 @@ use std::time::Duration;
 use ai::index::build_outline;
 use anyhow::Context as _;
 use async_channel::Sender;
+use cognix_core::{safe_info, safe_warn, send_telemetry_from_ctx};
+use cognix_errors::report_error;
+use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 use futures::stream::AbortHandle;
 use instant::Instant;
 use repo_metadata::repositories::{DetectedRepositories, DetectedRepositoriesEvent};
@@ -15,9 +18,6 @@ use repo_metadata::{
     CanonicalizedPath, DirectoryWatcher, Repository, RepositoryUpdate, RepositoryWatchMode,
 };
 use settings::Setting as _;
-use cognix_core::{safe_info, safe_warn, send_telemetry_from_ctx};
-use cognix_errors::report_error;
-use cognixui::{Entity, ModelContext, ModelHandle, SingletonEntity};
 
 use super::OutlineStatus;
 use crate::TelemetryEvent;

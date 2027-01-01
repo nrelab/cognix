@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use ai_types::AmbientAgentTaskId;
 use base64::Engine as _;
+use cognix_server_auth::user_uid::UserUid;
+use cognixui::{App, SingletonEntity};
 use prost::Message as _;
 use session_sharing_protocol::common::{
     AgentPromptRequest, AgentPromptRequestId, ParticipantId, ProfileData,
 };
-use cognix_server_auth::user_uid::UserUid;
-use cognixui::{App, SingletonEntity};
 
 use super::{accept_agent_prompt, is_setup_failure_debug_prompt_authorized};
 use crate::ai::agent::BaseUserQuery;

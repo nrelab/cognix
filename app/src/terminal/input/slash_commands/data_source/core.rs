@@ -3,10 +3,6 @@ use std::path::PathBuf;
 
 use ai::skills::{SkillDescriptor, SkillProvider};
 use cloud_object_models::CloudWorkflow;
-use fuzzy_match::FuzzyMatchResult;
-use ordered_float::OrderedFloat;
-#[cfg(not(target_family = "wasm"))]
-use repo_metadata::repositories::DetectedRepositories;
 use cognix_core::ui::Icon as CognixIcon;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
@@ -14,6 +10,10 @@ use cognix_features::FeatureFlag;
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::fonts::FamilyId;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
+use ordered_float::OrderedFloat;
+#[cfg(not(target_family = "wasm"))]
+use repo_metadata::repositories::DetectedRepositories;
 
 use crate::ai::agent_conversations_model::{AgentConversationsModel, AgentConversationsModelEvent};
 use crate::ai::blocklist::block::cli_controller::{CLISubagentController, CLISubagentEvent};

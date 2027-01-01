@@ -3,10 +3,6 @@ use std::ops::Range;
 use std::time::Duration;
 
 use async_channel::Sender;
-use itertools::Itertools;
-#[cfg(not(target_family = "wasm"))]
-use repo_metadata::repositories::DetectedRepositories;
-use settings::Setting as _;
 use cognix_core::r#async::debounce;
 use cognix_core::ui::appearance::Appearance;
 use cognix_features::FeatureFlag;
@@ -27,6 +23,10 @@ use cognixui::{
     AppContext, Element, Entity, ModelHandle, SingletonEntity, TypedActionView, View, ViewContext,
     ViewHandle, WeakViewHandle,
 };
+use itertools::Itertools;
+#[cfg(not(target_family = "wasm"))]
+use repo_metadata::repositories::DetectedRepositories;
+use settings::Setting as _;
 
 use super::styles;
 use crate::drive::settings::CognixDriveSettings;

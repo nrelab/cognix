@@ -29,11 +29,11 @@ use std::os::unix::prelude::*;
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+use cognix_errors::report_error;
 use command::blocking::Command;
 use cvt::cvt;
 use nix::sys::socket;
 use parking_lot::Mutex;
-use cognix_errors::report_error;
 
 pub use self::client::TerminalServerClient;
 use super::spawner::PtyHandle;

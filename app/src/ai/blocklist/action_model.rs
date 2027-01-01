@@ -30,6 +30,8 @@ use ai::agent::action_result::{
 use ai::document::DEFAULT_PLANNING_DOCUMENT_TITLE;
 use ai_types::{AIAgentActionId, AIConversationId};
 use chrono::Local;
+use cognix_core::send_telemetry_from_ctx;
+use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 #[cfg(not(target_family = "wasm"))]
 use computer_use::RecordingFinalizeReason as FinalizeReason;
 pub use execute::{
@@ -52,8 +54,6 @@ use itertools::Itertools;
 use parking_lot::FairMutex;
 use preprocess::{PendingPreprocessedActions, PreprocessId};
 pub(crate) use recording_telemetry::RecordingTelemetryEvent;
-use cognix_core::send_telemetry_from_ctx;
-use cognixui::{AppContext, Entity, EntityId, ModelContext, ModelHandle, SingletonEntity};
 
 use self::execute::search_codebase::SearchCodebaseExecutor;
 use self::execute::{

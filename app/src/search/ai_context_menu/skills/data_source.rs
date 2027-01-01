@@ -1,8 +1,8 @@
-use fuzzy_match::FuzzyMatchResult;
 use cognix_search_core::data_source::{Query, QueryResult};
 use cognix_search_core::mixer::{DataSourceRunErrorWrapper, SyncDataSource};
 use cognix_util::local_or_remote_path::LocalOrRemotePath;
 use cognixui::{AppContext, Entity, SingletonEntity};
+use fuzzy_match::FuzzyMatchResult;
 
 use super::search_item::SkillSearchItem;
 use crate::ai::skills::SkillManager;

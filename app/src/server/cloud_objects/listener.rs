@@ -3,11 +3,11 @@ use std::time::Duration;
 
 use async_channel::Sender;
 use cloud_object_client::{ObjectClient, ObjectUpdateMessage};
-use futures_util::stream::AbortHandle;
-use instant::Instant;
 use cognix_errors::report_error;
 use cognixui::r#async::Timer;
 use cognixui::{Entity, ModelContext, ModelHandle, RequestState, SingletonEntity};
+use futures_util::stream::AbortHandle;
+use instant::Instant;
 
 use super::update_manager::UpdateManager;
 use crate::cloud_object::model::persistence::{CloudModel, CloudModelEvent};

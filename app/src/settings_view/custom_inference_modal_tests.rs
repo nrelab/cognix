@@ -1,9 +1,9 @@
 use ai::api_keys::{CustomEndpointModel, CustomEndpointSchema};
-use pathfinder_geometry::vector::vec2f;
 use cognixui::platform::WindowStyle;
 use cognixui::scene::Scene;
 use cognixui::units::Pixels;
 use cognixui::{App, EntityIdSet, Presenter, WindowInvalidation};
+use pathfinder_geometry::vector::vec2f;
 
 use super::*;
 use crate::test_util::terminal::initialize_app_for_terminal_view;

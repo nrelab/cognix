@@ -4,8 +4,8 @@
 //! on what they reject a prompt for, so the reading rests on what every agent shares: whether its
 //! connection is still open, and the protocol's code for a session it no longer has. What one
 //! adapter is known to mean by an error refines that reading and never replaces it.
-use serde_json::Value;
 use cognix_cli::agent::Harness;
+use serde_json::Value;
 
 use super::connection::{
     AUTHENTICATION_REQUIRED, INTERNAL_ERROR, RpcError, truncate_rendered_data,

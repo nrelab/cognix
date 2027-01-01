@@ -1,10 +1,10 @@
 use cloud_objects::cloud_object::{GenericStringObjectFormat, JsonObjectType};
 use cloud_objects::drive::CloudObjectTypeAndId;
-use pathfinder_geometry::vector::Vector2F;
 use cognix_core::context_flag::ContextFlag;
 use cognix_core::ui::icons::Icon;
 use cognixui::keymap::Trigger;
 use cognixui::{SingletonEntity, ViewContext, ViewHandle};
+use pathfinder_geometry::vector::Vector2F;
 
 use super::env_var_collection::{EnvVarCollectionAction, EnvVarCollectionView, VariableRowIndex};
 use crate::cloud_object::{CloudObject, Space};

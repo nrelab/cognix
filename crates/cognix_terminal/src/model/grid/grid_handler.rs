@@ -20,6 +20,12 @@ use std::num::NonZeroUsize;
 use std::ops::{Range, RangeInclusive};
 
 use bounded_vec_deque::BoundedVecDeque;
+use cognix_core::semantic_selection::{SMART_SELECT_MATCH_WINDOW_LIMIT, SemanticSelection};
+use cognix_core::{safe_assert, safe_assert_eq};
+use cognix_errors::report_error;
+use cognix_features::FeatureFlag;
+use cognix_util::path::CleanPathResult;
+use cognixui_core::color::ColorU;
 use filtering::FilterState;
 use itertools::Itertools;
 use lazy_static::lazy_static;
@@ -28,12 +34,6 @@ use string_offset::ByteOffset;
 use unicode_general_category::{GeneralCategory, get_general_category};
 use unicode_width::UnicodeWidthChar;
 use urlocator::{UrlLocation, UrlLocator};
-use cognix_core::semantic_selection::{SMART_SELECT_MATCH_WINDOW_LIMIT, SemanticSelection};
-use cognix_core::{safe_assert, safe_assert_eq};
-use cognix_errors::report_error;
-use cognix_features::FeatureFlag;
-use cognix_util::path::CleanPathResult;
-use cognixui_core::color::ColorU;
 
 use super::displayed_output::DisplayedOutput;
 use super::grapheme_cursor::{self, GraphemeCursor};

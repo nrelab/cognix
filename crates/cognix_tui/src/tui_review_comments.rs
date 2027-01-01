@@ -2,10 +2,10 @@ use ai::agent::action::{
     CommentSide, InsertReviewComment, InsertedCommentLocation, format_review_comment_thread,
     group_review_comment_threads,
 };
-use markdown_parser::parse_markdown;
 use cognix::tui_export::{AIActionStatus, AIAgentAction};
 use cognixui_core::AppContext;
 use cognixui_core::elements::tui::{Modifier, TuiContainer, TuiElement, TuiFlex, TuiText};
+use markdown_parser::parse_markdown;
 
 use crate::agent_block_sections::render_fallback_tool_call_section;
 use crate::tui_builder::TuiUiBuilder;

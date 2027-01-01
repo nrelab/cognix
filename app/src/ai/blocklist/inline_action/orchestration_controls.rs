@@ -7,8 +7,6 @@
 //! from field-change events to their own action enum.
 
 use ai::agent::action::RunAgentsExecutionMode;
-use pathfinder_color::ColorU;
-use pathfinder_geometry::vector::{Vector2F, vec2f};
 use cognix_cli::agent::Harness;
 use cognix_core::ui::appearance::Appearance;
 use cognix_core::ui::icons::Icon;
@@ -28,6 +26,8 @@ use cognixui::{
     AfterLayoutContext, AppContext, Element, EventContext, LayoutContext, PaintContext,
     SingletonEntity, SizeConstraint, View, ViewContext, ViewHandle,
 };
+use pathfinder_color::ColorU;
+use pathfinder_geometry::vector::{Vector2F, vec2f};
 
 use crate::LLMPreferences;
 use crate::ai::blocklist::inline_action::host_picker::HostPicker;
@@ -887,7 +887,8 @@ pub fn sync_picker_selections<A: OrchestrationControlAction, V: View>(
     if let Some(harness_picker) = handles.harness_picker.clone() {
         let harness_type = state.harness_type.clone();
         harness_picker.update(ctx, |dropdown, ctx_dropdown| {
-            let target = Harness::parse_orchestration_harness(&harness_type).unwrap_or(Harness::Cognix);
+            let target =
+                Harness::parse_orchestration_harness(&harness_type).unwrap_or(Harness::Cognix);
             // Use the server-provided display_name from HarnessAvailabilityModel
             // so the selection matches the labels (which also use display_name).
             let display = HarnessAvailabilityModel::as_ref(ctx_dropdown)

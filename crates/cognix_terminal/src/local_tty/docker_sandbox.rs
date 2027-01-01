@@ -12,9 +12,9 @@
 
 use std::path::{Path, PathBuf};
 
-use serde::{Deserialize, Serialize};
 use cognix_core::SessionId;
 use cognix_util::path::resolve_executable;
+use serde::{Deserialize, Serialize};
 
 use super::shell::DirectShellStarter;
 use crate::shell::ShellType;

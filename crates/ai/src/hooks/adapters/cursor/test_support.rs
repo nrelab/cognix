@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use ai_types::{AIAgentActionId, AIConversationId};
-use uuid::Uuid;
 use cognix_terminal::model::BlockId;
+use uuid::Uuid;
 
 use super::config::{ParsedDefinition, parse_cursor_file};
 use super::events::{CursorEvent, declare_bindings};

@@ -2,11 +2,11 @@ use std::collections::HashMap;
 
 use ai::hooks::PromptProvenance;
 use ai_types::AIConversationId;
-use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
-use uuid::Uuid;
 use cognix_features::FeatureFlag;
 use cognix_multi_agent_api::AgentType;
 use cognixui::{AppContext, Entity, EntityId, ModelContext, SingletonEntity};
+use session_sharing_protocol::common::{AgentAttachment, ParticipantId};
+use uuid::Uuid;
 
 use crate::ai::agent::{AIAgentAttachment, BaseUserQuery};
 use crate::ai::blocklist::{BlocklistAIHistoryEvent, BlocklistAIHistoryModel, PendingAttachment};

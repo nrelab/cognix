@@ -7,14 +7,14 @@ use ai::api_keys::{
 use anyhow::Context;
 use aws_credential_types::provider::ProvideCredentials;
 use aws_credential_types::provider::error::CredentialsError;
+use cognix_errors::report_error;
+use cognix_managed_secrets::client::IdentityTokenOptions;
+use cognixui::{ModelContext, ModelHandle, SingletonEntity};
 use futures::channel::oneshot::channel;
 use futures::future::BoxFuture;
 use parking_lot::FairMutex;
 use tokio::sync::Mutex;
 use vec1::vec1;
-use cognix_errors::report_error;
-use cognix_managed_secrets::client::IdentityTokenOptions;
-use cognixui::{ModelContext, ModelHandle, SingletonEntity};
 
 use crate::server::server_api::managed_secrets::{
     AppManagedSecretManager as ManagedSecretManager, IdentityTokenUserFacingError,
