@@ -45,7 +45,7 @@ jobs:
 
       - name: Exchange GitHub OIDC token for a Docker Hub token
         id: docker_oidc
-        uses: docker/oidc-action@96ba694c64860c7209bcd1ede7d698c71564ef78 # v1.2.0
+        uses: docker/oidc-action@b558a6ee632f6df6324bd0dc3bbbfc0769acc639 # v1.4.0
         with:
           connection-id: 0a8fc2fc-a9a0-4115-a449-0c7a64bd74c2
           # The action's 300s default expires mid-build: buildx only requests a
